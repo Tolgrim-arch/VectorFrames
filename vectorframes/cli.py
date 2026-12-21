@@ -17,6 +17,7 @@ import traceback
 from pathlib import Path
 
 from vectorframes.composition import Composition, compile_hyperframes
+from vectorframes.tools import find
 
 HYPERFRAMES = "hyperframes@0.10.58"
 
@@ -44,7 +45,8 @@ def _npx(args: list[str], cwd: Path) -> int:
         print("npx not found: install Node.js >= 22 to use HyperFrames (see `vectorframes doctor`)", file=sys.stderr)
         return 3
     quiet = {"HYPERFRAMES_NO_TELEMETRY": "1", "HYPERFRAMES_NO_UPDATE_CHECK": "1", "NPM_CONFIG_UPDATE_NOTIFIER": "false"}
-    return subprocess.call([shutil.which("npx"), "-y", HYPERFRAMES, *args], cwd=cwd, env={**quiet, **os.environ})
+    paths = {f"HYPERFRAMES_{n.upper()}_PATH": exe for n in ("ffmpeg", "ffprobe") if (exe := find(n))}
+    return subprocess.call([shutil.which("npx"), "-y", HYPERFRAMES, *args], cwd=cwd, env={**quiet, **paths, **os.environ})
 
 
 def resolve_project(arg: str) -> Path:
@@ -79,10 +81,11 @@ def _render_blockers(proj: Path, comp: Composition, a: argparse.Namespace) -> li
 
 def verify_video(path: Path, comp: Composition) -> list[str]:
     """Print what ffprobe measures and return what does not match the composition."""
-    if not shutil.which("ffprobe"):
+    ffprobe = find("ffprobe")
+    if not ffprobe:
         print("ffprobe not found: the MP4 was not checked", file=sys.stderr)
         return []
-    raw = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height:format=duration", "-of", "json", str(path)],
+    raw = subprocess.run([ffprobe, "-v", "error", "-show_entries", "stream=codec_type,width,height:format=duration", "-of", "json", str(path)],
                          capture_output=True, text=True, check=False).stdout
     info = json.loads(raw or "{}")
     streams = {s["codec_type"]: s for s in info.get("streams", [])}
@@ -213,10 +216,26 @@ def _main(argv: list[str] | None = None) -> int:
     an = sub.add_parser("animatic", help="placeholder video from storyboard.md, before any artwork or voice exists")
     an.add_argument("project")
     an.add_argument("--video", action="store_true", help="also write a small MP4 (build/, ignored by git)")
+    vo = sub.add_parser("voice", help="synthetic narration of script.md with edge-tts (online), when the user asks for it")
+    vo.add_argument("project")
+    vo.add_argument("--voice", help="for example es-ES-AlvaroNeural (all: `edge-tts --list-voices`); default: by project language")
+    vo.add_argument("--rate", default="+0%", help="speed; write negative values with =, as in --rate=-10%%")
+    sub.add_parser("setup", help="prepare this machine: .venv, all Python packages, ffmpeg, ffprobe and edge-tts")
     sub.add_parser("doctor", help="check this machine: what is missing, what it is for and how to install it")
     ss = sub.add_parser("status", help="where a project is in the pipeline and the exact next step (no name: all projects)")
     ss.add_argument("project", nargs="?")
     a = ap.parse_args(argv)
+    if a.cmd == "setup":
+        from vectorframes.tools import setup
+
+        return setup()
+    if a.cmd == "voice":
+        from vectorframes.tts import synthesize
+
+        proj = resolve_project(a.project)
+        print(synthesize(proj, voice=a.voice, rate=a.rate))
+        print(f"Next: python -m vectorframes intake {proj}", file=sys.stderr)
+        return 0
     if a.cmd == "doctor":
         from vectorframes.guide import doctor
 

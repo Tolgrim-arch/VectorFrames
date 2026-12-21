@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import io
-import shutil
 import subprocess
 from pathlib import Path
 
 from vectorframes.composition import Composition
+from vectorframes.tools import require
 
 
 def _need(mod: str):
@@ -42,11 +42,10 @@ def contact_sheet(comp: Composition, out: str | Path, *, count: int = 8, width: 
 
 def render_mp4(comp: Composition, out: str | Path, *, scale: float = 0.5) -> Path:
     """Python-side reference render (for parity checks against HyperFrames)."""
-    if shutil.which("ffmpeg") is None:
-        raise RuntimeError("ffmpeg not found")
+    ffmpeg = require("ffmpeg")
     w, h = round(comp.width * scale) // 2 * 2, round(comp.height * scale) // 2 * 2
     proc = subprocess.Popen(
-        ["ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-framerate", str(comp.fps), "-i", "-", "-s", f"{w}x{h}", "-pix_fmt", "yuv420p", str(out)],
+        [ffmpeg, "-v", "error", "-y", "-f", "image2pipe", "-framerate", str(comp.fps), "-i", "-", "-s", f"{w}x{h}", "-pix_fmt", "yuv420p", str(out)],
         stdin=subprocess.PIPE,
     )
     n = round(comp.duration * comp.fps)

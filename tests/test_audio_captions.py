@@ -1,6 +1,5 @@
 import array
 import math
-import shutil
 import wave
 from itertools import pairwise
 
@@ -9,6 +8,7 @@ import pytest
 from vectorframes.align import Word, align_script, match_to_script, to_srt
 from vectorframes.captions import caption_elements, emphasis, find_phrase, pages
 from vectorframes.text import phone_classes, syllables, tokenize_script
+from vectorframes.tools import find
 
 SCRIPT = "¿Tu marca necesita vídeos? [pausa] Hazlos con VectorFrames, hoy."
 
@@ -66,7 +66,7 @@ def test_captions_and_srt():
     assert to_srt(words, max_words=1).count("-->") == 5
 
 
-@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg missing")
+@pytest.mark.skipif(not (find("ffmpeg") and find("ffprobe")), reason="ffmpeg missing")
 def test_convert_roundtrip(tmp_path):
     from vectorframes.audio import convert, probe_duration
 

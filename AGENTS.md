@@ -5,6 +5,7 @@ script → user-recorded voice-over → storyboard → Python composition + proc
 
 ## Start here (any agent, any session)
 ```bash
+python3 -m vectorframes setup              # new machine: .venv with every package, ffmpeg, ffprobe and edge-tts (not Node)
 python -m vectorframes doctor              # what this machine is missing and how to install it (works before installing)
 python -m vectorframes status              # every project: finished stages, the next command, the skill to read
 python -m vectorframes new <slug> --request "<what the user asked for>" --language es
@@ -24,8 +25,9 @@ them through the pointers in `.agents/skills/`; any other agent reads the files:
 | Building the composition (API, craft checklist, render) | `vf-video-build` |
 | Sound design (SFX presets, alignment, ladders, ducking, verification) | `vf-sound-design` |
 
-The user records the narration themselves (for example with their Gemini subscription). Never synthesize
-the voice. The four gates are: script approval, storyboard approval, scene review, and render delivery.
+The user records the narration themselves (for example with their Gemini subscription). Synthesize it with
+`vectorframes voice <slug>` (edge-tts, online) only when the user asks for that, and only after gate 1.
+The four gates are: script approval, storyboard approval, scene review, and render delivery.
 
 ## Engineering rules
 - Keep the core stdlib-only and deterministic. All animation is evaluated in Python and baked per frame on the
@@ -37,6 +39,7 @@ the voice. The four gates are: script approval, storyboard approval, scene revie
   - no CSS `transform-origin`;
   - no external scripts.
 - Element ids must be unique per scene (the compiler prefixes them with `s{i}_` per scene and `ov_` for overlays).
+- ffmpeg and ffprobe are found with `vectorframes.tools`, never called by bare name; no binaries in git.
 - No network at render or transcription time. Whisper only loads local models (`models install`).
 - **Never commit video files.** Generated media goes to `build/` (ignored).
 - Before delivering:
