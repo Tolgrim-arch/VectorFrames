@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vectorframes"
+version = "0.1.0"
+description = "Deterministic vector motion graphics (social videos, ads) compiled to HyperFrames"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+preview = ["resvg_py", "Pillow"]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+vectorframes = "vectorframes.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["vectorframes*"]
+
+[tool.ruff]
+line-length = 140
+extend-exclude = ["build"]

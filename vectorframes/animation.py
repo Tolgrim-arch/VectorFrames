@@ -1,0 +1,101 @@
+"""Animation primitives: keyframes, After-Effects-like expressions (wiggle, loop) and stagger.
+
+A property is animated by one `Anim`: an ordered list of keyframes plus optional
+modifiers. Everything is a pure function of time, so the same value is produced in
+the Python preview and in the baked HyperFrames runtime.
+"""
+
+from __future__ import annotations
+
+import math
+import random
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from typing import Any
+
+from vectorframes.easing import EaseFn, resolve
+
+
+@dataclass
+class Key:
+    t: float
+    value: float
+    ease: Any = "out"  # easing used to arrive at this key (preset, bezier tuple or callable)
+
+
+@dataclass
+class Anim:
+    """Keyframed scalar with optional loop and wiggle (AE `loopOut` / `wiggle`)."""
+
+    keys: list[Key] = field(default_factory=list)
+    loop: str | None = None  # None | "cycle" | "pingpong"
+    wiggle: tuple[float, float, int] | None = None  # (frequency Hz, amplitude, seed)
+
+    def __post_init__(self) -> None:
+        self.keys.sort(key=lambda k: k.t)
+        self._eases: list[EaseFn] = [resolve(k.ease) for k in self.keys]
+        if self.loop not in (None, "cycle", "pingpong"):
+            raise ValueError("loop must be None, 'cycle' or 'pingpong'")
+
+    def _base(self, t: float) -> float:
+        ks = self.keys
+        if not ks:
+            return 0.0
+        if len(ks) > 1 and self.loop and t > ks[-1].t:
+            t0, t1 = ks[0].t, ks[-1].t
+            span = max(1e-9, t1 - t0)
+            n, r = divmod(t - t0, span)
+            t = t0 + (span - r if self.loop == "pingpong" and int(n) % 2 else r)
+        if t <= ks[0].t:
+            return ks[0].value
+        if t >= ks[-1].t:
+            return ks[-1].value
+        for i in range(len(ks) - 1):
+            a, b = ks[i], ks[i + 1]
+            if a.t <= t <= b.t:
+                u = (t - a.t) / max(1e-9, b.t - a.t)
+                return a.value + (b.value - a.value) * self._eases[i + 1](u)
+        return ks[-1].value
+
+    def value(self, t: float) -> float:
+        v = self._base(t)
+        if self.wiggle:
+            freq, amp, seed = self.wiggle
+            v += amp * _noise1(t * freq, seed)
+        return v
+
+
+def _noise1(x: float, seed: int) -> float:
+    """Smooth deterministic 1D value noise in [-1, 1] (AE wiggle-like, seeded)."""
+    i = math.floor(x)
+    f = x - i
+    a = random.Random(seed * 1_000_003 + i).uniform(-1, 1)
+    b = random.Random(seed * 1_000_003 + i + 1).uniform(-1, 1)
+    s = f * f * (3 - 2 * f)
+    return a + (b - a) * s
+
+
+# ----------------------------------------------------------------------------- helpers
+def keys(*pairs: Sequence[Any]) -> Anim:
+    """keys((t, v), (t, v, ease), ...) -> Anim."""
+    return Anim([Key(*p) for p in pairs])
+
+
+def wiggle(freq: float, amp: float, *, seed: int = 1, base: float = 0.0) -> Anim:
+    """Organic deterministic jitter around `base` (AE `wiggle(freq, amp)`)."""
+    return Anim([Key(0.0, base)], wiggle=(freq, amp, seed))
+
+
+def loop(*pairs: Sequence[Any], mode: str = "cycle") -> Anim:
+    """Keyframes that repeat forever after the last key (AE `loopOut`)."""
+    return Anim([Key(*p) for p in pairs], loop=mode)
+
+
+def pop_in(t0: float, *, dur: float = 0.45, ease: Any = "punch", start: float = 0.0, end: float = 1.0) -> Anim:
+    """Scale pop: start -> end with an overshoot ease."""
+    return Anim([Key(t0, start), Key(t0 + dur, end, ease)])
+
+
+def stagger(n: int, t0: float, step: float) -> list[float]:
+    """Start times for n elements offset by `step` seconds (AE text/shape stagger)."""
+    return [round(t0 + i * step, 4) for i in range(n)]

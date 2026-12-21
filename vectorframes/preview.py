@@ -1,0 +1,59 @@
+"""Python previews: PNG frames, contact sheets and MP4 (optional extras: resvg_py, Pillow, ffmpeg)."""
+
+from __future__ import annotations
+
+import io
+import shutil
+import subprocess
+from pathlib import Path
+
+from vectorframes.composition import Composition
+
+
+def _need(mod: str):
+    try:
+        return __import__(mod)
+    except ImportError as exc:  # pragma: no cover
+        raise RuntimeError(f"preview needs the optional package {mod!r}: pip install 'vectorframes[preview]'") from exc
+
+
+def frame_png(comp: Composition, t: float, *, scale: float = 1.0) -> bytes:
+    resvg = _need("resvg_py")
+    return bytes(resvg.svg_to_bytes(svg_string=comp.frame_svg(t), zoom=scale))
+
+
+def contact_sheet(comp: Composition, out: str | Path, *, count: int = 8, width: int = 240) -> Path:
+    """Frames sampled at the middle of `count` equal slices, side by side."""
+    _need("PIL")
+    from PIL import Image, ImageDraw
+
+    h = round(width * comp.height / comp.width)
+    sheet = Image.new("RGB", (count * (width + 8) + 8, h + 36), "#111111")
+    d = ImageDraw.Draw(sheet)
+    for i in range(count):
+        t = comp.duration * (i + 0.5) / count
+        im = Image.open(io.BytesIO(frame_png(comp, t, scale=width / comp.width))).convert("RGB").resize((width, h))
+        sheet.paste(im, (8 + i * (width + 8), 28))
+        d.text((10 + i * (width + 8), 8), f"t={t:.2f}s", fill="#dddddd")
+    p = Path(out)
+    sheet.save(p)
+    return p
+
+
+def render_mp4(comp: Composition, out: str | Path, *, scale: float = 0.5) -> Path:
+    """Python-side reference render (for parity checks against HyperFrames)."""
+    if shutil.which("ffmpeg") is None:
+        raise RuntimeError("ffmpeg not found")
+    w, h = round(comp.width * scale) // 2 * 2, round(comp.height * scale) // 2 * 2
+    proc = subprocess.Popen(
+        ["ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-framerate", str(comp.fps), "-i", "-", "-s", f"{w}x{h}", "-pix_fmt", "yuv420p", str(out)],
+        stdin=subprocess.PIPE,
+    )
+    n = round(comp.duration * comp.fps)
+    assert proc.stdin is not None
+    for f in range(n):
+        proc.stdin.write(frame_png(comp, f / comp.fps, scale=scale))
+    proc.stdin.close()
+    if proc.wait() != 0:
+        raise RuntimeError("ffmpeg failed")
+    return Path(out)
