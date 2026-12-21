@@ -24,6 +24,7 @@ from vectorframes.composition import Composition
 TEMPLATES: dict[str, str] = {
     "brief.md": """# Brief
 
+- Created: {created}
 - Request: {request}
 - Language: {language}
 - Platform: TikTok / Reels / YouTube Shorts (9:16, 1080x1920, 30 fps)
@@ -37,12 +38,20 @@ TEMPLATES: dict[str, str] = {
 
 <!-- Write with the vf-scriptwriting skill. Only the text under "## Narration" is recorded. -->
 
-- Story engine:
+- Story engine: <!-- transformation | mystery | quest | duel | myth-bust | ticking clock | confession -->
+- Who:
+- Wants:
+- Obstacle:
 - Viewer's question:
 - Last line:
 - Send-to-a-friend moment:
 
 ## Hook (0–3 s)
+<!-- three options, different types, recommended first. Types: problem, curiosity, contrarian, stakes, character
+- (problem) ...
+- (curiosity) ...
+- (contrarian) ...
+-->
 
 ## Narration
 
@@ -64,34 +73,43 @@ TEMPLATES: dict[str, str] = {
 - Signature shot:
 - What pictures say that the voice doesn't:
 
-## Question ledger
-
-| Question | Opens (word, t) | Closes (word, t) |
-|---|---|---|
-
 ## Style bible
 
 ## Scenes
+
+<!-- One block per scene; video.py runs them. Field reference: vectorframes/storyboard.py
+### Scene 1 — hook · "first words"
+- Joint: -
+- Energy: 3
+- Change: before → after
+- Question: what the viewer is waiting to know
+- Shot: close
+- Camera: push-in
+- Acting: sad; startle on "word"
+- Text: "ON SCREEN" on "word"
+- Transition out: cut
+- Sound: thud on "word" (peak)
+-->
 """,
-    "video.py": '''"""Composition for {name}. Built from storyboard.md."""
+    "video.py": '''"""Composition for {name}. storyboard.md drives timing, camera, transitions, acting, text and sound."""
 
 from pathlib import Path
 
-from vectorframes import Audio, Composition, Scene, Text
+from vectorframes import Audio, Storyboard
 from vectorframes.align import load_words
-from vectorframes.captions import caption_elements, find_phrase
 
 HERE = Path(__file__).parent
 words = load_words(HERE / "words.json")
+board = Storyboard.load(HERE / "storyboard.md", words)
 
+# Draw each scene. Scenes without a function show a placeholder.
+#
+# @board.scene("hook")
+# def hook(s):
+#     hero = s.perform(Actor("hero", color="#39ff88"))      # does this scene's Acting cues
+#     return [Rect("ground", x=540, y=2100, w=3240, h=1900), hero.element(s.duration)]
 
-def T(phrase: str, after: float = 0.0) -> float:
-    return find_phrase(words, phrase, after=after)[0]
-
-
-end = words[-1].end + 0.8
-composition = Composition(scenes=[Scene("main", end, background="#101418").add(Text("title", text="{name}", x=540, y=900, size=96, fill="#ffffff"))])
-composition.overlay(*caption_elements(words, "bold_pop", until=composition.duration))
+composition = board.build(captions="bold_pop")
 mix = HERE / "mix.m4a"
 composition.audio = Audio(str(mix if mix.exists() else next((HERE / "audio").glob("*"))))
 ''',
@@ -100,17 +118,17 @@ composition.audio = Audio(str(mix if mix.exists() else next((HERE / "audio").glo
 import runpy
 from pathlib import Path
 
-from vectorframes.sound import Ambience, SoundDesign
+from vectorframes.sound import Ambience
 
 HERE = Path(__file__).parent
 video = runpy.run_path(str(HERE / "video.py"))
-T, comp = video["T"], video["composition"]
+board = video["board"]
 voice = next((HERE / "audio").glob("*"))
 
-design = SoundDesign(comp.duration, narration=voice, words=video["words"], ambience=Ambience(level=0.05))
-# design.transition(cut_time)          whoosh peak on a cut
-# design.build_up(T("reveal word"))    riser that ends on a reveal
-# design.ladder([T("one"), T("two")], "pop")   rising rewards
+# Transitions and the storyboard's Sound cues are already placed; add only what is missing.
+design = board.sound_design(narration=voice, ambience=Ambience(level=0.05))
+# design.build_up(t)                   riser that ends on a reveal
+# design.ladder([t1, t2, t3], "pop")   rising rewards
 
 if __name__ == "__main__":
     print(design.export(HERE / "mix.m4a"))
@@ -126,8 +144,11 @@ def new_project(root: str | Path, name: str, *, request: str = "", language: str
         raise FileExistsError(d)
     (d / "audio").mkdir(parents=True)
     (d / "review").mkdir()
+    from datetime import datetime, timezone
+
+    created = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
     for fn, tpl in TEMPLATES.items():
-        (d / fn).write_text(tpl.format(name=name, request=request or "-", language=language), encoding="utf-8")
+        (d / fn).write_text(tpl.format(name=name, request=request or "-", language=language, created=created), encoding="utf-8")
     return d
 
 
@@ -282,3 +303,16 @@ def scene_sheets(comp: Composition, out_dir: str | Path, *, per_scene: int = 4, 
         sheet.save(p)
         paths.append(p)
     return paths
+
+
+def animatic(project: str | Path, *, words=None):
+    """Composition of placeholders from storyboard.md. Word times are estimated until the voice is recorded."""
+    from vectorframes.align import estimate_words, load_words
+    from vectorframes.storyboard import Storyboard
+
+    d = Path(project)
+    if words is None:
+        wj = d / "words.json"
+        words = load_words(wj) if wj.is_file() else estimate_words(narration_text((d / "script.md").read_text(encoding="utf-8")))
+    board = Storyboard.load(d / "storyboard.md", words)
+    return board, board.build()

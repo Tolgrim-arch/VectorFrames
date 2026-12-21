@@ -44,7 +44,13 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
    - script and storyboard skills rebuilt around story engines, causal beats, open questions, a visual thread and
      a channel identity;
    - comment-bait calls to action removed, because Meta demotes them;
-   - `examples/pixelai/script_v2.md`, a rewrite of the spot (not recorded or rendered, so its effect is untested).
+7. **Story engine** (rules moved from documentation into code, for every project):
+   - `storyboard.py`: `storyboard.md` is executable. It sets cuts, camera, transitions, acting, text and sound;
+   - `actor.py`: characters with 10 expressions and 12 actions, over any body;
+   - `story.py`, `vectorframes check`: script and storyboard checks, including repetition against earlier projects.
+     `render` stops on errors;
+   - `vectorframes animatic`: a placeholder video before artwork or voice exist.
+   Whether this raises retention is unknown until videos are published and measured.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

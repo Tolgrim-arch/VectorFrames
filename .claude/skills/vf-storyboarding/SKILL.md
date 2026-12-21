@@ -26,8 +26,8 @@ better than constant intensity.
 - One low point (1–2) just before the reveal: fewer elements, slower camera, ambience only.
 - The peak is the payoff, not the middle montage.
 
-Keep a **question ledger**: | question | opens (word, t) | closes (word, t) |. Between the hook and the payoff there is
-always at least one row open. If there is a gap, move a reveal later or plant the next question earlier.
+Fill in `Question` for every scene; `vectorframes check` prints when each one opens and closes. Between the hook and
+the payoff one is always open. If there is a gap, move a reveal later or plant the next question earlier.
 
 ## 3. Style bible
 - **Identity** from `projects/CHANNEL.md`: recurring character, palette and running detail.
@@ -39,25 +39,36 @@ always at least one row open. If there is a gap, move a reveal later or plant th
   120 px clear for the platform UI.
 - **Motion language**: how the protagonist moves (heavy, nervous, proud) and one signature move.
 
-## 4. Scenes
+## 4. Scenes: this block is executed
+The engine reads it, so spelling matters. Quoted words must be said during that scene.
 ```
-### Scene N — <name> · "<start word>" → "<next start word>" (<t0>–<t1> s) · energy <1–5>
-- Joint: BUT | SO (why this scene follows the previous one)
-- Change: <state at the start> → <state at the end>
-- Viewer is waiting for: <question open during this scene>
-- Frame: shot size (extreme close-up | close | medium | wide), hero element and position, background
-- Action: what the protagonist does, on which word; anticipation → action → reaction
-- On-screen text: <exact text> on "<word>" (must add something to the voice)
-- Camera: <move and why>
-- Transition out: <type and why>
-- Captions: preset, 1–2 hero words
-- Sound: <sfx preset> on "<word>" (start | peak | end), ambience, silence
+### Scene 2 — storm · "<first words of the scene>"
+- Joint: BUT                      (SO | BUT; "-" in scene 1)
+- Energy: 4                       (1-5)
+- Change: hopeful → scared
+- Question: <what the viewer is waiting to know>
+- Shot: close                     (wide | medium | close | extreme)
+- Focus: 540, 900                 (point the camera zooms on)
+- Camera: push-in; shake on "<word>"
+                                  (push-in pull-out drift-left drift-right rise sink hold; shake/punch on a word)
+- Acting: angry; jump on "<word>"; <other actor>: sad on "<word>"
+- Text: "<ON SCREEN>" on "<word>" (top)   (top | center | bottom; must add something to the voice)
+- Transition out: cut             (cut match flash zoom-in zoom-out, whip-/slide- left right up down)
+- Sound: riser on "<word>" (end); explosion on "<word>" (peak)   (any SFX preset; "loud" skips ducking)
+- Background: #101418
+- Hold: 2                         (last scene only: seconds after the last word)
+- Frame: / Action: / anything else is a note for you and the user
 ```
+Expressions: neutral happy sad crying angry shocked doubtful proud determined tired.
+Actions: jump startle shiver nod refuse squash push lean-in droop puff-up drop-in. Moods carry over between scenes.
+Whips, slides and zooms already bring their whoosh; don't add it under `Sound`.
+
 **A scene where nothing changes gets cut or merged.**
 
 ### Acting
-A shape becomes a character through reaction. Show it noticing (0.2–0.3 s hold), then reacting. Use two or three
-expressions swapped on the word, squash on landing, a tilt for doubt, stillness for shock.
+A shape becomes a character through reaction. Show the cause first and the reaction
+0.2–0.3 s later. Two or three expressions per scene at most, each on the word that causes it. A product, logo or
+object can be the actor: give `Actor` any body.
 
 ### Camera: move for a reason
 Push in as pressure or interest grows; pull back to reveal scale; shake only on impact; hold still for a joke
@@ -79,6 +90,9 @@ The engine animates position, rotation, scale and opacity, with camera, flashes 
 masks, motion blur and motion paths don't exist yet. Use swaps and pops, or say the engine needs the feature.
 
 ## 5. Tests before gate 2
+Run `python -m vectorframes check projects/<slug>` and fix every error. Then run
+`python -m vectorframes animatic projects/<slug>` and LOOK at the sheets: stand-in actors play the scenes with the real
+timing, camera and text. If the story doesn't work with grey blobs, artwork won't save it.
 - **Mute test**: read only the Frame and Action lines. Is the story still understood?
 - **Swap test**: could two middle scenes trade places unnoticed? Then they aren't causally linked.
 - **Ledger test**: is a question open at every moment?
@@ -87,5 +101,5 @@ masks, motion blur and motion paths don't exist yet. Use swaps and pops, or say 
 
 ## Hand-off
 Show the user the five visual-story lines, then a table: scene, t0–t1, cut word, energy, change, hero element,
-transition, sound. Name the weakest scene yourself and propose an alternative. Ask for changes (gate 2).
+transition, sound. Attach the animatic sheets. Name the weakest scene yourself and propose an alternative. Ask for changes (gate 2).
 After approval, implement with `vf-video-build`.

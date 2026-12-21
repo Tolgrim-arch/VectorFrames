@@ -4,8 +4,8 @@ Priorities come from user feedback on the PixelAI spot. The sound was the strong
 storytelling need a more polished storyboard system.
 
 ## 1. Storyboard system (highest priority)
-- A machine-readable storyboard (`storyboard.md` with a YAML block per scene) that `video.py` consumes directly:
-  scene windows from cue words, element entrances, camera moves and transitions declared, not hand-coded.
+- Done: executable `storyboard.md` (`storyboard.py`), actors (`actor.py`), camera moves, transitions paired with
+  their sound, and animatics.
 - A library of scene templates for recurring beats:
   - hook (problem shot, glitch, bold question);
   - reveal (logo build);
@@ -14,16 +14,12 @@ storytelling need a more polished storyboard system.
   - CTA end card.
   Templates must offer variants: YouTube denies monetization to channels that look template-made
   (`docs/research/STORYTELLING.md`).
-- Transitions as first-class objects (whip pan, zoom-through, match cut, mask wipe), each paired with its
-  matching SFX automatically.
-- Camera language presets: push-in, drift, shake on a word, rack between two elements.
+- More transitions (mask wipe) and rack focus between two elements.
 
 ## 2. Storytelling
 - Done: evidence review (`docs/research/STORYTELLING.md`) and rewritten script and storyboard skills.
-- Script linter: hook length, words per minute, words that ask for comment bait, whether the product is
-  named by 15 s, CTA present.
-- Story-arc check across the storyboard: does every scene end with a reason to keep watching?
-- A catalogue of hook and CTA formulas with examples, per platform and per language.
+- Done: `vectorframes check` for scripts and storyboards; `render` stops on its errors.
+- Record published results per project and compare them with the engine and hook used.
 
 ## 3. Motion
 - Motion paths (move along a `Path`), track mattes and masks, motion blur, a text animator per character,

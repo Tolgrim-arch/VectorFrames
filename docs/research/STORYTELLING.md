@@ -100,19 +100,7 @@ short labels that differ from the voice can help
 We keep word captions so the video works on mute (a judgement call; we found no study of muted viewing), but every
 *other* text on screen must add something the voice does not say.
 
-## 7. Diagnosis of our own PixelAI spot
-
-| Finding | In the spot | Fix |
-|---|---|---|
-| It argues instead of telling | After 8 s it lists features joined by "and" | One protagonist who wants something |
-| The question closes too early | "Eso se acabó" answers the hook at 4.6 s; nothing is pending afterwards | Hold the answer for the last line |
-| Pictures illustrate the voice | Each noun shows its asset | A visual thread that changes from scene to scene |
-| Even energy | Pops and hits throughout | Alternate calm and burst; silence before the reveal |
-| No one is speaking | Neutral commercial voice | A point of view |
-
-`examples/pixelai/script_v2.md` is the same material rewritten with these rules.
-
-## 8. Not verified
+## 7. Not verified
 - The effect of any single rule on *our* videos. That needs published results: see "Learning loop" in `vf-video-workflow`.
 - Whether TikTok's rewards program requires videos over one minute. Check it before choosing length for monetization.
 - "3–5× weight" for sends, "4× distribution" for high viewed rates: repeated by blogs, no source found.

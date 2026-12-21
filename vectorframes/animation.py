@@ -65,6 +65,21 @@ class Anim:
         return v
 
 
+class Layered(Anim):
+    """Several animations on one property: `base` plus what each layer adds to its `rest` value.
+
+    Lets a jump, a breathing loop and a camera drift share `y` without merging keyframes by hand.
+    """
+
+    def __init__(self, base: Any = 0.0, *layers: Anim, rest: float = 0.0) -> None:
+        super().__init__([])
+        self.base, self.layers, self.rest = base, list(layers), rest
+
+    def value(self, t: float) -> float:
+        b = self.base.value(t) if isinstance(self.base, Anim) else float(self.base)
+        return b + sum(a.value(t) - self.rest for a in self.layers)
+
+
 def _noise1(x: float, seed: int) -> float:
     """Smooth deterministic 1D value noise in [-1, 1] (AE wiggle-like, seeded)."""
     i = math.floor(x)

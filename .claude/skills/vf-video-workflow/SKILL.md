@@ -31,6 +31,7 @@ Write `script.md`. Then send the user exactly this (in the user's language):
 > export the audio and send it to me (or drop it in `projects/<slug>/audio/`). I will assume the audio
 > quality is final and write the storyboard from it. If you don't approve it, tell me what to fix.
 
+Before sending it, `python -m vectorframes check projects/<slug>` must report no errors.
 Follow it with the copy-ready narration in one code block, then the **voice direction** block for the
 generator (from the skill), and the two alternative hooks so the user can swap one in. Stop and wait.
 
@@ -44,6 +45,7 @@ spelled as the script). If Whisper is installed, it also reports words the voice
 
 ## 4. Storyboard — skill `vf-storyboarding` — GATE 2
 Write `storyboard.md` using the real word times from `words.json` (scene boundaries on words, not guesses).
+`check` must report no errors; run `python -m vectorframes animatic projects/<slug>` and send its sheets with it.
 Show it to the user and ask: "Do you want me to change anything?" Wait.
 
 ## 5. Build + sound — skills `vf-video-build` and `vf-sound-design`
@@ -56,7 +58,7 @@ Send the sheets (and, if you can render, a draft: `render --quality draft` into 
 list of what each scene does. Ask for feedback. Apply it with at most 3 iteration rounds per scene.
 
 ## 7. Render — GATE 4
-`python -m vectorframes lint ...`, then `python -m vectorframes render projects/<slug>/video.py -o build/<slug> --quality standard`.
+`render` runs `check` first and stops on errors. `python -m vectorframes lint ...`, then `python -m vectorframes render projects/<slug>/video.py -o build/<slug> --quality standard`.
 Verify duration, resolution and that the file has an audio stream (`ffprobe`), then deliver the MP4.
 
 ## 8. Learning loop

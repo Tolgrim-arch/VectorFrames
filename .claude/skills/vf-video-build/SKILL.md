@@ -7,6 +7,25 @@ description: Use to implement an approved storyboard as a VectorFrames compositi
 
 Reference implementation: `examples/pixelai/spot.py`. Run `python -m vectorframes --help` for commands.
 
+## Start from the storyboard
+`Storyboard` already does cuts, camera, transitions, acting, on-screen text and sound cues. You only draw what is in
+each scene; don't re-code timing by hand.
+```python
+board = Storyboard.load(HERE / "storyboard.md", words)
+
+@board.scene("storm")                       # scene name from storyboard.md
+def storm(s):                               # s.duration, s.T("word") -> local time
+    hero = s.perform(Actor("hero", body=[...], face_y=-0.5))   # plays this scene's Acting cues
+    hero.move(s.T("baja"), y=1000, dur=1.2)
+    return [ground, hero.element(s.duration)]
+
+composition = board.build(captions="bold_pop")
+design = board.sound_design(narration=voice)   # then add ladders and extras
+```
+- `Actor`: `y` is the ground line, sizes are relative to `size`; `body` is any list of elements drawn upward from (0, 0).
+- Draw floors and skies about 3× wider than the frame, so shakes, whips and pull-outs never show an edge.
+- `Layered(base, *anims)` combines several animations on one property.
+
 ## Timing comes from words
 ```python
 from vectorframes.align import load_words

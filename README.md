@@ -39,6 +39,10 @@ enough to compete on TikTok, Reels and Shorts**, made by agents and not by hand 
 
 ### What makes it different
 - **The voice drives the edit.** Cuts, captions, reveals and sound effects land on the exact word being said.
+- **Stories are checked by the tool.** Every project must state who wants what, what is in the way and which question
+  keeps the viewer watching. `check` flags slow hooks, lists, flat scenes, engagement bait and repeated formulas, and
+  `render` stops while a story decision is missing.
+- **The storyboard runs.** The document you approve sets the cuts, camera, transitions, character acting and sound.
 - **Its own sound engine.** Effects are synthesized on the spot from 49 presets, so there are no sample
   libraries or licences to deal with, and no two repeats sound identical.
 - **Deterministic and offline.** The same project always renders the same video. Nothing is downloaded at
@@ -77,6 +81,8 @@ python -m vectorframes models install    # Whisper small (~460 MB) from this rep
 ## Commands
 ```bash
 python -m vectorframes new my-video --request "video about <repo>" --language es   # projects/my-video/
+python -m vectorframes check projects/my-video           # story checks on script.md and storyboard.md
+python -m vectorframes animatic projects/my-video        # placeholder video from the storyboard (before art or voice)
 python -m vectorframes intake projects/my-video          # check the delivered voice-over, write words.json
 python -m vectorframes preview video.py -o build         # contact sheet PNG (Python renderer)
 python -m vectorframes review  video.py                  # one PNG sheet per scene, for approval

@@ -82,9 +82,17 @@ Payoff first, then one call to action of 8 words or fewer, then stop.
 
 ## Output format (script.md)
 ```
-- Story engine / Viewer's question / Last line / Send-to-a-friend moment
+- Story engine: <one from the table>
+- Who:
+- Wants:
+- Obstacle:
+- Viewer's question:
+- Last line:
+- Send-to-a-friend moment:
 ## Hook (0–3 s)
-<recommended hook, then two alternatives labelled by type>
+- (character) <recommended hook; the narration starts with it>
+- (contrarian) <alternative>
+- (stakes) <alternative>
 ## Narration
 <only the text to record, one sentence per line; [pausa breve] marks a pause>
 ## Causal chain
@@ -93,7 +101,7 @@ Payoff first, then one call to action of 8 words or fewer, then stop.
 <2–4 texts that add something the voice doesn't say>
 ## Call to action
 ```
-Full example: `examples/pixelai/script_v2.md`.
+`vectorframes check` reads these exact labels.
 
 ## Voice direction block (give it to the user with the script)
 Direct an actor, not a mood. Say who is speaking and how each part changes, for example:
@@ -103,6 +111,10 @@ Direct an actor, not a mood. Say who is speaking and how each part changes, for 
 Ask for WAV or high-quality M4A/MP3, voice only, no music.
 
 ## Self-check before gate 1
+Run `python -m vectorframes check projects/<slug>`. Fix every error. For each warning, fix it or be able to say why
+it stays. It finds long or slow hooks, beats joined by "and then", lists, stretches with no turn, bait, blank
+story decisions, and engines or hooks repeated from your last two projects. It cannot tell whether the story is
+interesting, so also check:
 - Cover the ending: at each sentence, can you say what the viewer is waiting for? Mark where you can't, and fix it.
 - Do all the joints read "but" or "so"?
 - Could another channel publish this unchanged? If so, it has no point of view yet.

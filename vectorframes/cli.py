@@ -29,6 +29,42 @@ def _npx(args: list[str], cwd: Path) -> int:
     return subprocess.call(["npx", "-y", HYPERFRAMES, *args], cwd=cwd)
 
 
+def _story(a: argparse.Namespace) -> int:
+    from vectorframes import story
+    from vectorframes.project import animatic, scene_sheets
+    from vectorframes.storyboard import StoryboardError, parse
+
+    proj = Path(a.project)
+    md = (proj / "storyboard.md").read_text(encoding="utf-8") if (proj / "storyboard.md").is_file() else ""
+    errors = 0
+    if a.cmd == "check":
+        found = story.check_project(proj, wpm=a.wpm)
+        errors = sum(f.level == "error" for f in found)
+        print("script.md\n" + ("\n".join(map(str, found)) or "no findings") + "\n")
+        if not parse(md):
+            print("storyboard.md: no scenes yet")
+            return int(errors > 0)
+    try:
+        board, comp = animatic(proj)
+    except StoryboardError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    if not (proj / "words.json").is_file():
+        print("(word times are estimated: the voice is not recorded yet)")
+    if a.cmd == "check":
+        found = story.check_storyboard(board)
+        errors += sum(f.level == "error" for f in found)
+        print(story.report(board, found))
+        return int(errors > 0)
+    for p in scene_sheets(comp, proj / "build" / "animatic"):
+        print(p)
+    if a.video:
+        from vectorframes.preview import render_mp4
+
+        print(render_mp4(comp, proj / "build" / "animatic.mp4", scale=0.4))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="vectorframes")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -40,6 +76,7 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--count", type=int, default=8)
         if name == "render":
             p.add_argument("--quality", default="standard")
+            p.add_argument("--skip-story-check", action="store_true", help="render a project even if `check` reports errors")
     c = sub.add_parser("convert", help="convert audio between formats (wav, mp3, m4a, aac, ogg, opus, flac)")
     c.add_argument("src")
     c.add_argument("dst")
@@ -80,7 +117,15 @@ def main(argv: list[str] | None = None) -> int:
     rv = sub.add_parser("review", help="per-scene PNG sheets for user approval before the final render")
     rv.add_argument("script")
     rv.add_argument("-o", "--out")
+    ck = sub.add_parser("check", help="narrative checks on script.md and storyboard.md (exit 1 on errors)")
+    ck.add_argument("project")
+    ck.add_argument("--wpm", type=float, default=160)
+    an = sub.add_parser("animatic", help="placeholder video from storyboard.md, before any artwork or voice exists")
+    an.add_argument("project")
+    an.add_argument("--video", action="store_true", help="also write a small MP4 (build/, ignored by git)")
     a = ap.parse_args(argv)
+    if a.cmd in ("check", "animatic"):
+        return _story(a)
     if a.cmd == "new":
         from vectorframes.project import new_project
 
@@ -141,6 +186,10 @@ def main(argv: list[str] | None = None) -> int:
             Path(a.srt).write_text(to_srt(words, max_words=a.srt_words), encoding="utf-8")
             print(a.srt)
         return 0
+    proj = Path(a.script).resolve().parent
+    if a.cmd == "render" and not a.skip_story_check and (proj / "brief.md").is_file() and main(["check", str(proj)]):
+        print("render stopped: fix the errors above (or --skip-story-check)", file=sys.stderr)
+        return 1
     comp = load(a.script)
     out = Path(a.out)
     if a.cmd == "preview":

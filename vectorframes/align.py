@@ -469,6 +469,26 @@ def transcribe(audio: str | Path, script: str | None = None, *, language: str = 
     return align_script(audio, script), "align"
 
 
+def estimate_words(script: str, *, wpm: float = 160, start: float = 0.1) -> list[Word]:
+    """Plausible word times for a script that has not been recorded yet (animatics, length checks).
+
+    `wpm` is the overall pace including pauses. Replace these times with `intake` once the voice exists.
+    """
+    toks = tokenize_script(script)
+    if not toks:
+        return []
+    pause = {0.0: 0.0, 0.5: 0.16, 1.0: 0.34, 1.5: 0.6}
+    gaps = [pause.get(w.pause_after, 0.34) for w in toks]
+    total = len(toks) / wpm * 60
+    units = [spoken_units(w.text) + 0.5 for w in toks]
+    per = max(0.09, (total - sum(gaps[:-1])) / sum(units))
+    out, t = [], start
+    for w, u, g in zip(toks, units, gaps, strict=True):
+        out.append(Word(w.text, round(t, 3), round(t + u * per, 3), w.sentence, w.pause_after, w.question, w.exclaim, "estimate"))
+        t += u * per + g
+    return out
+
+
 def save_words(words: list[Word], path: str | Path, *, method: str = "") -> Path:
     p = Path(path)
     p.write_text(json.dumps({"method": method, "words": [asdict(w) for w in words]}, ensure_ascii=False, indent=1), encoding="utf-8")
