@@ -9,3 +9,4 @@ build/
 *.mkv
 *.mix.wav
 projects/*/build/
+.venv/

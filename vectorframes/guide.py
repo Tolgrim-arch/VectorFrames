@@ -55,20 +55,22 @@ def doctor() -> list[Check]:
     def has(mod: str) -> bool:
         return importlib.util.find_spec(mod) is not None
 
-    pip = f'"{sys.executable}" -m pip install -e'
-    where = f'(run in {ROOT}; if pip says "externally managed", create a virtual environment first: python3 -m venv .venv)'
+    in_venv = sys.prefix != sys.base_prefix
+    activate = ".venv\\Scripts\\activate" if platform.system() == "Windows" else ". .venv/bin/activate"
+    enter = "" if in_venv else f'"{sys.executable}" -m venv .venv && {activate} && '
+    pip = f'cd "{ROOT}" && {enter}python -m pip install -e'
     node = node_major()
     return [
         Check("Python >= 3.10", sys.version_info >= (3, 10), f"everything (this is {platform.python_version()})", "use a newer Python"),
         Check("vectorframes package", has("vectorframes") and _installed(), "running video.py and sound_design.py from any folder",
-              f'{pip} ".[preview,asr,dev]" {where}'),
+              f'{pip} ".[preview,asr,dev]"'),
         Check("ffmpeg and ffprobe", bool(shutil.which("ffmpeg") and shutil.which("ffprobe")), "intake, sound mix, MP4 checks", _system_install("ffmpeg")),
-        Check("resvg_py and Pillow", has("resvg_py") and has("PIL"), "animatic, preview, review", f'{pip} ".[preview]" {where}'),
+        Check("resvg_py and Pillow", has("resvg_py") and has("PIL"), "animatic, preview, review", f'{pip} ".[preview]"'),
         Check("Node.js >= 22 with npx", (node or 0) >= 22 and bool(shutil.which("npx")),
               f"lint and render (found: {f'v{node}' if node else 'none'})", _system_install("node")),
         Check("Whisper and its model", has("faster_whisper") and find_model("small") is not None,
               "more exact word times; without it intake uses the offline aligner",
-              f'{pip} ".[asr]" and then: python -m vectorframes models install (needs access to the GitHub repository)', required=False),
+              f'{pip} ".[asr]" && python -m vectorframes models install (needs access to the GitHub repository)', required=False),
     ]
 
 
