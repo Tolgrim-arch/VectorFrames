@@ -71,4 +71,4 @@ def test_bake_matches_python(tmp_path):
 
     s = Scene("a", 1.0).add(Rect("r", w=10, h=10, x=keys((0, 0), (1, 100, "smooth"))))
     b = _bake(s, 30)["r"]
-    assert len(b) == 31 and b[15][0] == pytest.approx(s.elements[0].prop("x", 0.5), abs=1e-3)
+    assert len(b["v"]) + b["o"] == 31 and b["v"][15 - b["o"]][0] == pytest.approx(s.elements[0].prop("x", 0.5), abs=1e-3)

@@ -64,6 +64,11 @@ class Composition:
     scenes: list[Scene] = field(default_factory=list)
     audio: Audio | None = None
     title: str = "VectorFrames composition"
+    overlays: list[Element] = field(default_factory=list)  # global-time layer above every scene (captions, logos)
+
+    def overlay(self, *els: Element) -> Composition:
+        self.overlays.extend(els)
+        return self
 
     def add(self, *scenes: Scene) -> Composition:
         self.scenes.extend(scenes)
@@ -89,16 +94,33 @@ class Composition:
     def frame_svg(self, t: float) -> str:
         """Full-frame SVG at global time t (used by previews and parity checks)."""
         i, lt = self.scene_at(t)
-        return self.scenes[i].svg(lt, self.width, self.height)
+        svg = self.scenes[i].svg(lt, self.width, self.height)
+        if self.overlays:
+            svg = svg[: -len("</svg>")] + "".join(e.to_svg(t) for e in self.overlays) + "</svg>"
+        return svg
+
+    def overlay_scene(self) -> Scene:
+        return Scene("overlay", self.duration, background="none", elements=list(self.overlays))
 
 
-def _bake(scene: Scene, fps: int) -> dict[str, list[list[float]]]:
+def _bake(scene: Scene, fps: int) -> dict[str, dict]:
+    """Per animated element: {"o": first stored frame, "v": [[x, y, rot, sx, sy, op], ...]}.
+
+    Leading/trailing runs of identical frames are trimmed (the runtime clamps), which keeps long
+    compositions with many short-lived elements (word captions) small.
+    """
     n = max(1, round(scene.duration * fps))
-    out: dict[str, list[list[float]]] = {}
+    out: dict[str, dict] = {}
     for e in scene.all_elements():
         if not e.animated_props():
             continue
-        out[e.id] = [[round(e.prop(p, f / fps), 3) for p in ANIMATABLE] for f in range(n + 1)]
+        v = [[round(e.prop(p, f / fps), 3) for p in ANIMATABLE] for f in range(n + 1)]
+        a, b = 0, len(v) - 1
+        while a < b and v[a + 1] == v[a]:
+            a += 1
+        while b > a and v[b - 1] == v[b]:
+            b -= 1
+        out[e.id] = {"o": a, "v": v[a: b + 1]}
     return out
 
 
@@ -106,13 +128,13 @@ _RUNTIME = r"""
 (function () {
   const C = window.__VF;
   const P = (n) => (Math.abs(n) < 1e-9 ? 0 : n);
-  function apply(si, lt) {
-    const sc = C.scenes[si];
+  function apply(sc, prefix, lt) {
     const f = Math.max(0, Math.min(sc.frames, Math.round(lt * C.fps)));
     for (const id in sc.bake) {
-      const el = document.getElementById("s" + si + "_" + id);
+      const el = document.getElementById(prefix + id);
       if (!el) continue;
-      const v = sc.bake[id][f];
+      const b = sc.bake[id];
+      const v = b.v[Math.max(0, Math.min(b.v.length - 1, f - b.o))];
       el.setAttribute("transform", "translate(" + P(v[0]) + " " + P(v[1]) + ") rotate(" + P(v[2]) + ") scale(" + P(v[3]) + " " + P(v[4]) + ")");
       const op = Math.max(0, Math.min(1, v[5]));
       if (op >= 0.999999) el.removeAttribute("opacity"); else el.setAttribute("opacity", String(op));
@@ -126,7 +148,8 @@ _RUNTIME = r"""
       const w = document.getElementById("scene_" + i);
       if (w) w.style.display = i === idx ? "block" : "none";
     }
-    apply(idx, g - C.scenes[idx].start);
+    apply(C.scenes[idx], "s" + idx + "_", g - C.scenes[idx].start);
+    if (C.overlay) apply(C.overlay, "ov_", g);
   }
   let cur = 0;
   const tl = {
@@ -168,6 +191,12 @@ def compile_hyperframes(comp: Composition, out_dir: str | Path, *, composition_i
         sc.check_ids()
         data["scenes"].append({"start": a, "end": b, "frames": max(1, round(sc.duration * comp.fps)), "bake": _bake(sc, comp.fps)})
         divs.append(f'    <div class="vf-scene" id="scene_{i}" style="display:{"block" if i == 0 else "none"}">{sc.svg(0.0, w, h, prefix=f"s{i}_")}</div>')
+    if comp.overlays:
+        ov = comp.overlay_scene()
+        ov.check_ids()
+        data["overlay"] = {"frames": max(1, round(comp.duration * comp.fps)), "bake": _bake(ov, comp.fps)}
+        body = "".join(e.to_svg(0.0, "ov_") for e in comp.overlays)
+        divs.append(f'    <div class="vf-overlay"><svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{body}</svg></div>')
     audio_tag = ""
     if comp.audio is not None:
         src = Path(comp.audio.path)
@@ -175,9 +204,15 @@ def compile_hyperframes(comp: Composition, out_dir: str | Path, *, composition_i
             raise FileNotFoundError(src)
         (out / "audio").mkdir(exist_ok=True)
         shutil.copyfile(src, out / "audio" / src.name)
+        try:
+            from vectorframes.audio import probe_duration
+
+            adur = round(min(comp.duration - comp.audio.start, probe_duration(src)), 3)
+        except (RuntimeError, OSError, ValueError):
+            adur = comp.duration
         audio_tag = (
             f'    <audio id="vf_audio" src="audio/{src.name}" data-start="{comp.audio.start}" '
-            f'data-duration="{comp.duration}" data-track-index="2" data-volume="{comp.audio.volume}"></audio>\n'
+            f'data-duration="{adur}" data-track-index="2" data-volume="{comp.audio.volume}"></audio>\n'
         )
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -189,7 +224,8 @@ def compile_hyperframes(comp: Composition, out_dir: str | Path, *, composition_i
     html, body {{ width: {w}px; height: {h}px; overflow: hidden; background: #000; }}
     #root {{ position: relative; width: {w}px; height: {h}px; overflow: hidden; }}
     .vf-scene {{ position: absolute; inset: 0; }}
-    .vf-scene svg {{ display: block; }}
+    .vf-scene svg, .vf-overlay svg {{ display: block; }}
+    .vf-overlay {{ position: absolute; inset: 0; pointer-events: none; }}
   </style>
 </head>
 <body>

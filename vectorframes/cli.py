@@ -40,7 +40,37 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--count", type=int, default=8)
         if name == "render":
             p.add_argument("--quality", default="standard")
+    c = sub.add_parser("convert", help="convert audio between formats (wav, mp3, m4a, aac, ogg, opus, flac)")
+    c.add_argument("src")
+    c.add_argument("dst")
+    c.add_argument("--rate", type=int)
+    c.add_argument("--mono", action="store_true")
+    c.add_argument("--normalize", action="store_true", help="loudness -14 LUFS (social media)")
+    tr = sub.add_parser("transcribe", help="word-by-word timestamps (ASR if installed, else offline script alignment)")
+    tr.add_argument("audio")
+    tr.add_argument("--script", help="text file with the narration script (recommended)")
+    tr.add_argument("--backend", default="auto", choices=["auto", "faster-whisper", "vosk", "align"])
+    tr.add_argument("--model", default="small", help="whisper size/path or vosk model dir")
+    tr.add_argument("--language", default="es")
+    tr.add_argument("-o", "--out", default="words.json")
+    tr.add_argument("--srt", help="also write subtitles (.srt)")
+    tr.add_argument("--srt-words", type=int, default=1, help="words per SRT cue (1 = word by word)")
     a = ap.parse_args(argv)
+    if a.cmd == "convert":
+        from vectorframes.audio import convert
+
+        print(convert(a.src, a.dst, sample_rate=a.rate, mono=a.mono, normalize=a.normalize))
+        return 0
+    if a.cmd == "transcribe":
+        from vectorframes.align import save_words, to_srt, transcribe
+
+        script = Path(a.script).read_text(encoding="utf-8") if a.script else None
+        words, method = transcribe(a.audio, script, language=a.language, model=a.model, backend=a.backend)
+        print(save_words(words, a.out, method=method), f"({len(words)} words, method={method})")
+        if a.srt:
+            Path(a.srt).write_text(to_srt(words, max_words=a.srt_words), encoding="utf-8")
+            print(a.srt)
+        return 0
     comp = load(a.script)
     out = Path(a.out)
     if a.cmd == "preview":

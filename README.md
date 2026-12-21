@@ -27,6 +27,29 @@ elementos vectoriales y se compilan a un proyecto **HyperFrames** que se renderi
 Las propiedades animables de cada elemento son `x`, `y`, `rotation`, `scale_x`, `scale_y` y `opacity`.
 Los elementos (`Rect`, `Ellipse`, `Path`, `Text` y `Group`) se dibujan alrededor de su origen local, que es el pivote.
 
+## Audio, transcripción y subtítulos con personalidad
+```bash
+# 1. Convertir audio (wav, mp3, m4a, aac, ogg, opus, flac); --normalize ajusta el volumen a -14 LUFS (redes sociales)
+python -m vectorframes convert voz.wav voz.m4a --normalize
+# 2. Timestamps palabra por palabra, alineados con el guion
+python -m vectorframes transcribe voz.m4a --script guion.txt -o palabras.json --srt palabras.srt
+```
+- **Métodos:**
+  - Con `faster-whisper` (o `vosk`) instalado, se usa reconocimiento de voz (`--backend faster-whisper`) y el resultado se ajusta al guion: ortografía exacta, y las palabras no reconocidas se interpolan.
+  - Sin reconocedor, se usa el **alineador offline** (`--backend align`, solo stdlib). Divide la voz en frases usando silencios y puntuación del guion (`¿?`, `.`, `,`, `[pausa]`) y, dentro de cada frase, hace un Viterbi sobre clases fonéticas del español (vocal, sibilante, oclusiva, nasal/líquida).
+  - Precisión medida del alineador offline con voz sintética de referencia (espeak-ng): error mediano de 40–70 ms en el inicio de cada palabra, p90 de 90–150 ms. **No se ha validado con voz humana real**; para máxima precisión usa Whisper.
+- **Sentido según el guion** (`vectorframes.captions`):
+  - detecta las palabras clave (marcas, números, finales de frase, `keywords=[...]`);
+  - las agrupa en páginas de 1–3 palabras que cortan en las pausas;
+  - muestra cada palabra clave sola como "hero word" (bloque de color, rebote, inclinación);
+  - el resto sigue la voz en modo karaoke;
+  - cada palabra aparece 60 ms antes de oírse.
+  - Estilos: `bold_pop`, `clean` y `neon`.
+- **Sincronizar visuales con la voz:** `find_phrase(palabras, "Con un solo comando")` devuelve el instante exacto, para colocar cortes y apariciones en la palabra que las nombra.
+- **Capas globales:** `Composition.overlay(...)` para subtítulos o logos por encima de todas las escenas.
+
+Ejemplo completo: `examples/pixelai/spot.py`, spot de 45 s con narración, 6 escenas y subtítulos `neon`.
+
 ## Uso
 ```bash
 pip install -e ".[preview,dev]"
@@ -45,5 +68,5 @@ la CLI ejecuta `npx hyperframes@0.10.58`.
   está entre 0,009 y 0,011 (escala 0–1). La diferencia viene del antialiasing y de la compresión del vídeo.
 
 ## Pendiente (hoja de ruta)
-Marcadores de beat del audio, motion paths, máscaras (track mattes), desenfoque de movimiento,
+Detección de beats musicales, motion paths, máscaras (track mattes), desenfoque de movimiento,
 transiciones entre escenas, repetidores y time remap.

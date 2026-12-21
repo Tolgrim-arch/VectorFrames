@@ -1,0 +1,13 @@
+¿Tu IA sigue generando pixel art borroso, lleno de artefactos y fuera
+de escala? [pausa breve] Eso se acabó. Te presento PixelAI Tools: el
+motor determinista en Python, ciento por ciento por línea de comandos,
+diseñado para que agentes de IA creen arte pixel real, preciso y listo
+para producción. [pausa breve] Con un solo comando y recetas validadas,
+genera edificios isométricos dos a uno, criaturas, naturaleza
+procedural, gemas con efectos visuales y hasta sprite stacks
+volumétricos. ¿Necesitas movimiento? Incluye rigging con huesos dos D
+y control de calidad automático en cada animación, con contratos,
+puntajes y hojas de revisión antes de exportar a PNG o GIF. [pausa
+breve] Código limpio. Resultados reproducibles. Control total. Búscalo
+en GitHub como Tolgrim arch barra PixelAI Tools y lleva tus juegos al
+siguiente nivel.
