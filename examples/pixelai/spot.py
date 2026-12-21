@@ -1,7 +1,7 @@
 """PixelAI-Tools vertical spot (9:16, ~45 s), driven by the narration's word timings.
 
-Every cut and every asset reveal is placed on the word that names it (see `palabras.json`,
-produced by `python -m vectorframes transcribe narracion.m4a --script guion.txt`).
+Every cut and every asset reveal is placed on the word that names it (see `words.json`,
+produced by `python -m vectorframes transcribe narration.m4a --script script.txt`).
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ W, H = 1080, 1920
 BG, INK, GREEN, CYAN, MAGENTA, RED, WHITE = "#0b0f14", "#141b24", "#39ff88", "#00e5ff", "#ff2bd6", "#ff3b3b", "#f4f7fb"
 MONO = "'JetBrains Mono', monospace"
 
-words = load_words(HERE / "palabras.json")
+words = load_words(HERE / "words.json")
 
 
 def T(phrase: str, after: float = 0.0) -> float:
@@ -278,7 +278,7 @@ scenes = [s1_hook(durs[0]), s2_logo(cuts[1], durs[1]), s3_engine(cuts[2], durs[2
           s5_rig(cuts[4], durs[4]), s6_end(cuts[5], durs[5])]
 
 composition = Composition(width=W, height=H, fps=30, title="PixelAI-Tools spot", scenes=scenes,
-                          audio=Audio(str(HERE / ("mezcla.m4a" if (HERE / "mezcla.m4a").exists() else "narracion.m4a"))))
+                          audio=Audio(str(HERE / ("mix.m4a" if (HERE / "mix.m4a").exists() else "narration.m4a"))))
 composition.overlay(*caption_elements(
     words, "neon", y=1500, until=composition.duration,
     keywords=["PixelAI", "Python", "determinista", "isométricos", "criaturas", "naturaleza", "gemas", "rigging", "GitHub"],

@@ -46,6 +46,8 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--rate", type=int)
     c.add_argument("--mono", action="store_true")
     c.add_argument("--normalize", action="store_true", help="loudness -14 LUFS (social media)")
+    c.add_argument("--start", type=float, help="trim: start time in seconds")
+    c.add_argument("--duration", type=float, help="trim: duration in seconds")
     tr = sub.add_parser("transcribe", help="word-by-word timestamps (ASR if installed, else offline script alignment)")
     tr.add_argument("audio")
     tr.add_argument("--script", help="text file with the narration script (recommended)")
@@ -66,7 +68,39 @@ def main(argv: list[str] | None = None) -> int:
     sx.add_argument("--seed", type=int)
     sx.add_argument("--pitch", type=float, default=0.0)
     sx.add_argument("--length", type=float, default=1.0)
+    nw = sub.add_parser("new", help="scaffold a video project (brief, script, storyboard, video.py, sound_design.py)")
+    nw.add_argument("name")
+    nw.add_argument("--request", default="")
+    nw.add_argument("--language", default="es")
+    nw.add_argument("--root", default="projects")
+    it = sub.add_parser("intake", help="check a delivered voice-over and write word timings next to script.md")
+    it.add_argument("project")
+    it.add_argument("--audio", help="audio file (default: the file in <project>/audio/)")
+    it.add_argument("--backend", default="auto", choices=["auto", "faster-whisper", "vosk", "align"])
+    rv = sub.add_parser("review", help="per-scene PNG sheets for user approval before the final render")
+    rv.add_argument("script")
+    rv.add_argument("-o", "--out")
     a = ap.parse_args(argv)
+    if a.cmd == "new":
+        from vectorframes.project import new_project
+
+        print(new_project(a.root, a.name, request=a.request, language=a.language))
+        return 0
+    if a.cmd == "intake":
+        from vectorframes.project import intake
+
+        proj = Path(a.project)
+        audio = Path(a.audio) if a.audio else next(p for p in sorted((proj / "audio").glob("*")) if p.is_file())
+        rep = intake(audio, (proj / "script.md").read_text(encoding="utf-8"), proj, backend=a.backend)
+        print(rep.markdown())
+        return 0
+    if a.cmd == "review":
+        from vectorframes.project import scene_sheets
+
+        out = a.out or str(Path(a.script).parent / "review")
+        for p in scene_sheets(load(a.script), out):
+            print(p)
+        return 0
     if a.cmd == "sfx":
         from vectorframes import sfx
 
@@ -95,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "convert":
         from vectorframes.audio import convert
 
-        print(convert(a.src, a.dst, sample_rate=a.rate, mono=a.mono, normalize=a.normalize))
+        print(convert(a.src, a.dst, sample_rate=a.rate, mono=a.mono, normalize=a.normalize, start=a.start, duration=a.duration))
         return 0
     if a.cmd == "transcribe":
         from vectorframes.align import save_words, to_srt, transcribe

@@ -4,3 +4,8 @@ build/
 .hyperframes/
 *.mp4
 !examples/*.gif
+*.mov
+*.webm
+*.mkv
+*.mix.wav
+projects/*/build/

@@ -1,0 +1,64 @@
+---
+name: vf-video-workflow
+description: Use when the user asks for a short vertical video (TikTok, Reels, YouTube Shorts, ad, promo) made with VectorFrames, from a repository, a story, a trend or a controversy. Defines the end-to-end pipeline and its four approval gates; load the stage skills from here.
+---
+
+# VectorFrames video workflow
+
+The user records the voice-over themselves (for example with the Gemini voice generator they pay for).
+You never synthesize the narration. Everything else is yours, with four approval gates.
+
+```
+request -> research -> SCRIPT [gate 1] -> user records audio -> intake -> STORYBOARD [gate 2]
+        -> build + sound design -> SCENE REVIEW [gate 3] -> render -> DELIVERY [gate 4]
+```
+
+## 0. Start the project
+`python -m vectorframes new <slug> --request "<user request>" --language es`
+That creates `projects/<slug>/`: brief.md, script.md, storyboard.md, video.py, sound_design.py, audio/, review/.
+Fill `brief.md` from the request. Infer audience, goal and tone; ask only for facts you cannot find.
+
+## 1. Research
+Read the source (repository README, docs and code; article; thread). Collect 3–6 concrete, checkable facts,
+one surprising angle and what the viewer gets out of it. Never invent features, numbers or quotes.
+
+## 2. Script — skill `vf-scriptwriting` — GATE 1
+Write `script.md`. Then send the user exactly this (in the user's language):
+
+> This is the script I wrote. Do you approve it? If so, paste it into your voice generator (Gemini),
+> export the audio and send it to me (or drop it in `projects/<slug>/audio/`). I will assume the audio
+> quality is final and write the storyboard from it. If you don't approve it, tell me what to fix.
+
+Follow it with the copy-ready narration in one code block, then the **voice direction** block for the
+generator (from the skill). Stop and wait.
+
+## 3. Intake (no gate unless something is wrong)
+When the audio arrives: `python -m vectorframes intake projects/<slug>`.
+It checks duration, loudness, clipping, leading silence, and writes `words.json` (one timestamp per word,
+spelled as the script). If Whisper is installed, it also reports words the voice skipped or added.
+- Silence at the start, clipping, or more than 60 s: tell the user in one line and ask for a re-export, or
+  trim it yourself with `vectorframes convert --start/--duration` if that is all it needs.
+- Script deviations: words.json follows the script spelling; mention any real change of meaning.
+
+## 4. Storyboard — skill `vf-storyboarding` — GATE 2
+Write `storyboard.md` using the real word times from `words.json` (scene boundaries on words, not guesses).
+Show it to the user and ask: "Do you want me to change anything?" Wait.
+
+## 5. Build + sound — skills `vf-video-build` and `vf-sound-design`
+Implement `video.py` from the storyboard, then `sound_design.py`, and run `python sound_design.py` (writes mix.m4a).
+Self-review before showing anything (checklists in the skills).
+
+## 6. Scene review — GATE 3
+`python -m vectorframes review projects/<slug>/video.py` writes one PNG sheet per scene into `review/`.
+Send the sheets (and, if you can render, a draft: `render --quality draft` into build/) with a short
+list of what each scene does. Ask for feedback. Apply it with at most 3 iteration rounds per scene.
+
+## 7. Render — GATE 4
+`python -m vectorframes lint ...`, then `python -m vectorframes render projects/<slug>/video.py -o build/<slug> --quality standard`.
+Verify duration, resolution and that the file has an audio stream (`ffprobe`), then deliver the MP4.
+
+## Rules
+- Never commit video files (`*.mp4`, `*.mov`, `*.webm`): the repository is not storage for videos.
+  Commit the project sources, `words.json`, `storyboard.md`, review sheets and audio only if the user agrees.
+- Everything deterministic: fixed seeds, no network at render time.
+- Report facts (lint result, duration, LUFS, intake warnings); never invent quality scores.

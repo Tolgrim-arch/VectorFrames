@@ -1,4 +1,4 @@
-"""Sound design for the PixelAI spot: `python examples/pixelai/sonido.py` writes mezcla.m4a.
+"""Sound design for the PixelAI spot: `python examples/pixelai/sound_design.py` writes mix.m4a.
 
 Every cue is tied to a word of the narration or to a scene cut of spot.py.
 """
@@ -14,7 +14,7 @@ HERE = Path(__file__).parent
 spot = runpy.run_path(str(HERE / "spot.py"))
 T, cuts, comp = spot["T"], spot["cuts"], spot["composition"]
 
-sd = SoundDesign(comp.duration, narration=HERE / "narracion.m4a", words=spot["words"],
+sd = SoundDesign(comp.duration, narration=HERE / "narration.m4a", words=spot["words"],
                  ambience=Ambience(root_hz=55, level=0.05, brightness=0.3), duck_db=-6)
 
 # 1 · hook: broken pixel art
@@ -51,4 +51,4 @@ sd.add(T("GitHub"), "achievement", gain=0.6)
 sd.add(T("nivel") + 0.15, "stinger", gain=0.8, duck=False)
 
 if __name__ == "__main__":
-    print(sd.export(HERE / "mezcla.m4a"), len(sd.cues), "cues")
+    print(sd.export(HERE / "mix.m4a"), len(sd.cues), "cues")

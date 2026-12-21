@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -352,7 +353,10 @@ def asr_words(audio: str | Path, *, language: str = "es", model: str = "small", 
 
             from vectorframes.models import find_model
 
-            m = WhisperModel(find_model(model) or model, device="cpu", compute_type="int8")
+            local = find_model(model)
+            # never reach the network unless explicitly allowed: offline and reproducible by default
+            m = WhisperModel(local or model, device="cpu", compute_type="int8",
+                             local_files_only=local is None and not os.environ.get("VECTORFRAMES_ALLOW_DOWNLOAD"))
             import numpy as np  # faster-whisper dependency
 
             pcm, _sr = load_pcm(audio, sample_rate=16000, force=True)  # our ffmpeg decode, avoids PyAV version issues

@@ -1,0 +1,46 @@
+# Development log
+
+## Origin
+VectorFrames was split out of VectorAI-Tools (a vector-illustration improvement tool) once video work began to
+dominate it. The goal is excellent short-form ads and vertical videos, operated by AI agents, rendered with
+HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
+- A CSS `transform` overrides the SVG `transform` attribute, and `transform-origin` re-centres it. So the
+  runtime only sets the SVG `transform` attribute.
+- Duplicate ids break DOM exporters, so ids are validated and prefixed per scene.
+- Parity must be measured on real renders (ffmpeg frame grabs + MAE), not assumed.
+
+## Milestones
+1. **MVP**:
+   - elements, AE-style animation (bezier eases, wiggle, loop, pop, stagger);
+   - a baked-frame HyperFrames compiler with a dependency-free `__timelines` adapter;
+   - Python preview and CLI.
+   Demo spot: lint 0/0, parity MAE about 0.01.
+2. **Audio, word timing, kinetic captions**:
+   - ffmpeg conversion;
+   - an offline forced aligner, improved in four iterations (see `benchmarks/README.md`);
+   - an optional Whisper backend matched to the script;
+   - captions with emphasis, hero words and karaoke;
+   - global overlays, and a trimmed bake that keeps 125 caption words small.
+   The PixelAI-Tools 45 s spot was cut on narration words.
+3. **Offline Whisper model**:
+   - published as a release asset by a manual GitHub Actions workflow, with a pinned revision and SHA-256 checks;
+   - `models install` on any machine.
+   Whisper's own decoder (PyAV) failed on this machine's version, so audio is decoded with ffmpeg and passed as
+   samples.
+4. **Procedural SFX**:
+   - port of the author's SFX Studio DSP core with its 49 presets, sample-exact with the TypeScript original;
+   - a `SoundDesign` layer: peak/end alignment, reward ladders, round-robin, panning, ambience, ducking,
+     -14 LUFS.
+   The PixelAI spot got 37 cues tied to words.
+5. **Workflow and documentation** (this milestone):
+   - `new` / `intake` / `review` commands;
+   - five English skills encoding the user's production pipeline (script → user-recorded voice → storyboard →
+     build → sound → review → render);
+   - reproducible benchmarks;
+   - a fix so scenes are baked on the global frame grid.
+
+## User feedback
+- The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.
+- Animations should improve with a more polished storyboard system.
+- Storytelling must improve.
+Both are tracked in `docs/ROADMAP.md`.

@@ -1,108 +1,92 @@
 # VectorFrames
 
-Motor determinista de **motion graphics vectoriales** para spots publicitarios y vídeos verticales
-(TikTok, Instagram Reels, YouTube Shorts). Las escenas se escriben en Python con su propio sistema de
-elementos vectoriales y se compilan a un proyecto **HyperFrames** que se renderiza a MP4.
+Deterministic **vector motion graphics** for ads and vertical short-form video (TikTok, Instagram Reels,
+YouTube Shorts). Scenes are written in Python with VectorFrames' own vector element system and compiled to a
+**HyperFrames** project that renders to MP4. The narration drives everything: word-level timings place cuts,
+captions, reveals and procedural sound effects on the exact word.
 
 ![demo](examples/spot_demo.gif)
 
-## Principios
-- **Python es la única fuente de verdad.** Cada propiedad animada se evalúa en Python y se *hornea*
-  por frame en el HTML. El runtime del navegador solo aplica valores, así que la vista previa en Python
-  y el MP4 de HyperFrames coinciden por construcción. No usa GSAP ni CDN.
-- **Núcleo solo con la stdlib** (`dependencies = []`), offline y determinista.
-- Estilo por defecto **flat sin contornos**.
+Built to be operated by AI coding agents; the production workflow and its skills live in
+[`AGENTS.md`](AGENTS.md) and [`.claude/skills/`](.claude/skills).
 
-## Funciones inspiradas en After Effects
-| AE | VectorFrames |
+## Principles
+- **Python is the single source of truth.** Every animated property is evaluated in Python and baked per frame
+  (on the global frame grid). The browser runtime only applies values. No GSAP, no CDN, so the preview and the
+  HyperFrames render match by construction (measured below).
+- **Stdlib-only core** (`dependencies = []`), offline and deterministic. Optional extras: `preview`
+  (resvg + Pillow), `asr` (faster-whisper).
+- Default look: lineless flat vector art.
+
+## Features
+| Area | What you get |
 |---|---|
-| Keyframes + Graph Editor | `keys((t, v, ease), ...)`, `cubic_bezier(x1, y1, x2, y2)`, presets `snappy`, `punch`, `smooth`, `anticipate`, `back_out`, `elastic_out`, `bounce_out` |
-| `wiggle(freq, amp)` | `wiggle(freq, amp, seed=)` (ruido suave con semilla) |
-| `loopOut("cycle" / "pingpong")` | `loop(..., mode="cycle" / "pingpong")` |
-| Animador de texto (stagger) | `stagger(n, t0, step)` |
-| Pop / overshoot | `pop_in(t0, dur=, ease="punch")` |
-| Precomps / parenting | `Group(children=[...])` con transformaciones anidadas |
-| Audio | `Composition(audio=Audio("musica.mp3"))` |
+| Vector elements | `Rect`, `Ellipse`, `Path`, `Text`, `Group` (nesting/parenting); `pixel_art`, `iso_box`, `camera`, `flash` |
+| Animation (After Effects style) | keyframes with cubic-bezier eases (`snappy`, `punch`, `smooth`, `anticipate`, `back_out`, ...), `wiggle`, `loop` (cycle/pingpong), `pop_in`, `stagger` |
+| Composition | scenes with local time, global overlays (captions, logos), audio track, HyperFrames compiler |
+| Audio | conversion between wav/mp3/m4a/aac/ogg/opus/flac, -14 LUFS normalization, intake checks |
+| Word timing | one timestamp per word, spelled as the script: Whisper (local model) or an offline forced aligner |
+| Kinetic captions | emphasis from the script, 1–3 word pages, hero words, karaoke; presets `bold_pop`, `clean`, `neon` |
+| Procedural SFX | Python port of the SFX Studio DSP engine with its 49 presets, sample-exact with the original |
+| Sound design | peak-aligned whooshes, risers ending on reveals, rising reward ladders, round-robin variation, panning, ambience, voice ducking |
+| Workflow | `new` project scaffold, `intake` audio check, `review` per-scene sheets, `lint`, `render` |
 
-Las propiedades animables de cada elemento son `x`, `y`, `rotation`, `scale_x`, `scale_y` y `opacity`.
-Los elementos (`Rect`, `Ellipse`, `Path`, `Text` y `Group`) se dibujan alrededor de su origen local, que es el pivote.
-
-## Audio, transcripción y subtítulos con personalidad
+## Install
 ```bash
-# 1. Convertir audio (wav, mp3, m4a, aac, ogg, opus, flac); --normalize ajusta el volumen a -14 LUFS (redes sociales)
-python -m vectorframes convert voz.wav voz.m4a --normalize
-# 2. Timestamps palabra por palabra, alineados con el guion
-python -m vectorframes transcribe voz.m4a --script guion.txt -o palabras.json --srt palabras.srt
+pip install -e ".[preview,asr,dev]"      # Python >= 3.10, ffmpeg; Node >= 22 for HyperFrames lint/render
+gh auth login                            # private repo: needed to download the speech model
+python -m vectorframes models install    # Whisper small (~460 MB) from this repo's release, SHA-256 checked
 ```
-- **Métodos:**
-  - Con `faster-whisper` (o `vosk`) instalado, se usa reconocimiento de voz (`--backend faster-whisper`) y el resultado se ajusta al guion: ortografía exacta, y las palabras no reconocidas se interpolan.
-  - Sin reconocedor, se usa el **alineador offline** (`--backend align`, solo stdlib). Divide la voz en frases usando silencios y puntuación del guion (`¿?`, `.`, `,`, `[pausa]`) y, dentro de cada frase, hace un Viterbi sobre clases fonéticas del español (vocal, sibilante, oclusiva, nasal/líquida).
-  - **Funciona en cualquier entorno:** el alineador offline solo necesita Python y ffmpeg, sin red ni modelos. Whisper es una mejora opcional (`pip install ".[asr]"`). Para usarlo sin internet, pasa una carpeta de modelo local con `--model /ruta/faster-whisper-small`; si no está disponible, `--backend auto` vuelve al alineador offline automáticamente.
-  - Precisión medida del alineador offline:
-    - con la narración real del ejemplo PixelAI, comparado con Whisper `small`: error mediano de 60 ms en el inicio de cada palabra; el 74 % de las palabras queda a ≤100 ms y el 88 % a ≤200 ms;
-    - con voz sintética (espeak-ng): error mediano de 40–70 ms.
-- **Sentido según el guion** (`vectorframes.captions`):
-  - detecta las palabras clave (marcas, números, finales de frase, `keywords=[...]`);
-  - las agrupa en páginas de 1–3 palabras que cortan en las pausas;
-  - muestra cada palabra clave sola como "hero word" (bloque de color, rebote, inclinación);
-  - el resto sigue la voz en modo karaoke;
-  - cada palabra aparece 60 ms antes de oírse.
-  - Estilos: `bold_pop`, `clean` y `neon`.
-- **Sincronizar visuales con la voz:** `find_phrase(palabras, "Con un solo comando")` devuelve el instante exacto, para colocar cortes y apariciones en la palabra que las nombra.
-- **Capas globales:** `Composition.overlay(...)` para subtítulos o logos por encima de todas las escenas.
 
-Ejemplo completo: `examples/pixelai/spot.py`, spot de 45 s con narración, 6 escenas y subtítulos `neon`.
-
-## Efectos de sonido procedurales y diseño sonoro
-- **Motor SFX** (`vectorframes.sfx`): versión en Python del núcleo DSP de SFX Studio.
-  - Incluye osciladores PolyBLEP, ruido, FM, filtros, ADSR y curvas, LFO, saturación y bitcrush, chorus, delay, reverb procedural y el bus master.
-  - Trae los **49 presets** del estudio: UI, transiciones, impactos, magia, recompensas, retro y multimedia.
-  - Es determinista y verificado: los 49 presets coinciden muestra a muestra con el motor TypeScript original (diferencia < 2·10⁻⁵, el redondeo de float32).
-  ```bash
-  python -m vectorframes sfx list
-  python -m vectorframes sfx render cinematic-hit --pitch -2 --seed 5 -o golpe.wav
-  ```
-- **Diseño sonoro** (`vectorframes.sound.SoundDesign`):
-  - cada efecto se ata a una palabra (`find_phrase`) o a un corte;
-  - `transition()`: el pico del whoosh cae justo en el corte;
-  - `build_up()`: el riser termina justo en la revelación;
-  - `ladder()`: recompensas que suben por la escala mayor (efecto "dopamina");
-  - round-robin: los efectos repetidos nunca suenan idénticos;
-  - paneo estéreo, fondo ambiental generado (`Ambience`) y ducking bajo la voz;
-  - limitador y loudness final de -14 LUFS.
-  - Ejemplo: `examples/pixelai/sonido.py`, con 37 efectos sincronizados con la narración, genera `mezcla.m4a`.
-
-## Whisper sin conexión (portátil y agentes)
-El modelo se guarda como archivo de la release `models-v1` de este repo, no dentro del código.
-1. **Una sola vez, en GitHub:** pestaña *Actions* → *Publish models* → *Run workflow*. El workflow descarga
-   el modelo oficial (versión fijada), comprueba sus huellas SHA-256 y crea la release.
-2. **En cada máquina (portátil, servidor, agente):**
-   ```bash
-   pip install -e ".[asr,preview]"
-   gh auth login                        # o exporta GITHUB_TOKEN (el repo es privado)
-   python -m vectorframes models install   # descarga ~460 MB una vez y verifica las huellas
-   python -m vectorframes models list
-   ```
-   A partir de ahí, `transcribe --backend faster-whisper` funciona sin internet. Por defecto el modelo se guarda
-   en `~/.cache/vectorframes/models`; la variable `VECTORFRAMES_MODELS` cambia esa carpeta.
-
-## Uso
+## Commands
 ```bash
-pip install -e ".[preview,dev]"
-python -m vectorframes preview examples/spot_demo.py -o build   # contact sheet PNG (Python)
-python -m vectorframes build   examples/spot_demo.py -o build   # build/index.html (HyperFrames)
-python -m vectorframes lint    examples/spot_demo.py -o build   # npx hyperframes lint
-python -m vectorframes render  examples/spot_demo.py -o build   # build/video.mp4
+python -m vectorframes new my-video --request "video about <repo>" --language es   # projects/my-video/
+python -m vectorframes intake projects/my-video          # check the delivered voice-over, write words.json
+python -m vectorframes preview video.py -o build         # contact sheet PNG (Python renderer)
+python -m vectorframes review  video.py                  # one PNG sheet per scene, for approval
+python -m vectorframes build   video.py -o build         # build/index.html (HyperFrames project)
+python -m vectorframes lint    video.py -o build         # npx hyperframes lint
+python -m vectorframes render  video.py -o build         # build/video.mp4
+python -m vectorframes convert voice.wav voice.m4a --normalize [--start S --duration D]
+python -m vectorframes transcribe voice.m4a --script script.txt -o words.json --srt words.srt
+python -m vectorframes sfx list | sfx render cinematic-hit --pitch -2 --seed 5 -o hit.wav
+python -m vectorframes models install | list | verify
 ```
-El script tiene que definir una variable `composition` (`vectorframes.Composition`). `render` y `lint` necesitan Node ≥ 22;
-la CLI ejecuta `npx hyperframes@0.10.58`.
+A video script is a Python file that defines `composition`.
 
-## Verificación
-- Tests: `pytest`, y `ruff check .` para el estilo.
-- Ejemplo: `hyperframes lint` da 0 errores y 0 avisos. El render sale a 1080×1920, 30 fps y 6,0 s.
-- Paridad: en 6 instantes, el error medio absoluto entre la vista previa en Python y el MP4 de HyperFrames
-  está entre 0,009 y 0,011 (escala 0–1). La diferencia viene del antialiasing y de la compresión del vídeo.
+## Examples
+- `examples/spot_demo.py` — 6 s brand spot (shapes, bezier pops, staggered text, wiggle).
+- `examples/pixelai/` — 45 s narrated spot for PixelAI-Tools: 6 scenes cut on narration words, `neon`
+  captions, and `sound_design.py` with 37 SFX cues tied to words and cuts (`mix.m4a`). `storyboard.md`
+  documents the scenes; `review/` holds the per-scene sheets.
 
-## Pendiente (hoja de ruta)
-Detección de beats musicales, motion paths, máscaras (track mattes), desenfoque de movimiento,
-transiciones entre escenas, repetidores y time remap.
+## Word timing
+- **Whisper (recommended)**: recognized words are matched to the script (exact spelling; unmatched words are
+  interpolated). The model runs locally and never downloads on its own (`local_files_only`).
+- **Offline aligner** (no model, Python + ffmpeg only): silences are matched to the script's punctuation and
+  pauses, then a Viterbi over Spanish phone classes (vowel, sibilant, stop, nasal/liquid) places every word.
+- `--backend auto` uses Whisper when its model is installed, otherwise the offline aligner.
+
+## Offline Whisper model
+The model is stored as an asset of this repository's `models-v1` release, not in git:
+1. Once: *Actions → Publish models → Run workflow* (downloads the pinned revision, verifies SHA-256, publishes).
+2. Per machine: `python -m vectorframes models install` (uses `gh` or `GITHUB_TOKEN`), then everything works offline.
+   `VECTORFRAMES_MODELS` changes the folder (default `~/.cache/vectorframes/models`).
+
+## Benchmarks (details in [`benchmarks/`](benchmarks/README.md))
+| What | Result |
+|---|---|
+| Offline aligner vs Whisper, real narration (125 words) | median 60 ms, 74 % ≤ 100 ms, 88 % ≤ 200 ms |
+| Offline aligner, synthetic speech (espeak-ng) | median 38–72 ms, p90 92–152 ms |
+| SFX engine vs original TypeScript engine (49 presets) | max abs error 5·10⁻⁶ (float32 rounding) |
+| Python preview vs HyperFrames MP4 | mean MAE 0.009–0.010, max 0.013 |
+| Example mix loudness | -14.0 LUFS integrated |
+
+## Repository rules
+- **No video files in git** (`*.mp4`, `*.mov`, `*.webm` are ignored): the repository is not video storage.
+- Tests: `pytest`; lint: `ruff check .`. Development history: [`docs/DEVELOPMENT_LOG.md`](docs/DEVELOPMENT_LOG.md);
+  next steps: [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+## License
+Private repository; no license granted. Bundled model weights (release asset) are MIT (OpenAI Whisper,
+converted by Systran). The SFX presets and DSP design come from the author's SFX Studio project.

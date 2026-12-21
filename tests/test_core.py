@@ -72,3 +72,16 @@ def test_bake_matches_python(tmp_path):
     s = Scene("a", 1.0).add(Rect("r", w=10, h=10, x=keys((0, 0), (1, 100, "smooth"))))
     b = _bake(s, 30)["r"]
     assert len(b["v"]) + b["o"] == 31 and b["v"][15 - b["o"]][0] == pytest.approx(s.elements[0].prop("x", 0.5), abs=1e-3)
+
+
+def test_bake_uses_global_frame_grid():
+    """Scenes that start between frames (cuts on word times) must sample the same instants as the preview."""
+    from vectorframes.composition import _bake
+
+    s2 = Scene("b", 1.0).add(Rect("r", w=10, h=10, x=keys((0, 0), (1, 300, "linear"))))
+    start = 0.517  # not a multiple of 1/30
+    b = _bake(s2, 30, start)["r"]
+    f0 = round(start * 30)
+    for k in (3, 10, 20):
+        g = (f0 + k) / 30  # global frame time
+        assert b["v"][k - b["o"]][0] == pytest.approx(s2.elements[0].prop("x", g - start), abs=1e-3)
