@@ -1,67 +1,111 @@
 ---
 name: vf-scriptwriting
-description: Use when writing or revising the narration script of a short vertical video (under 60 s) for TikTok, Reels or Shorts. Hook formulas, story structure, retention techniques, engagement calls to action, and the voice-direction block for the user's TTS.
+description: Use when writing or revising the narration script of a short vertical video (under 60 s) for TikTok, Reels or Shorts. Story engines, hooks, causal beats, open loops, channel personality, calls to action that are not engagement bait, and the voice-direction block for the user's TTS.
 ---
 
 # Short-form scriptwriting
 
-Goal: the viewer stops scrolling in the first second, stays to the end, then comments, shares or follows.
+A viewer stays while waiting for the answer to one specific question. The script's job is to open that question in
+the first seconds, make the answer harder to reach, and give it at the very end.
+Evidence and sources: `docs/research/STORYTELLING.md`.
 
-## Length and pace
-- 110–150 words for 40–55 s; Spanish TTS reads about 150–170 wpm (English 150–160).
-- One idea per sentence. Sentences of 4–14 words. No subordinate chains.
-- Write for the ear: numbers as words when they must be heard ("dos a uno"), brand names as pronounced.
+## 0. Channel identity (once per channel, then reuse)
+Read `projects/CHANNEL.md`. If it doesn't exist, draft it with the first script and get it approved at gate 1:
+```
+Point of view: what this channel believes that others don't (one arguable sentence)
+Voice: 3 adjectives, 3 things it would never say, one sample line
+Recurring character: who, what it always wants, its flaw, how it looks (fixed palette and shapes)
+Running detail: a prop, gesture or closing beat that regular viewers recognise
+Used so far: | video | story engine | hook type | visual thread | results |
+```
+Identity stays constant; the story does not. Don't repeat the story engine or hook type of the last two videos:
+YouTube denies monetization to channels whose videos look template-made.
 
-## Structure (beats with target times)
-1. **Hook, 0–3 s** — one line, no greeting, no logo first. Pick one formula:
-   - *Pain question*: "¿Tu IA sigue generando pixel art borroso?"
-   - *Bold claim*: "Este repositorio hace en 1 comando lo que a mí me tomaba una semana."
-   - *Curiosity gap*: "Nadie habla de la herramienta que…" (pay it off later).
-   - *Pattern interrupt*: start mid-action ("Mira esto.") over a strong visual.
-   - *Stakes/number*: "3 errores que arruinan tus sprites."
-2. **Tension, 3–10 s** — make the problem concrete and visual; one twist ("Eso se acabó.").
-3. **Reveal, 10–15 s** — name the thing once, clearly, with what it is in 6–10 words.
-4. **Proof / value stack, 15–45 s** — 3 to 5 benefits, each tied to something we can SHOW.
-   Use the rule of three, escalate (best item last), and re-hook every 7–10 s with a turn
-   ("Pero lo mejor…", "¿Y el movimiento?") to beat the swipe.
-5. **Payoff + CTA, last 5–8 s** — resolve the hook's promise, then one action:
-   - comment bait with a reason: "Comenta 'PIXEL' y te paso la guía."
-   - share trigger: "Mándaselo a quien sigue sufriendo con esto."
-   - follow promise: "Sígueme para la parte 2."
-   Choose one primary CTA (two at most). End on a strong word, not "gracias".
+## 1. Find the story before writing
+Answer in one line each:
+- **Who** does it happen to? The recurring character, the viewer, the product as a character, or a real person in the source.
+- **What do they want**, and **what is in the way**? No obstacle means no story: look again.
+- **What is the viewer's question?** Specific and answerable: "will the slime get into the game?", not "is this useful?"
+- **What is the send-to-a-friend moment?** The one beat someone would forward, and to whom.
 
-## Techniques that drive the algorithm
-- **Open loop**: promise something at 0–3 s, pay it off near the end (watch time).
-- **Specificity beats adjectives**: "125 palabras con su tiempo exacto" > "muy preciso".
-- **You-language**: talk to one person ("tu", "tus juegos").
-- **Contrast**: before → after, problem → fix, old way → new way.
-- **Loopability**: the last line can lead back into the first frame for rewatches.
-- **Controversy, carefully**: take a clear position on the topic, never attack people, never misinform.
-- **Comment hooks**: a debatable question or a choice ("¿Cuál usarías: A o B?").
+Then pick the engine that fits the material:
 
-## Facts
-Every claim must come from the source material. If a number is unknown, rephrase without it.
+| Engine | Shape | Fits |
+|---|---|---|
+| Transformation | broken → tries → changed; the last shot mirrors the first | tools, before/after |
+| Mystery | strange fact → wrong explanation → real one | science, history, bugs |
+| Quest | goal → fails → fails worse → the trick | tutorials, challenges |
+| Duel | A against B; the advantage flips once | comparisons, controversy |
+| Myth-bust | what everyone believes → crack → truth | opinions, education |
+| Ticking clock | limit → complications → just in time | launches, demos |
+| Confession | mistake → consequence → lesson | real stories only |
+
+Never invent a personal anecdote, test or result. For a first-person voice use an evident character (a talking slime
+is fiction everyone understands; "I tried 20 tools" is a lie unless it happened).
+
+## 2. Write in this order
+1. **Last line.** The answer. Best when it repeats the hook with a new meaning.
+2. **Hook.** Three versions of three different types. Recommend one and show the other two at gate 1.
+3. **Beats**, joined only by **but** or **so**. If two beats join with "and then", cut one or find the conflict.
+4. **Cut** every sentence whose removal the viewer wouldn't notice.
+
+## 3. Hook (0–3 s, holds past 5 s)
+At most 12 words. It names the topic, opens the question and hints at the ending.
+- *Problem in progress*: "Este slime está roto. Y nadie sabe por qué."
+- *Curiosity gap*: "Hay un píxel que delata a cualquier IA."
+- *Contrarian snapback*: "La IA sí sabe dibujar. Pero lo hace a ciegas."
+- *Stakes*: "Si este salto falla, se borra todo."
+- *Character*: "Me dibujó una IA. Mírame."
+Voice, picture and on-screen text show the **same idea** in three ways. Start from the picture: without a strong one,
+change the hook. Avoid greetings, logos, "¿sabías que…?" and "en este video…".
+
+## 4. Middle
+- **Never leave the viewer without a pending question.** Open the next one in the sentence that closes the last.
+- **A turn every 5–8 s**: something gets worse, flips or is revealed. "Pero lo mejor…" is not a turn, because nothing changed.
+- **Show the product as the thing that solves the obstacle**, at the moment it is needed. Ads: visible by 15 s.
+- **At most 3 features**, each one a consequence of the story. Put the rest in the post description.
+- **Concrete nouns and familiar words.** "Un ojo más grande que el otro" beats "inconsistencias de escala".
+- **Vary the rhythm**: two short sentences, one longer, one of two words. Leave one real pause before the reveal.
+
+## 5. Ending
+Payoff first, then one call to action of 8 words or fewer, then stop.
+- Good: a question with a real disagreement in it ("¿Lo dejarías entrar a tu juego?"), a natural send
+  ("Para tu amigo que dibuja con IA"), a next chapter that exists, a place to visit.
+- **Don't** ask for a specific word, emoji or number ("comenta PIXEL"), and don't gate content behind comments, likes or
+  follows. Meta demotes the first as engagement bait and bans the second as spam.
+- If the last line leads back into the first, let it loop with no goodbye.
+
+## Length and facts
+- Default 30–45 s: 80–120 words at about 160 wpm. Up to 60 s only if every beat still turns.
+- Numbers as they are heard ("dos a uno"); brand names as pronounced.
+- Every claim comes from the source. If a number is unknown, rephrase without it.
 
 ## Output format (script.md)
 ```
+- Story engine / Viewer's question / Last line / Send-to-a-friend moment
 ## Hook (0–3 s)
-<hook line>
+<recommended hook, then two alternatives labelled by type>
 ## Narration
-<the full text to record, one sentence per line; [pausa breve] marks a pause>
+<only the text to record, one sentence per line; [pausa breve] marks a pause>
+## Causal chain
+<beat → BUT … → SO … → payoff>
 ## On-screen text ideas
-- <2–5 short overlays that reinforce, not repeat, the voice>
+<2–4 texts that add something the voice doesn't say>
 ## Call to action
-<the CTA and why it fits>
 ```
+Full example: `examples/pixelai/script_v2.md`.
 
 ## Voice direction block (give it to the user with the script)
-A short paste-ready instruction for the generator, e.g.:
-> Voz comercial enérgica y cercana, español latinoamericano, ritmo rápido (~160 ppm), sonrisa en la voz.
-> Golpe de énfasis en: <3–5 key words>. Pausa breve donde dice [pausa breve]. Final con energía, sin bajar el tono.
-Ask for WAV or high-quality M4A/MP3, no music, no background, mono or stereo.
+Direct an actor, not a mood. Say who is speaking and how each part changes, for example:
+> Eres un slime de videojuego, dramático y orgulloso. Español latinoamericano, unas 160 palabras por minuto.
+> Empieza ofendido. En "No paso", seco, casi susurrado. En "Mírame ahora", presumido y más lento.
+> Pausa real donde dice [pausa breve]. No leas las marcas entre corchetes.
+Ask for WAV or high-quality M4A/MP3, voice only, no music.
 
 ## Self-check before gate 1
-- Hook ≤ 12 words and understandable without sound (it will also be on screen).
-- Re-hook at least every 10 s. Product named by 15 s at the latest.
-- Every benefit is showable. Total ≤ 150 words. One clear CTA.
-- Read it aloud mentally at 160 wpm: is it under 60 s?
+- Cover the ending: at each sentence, can you say what the viewer is waiting for? Mark where you can't, and fix it.
+- Do all the joints read "but" or "so"?
+- Could another channel publish this unchanged? If so, it has no point of view yet.
+- Would the hook work on mute? Is there one sendable moment?
+- Is every fact in the source, and is the CTA free of bait?
+Report these as findings, never as a score.

@@ -16,11 +16,13 @@ request -> research -> SCRIPT [gate 1] -> user records audio -> intake -> STORYB
 ## 0. Start the project
 `python -m vectorframes new <slug> --request "<user request>" --language es`
 That creates `projects/<slug>/`: brief.md, script.md, storyboard.md, video.py, sound_design.py, audio/, review/.
+Read `projects/CHANNEL.md` (identity and past videos); if missing, draft it with the first script.
 Fill `brief.md` from the request. Infer audience, goal and tone; ask only for facts you cannot find.
 
 ## 1. Research
 Read the source (repository README, docs and code; article; thread). Collect 3–6 concrete, checkable facts,
-one surprising angle and what the viewer gets out of it. Never invent features, numbers or quotes.
+one surprising angle, who it happens to, what is in the way,
+and what the viewer gets out of it. If you find no conflict, keep looking: a list of features is not a story. Never invent features, numbers or quotes.
 
 ## 2. Script — skill `vf-scriptwriting` — GATE 1
 Write `script.md`. Then send the user exactly this (in the user's language):
@@ -30,7 +32,7 @@ Write `script.md`. Then send the user exactly this (in the user's language):
 > quality is final and write the storyboard from it. If you don't approve it, tell me what to fix.
 
 Follow it with the copy-ready narration in one code block, then the **voice direction** block for the
-generator (from the skill). Stop and wait.
+generator (from the skill), and the two alternative hooks so the user can swap one in. Stop and wait.
 
 ## 3. Intake (no gate unless something is wrong)
 When the audio arrives: `python -m vectorframes intake projects/<slug>`.
@@ -56,6 +58,14 @@ list of what each scene does. Ask for feedback. Apply it with at most 3 iteratio
 ## 7. Render — GATE 4
 `python -m vectorframes lint ...`, then `python -m vectorframes render projects/<slug>/video.py -o build/<slug> --quality standard`.
 Verify duration, resolution and that the file has an audio stream (`ffprobe`), then deliver the MP4.
+
+## 8. Learning loop
+After publishing, ask the user for the numbers they can see and record them in `projects/CHANNEL.md`:
+- *Stayed to watch* or skip rate low → the hook failed: change the first frame and hook type next time.
+- Average percentage viewed low → the story failed: find the second where the curve drops and name that scene.
+- Watched to the end but few sends or comments → no sendable moment or no real question.
+Compare with the channel's own earlier videos; platforms publish no official "good" threshold.
+Change one main thing per video, and don't draw conclusions from a single one.
 
 ## Rules
 - Never commit video files (`*.mp4`, `*.mov`, `*.webm`): the repository is not storage for videos.

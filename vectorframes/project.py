@@ -30,15 +30,23 @@ TEMPLATES: dict[str, str] = {
 - Target length: under 60 s
 - Source material:
 - Audience:
+- Who it happens to / what is in the way:
 - Goal (follow / comment / share / visit):
 """,
     "script.md": """# Script — {name}
 
 <!-- Write with the vf-scriptwriting skill. Only the text under "## Narration" is recorded. -->
 
+- Story engine:
+- Viewer's question:
+- Last line:
+- Send-to-a-friend moment:
+
 ## Hook (0–3 s)
 
 ## Narration
+
+## Causal chain
 
 ## On-screen text ideas
 
@@ -47,6 +55,19 @@ TEMPLATES: dict[str, str] = {
     "storyboard.md": """# Storyboard — {name}
 
 <!-- Write with the vf-storyboarding skill after the audio is delivered and checked. -->
+
+## Visual story
+
+- Logline:
+- Visual thread:
+- First and last frame:
+- Signature shot:
+- What pictures say that the voice doesn't:
+
+## Question ledger
+
+| Question | Opens (word, t) | Closes (word, t) |
+|---|---|---|
 
 ## Style bible
 

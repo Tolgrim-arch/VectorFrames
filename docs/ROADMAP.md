@@ -12,12 +12,15 @@ storytelling need a more polished storyboard system.
   - feature montage;
   - proof (checklist, before/after split);
   - CTA end card.
+  Templates must offer variants: YouTube denies monetization to channels that look template-made
+  (`docs/research/STORYTELLING.md`).
 - Transitions as first-class objects (whip pan, zoom-through, match cut, mask wipe), each paired with its
   matching SFX automatically.
 - Camera language presets: push-in, drift, shake on a word, rack between two elements.
 
 ## 2. Storytelling
-- Script linter: hook length, words per minute, how often the viewer is re-hooked, whether the product is
+- Done: evidence review (`docs/research/STORYTELLING.md`) and rewritten script and storyboard skills.
+- Script linter: hook length, words per minute, words that ask for comment bait, whether the product is
   named by 15 s, CTA present.
 - Story-arc check across the storyboard: does every scene end with a reason to keep watching?
 - A catalogue of hook and CTA formulas with examples, per platform and per language.

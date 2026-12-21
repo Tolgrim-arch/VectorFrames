@@ -39,6 +39,13 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
    - reproducible benchmarks;
    - a fix so scenes are baked on the global frame grid.
 
+6. **Storytelling research**:
+   - evidence review of TikTok, Reels and Shorts storytelling, with sources and confidence labels;
+   - script and storyboard skills rebuilt around story engines, causal beats, open questions, a visual thread and
+     a channel identity;
+   - comment-bait calls to action removed, because Meta demotes them;
+   - `examples/pixelai/script_v2.md`, a rewrite of the spot (not recorded or rendered, so its effect is untested).
+
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.
 - Animations should improve with a more polished storyboard system.

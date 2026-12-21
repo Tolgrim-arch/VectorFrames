@@ -25,7 +25,7 @@ enough to compete on TikTok, Reels and Shorts**, made by agents and not by hand 
 ### How a video is made
 1. **Request** — you describe the video you want and give the source (a repository, a story, a trending topic).
 2. **Script** — the agent researches the source and writes a script under 60 seconds: a hook in the first
-   seconds, a story that re-hooks the viewer, and a call to action that drives comments, shares and follows.
+   seconds, a story with a question that stays open until the end, and one honest call to action.
    *You approve it or ask for changes.*
 3. **Voice** — you paste the script into your voice generator and send back the audio.
 4. **Intake** — VectorFrames checks the recording (length, loudness, clipping, silence) and finds the exact
