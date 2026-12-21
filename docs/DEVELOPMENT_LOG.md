@@ -59,6 +59,12 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
    - `render` hides per-frame progress (about 900 lines) and checks the MP4 itself; HyperFrames telemetry is off;
    - `.agents/skills/` pointers for Codex and Antigravity. They follow the documented folders; not yet tried in either.
 
+9. **One command per machine** (`vectorframes setup`), tried on a copy of the clone with no system ffmpeg:
+   - ffmpeg comes from the `imageio-ffmpeg` wheel; HyperFrames also needs a real ffprobe, so a pinned one is downloaded
+     from npm and both paths are passed to it (`HYPERFRAMES_FFMPEG_PATH`, `HYPERFRAMES_FFPROBE_PATH`);
+   - `vectorframes voice` (edge-tts) is optional. Its `wss://` connection ignores `HTTPS_PROXY` and trusts only
+     certifi, so the proxy and `SSL_CERT_FILE` are passed explicitly.
+
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.
 - Animations should improve with a more polished storyboard system.

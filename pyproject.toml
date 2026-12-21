@@ -12,7 +12,10 @@ dependencies = []
 [project.optional-dependencies]
 preview = ["resvg_py", "Pillow"]
 asr = ["faster-whisper"]
+media = ["imageio-ffmpeg"]
+voice = ["edge-tts"]
 dev = ["pytest", "ruff"]
+all = ["vectorframes[preview,asr,media,voice,dev]"]
 
 [project.scripts]
 vectorframes = "vectorframes.cli:main"

@@ -3,7 +3,6 @@
 import argparse
 import math
 import re
-import shutil
 import struct
 import subprocess
 import sys
@@ -18,6 +17,7 @@ from vectorframes.align import estimate_words, save_words
 from vectorframes.cli import main
 from vectorframes.guide import Check, status
 from vectorframes.project import TEMPLATES, find_voice, new_project, project_language, voice_files
+from vectorframes.tools import find
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -97,7 +97,7 @@ def test_several_recordings_use_the_one_intake_measured(proj):
     assert find_voice(proj).name == "b.wav"
 
 
-@pytest.mark.skipif(not (shutil.which("ffmpeg") and shutil.which("ffprobe")), reason="needs ffmpeg")
+@pytest.mark.skipif(not (find("ffmpeg") and find("ffprobe")), reason="needs ffmpeg")
 def test_intake_keeps_an_outside_recording_and_uses_the_brief_language(proj, tmp_path, monkeypatch):
     from vectorframes import align
 
@@ -138,10 +138,10 @@ def test_failed_render_leaves_no_old_video(proj, monkeypatch):
     assert not (proj / "build" / "video.mp4").exists()
 
 
-@pytest.mark.skipif(not (shutil.which("ffmpeg") and shutil.which("ffprobe")), reason="needs ffmpeg")
+@pytest.mark.skipif(not (find("ffmpeg") and find("ffprobe")), reason="needs ffmpeg")
 def test_verify_video_measures_the_file(tmp_path):
     mp4 = tmp_path / "v.mp4"
-    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=s=64x112:d=1:r=30", str(mp4)], check=True)
+    subprocess.run([find("ffmpeg"), "-v", "error", "-f", "lavfi", "-i", "color=s=64x112:d=1:r=30", str(mp4)], check=True)
     comp = argparse.Namespace(width=64, height=112, duration=1.0, audio=None)
     assert cli.verify_video(mp4, comp) == []
     comp.audio, comp.duration, comp.width = "x", 5.0, 1080

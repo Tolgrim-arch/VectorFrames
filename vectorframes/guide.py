@@ -32,13 +32,9 @@ class Check:
         return f"[{mark}] {self.name}: {self.needed_for}" + ("" if self.ok else f"\n          fix: {self.fix}")
 
 
-def _system_install(package: str) -> str:
-    winget = {"ffmpeg": "Gyan.FFmpeg", "node": "OpenJS.NodeJS.LTS"}[package]
-    if platform.system() == "Darwin":
-        return f"brew install {package}"
-    if platform.system() == "Windows":
-        return f"winget install {winget}"
-    return "sudo apt-get install -y ffmpeg" if package == "ffmpeg" else "install Node.js 22 or newer from https://nodejs.org"
+def _install_node() -> str:
+    return {"Darwin": "brew install node", "Windows": "winget install OpenJS.NodeJS.LTS"}.get(
+        platform.system(), "install Node.js 22 or newer from https://nodejs.org")
 
 
 def node_major() -> int | None:
@@ -51,6 +47,7 @@ def node_major() -> int | None:
 
 def doctor() -> list[Check]:
     from vectorframes.models import find_model
+    from vectorframes.tools import find
 
     def has(mod: str) -> bool:
         return importlib.util.find_spec(mod) is not None
@@ -59,15 +56,17 @@ def doctor() -> list[Check]:
     activate = ".venv\\Scripts\\activate" if platform.system() == "Windows" else ". .venv/bin/activate"
     enter = "" if in_venv else f'"{sys.executable}" -m venv .venv && {activate} && '
     pip = f'cd "{ROOT}" && {enter}python -m pip install -e'
+    setup = f'cd "{ROOT}" && "{sys.executable}" -m vectorframes setup'
     node = node_major()
     return [
         Check("Python >= 3.10", sys.version_info >= (3, 10), f"everything (this is {platform.python_version()})", "use a newer Python"),
         Check("vectorframes package", has("vectorframes") and _installed(), "running video.py and sound_design.py from any folder",
-              f'{pip} ".[preview,asr,dev]"'),
-        Check("ffmpeg and ffprobe", bool(shutil.which("ffmpeg") and shutil.which("ffprobe")), "intake, sound mix, MP4 checks", _system_install("ffmpeg")),
+              setup),
+        Check("ffmpeg and ffprobe", bool(find("ffmpeg") and find("ffprobe")), "intake, sound mix, render, MP4 checks", setup),
         Check("resvg_py and Pillow", has("resvg_py") and has("PIL"), "animatic, preview, review", f'{pip} ".[preview]"'),
         Check("Node.js >= 22 with npx", (node or 0) >= 22 and bool(shutil.which("npx")),
-              f"lint and render (found: {f'v{node}' if node else 'none'})", _system_install("node")),
+              f"lint and render (found: {f'v{node}' if node else 'none'})", _install_node()),
+        Check("edge-tts", has("edge_tts"), "synthetic narration, only when the user asks for it (needs internet)", setup, required=False),
         Check("Whisper and its model", has("faster_whisper") and find_model("small") is not None,
               "more exact word times; without it intake uses the offline aligner",
               f'{pip} ".[asr]" && python -m vectorframes models install (needs access to the GitHub repository)', required=False),
@@ -140,7 +139,7 @@ def status(project: str | Path) -> Status:
     voices = voice_files(d)
     if not voices:
         return stop("voice-over (GATE 1: the user approves the script and records it)",
-                    f"send the user the script and wait; their recording goes in {d / 'audio'}. Never synthesize it", "vf-video-workflow",
+                    f"send the user the script and wait; their recording goes in {d / 'audio'}. If they ask for a synthetic voice instead: {cmd} voice {d}", "vf-video-workflow",
                     ["words.json exists but its recording is not here (audio may be left out of git): ask the user for it"] if has_words else [])
     if not has_words:
         return stop("intake", f"{cmd} intake {d}", "vf-video-workflow")

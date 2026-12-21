@@ -28,7 +28,8 @@ enough to compete on TikTok, Reels and Shorts**, made by agents and not by hand 
 2. **Script** — the agent researches the source and writes a script under 60 seconds: a hook in the first
    seconds, a story with a question that stays open until the end, and one honest call to action.
    *You approve it or ask for changes.*
-3. **Voice** — you paste the script into your voice generator and send back the audio.
+3. **Voice** — you paste the script into your voice generator and send back the audio, or ask for a synthetic
+   voice (`edge-tts`, free, needs internet).
 4. **Intake** — VectorFrames checks the recording (length, loudness, clipping, silence) and finds the exact
    moment each word is spoken.
 5. **Storyboard** — the agent plans every scene on those real word times: colours, fonts, camera moves,
@@ -56,7 +57,7 @@ enough to compete on TikTok, Reels and Shorts**, made by agents and not by hand 
   (on the global frame grid). The browser runtime only applies values. No GSAP, no CDN, so the preview and the
   HyperFrames render match by construction (measured below).
 - **Stdlib-only core** (`dependencies = []`), offline and deterministic. Optional extras: `preview`
-  (resvg + Pillow), `asr` (faster-whisper).
+  (resvg + Pillow), `asr` (faster-whisper), `media` (ffmpeg), `voice` (edge-tts).
 - Default look: lineless flat vector art.
 
 ## Features
@@ -74,11 +75,15 @@ enough to compete on TikTok, Reels and Shorts**, made by agents and not by hand 
 
 ## Install
 ```bash
-python -m vectorframes doctor            # works from the clone: lists what is missing and the command that installs it
-python3 -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -e ".[preview,asr,dev]"      # Python >= 3.10, ffmpeg; Node >= 22 for HyperFrames lint/render
+python3 -m vectorframes setup            # from the clone, Python >= 3.10: creates .venv and installs everything below
+. .venv/bin/activate                     # Windows: .venv\Scripts\activate
+python -m vectorframes doctor            # what is still missing; Node >= 22 is yours to install (HyperFrames lint/render)
 python -m vectorframes models install    # optional: Whisper small (~460 MB) from this repo's release, SHA-256 checked
 ```
+`setup` needs no administrator rights. It installs the Python packages, `ffmpeg` (inside the `imageio-ffmpeg` wheel),
+`ffprobe` (pinned build from the npm registry, SHA-512 checked) and `edge-tts`. The binaries stay out of git because
+each platform needs its own, about 80 MB each. If the system already has ffmpeg or ffprobe, that one is used.
+
 The model download needs access to this private repository (`gh auth login` or `GITHUB_TOKEN`). Without the model,
 `intake` uses the offline aligner. HyperFrames runs with its telemetry off.
 
@@ -89,6 +94,7 @@ python -m vectorframes new my-video --request "video about <repo>" --language es
 python -m vectorframes status my-video            # finished stages, next command, skill to read (no name: all projects)
 python -m vectorframes check my-video             # story checks on script.md and storyboard.md
 python -m vectorframes animatic my-video          # placeholder video from the storyboard (before art or voice)
+python -m vectorframes voice my-video             # optional synthetic narration with edge-tts (online)
 python -m vectorframes intake my-video            # check the delivered voice-over, write words.json
 python -m vectorframes preview my-video           # contact sheet PNG (Python renderer)
 python -m vectorframes review my-video            # one PNG sheet per scene, for approval

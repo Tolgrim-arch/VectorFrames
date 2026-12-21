@@ -6,7 +6,7 @@ description: Use when the user asks for a short vertical video (TikTok, Reels, Y
 # VectorFrames video workflow
 
 The user records the voice-over themselves (for example with the Gemini voice generator they pay for).
-You never synthesize the narration. Everything else is yours, with four approval gates.
+Don't synthesize the narration unless they ask for it (see gate 1). Everything else is yours, with four approval gates.
 
 ```
 request -> research -> SCRIPT [gate 1] -> user records audio -> intake -> STORYBOARD [gate 2]
@@ -36,6 +36,10 @@ Write `script.md`. Then send the user exactly this (in the user's language):
 Before sending it, `python -m vectorframes check projects/<slug>` must report no errors.
 Follow it with the copy-ready narration in one code block, then the **voice direction** block for the
 generator (from the skill), and the two alternative hooks so the user can swap one in. Stop and wait.
+
+If the user approves the script and asks for a synthetic voice instead, run
+`python -m vectorframes voice projects/<slug>` (edge-tts, needs internet; `--voice`, `--rate=+10%`). It ignores
+the voice direction and [pausa breve] marks, so offer it as a draft. Then go on with the intake.
 
 ## 3. Intake (no gate unless something is wrong)
 When the audio arrives: `python -m vectorframes intake projects/<slug>`.

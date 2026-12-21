@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import array
 import math
-import shutil
 import subprocess
 import wave
 from pathlib import Path
+
+from vectorframes.tools import require
 
 FORMATS = {
     "wav": ["-c:a", "pcm_s16le"],
@@ -21,10 +22,7 @@ FORMATS = {
 
 
 def _ffmpeg() -> str:
-    exe = shutil.which("ffmpeg")
-    if not exe:
-        raise RuntimeError("ffmpeg not found: install ffmpeg to convert audio")
-    return exe
+    return require("ffmpeg")
 
 
 def convert(src: str | Path, dst: str | Path, *, sample_rate: int | None = None, mono: bool = False,
@@ -56,10 +54,7 @@ def probe_duration(path: str | Path) -> float:
     if p.suffix.lower() == ".wav":
         with wave.open(str(p)) as w:
             return w.getnframes() / w.getframerate()
-    exe = shutil.which("ffprobe")
-    if not exe:
-        raise RuntimeError("ffprobe not found")
-    out = subprocess.run([exe, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)],
+    out = subprocess.run([require("ffprobe"), "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)],
                          capture_output=True, text=True, check=True).stdout
     return float(out.strip())
 

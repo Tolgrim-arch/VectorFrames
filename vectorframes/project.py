@@ -174,7 +174,7 @@ def find_voice(project: str | Path) -> Path:
     """The recording to use: the one `intake` measured, or the only one there is."""
     d, files = Path(project), voice_files(project)
     if not files:
-        raise RuntimeError(f"no voice-over in {d / 'audio'}: ask the user for the recording and save it there (never synthesize it)")
+        raise RuntimeError(f"no voice-over in {d / 'audio'}: ask the user for the recording and save it there (synthesize it with `vectorframes voice` only if they ask)")
     if len(files) == 1:
         return files[0]
     if (d / "intake.json").is_file():
@@ -283,12 +283,13 @@ def intake(audio: str | Path, script_md: str, out_dir: str | Path, *, backend: s
     from vectorframes.align import asr_words, save_words, to_srt, transcribe
     from vectorframes.audio import load_pcm, probe_duration
     from vectorframes.text import normalize
+    from vectorframes.tools import require
 
     audio, out = Path(audio), Path(out_dir)
     script = narration_text(script_md)
     import subprocess
 
-    info = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=sample_rate,channels",
+    info = subprocess.run([require("ffprobe"), "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=sample_rate,channels",
                            "-of", "json", str(audio)], capture_output=True, text=True, check=False).stdout
     st = (json.loads(info or "{}").get("streams") or [{}])[0]
     dur = probe_duration(audio)
