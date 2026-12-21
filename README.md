@@ -10,6 +10,42 @@ captions, reveals and procedural sound effects on the exact word.
 Built to be operated by AI coding agents; the production workflow and its skills live in
 [`AGENTS.md`](AGENTS.md) and [`.claude/skills/`](.claude/skills).
 
+## What is VectorFrames?
+VectorFrames is a **video studio that AI agents can run**. You ask for a video in one sentence, for example
+*"Make a vertical short in Spanish about this repository"*. An agent then does the whole production: research,
+script, storyboard, animation, captions, sound design and the final MP4. The one thing you do is give the video
+its voice: you record the narration with the voice generator you already pay for (for example Gemini) and hand
+over the audio file.
+
+### Why it exists
+VectorFrames began inside **VectorAI-Tools**, a tool for improving vector illustrations. Video work kept growing
+there until it no longer fit, so it became its own project with one goal: **short-form videos and ads good
+enough to compete on TikTok, Reels and Shorts**, made by agents and not by hand in After Effects.
+
+### How a video is made
+1. **Request** — you describe the video you want and give the source (a repository, a story, a trending topic).
+2. **Script** — the agent researches the source and writes a script under 60 seconds: a hook in the first
+   seconds, a story that re-hooks the viewer, and a call to action that drives comments, shares and follows.
+   *You approve it or ask for changes.*
+3. **Voice** — you paste the script into your voice generator and send back the audio.
+4. **Intake** — VectorFrames checks the recording (length, loudness, clipping, silence) and finds the exact
+   moment each word is spoken.
+5. **Storyboard** — the agent plans every scene on those real word times: colours, fonts, camera moves,
+   transitions, captions and sound cues. *You approve it or ask for changes.*
+6. **Build** — the agent animates the scenes and designs the sound: whooshes that hit on each cut, risers that
+   end on reveals, rewards that rise in pitch, an ambient bed, and the voice always in front.
+   *You review the scenes before the final render.*
+7. **Render** — HyperFrames renders the 1080×1920 MP4, ready to upload.
+
+### What makes it different
+- **The voice drives the edit.** Cuts, captions, reveals and sound effects land on the exact word being said.
+- **Its own sound engine.** Effects are synthesized on the spot from 49 presets, so there are no sample
+  libraries or licences to deal with, and no two repeats sound identical.
+- **Deterministic and offline.** The same project always renders the same video. Nothing is downloaded at
+  render time, and no cloud AI API is needed.
+- **Agent-first.** Every step is a command or a Python file, documented in skills that teach the agent the
+  craft: scriptwriting, storyboarding, animation and sound design.
+
 ## Principles
 - **Python is the single source of truth.** Every animated property is evaluated in Python and baked per frame
   (on the global frame grid). The browser runtime only applies values. No GSAP, no CDN, so the preview and the
