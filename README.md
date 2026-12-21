@@ -37,7 +37,10 @@ python -m vectorframes transcribe voz.m4a --script guion.txt -o palabras.json --
 - **Métodos:**
   - Con `faster-whisper` (o `vosk`) instalado, se usa reconocimiento de voz (`--backend faster-whisper`) y el resultado se ajusta al guion: ortografía exacta, y las palabras no reconocidas se interpolan.
   - Sin reconocedor, se usa el **alineador offline** (`--backend align`, solo stdlib). Divide la voz en frases usando silencios y puntuación del guion (`¿?`, `.`, `,`, `[pausa]`) y, dentro de cada frase, hace un Viterbi sobre clases fonéticas del español (vocal, sibilante, oclusiva, nasal/líquida).
-  - Precisión medida del alineador offline con voz sintética de referencia (espeak-ng): error mediano de 40–70 ms en el inicio de cada palabra, p90 de 90–150 ms. **No se ha validado con voz humana real**; para máxima precisión usa Whisper.
+  - **Funciona en cualquier entorno:** el alineador offline solo necesita Python y ffmpeg, sin red ni modelos. Whisper es una mejora opcional (`pip install ".[asr]"`). Para usarlo sin internet, pasa una carpeta de modelo local con `--model /ruta/faster-whisper-small`; si no está disponible, `--backend auto` vuelve al alineador offline automáticamente.
+  - Precisión medida del alineador offline:
+    - con la narración real del ejemplo PixelAI, comparado con Whisper `small`: error mediano de 60 ms en el inicio de cada palabra; el 74 % de las palabras queda a ≤100 ms y el 88 % a ≤200 ms;
+    - con voz sintética (espeak-ng): error mediano de 40–70 ms.
 - **Sentido según el guion** (`vectorframes.captions`):
   - detecta las palabras clave (marcas, números, finales de frase, `keywords=[...]`);
   - las agrupa en páginas de 1–3 palabras que cortan en las pausas;

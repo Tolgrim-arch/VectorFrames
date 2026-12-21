@@ -351,7 +351,11 @@ def asr_words(audio: str | Path, *, language: str = "es", model: str = "small", 
             from faster_whisper import WhisperModel  # type: ignore
 
             m = WhisperModel(model, device="cpu", compute_type="int8")
-            segs, _ = m.transcribe(str(audio), language=language, word_timestamps=True, vad_filter=False)
+            import numpy as np  # faster-whisper dependency
+
+            pcm, _sr = load_pcm(audio, sample_rate=16000, force=True)  # our ffmpeg decode, avoids PyAV version issues
+            segs, _ = m.transcribe(np.asarray(pcm, dtype=np.float32) / 32768.0, language=language, word_timestamps=True,
+                                   vad_filter=False)
             out = []
             for si, seg in enumerate(segs):
                 for w in seg.words or []:

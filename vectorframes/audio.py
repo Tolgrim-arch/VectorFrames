@@ -64,10 +64,12 @@ def probe_duration(path: str | Path) -> float:
     return float(out.strip())
 
 
-def load_pcm(path: str | Path, *, sample_rate: int = 16000) -> tuple[array.array, int]:
+def load_pcm(path: str | Path, *, sample_rate: int = 16000, force: bool = False) -> tuple[array.array, int]:
     """Mono 16-bit samples. Non-WAV (or non-mono/16-bit) input is converted with ffmpeg first."""
     p = Path(path)
     try:
+        if force:
+            raise wave.Error("resample requested")
         with wave.open(str(p)) as w:
             if w.getnchannels() == 1 and w.getsampwidth() == 2:
                 data = array.array("h")

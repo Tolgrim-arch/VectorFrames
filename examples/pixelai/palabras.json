@@ -1,1255 +1,1255 @@
 {
- "method": "align",
+ "method": "asr+script",
  "words": [
   {
    "text": "Tu",
-   "start": 0.01,
-   "end": 0.07,
+   "start": 0.0,
+   "end": 0.14,
    "sentence": 0,
    "pause_after": 0.0,
    "question": true,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "IA",
-   "start": 0.07,
-   "end": 0.15,
+   "start": 0.14,
+   "end": 0.42,
    "sentence": 0,
    "pause_after": 0.0,
    "question": true,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "sigue",
-   "start": 0.15,
-   "end": 0.46,
+   "start": 0.42,
+   "end": 0.66,
    "sentence": 0,
    "pause_after": 0.0,
    "question": true,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "generando",
-   "start": 0.46,
-   "end": 1.24,
+   "start": 0.66,
+   "end": 1.18,
    "sentence": 0,
    "pause_after": 0.0,
    "question": true,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "pixel",
-   "start": 1.24,
-   "end": 1.57,
+   "start": 1.18,
+   "end": 1.44,
    "sentence": 0,
    "pause_after": 0.0,
    "question": true,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "art",
-   "start": 1.57,
-   "end": 1.78,
+   "start": 1.44,
+   "end": 1.72,
    "sentence": 0,
    "pause_after": 0.0,
    "question": true,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "borroso",
-   "start": 1.78,
-   "end": 2.49,
+   "start": 1.72,
+   "end": 2.48,
    "sentence": 0,
    "pause_after": 0.5,
    "question": true,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "lleno",
-   "start": 2.49,
-   "end": 2.78,
+   "start": 2.6,
+   "end": 2.74,
    "sentence": 0,
    "pause_after": 0.0,
    "question": true,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "de",
-   "start": 2.78,
-   "end": 2.84,
+   "start": 2.74,
+   "end": 2.86,
    "sentence": 0,
    "pause_after": 0.0,
    "question": true,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "artefactos",
-   "start": 2.84,
-   "end": 3.59,
+   "start": 2.86,
+   "end": 3.54,
    "sentence": 0,
    "pause_after": 0.0,
    "question": true,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "y",
-   "start": 3.59,
-   "end": 3.72,
+   "start": 3.54,
+   "end": 3.68,
    "sentence": 0,
    "pause_after": 0.0,
    "question": true,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "fuera",
-   "start": 3.75,
-   "end": 3.94,
+   "start": 3.68,
+   "end": 3.88,
    "sentence": 0,
    "pause_after": 0.0,
    "question": true,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "de",
-   "start": 3.94,
+   "start": 3.88,
    "end": 4.0,
    "sentence": 0,
    "pause_after": 0.0,
    "question": true,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "escala",
    "start": 4.0,
-   "end": 4.39,
+   "end": 4.32,
    "sentence": 0,
    "pause_after": 1.5,
    "question": true,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "Eso",
-   "start": 4.76,
-   "end": 5.13,
+   "start": 4.68,
+   "end": 5.04,
    "sentence": 1,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "se",
-   "start": 5.13,
-   "end": 5.27,
+   "start": 5.04,
+   "end": 5.3,
    "sentence": 1,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "acabó",
-   "start": 5.27,
-   "end": 5.84,
+   "start": 5.3,
+   "end": 5.82,
    "sentence": 1,
    "pause_after": 1.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "Te",
-   "start": 6.03,
-   "end": 6.3,
+   "start": 6.12,
+   "end": 6.26,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "presento",
-   "start": 6.3,
-   "end": 6.75,
+   "start": 6.26,
+   "end": 6.7,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "PixelAI",
-   "start": 6.75,
-   "end": 7.44,
+   "start": 7.06,
+   "end": 7.32,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "Tools",
-   "start": 7.44,
-   "end": 7.84,
+   "start": 7.32,
+   "end": 7.66,
    "sentence": 2,
    "pause_after": 0.5,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "el",
-   "start": 8.01,
-   "end": 8.12,
+   "start": 8.0,
+   "end": 8.1,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "motor",
-   "start": 8.12,
-   "end": 8.39,
+   "start": 8.1,
+   "end": 8.32,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "determinista",
-   "start": 8.39,
-   "end": 8.98,
+   "start": 8.32,
+   "end": 8.96,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "en",
-   "start": 8.98,
+   "start": 8.96,
    "end": 9.06,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "Python",
    "start": 9.06,
-   "end": 9.44,
+   "end": 9.28,
    "sentence": 2,
    "pause_after": 0.5,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "ciento",
+   "start": 9.28,
+   "end": 9.64,
+   "sentence": 2,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "interpolated"
+  },
+  {
+   "text": "por",
    "start": 9.64,
-   "end": 10.01,
+   "end": 9.82,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
-  },
-  {
-   "text": "por",
-   "start": 10.01,
-   "end": 10.1,
-   "sentence": 2,
-   "pause_after": 0.0,
-   "question": false,
-   "exclaim": false,
-   "source": "align"
+   "source": "interpolated"
   },
   {
    "text": "ciento",
-   "start": 10.1,
-   "end": 10.45,
+   "start": 9.82,
+   "end": 10.34,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "por",
-   "start": 10.45,
-   "end": 10.59,
+   "start": 10.34,
+   "end": 10.6,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "línea",
-   "start": 10.59,
-   "end": 10.81,
+   "start": 10.6,
+   "end": 10.74,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "de",
-   "start": 10.81,
-   "end": 10.9,
+   "start": 10.74,
+   "end": 10.92,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "comandos",
-   "start": 10.9,
-   "end": 11.33,
+   "start": 10.92,
+   "end": 11.34,
    "sentence": 2,
    "pause_after": 0.5,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "diseñado",
-   "start": 11.33,
-   "end": 11.98,
+   "start": 11.34,
+   "end": 11.92,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "para",
-   "start": 11.98,
-   "end": 12.17,
+   "start": 11.92,
+   "end": 12.14,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "que",
-   "start": 12.17,
-   "end": 12.33,
+   "start": 12.14,
+   "end": 12.3,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "agentes",
-   "start": 12.33,
-   "end": 12.71,
+   "start": 12.3,
+   "end": 12.62,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "de",
-   "start": 12.71,
-   "end": 12.77,
+   "start": 12.62,
+   "end": 12.8,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "IA",
-   "start": 12.77,
-   "end": 13.09,
+   "start": 12.8,
+   "end": 13.08,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "creen",
-   "start": 13.09,
-   "end": 13.45,
+   "start": 13.08,
+   "end": 13.4,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "arte",
-   "start": 13.5,
-   "end": 13.8,
+   "start": 13.4,
+   "end": 13.7,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "pixel",
-   "start": 13.8,
-   "end": 14.18,
+   "start": 13.7,
+   "end": 14.08,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "real",
-   "start": 14.18,
-   "end": 14.44,
+   "start": 14.08,
+   "end": 14.38,
    "sentence": 2,
    "pause_after": 0.5,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "preciso",
-   "start": 14.68,
-   "end": 15.16,
+   "start": 14.62,
+   "end": 15.0,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "y",
-   "start": 15.25,
-   "end": 15.43,
+   "start": 15.0,
+   "end": 15.34,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "listo",
-   "start": 15.43,
+   "start": 15.34,
    "end": 15.72,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "para",
    "start": 15.72,
-   "end": 15.92,
+   "end": 15.86,
    "sentence": 2,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "producción",
-   "start": 15.92,
-   "end": 16.44,
+   "start": 15.86,
+   "end": 16.24,
    "sentence": 2,
    "pause_after": 1.5,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "Con",
-   "start": 17.02,
-   "end": 17.21,
+   "start": 16.94,
+   "end": 17.14,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "un",
-   "start": 17.21,
-   "end": 17.28,
+   "start": 17.14,
+   "end": 17.26,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "solo",
-   "start": 17.28,
-   "end": 17.49,
+   "start": 17.26,
+   "end": 17.42,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "comando",
-   "start": 17.49,
-   "end": 17.72,
+   "start": 17.42,
+   "end": 17.78,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "y",
-   "start": 17.72,
-   "end": 17.87,
+   "start": 17.78,
+   "end": 17.88,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "recetas",
-   "start": 17.87,
-   "end": 18.25,
+   "start": 17.88,
+   "end": 18.18,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "validadas",
-   "start": 18.25,
-   "end": 18.78,
+   "start": 18.18,
+   "end": 18.68,
    "sentence": 3,
    "pause_after": 0.5,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "genera",
-   "start": 18.89,
-   "end": 19.16,
+   "start": 18.84,
+   "end": 19.2,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "edificios",
-   "start": 19.16,
-   "end": 19.62,
+   "start": 19.2,
+   "end": 19.56,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "isométricos",
-   "start": 19.62,
-   "end": 20.34,
+   "start": 19.56,
+   "end": 20.16,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "dos",
-   "start": 20.34,
-   "end": 20.43,
+   "start": 20.16,
+   "end": 20.345,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "interpolated"
   },
   {
    "text": "a",
-   "start": 20.43,
-   "end": 20.46,
+   "start": 20.345,
+   "end": 20.53,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "interpolated"
   },
   {
    "text": "uno",
-   "start": 20.46,
-   "end": 20.8,
+   "start": 20.53,
+   "end": 20.9,
    "sentence": 3,
    "pause_after": 0.5,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "interpolated"
   },
   {
    "text": "criaturas",
-   "start": 20.88,
-   "end": 21.51,
+   "start": 20.9,
+   "end": 21.34,
    "sentence": 3,
    "pause_after": 0.5,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "naturaleza",
-   "start": 21.51,
-   "end": 22.09,
+   "start": 21.56,
+   "end": 22.04,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "procedural",
-   "start": 22.09,
-   "end": 22.68,
+   "start": 22.04,
+   "end": 22.4,
    "sentence": 3,
    "pause_after": 0.5,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "gemas",
-   "start": 22.92,
-   "end": 23.26,
+   "start": 22.9,
+   "end": 23.24,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "con",
-   "start": 23.26,
-   "end": 23.42,
+   "start": 23.24,
+   "end": 23.4,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "efectos",
-   "start": 23.42,
-   "end": 23.78,
+   "start": 23.4,
+   "end": 23.76,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "visuales",
-   "start": 23.78,
-   "end": 24.26,
+   "start": 23.76,
+   "end": 24.28,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "y",
-   "start": 24.31,
-   "end": 24.34,
+   "start": 24.28,
+   "end": 24.4,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "hasta",
-   "start": 24.34,
-   "end": 24.62,
+   "start": 24.4,
+   "end": 24.56,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "sprite",
-   "start": 24.62,
-   "end": 24.9,
+   "start": 24.56,
+   "end": 24.86,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "stacks",
-   "start": 24.9,
-   "end": 25.17,
+   "start": 24.86,
+   "end": 25.1,
    "sentence": 3,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "volumétricos",
-   "start": 25.17,
-   "end": 25.81,
+   "start": 25.1,
+   "end": 25.82,
    "sentence": 3,
    "pause_after": 1.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "Necesitas",
-   "start": 26.23,
-   "end": 26.64,
+   "start": 25.82,
+   "end": 26.62,
    "sentence": 4,
    "pause_after": 0.0,
    "question": true,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "movimiento",
-   "start": 26.64,
-   "end": 27.15,
+   "start": 26.62,
+   "end": 26.84,
    "sentence": 4,
    "pause_after": 1.0,
    "question": true,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "Incluye",
-   "start": 27.33,
-   "end": 27.57,
+   "start": 27.4,
+   "end": 27.9,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "rigging",
-   "start": 27.57,
-   "end": 27.98,
+   "start": 27.9,
+   "end": 28.32,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "con",
-   "start": 27.98,
-   "end": 28.18,
+   "start": 28.32,
+   "end": 28.44,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "huesos",
-   "start": 28.18,
-   "end": 28.61,
+   "start": 28.44,
+   "end": 28.7,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "dos",
-   "start": 28.61,
-   "end": 28.93,
+   "start": 28.7,
+   "end": 28.88,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "interpolated"
   },
   {
    "text": "D",
-   "start": 28.93,
-   "end": 29.01,
+   "start": 28.88,
+   "end": 29.06,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "interpolated"
   },
   {
    "text": "y",
-   "start": 29.01,
-   "end": 29.1,
+   "start": 29.06,
+   "end": 29.24,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "control",
-   "start": 29.1,
-   "end": 29.44,
+   "start": 29.24,
+   "end": 29.54,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "de",
-   "start": 29.44,
+   "start": 29.54,
    "end": 29.68,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "calidad",
    "start": 29.68,
-   "end": 30.04,
+   "end": 29.94,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "automático",
-   "start": 30.04,
-   "end": 30.59,
+   "start": 29.94,
+   "end": 30.58,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "en",
-   "start": 30.59,
-   "end": 30.78,
+   "start": 30.58,
+   "end": 30.74,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "cada",
-   "start": 30.78,
-   "end": 30.94,
+   "start": 30.74,
+   "end": 30.98,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "animación",
-   "start": 30.94,
-   "end": 31.56,
+   "start": 30.98,
+   "end": 31.52,
    "sentence": 5,
    "pause_after": 0.5,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "con",
-   "start": 31.78,
-   "end": 31.9,
+   "start": 31.72,
+   "end": 31.86,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "contratos",
-   "start": 31.9,
-   "end": 32.41,
+   "start": 31.86,
+   "end": 32.3,
    "sentence": 5,
    "pause_after": 0.5,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "puntajes",
-   "start": 32.49,
-   "end": 33.01,
+   "start": 32.48,
+   "end": 32.94,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "y",
-   "start": 33.06,
-   "end": 33.09,
+   "start": 32.94,
+   "end": 33.12,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "hojas",
-   "start": 33.09,
-   "end": 33.31,
+   "start": 33.12,
+   "end": 33.32,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "de",
-   "start": 33.31,
-   "end": 33.39,
+   "start": 33.32,
+   "end": 33.4,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "revisión",
-   "start": 33.39,
-   "end": 33.79,
+   "start": 33.4,
+   "end": 33.78,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "antes",
-   "start": 33.84,
-   "end": 34.06,
+   "start": 33.78,
+   "end": 34.0,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "de",
-   "start": 34.06,
-   "end": 34.12,
+   "start": 34.0,
+   "end": 34.1,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "exportar",
-   "start": 34.12,
-   "end": 34.52,
+   "start": 34.1,
+   "end": 34.54,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "a",
-   "start": 34.52,
-   "end": 34.61,
+   "start": 34.54,
+   "end": 34.6,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "PNG",
-   "start": 34.61,
-   "end": 34.98,
+   "start": 34.6,
+   "end": 34.9,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "o",
-   "start": 34.98,
-   "end": 35.12,
+   "start": 34.9,
+   "end": 35.28,
    "sentence": 5,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "GIF",
-   "start": 35.17,
-   "end": 35.46,
+   "start": 35.28,
+   "end": 35.56,
    "sentence": 5,
    "pause_after": 1.5,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "Código",
-   "start": 36.07,
-   "end": 36.43,
+   "start": 35.92,
+   "end": 36.36,
    "sentence": 6,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "limpio",
-   "start": 36.43,
-   "end": 36.76,
+   "start": 36.36,
+   "end": 36.74,
    "sentence": 6,
    "pause_after": 1.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "Resultados",
-   "start": 36.93,
-   "end": 37.47,
+   "start": 36.94,
+   "end": 37.34,
    "sentence": 7,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "reproducibles",
-   "start": 37.47,
-   "end": 38.14,
+   "start": 37.34,
+   "end": 38.02,
    "sentence": 7,
    "pause_after": 1.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "Control",
-   "start": 38.35,
-   "end": 38.81,
+   "start": 38.32,
+   "end": 38.68,
    "sentence": 8,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "total",
-   "start": 38.81,
-   "end": 39.17,
+   "start": 38.68,
+   "end": 39.06,
    "sentence": 8,
    "pause_after": 1.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "Búscalo",
-   "start": 39.51,
-   "end": 40.06,
+   "start": 39.56,
+   "end": 39.84,
    "sentence": 9,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "en",
-   "start": 40.06,
-   "end": 40.14,
+   "start": 39.84,
+   "end": 39.98,
    "sentence": 9,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "GitHub",
-   "start": 40.14,
-   "end": 40.55,
+   "start": 39.98,
+   "end": 40.26,
    "sentence": 9,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "como",
-   "start": 40.55,
-   "end": 40.76,
+   "start": 40.26,
+   "end": 40.5,
    "sentence": 9,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "Tolgrim",
-   "start": 40.76,
-   "end": 41.12,
+   "start": 40.5,
+   "end": 40.92,
    "sentence": 9,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "arch",
-   "start": 41.12,
-   "end": 41.25,
+   "start": 40.92,
+   "end": 41.18,
    "sentence": 9,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "barra",
-   "start": 41.25,
-   "end": 41.66,
+   "start": 41.36,
+   "end": 41.64,
    "sentence": 9,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "PixelAI",
-   "start": 41.77,
-   "end": 42.29,
+   "start": 41.98,
+   "end": 42.18,
    "sentence": 9,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "Tools",
-   "start": 42.29,
-   "end": 42.63,
+   "start": 42.18,
+   "end": 42.5,
    "sentence": 9,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "y",
-   "start": 42.72,
-   "end": 42.84,
+   "start": 42.5,
+   "end": 42.8,
    "sentence": 9,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "lleva",
-   "start": 42.84,
-   "end": 43.06,
+   "start": 42.8,
+   "end": 43.0,
    "sentence": 9,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "tus",
-   "start": 43.06,
-   "end": 43.23,
+   "start": 43.0,
+   "end": 43.2,
    "sentence": 9,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "juegos",
-   "start": 43.23,
-   "end": 43.58,
+   "start": 43.2,
+   "end": 43.46,
    "sentence": 9,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "al",
-   "start": 43.58,
+   "start": 43.46,
    "end": 43.72,
    "sentence": 9,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "siguiente",
    "start": 43.72,
-   "end": 44.37,
+   "end": 44.08,
    "sentence": 9,
    "pause_after": 0.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   },
   {
    "text": "nivel",
-   "start": 44.37,
-   "end": 44.59,
+   "start": 44.08,
+   "end": 44.44,
    "sentence": 9,
    "pause_after": 1.0,
    "question": false,
    "exclaim": false,
-   "source": "align"
+   "source": "asr"
   }
  ]
 }
