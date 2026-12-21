@@ -278,7 +278,7 @@ scenes = [s1_hook(durs[0]), s2_logo(cuts[1], durs[1]), s3_engine(cuts[2], durs[2
           s5_rig(cuts[4], durs[4]), s6_end(cuts[5], durs[5])]
 
 composition = Composition(width=W, height=H, fps=30, title="PixelAI-Tools spot", scenes=scenes,
-                          audio=Audio(str(HERE / "narracion.m4a")))
+                          audio=Audio(str(HERE / ("mezcla.m4a" if (HERE / "mezcla.m4a").exists() else "narracion.m4a"))))
 composition.overlay(*caption_elements(
     words, "neon", y=1500, until=composition.duration,
     keywords=["PixelAI", "Python", "determinista", "isométricos", "criaturas", "naturaleza", "gemas", "rigging", "GitHub"],

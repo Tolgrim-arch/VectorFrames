@@ -53,6 +53,25 @@ python -m vectorframes transcribe voz.m4a --script guion.txt -o palabras.json --
 
 Ejemplo completo: `examples/pixelai/spot.py`, spot de 45 s con narración, 6 escenas y subtítulos `neon`.
 
+## Efectos de sonido procedurales y diseño sonoro
+- **Motor SFX** (`vectorframes.sfx`): versión en Python del núcleo DSP de SFX Studio.
+  - Incluye osciladores PolyBLEP, ruido, FM, filtros, ADSR y curvas, LFO, saturación y bitcrush, chorus, delay, reverb procedural y el bus master.
+  - Trae los **49 presets** del estudio: UI, transiciones, impactos, magia, recompensas, retro y multimedia.
+  - Es determinista y verificado: los 49 presets coinciden muestra a muestra con el motor TypeScript original (diferencia < 2·10⁻⁵, el redondeo de float32).
+  ```bash
+  python -m vectorframes sfx list
+  python -m vectorframes sfx render cinematic-hit --pitch -2 --seed 5 -o golpe.wav
+  ```
+- **Diseño sonoro** (`vectorframes.sound.SoundDesign`):
+  - cada efecto se ata a una palabra (`find_phrase`) o a un corte;
+  - `transition()`: el pico del whoosh cae justo en el corte;
+  - `build_up()`: el riser termina justo en la revelación;
+  - `ladder()`: recompensas que suben por la escala mayor (efecto "dopamina");
+  - round-robin: los efectos repetidos nunca suenan idénticos;
+  - paneo estéreo, fondo ambiental generado (`Ambience`) y ducking bajo la voz;
+  - limitador y loudness final de -14 LUFS.
+  - Ejemplo: `examples/pixelai/sonido.py`, con 37 efectos sincronizados con la narración, genera `mezcla.m4a`.
+
 ## Whisper sin conexión (portátil y agentes)
 El modelo se guarda como archivo de la release `models-v1` de este repo, no dentro del código.
 1. **Una sola vez, en GitHub:** pestaña *Actions* → *Publish models* → *Run workflow*. El workflow descarga

@@ -59,7 +59,25 @@ def main(argv: list[str] | None = None) -> int:
     mo.add_argument("action", choices=["install", "list", "verify"])
     mo.add_argument("name", nargs="?", default="small")
     mo.add_argument("--force", action="store_true")
+    sx = sub.add_parser("sfx", help="procedural sound effects (49 presets)")
+    sx.add_argument("action", choices=["list", "render"])
+    sx.add_argument("name", nargs="?")
+    sx.add_argument("-o", "--out")
+    sx.add_argument("--seed", type=int)
+    sx.add_argument("--pitch", type=float, default=0.0)
+    sx.add_argument("--length", type=float, default=1.0)
     a = ap.parse_args(argv)
+    if a.cmd == "sfx":
+        from vectorframes import sfx
+
+        if a.action == "list":
+            for p in sfx.presets():
+                print(f"{p['id']:16s} {p['category']:16s} {p['description']}")
+            return 0
+        if not a.name:
+            raise SystemExit("sfx render needs a preset name")
+        print(sfx.render_to_wav(a.name, a.out or f"{a.name}.wav", seed=a.seed, pitch=a.pitch, length=a.length))
+        return 0
     if a.cmd == "models":
         from vectorframes import models
 
