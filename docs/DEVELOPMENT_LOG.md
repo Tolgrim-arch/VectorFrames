@@ -52,6 +52,13 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
    - `vectorframes animatic`: a placeholder video before artwork or voice exist.
    Whether this raises retention is unknown until videos are published and measured.
 
+8. **Any agent, no context** (found by following only the repository from a clean clone):
+   - `doctor` and `status`: what the machine lacks, and where a project is, with the next command and skill;
+   - commands take a project name; expected problems print one `error:` line with the next step, not a traceback;
+   - `video.py` works before the voice exists (estimated times), and `render` refuses untimed voice or undrawn scenes;
+   - `render` hides per-frame progress (about 900 lines) and checks the MP4 itself; HyperFrames telemetry is off;
+   - `.agents/skills/` pointers for Codex and Antigravity. They follow the documented folders; not yet tried in either.
+
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.
 - Animations should improve with a more polished storyboard system.

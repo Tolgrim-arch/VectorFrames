@@ -65,6 +65,7 @@ class Composition:
     audio: Audio | None = None
     title: str = "VectorFrames composition"
     overlays: list[Element] = field(default_factory=list)  # global-time layer above every scene (captions, logos)
+    placeholders: list[str] = field(default_factory=list)  # scenes nobody has drawn yet (set by Storyboard.build)
 
     def overlay(self, *els: Element) -> Composition:
         self.overlays.extend(els)

@@ -355,7 +355,7 @@ class Storyboard:
 
     def build(self, *, width: int = 1080, height: int = 1920, fps: int = 30, background: str = "#151b24", captions: str | None = "bold_pop",
               caption_options: dict[str, Any] | None = None, text_style: dict[str, Any] | None = None) -> Composition:
-        comp = Composition(width=width, height=height, fps=fps)
+        comp = Composition(width=width, height=height, fps=fps, placeholders=[b.id for b in self.beats if b.id not in self.draw])
         for k, b in enumerate(self.beats):
             shot = Shot(self, b)
             self._note: list[Element] = []

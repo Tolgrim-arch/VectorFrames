@@ -14,7 +14,7 @@ def _need(mod: str):
     try:
         return __import__(mod)
     except ImportError as exc:  # pragma: no cover
-        raise RuntimeError(f"preview needs the optional package {mod!r}: pip install 'vectorframes[preview]'") from exc
+        raise RuntimeError(f"preview needs the optional package {mod!r}: see `python -m vectorframes doctor`") from exc
 
 
 def frame_png(comp: Composition, t: float, *, scale: float = 1.0) -> bytes:

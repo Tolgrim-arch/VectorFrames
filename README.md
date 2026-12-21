@@ -8,7 +8,8 @@ captions, reveals and procedural sound effects on the exact word.
 ![demo](examples/spot_demo.gif)
 
 Built to be operated by AI coding agents; the production workflow and its skills live in
-[`AGENTS.md`](AGENTS.md) and [`.claude/skills/`](.claude/skills).
+[`AGENTS.md`](AGENTS.md) and [`.claude/skills/`](.claude/skills). `python -m vectorframes status` tells any agent where
+a project is and what to do next.
 
 ## What is VectorFrames?
 VectorFrames is a **video studio that AI agents can run**. You ask for a video in one sentence, for example
@@ -69,32 +70,38 @@ enough to compete on TikTok, Reels and Shorts**, made by agents and not by hand 
 | Kinetic captions | emphasis from the script, 1–3 word pages, hero words, karaoke; presets `bold_pop`, `clean`, `neon` |
 | Procedural SFX | Python port of the SFX Studio DSP engine with its 49 presets, sample-exact with the original |
 | Sound design | peak-aligned whooshes, risers ending on reveals, rising reward ladders, round-robin variation, panning, ambience, voice ducking |
-| Workflow | `new` project scaffold, `intake` audio check, `review` per-scene sheets, `lint`, `render` |
+| Workflow | `doctor` and `status` guides, `new` project scaffold, `intake` audio check, `review` per-scene sheets, `lint`, `render` |
 
 ## Install
 ```bash
+python -m vectorframes doctor            # works from the clone: lists what is missing and the command that installs it
+python3 -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -e ".[preview,asr,dev]"      # Python >= 3.10, ffmpeg; Node >= 22 for HyperFrames lint/render
-gh auth login                            # private repo: needed to download the speech model
-python -m vectorframes models install    # Whisper small (~460 MB) from this repo's release, SHA-256 checked
+python -m vectorframes models install    # optional: Whisper small (~460 MB) from this repo's release, SHA-256 checked
 ```
+The model download needs access to this private repository (`gh auth login` or `GITHUB_TOKEN`). Without the model,
+`intake` uses the offline aligner. HyperFrames runs with its telemetry off.
 
 ## Commands
 ```bash
+python -m vectorframes doctor                     # what this machine is missing
 python -m vectorframes new my-video --request "video about <repo>" --language es   # projects/my-video/
-python -m vectorframes check projects/my-video           # story checks on script.md and storyboard.md
-python -m vectorframes animatic projects/my-video        # placeholder video from the storyboard (before art or voice)
-python -m vectorframes intake projects/my-video          # check the delivered voice-over, write words.json
-python -m vectorframes preview video.py -o build         # contact sheet PNG (Python renderer)
-python -m vectorframes review  video.py                  # one PNG sheet per scene, for approval
-python -m vectorframes build   video.py -o build         # build/index.html (HyperFrames project)
-python -m vectorframes lint    video.py -o build         # npx hyperframes lint
-python -m vectorframes render  video.py -o build         # build/video.mp4
+python -m vectorframes status my-video            # finished stages, next command, skill to read (no name: all projects)
+python -m vectorframes check my-video             # story checks on script.md and storyboard.md
+python -m vectorframes animatic my-video          # placeholder video from the storyboard (before art or voice)
+python -m vectorframes intake my-video            # check the delivered voice-over, write words.json
+python -m vectorframes preview my-video           # contact sheet PNG (Python renderer)
+python -m vectorframes review my-video            # one PNG sheet per scene, for approval
+python -m vectorframes build my-video             # projects/my-video/build/index.html (HyperFrames project)
+python -m vectorframes lint my-video              # npx hyperframes lint
+python -m vectorframes render my-video            # projects/my-video/build/video.mp4, checked with ffprobe
 python -m vectorframes convert voice.wav voice.m4a --normalize [--start S --duration D]
 python -m vectorframes transcribe voice.m4a --script script.txt -o words.json --srt words.srt
 python -m vectorframes sfx list | sfx render cinematic-hit --pitch -2 --seed 5 -o hit.wav
 python -m vectorframes models install | list | verify
 ```
-A video script is a Python file that defines `composition`.
+`my-video` can also be the folder. `preview`, `review`, `build`, `lint` and `render` also accept any Python file that
+defines `composition` (output in `./build`). `-o` changes the output folder.
 
 ## Examples
 - `examples/spot_demo.py` — 6 s brand spot (shapes, bezier pops, staggered text, wiggle).

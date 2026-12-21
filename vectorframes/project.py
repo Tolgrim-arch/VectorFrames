@@ -19,7 +19,7 @@ import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from vectorframes.composition import Composition
+from vectorframes.composition import Audio, Composition
 
 TEMPLATES: dict[str, str] = {
     "brief.md": """# Brief
@@ -95,14 +95,14 @@ TEMPLATES: dict[str, str] = {
 
 from pathlib import Path
 
-from vectorframes import Audio, Storyboard
-from vectorframes.align import load_words
+from vectorframes import Storyboard
+from vectorframes.project import project_audio, project_words
 
 HERE = Path(__file__).parent
-words = load_words(HERE / "words.json")
+words = project_words(HERE)  # words.json after `intake`; estimated from script.md before the voice exists
 board = Storyboard.load(HERE / "storyboard.md", words)
 
-# Draw each scene. Scenes without a function show a placeholder.
+# Draw each scene, above board.build(). Scenes without a function show a placeholder, and `render` refuses them.
 #
 # @board.scene("hook")
 # def hook(s):
@@ -110,20 +110,20 @@ board = Storyboard.load(HERE / "storyboard.md", words)
 #     return [Rect("ground", x=540, y=2100, w=3240, h=1900), hero.element(s.duration)]
 
 composition = board.build(captions="bold_pop")
-mix = HERE / "mix.m4a"
-composition.audio = Audio(str(mix if mix.exists() else next((HERE / "audio").glob("*"))))
+composition.audio = project_audio(HERE)  # mix.m4a, else the voice alone, else silent
 ''',
     "sound_design.py": '''"""SFX plan for {name}. Run: python sound_design.py  (writes mix.m4a)."""
 
 import runpy
 from pathlib import Path
 
+from vectorframes.project import find_voice
 from vectorframes.sound import Ambience
 
 HERE = Path(__file__).parent
 video = runpy.run_path(str(HERE / "video.py"))
 board = video["board"]
-voice = next((HERE / "audio").glob("*"))
+voice = find_voice(HERE)
 
 # Transitions and the storyboard's Sound cues are already placed; add only what is missing.
 design = board.sound_design(narration=voice, ambience=Ambience(level=0.05))
@@ -138,10 +138,10 @@ if __name__ == "__main__":
 
 def new_project(root: str | Path, name: str, *, request: str = "", language: str = "es") -> Path:
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name):
-        raise ValueError("project name: lowercase letters, digits, '-' or '_'")
+        raise ValueError(f"project name {name!r}: use lowercase letters, digits, '-' or '_', e.g. 'my-video'")
     d = Path(root) / name
     if d.exists():
-        raise FileExistsError(d)
+        raise FileExistsError(f"{d} already exists: continue it (`vectorframes status {d}`) or choose another name")
     (d / "audio").mkdir(parents=True)
     (d / "review").mkdir()
     from datetime import datetime, timezone
@@ -159,6 +159,55 @@ def narration_text(script_md: str) -> str:
     body = m.group(1) if m else s
     body = re.sub(r"^#.*$", "", body, flags=re.MULTILINE)
     return re.sub(r"[*_>`]", "", body).strip()
+
+
+# ----------------------------------------------------------------------------- project files
+_AUDIO = {".wav", ".mp3", ".m4a", ".aac", ".ogg", ".opus", ".flac", ".mp4", ".webm", ".aiff", ".aif", ".wma"}
+
+
+def voice_files(project: str | Path) -> list[Path]:
+    """Recordings in <project>/audio/, ignoring .DS_Store, .gitkeep, notes and other strays."""
+    return sorted(p for p in (Path(project) / "audio").glob("*") if p.is_file() and p.suffix.lower() in _AUDIO and not p.name.startswith("."))
+
+
+def find_voice(project: str | Path) -> Path:
+    """The recording to use: the one `intake` measured, or the only one there is."""
+    d, files = Path(project), voice_files(project)
+    if not files:
+        raise RuntimeError(f"no voice-over in {d / 'audio'}: ask the user for the recording and save it there (never synthesize it)")
+    if len(files) == 1:
+        return files[0]
+    if (d / "intake.json").is_file():
+        used = re.split(r"[/\\]", json.loads((d / "intake.json").read_text(encoding="utf-8"))["audio"])[-1]
+        for f in files:
+            if f.name == used:
+                return f
+    raise RuntimeError(f"several recordings in {d / 'audio'} ({', '.join(f.name for f in files)}): "
+                       f"choose one with `vectorframes intake {d} --audio <file>`")
+
+
+def project_words(project: str | Path):
+    """Word times from words.json, or estimated from script.md while the voice is not recorded."""
+    from vectorframes.align import estimate_words, load_words
+
+    d = Path(project)
+    if (d / "words.json").is_file():
+        return load_words(d / "words.json")
+    return estimate_words(narration_text((d / "script.md").read_text(encoding="utf-8")))
+
+
+def project_audio(project: str | Path) -> Audio | None:
+    d = Path(project)
+    if (d / "mix.m4a").is_file():
+        return Audio(str(d / "mix.m4a"))
+    return Audio(str(find_voice(d))) if voice_files(d) else None
+
+
+def project_language(project: str | Path) -> str:
+    """The `- Language:` line of brief.md (written by `new --language`)."""
+    f = Path(project) / "brief.md"
+    m = re.search(r"^- Language:\s*([a-z]{2,3})\b", f.read_text(encoding="utf-8"), flags=re.MULTILINE) if f.is_file() else None
+    return m.group(1) if m else "es"
 
 
 # ----------------------------------------------------------------------------- audio intake
@@ -229,7 +278,7 @@ def _ebur128(path: Path) -> tuple[float | None, float | None]:
     return (float(li.group(1)) if li else None, float(tp.group(1)) if tp else None)
 
 
-def intake(audio: str | Path, script_md: str, out_dir: str | Path, *, backend: str = "auto") -> IntakeReport:
+def intake(audio: str | Path, script_md: str, out_dir: str | Path, *, backend: str = "auto", language: str = "es") -> IntakeReport:
     """Check a delivered voice-over and produce word timings. Writes words.json, words.srt, intake.md."""
     from vectorframes.align import asr_words, save_words, to_srt, transcribe
     from vectorframes.audio import load_pcm, probe_duration
@@ -250,9 +299,9 @@ def intake(audio: str | Path, script_md: str, out_dir: str | Path, *, backend: s
     last = next((i for i in range(len(pcm) - 1, -1, -1) if abs(pcm[i]) > thr), len(pcm) - 1)
     rep_missing: list[str] = []
     rep_extra: list[str] = []
-    words, method = transcribe(audio, script, backend=backend)
+    words, method = transcribe(audio, script, backend=backend, language=language)
     if method.startswith("asr"):
-        heard = _expand([normalize(w.text) for w in asr_words(audio, backend=backend)])
+        heard = _expand([normalize(w.text) for w in asr_words(audio, backend=backend, language=language)])
         wanted = _expand([normalize(w.text) for w in words])
         hs, ws = _variants(heard), _variants(wanted)
         rep_missing = sorted({w for w in wanted if w and w not in hs})
@@ -281,9 +330,10 @@ def intake(audio: str | Path, script_md: str, out_dir: str | Path, *, backend: s
 # ----------------------------------------------------------------------------- review sheets
 def scene_sheets(comp: Composition, out_dir: str | Path, *, per_scene: int = 4, width: int = 216) -> list[Path]:
     """One PNG per scene (frames at evenly spaced moments), plus an index sheet, for user approval."""
-    from PIL import Image, ImageDraw
+    from vectorframes.preview import _need, frame_png
 
-    from vectorframes.preview import frame_png
+    _need("PIL")
+    from PIL import Image, ImageDraw
 
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -294,7 +344,7 @@ def scene_sheets(comp: Composition, out_dir: str | Path, *, per_scene: int = 4, 
     for si, (sc, (a, b)) in enumerate(zip(comp.scenes, comp.windows(), strict=True)):
         sheet = Image.new("RGB", (per_scene * (width + 8) + 8, h + 40), "#111111")
         d = ImageDraw.Draw(sheet)
-        d.text((10, 8), f"scene {si + 1} · {sc.id} · {a:.2f}–{b:.2f} s", fill="#ffffff")
+        d.text((10, 8), f"scene {si + 1} · {sc.id} · {a:.2f}-{b:.2f} s", fill="#ffffff")
         for k in range(per_scene):
             t = a + (b - a) * (k + 0.5) / per_scene
             im = Image.open(io.BytesIO(frame_png(comp, t, scale=width / comp.width))).convert("RGB").resize((width, h))
@@ -307,12 +357,10 @@ def scene_sheets(comp: Composition, out_dir: str | Path, *, per_scene: int = 4, 
 
 def animatic(project: str | Path, *, words=None):
     """Composition of placeholders from storyboard.md. Word times are estimated until the voice is recorded."""
-    from vectorframes.align import estimate_words, load_words
     from vectorframes.storyboard import Storyboard
 
     d = Path(project)
     if words is None:
-        wj = d / "words.json"
-        words = load_words(wj) if wj.is_file() else estimate_words(narration_text((d / "script.md").read_text(encoding="utf-8")))
+        words = project_words(d)
     board = Storyboard.load(d / "storyboard.md", words)
     return board, board.build()

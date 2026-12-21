@@ -53,13 +53,13 @@ Cut about 0.08 s before the word, so the image arrives with the consonant.
 - Hierarchy: one hero per moment; secondary items smaller, dimmer or delayed (`stagger`).
 - Element ids are unique per scene (the compiler raises on duplicates).
 - Text inside the safe area; captions don't collide with scene text (look at the sheets).
-- `python -m vectorframes preview video.py` and `review video.py`, then LOOK at the PNGs; fix the weakest scene first.
+- `python -m vectorframes preview <slug>` and `review <slug>`, then LOOK at the PNGs; fix the weakest scene first.
 
 ## Render
 ```
-python -m vectorframes lint   projects/<slug>/video.py -o build/<slug>
-python -m vectorframes render projects/<slug>/video.py -o build/<slug> --quality standard
-ffprobe build/<slug>/video.mp4    # 1080x1920, 30 fps, audio stream present, expected duration
+python -m vectorframes lint   <slug>
+python -m vectorframes render <slug>      # projects/<slug>/build/video.mp4; prints size, duration and audio
 ```
+`render` refuses scenes that still show a placeholder. Register every `@board.scene` above `board.build()`.
 Python is the single source of truth: every frame is baked, so the HyperFrames render matches the preview.
-Never commit build/ or any MP4.
+Never commit a build/ folder or any MP4.

@@ -14,6 +14,8 @@ request -> research -> SCRIPT [gate 1] -> user records audio -> intake -> STORYB
 ```
 
 ## 0. Start the project
+At any point, `python -m vectorframes status <slug>` prints the finished stages, the next command and the skill to read.
+Use it first when you continue a project. It can't see approvals: stop at each gate until the user answers.
 `python -m vectorframes new <slug> --request "<user request>" --language es`
 That creates `projects/<slug>/`: brief.md, script.md, storyboard.md, video.py, sound_design.py, audio/, review/.
 Read `projects/CHANNEL.md` (identity and past videos); if missing, draft it with the first script.
@@ -53,13 +55,14 @@ Implement `video.py` from the storyboard, then `sound_design.py`, and run `pytho
 Self-review before showing anything (checklists in the skills).
 
 ## 6. Scene review — GATE 3
-`python -m vectorframes review projects/<slug>/video.py` writes one PNG sheet per scene into `review/`.
-Send the sheets (and, if you can render, a draft: `render --quality draft` into build/) with a short
+`python -m vectorframes review <slug>` writes one PNG sheet per scene into `review/`.
+Send the sheets (and, if you can render, a draft: `render <slug> --quality draft`) with a short
 list of what each scene does. Ask for feedback. Apply it with at most 3 iteration rounds per scene.
 
 ## 7. Render — GATE 4
-`render` runs `check` first and stops on errors. `python -m vectorframes lint ...`, then `python -m vectorframes render projects/<slug>/video.py -o build/<slug> --quality standard`.
-Verify duration, resolution and that the file has an audio stream (`ffprobe`), then deliver the MP4.
+`python -m vectorframes lint <slug>`, then `python -m vectorframes render <slug>` → `projects/<slug>/build/video.mp4`.
+`render` stops if `check` has errors, the voice is not timed or a scene has no artwork. It then measures the MP4 (size,
+duration, audio) and fails if it doesn't match. Deliver the MP4 with those facts.
 
 ## 8. Learning loop
 After publishing, ask the user for the numbers they can see and record them in `projects/CHANNEL.md`:
