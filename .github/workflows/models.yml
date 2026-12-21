@@ -1,0 +1,35 @@
+# Publishes speech models as assets of the `models-v1` release (run manually: Actions -> Publish models -> Run workflow).
+name: Publish models
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download faster-whisper-small (pinned revision)
+        run: |
+          pip install -q "huggingface_hub>=0.24"
+          python -c "from huggingface_hub import snapshot_download; snapshot_download('Systran/faster-whisper-small', revision='536b0662742c02347bc0e980a01041f333bce120', local_dir='faster-whisper-small')"
+          rm -rf faster-whisper-small/.cache faster-whisper-small/.gitattributes faster-whisper-small/README.md
+      - name: Verify file hashes
+        run: |
+          cd faster-whisper-small
+          cat > ../SHA256SUMS <<'SUMS'
+          b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828  config.json
+          3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671  model.bin
+          fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab  tokenizer.json
+          34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913  vocabulary.txt
+          SUMS
+          sed -i 's/^ *//' ../SHA256SUMS
+          sha256sum -c ../SHA256SUMS
+      - name: Create release with the model
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tar -cf faster-whisper-small.tar faster-whisper-small
+          gh release view models-v1 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create models-v1 -R "$GITHUB_REPOSITORY" --title "Modelos (models-v1)" \
+              --notes "Modelos de voz para 'vectorframes models install'. faster-whisper-small: Whisper small (OpenAI, MIT) convertido a CTranslate2 por Systran (MIT)."
+          gh release upload models-v1 faster-whisper-small.tar -R "$GITHUB_REPOSITORY" --clobber

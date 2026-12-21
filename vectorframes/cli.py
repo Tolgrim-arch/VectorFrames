@@ -55,7 +55,25 @@ def main(argv: list[str] | None = None) -> int:
     tr.add_argument("-o", "--out", default="words.json")
     tr.add_argument("--srt", help="also write subtitles (.srt)")
     tr.add_argument("--srt-words", type=int, default=1, help="words per SRT cue (1 = word by word)")
+    mo = sub.add_parser("models", help="install/list local speech models (offline use)")
+    mo.add_argument("action", choices=["install", "list", "verify"])
+    mo.add_argument("name", nargs="?", default="small")
+    mo.add_argument("--force", action="store_true")
     a = ap.parse_args(argv)
+    if a.cmd == "models":
+        from vectorframes import models
+
+        if a.action == "install":
+            print(models.install(a.name, force=a.force))
+        elif a.action == "list":
+            for n in models.MODELS:
+                print(n, models.find_model(n) or "(not installed)")
+        else:
+            path = models.find_model(a.name)
+            bad = models.verify(Path(path), a.name) if path else ["not installed"]
+            print("ok" if not bad else f"problem: {bad}")
+            return 0 if not bad else 1
+        return 0
     if a.cmd == "convert":
         from vectorframes.audio import convert
 

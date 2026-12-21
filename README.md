@@ -53,6 +53,20 @@ python -m vectorframes transcribe voz.m4a --script guion.txt -o palabras.json --
 
 Ejemplo completo: `examples/pixelai/spot.py`, spot de 45 s con narración, 6 escenas y subtítulos `neon`.
 
+## Whisper sin conexión (portátil y agentes)
+El modelo se guarda como archivo de la release `models-v1` de este repo, no dentro del código.
+1. **Una sola vez, en GitHub:** pestaña *Actions* → *Publish models* → *Run workflow*. El workflow descarga
+   el modelo oficial (versión fijada), comprueba sus huellas SHA-256 y crea la release.
+2. **En cada máquina (portátil, servidor, agente):**
+   ```bash
+   pip install -e ".[asr,preview]"
+   gh auth login                        # o exporta GITHUB_TOKEN (el repo es privado)
+   python -m vectorframes models install   # descarga ~460 MB una vez y verifica las huellas
+   python -m vectorframes models list
+   ```
+   A partir de ahí, `transcribe --backend faster-whisper` funciona sin internet. Por defecto el modelo se guarda
+   en `~/.cache/vectorframes/models`; la variable `VECTORFRAMES_MODELS` cambia esa carpeta.
+
 ## Uso
 ```bash
 pip install -e ".[preview,dev]"

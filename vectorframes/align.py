@@ -350,7 +350,9 @@ def asr_words(audio: str | Path, *, language: str = "es", model: str = "small", 
         try:
             from faster_whisper import WhisperModel  # type: ignore
 
-            m = WhisperModel(model, device="cpu", compute_type="int8")
+            from vectorframes.models import find_model
+
+            m = WhisperModel(find_model(model) or model, device="cpu", compute_type="int8")
             import numpy as np  # faster-whisper dependency
 
             pcm, _sr = load_pcm(audio, sample_rate=16000, force=True)  # our ffmpeg decode, avoids PyAV version issues
