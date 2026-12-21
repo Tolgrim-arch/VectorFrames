@@ -1,0 +1,432 @@
+{
+ "about": "Index of the skills. Each skill has a single copy in .claude/skills/<name>/; .agents/skills/ holds generated pointers. 'verified' is what code checks; 'judged' is what only a reviewer can say.",
+ "stages": [
+  "research",
+  "story",
+  "script",
+  "look",
+  "storyboard",
+  "motion",
+  "build",
+  "sound"
+ ],
+ "skills": {
+  "vf-video-workflow": {
+   "stage": "all",
+   "use_when": "a video is requested or continued; read it first",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "a finished project folder"
+   ],
+   "accepted_when": {
+    "verified": [
+     "status reaches delivery",
+     "production.md is written"
+    ],
+    "judged": []
+   }
+  },
+  "vf-research": {
+   "stage": "research",
+   "use_when": "before writing about a repository, technology, news, controversy or general topic",
+   "depends": [],
+   "references": {
+    "references/disputes.md": {
+     "when": "the topic involves a dispute, an accusation, a company's conduct or a real person"
+    }
+   },
+   "deliverables": [
+    "research.md"
+   ],
+   "accepted_when": {
+    "verified": [
+     "at least 3 facts, each with a link or file",
+     "every figure in the narration appears in research.md"
+    ],
+    "judged": [
+     "the mechanism is understood",
+     "there is a fact this viewer has not heard",
+     "disputed claims are labelled fairly"
+    ]
+   }
+  },
+  "vf-storytelling": {
+   "stage": "story",
+   "use_when": "after research, before writing any narration",
+   "depends": [
+    "vf-research"
+   ],
+   "references": {
+    "references/shapes.md": {
+     "always": true
+    },
+    "references/topics.md": {
+     "when": "the video is about a repository, technology, games, a company controversy or general knowledge"
+    },
+    "references/curiosity.md": {
+     "when": "it depends on a question, a mystery, suspense or a final discovery"
+    },
+    "references/emotion-humour-persuasion.md": {
+     "when": "it should move, amuse, use a metaphor or convince"
+    },
+    "references/contrasts.md": {
+     "when": "you hesitate about whether your design is strong, or you are about to write 'protagonist'"
+    }
+   },
+   "deliverables": [
+    "story.md"
+   ],
+   "accepted_when": {
+    "verified": [
+     "every decision is written",
+     "at least 2 options that are not the same words",
+     "progression of 3 or more steps that do not repeat",
+     "a declared protagonist appears in the narration"
+    ],
+    "judged": [
+     "the design is specific to the topic",
+     "causes are true",
+     "the payoff rewards the opening"
+    ]
+   }
+  },
+  "vf-scriptwriting": {
+   "stage": "script",
+   "use_when": "after story.md, to write or revise the narration",
+   "depends": [
+    "vf-storytelling"
+   ],
+   "references": {
+    "references/openings-endings.md": {
+     "always": true
+    },
+    "references/channels.md": {
+     "always": true
+    },
+    "references/voice-direction.md": {
+     "when": "you write the Voice direction section"
+    },
+    "references/spanish.md": {
+     "when": "the narration is in Spanish"
+    },
+    "references/english.md": {
+     "when": "the narration is in English"
+    }
+   },
+   "deliverables": [
+    "script.md"
+   ],
+   "accepted_when": {
+    "verified": [
+     "estimated length within the brief",
+     "no engagement bait",
+     "voice direction, channels and call to action are decided",
+     "stock phrases and telegraphic writing are flagged"
+    ],
+    "judged": [
+     "it sounds like a person",
+     "the opening belongs to this topic",
+     "the voice leaves work to the picture"
+    ]
+   }
+  },
+  "vf-art-direction": {
+   "stage": "look",
+   "use_when": "before storyboarding or drawing; also when a video looks generic",
+   "depends": [
+    "vf-storytelling",
+    "vf-scriptwriting"
+   ],
+   "references": {
+    "references/vector-craft.md": {
+     "always": true
+    },
+    "references/concept.md": {
+     "always": true
+    },
+    "references/composition.md": {
+     "when": "you compose the styleframes, or the hierarchy fails in grey"
+    },
+    "references/colour.md": {
+     "when": "you choose the palette"
+    },
+    "references/type.md": {
+     "when": "there is any text besides captions"
+    },
+    "references/visual-languages.md": {
+     "when": "you are looking for a language for the drawing, or yours looks like every other video"
+    }
+   },
+   "deliverables": [
+    "art.md",
+    "look.py",
+    "review/look.png"
+   ],
+   "accepted_when": {
+    "verified": [
+     "each decision is written",
+     "3 or more colours, each with a role, all present in look.py",
+     "styleframes render",
+     "text is legible and inside the safe area"
+    ],
+    "judged": [
+     "the idea is visible in the frames",
+     "it belongs to this topic",
+     "hierarchy holds in grey and small"
+    ]
+   }
+  },
+  "vf-storyboarding": {
+   "stage": "storyboard",
+   "use_when": "after script and art direction, to plan and draw every scene",
+   "depends": [
+    "vf-scriptwriting",
+    "vf-art-direction"
+   ],
+   "references": {
+    "references/picture-and-voice.md": {
+     "always": true
+    },
+    "references/contrasts.md": {
+     "always": true
+    },
+    "references/explaining-with-pictures.md": {
+     "when": "something has to be explained, demonstrated or compared"
+    },
+    "references/staging-and-camera.md": {
+     "when": "you decide framing, camera or characters"
+    },
+    "references/editing.md": {
+     "when": "you decide cuts, durations, transitions or the ending"
+    }
+   },
+   "deliverables": [
+    "storyboard.md",
+    "video.py (key poses)",
+    "review/boards_*.png"
+   ],
+   "accepted_when": {
+    "verified": [
+     "every scene states Picture, Happens, Says and Carries in drawable terms",
+     "cues are said in their scene",
+     "every scene is drawn"
+    ],
+    "judged": [
+     "it is understood without sound",
+     "pictures add to the voice",
+     "scenes develop"
+    ]
+   }
+  },
+  "vf-motion-design": {
+   "stage": "motion",
+   "use_when": "after the storyboard gate, to animate; also when movement feels cheap",
+   "depends": [
+    "vf-storyboarding"
+   ],
+   "references": {
+    "references/timing.md": {
+     "always": true
+    },
+    "references/choreography.md": {
+     "when": "several elements move, something transforms, the camera moves or there is a character"
+    }
+   },
+   "deliverables": [
+    "video.py"
+   ],
+   "accepted_when": {
+    "verified": [
+     "frame sheets are rendered from the current version"
+    ],
+    "judged": [
+     "each movement has a cause and a weight",
+     "there is stillness",
+     "one thing leads the eye"
+    ]
+   }
+  },
+  "vf-video-build": {
+   "stage": "build",
+   "use_when": "whenever look.py or video.py is written, and to render",
+   "depends": [
+    "vf-storyboarding"
+   ],
+   "references": {
+    "references/api.md": {
+     "always": true
+    }
+   },
+   "deliverables": [
+    "look.py",
+    "video.py",
+    "build/video.mp4"
+   ],
+   "accepted_when": {
+    "verified": [
+     "no layout problems measured",
+     "lint passes",
+     "the MP4 has the right size, duration and audio"
+    ],
+    "judged": [
+     "the frames keep the storyboard's decisions"
+    ]
+   }
+  },
+  "vf-sound-design": {
+   "stage": "sound",
+   "use_when": "once the scenes are animated and the voice is timed",
+   "depends": [
+    "vf-motion-design"
+   ],
+   "references": {
+    "references/palette.md": {
+     "when": "you choose sounds"
+    },
+    "references/mix.md": {
+     "when": "you layer, place or balance sounds"
+    }
+   },
+   "deliverables": [
+    "sound_design.py",
+    "mix.m4a"
+   ],
+   "accepted_when": {
+    "verified": [
+     "loudness and peak measured",
+     "cues listed"
+    ],
+    "judged": [
+     "each cue has a visible or narrative reason",
+     "there is silence",
+     "materials are coherent"
+    ]
+   }
+  },
+  "vf-creative-review": {
+   "stage": "gates",
+   "use_when": "at every gate, and when something is correct but mediocre",
+   "depends": [],
+   "references": {
+    "references/generic.md": {
+     "always": true
+    },
+    "references/script.md": {
+     "when": "you review the script gate (critique copies its questions into the review)"
+    },
+    "references/look.md": {
+     "when": "you review the look gate (critique copies its questions into the review)"
+    },
+    "references/storyboard.md": {
+     "when": "you review the storyboard gate (critique copies its questions into the review)"
+    },
+    "references/final.md": {
+     "when": "you review the final gate (critique copies its questions into the review)"
+    }
+   },
+   "deliverables": [
+    "reviews/<gate>-N.md"
+   ],
+   "accepted_when": {
+    "verified": [
+     "every question answered with a real quote or image",
+     "defects have place, origin, impact and fix",
+     "open defects are followed by changed files and a new round"
+    ],
+    "judged": [
+     "the defects found are the ones that matter"
+    ]
+   }
+  }
+ },
+ "gates": {
+  "script": {
+   "protocol": "vf-creative-review/references/script.md",
+   "skills": [
+    "vf-research",
+    "vf-storytelling",
+    "vf-scriptwriting"
+   ],
+   "inputs": [
+    "research.md",
+    "story.md",
+    "script.md"
+   ],
+   "locks": [
+    "story.md",
+    "script.md"
+   ],
+   "quotes": [
+    "research.md",
+    "story.md",
+    "script.md"
+   ],
+   "images": false
+  },
+  "look": {
+   "protocol": "vf-creative-review/references/look.md",
+   "skills": [
+    "vf-art-direction"
+   ],
+   "inputs": [
+    "art.md",
+    "look.py"
+   ],
+   "locks": [
+    "art.md"
+   ],
+   "quotes": [
+    "art.md"
+   ],
+   "images": true
+  },
+  "storyboard": {
+   "protocol": "vf-creative-review/references/storyboard.md",
+   "skills": [
+    "vf-storyboarding",
+    "vf-video-build"
+   ],
+   "inputs": [
+    "storyboard.md",
+    "video.py",
+    "look.py"
+   ],
+   "locks": [
+    "storyboard.md#prose"
+   ],
+   "quotes": [
+    "storyboard.md",
+    "script.md"
+   ],
+   "images": true
+  },
+  "final": {
+   "protocol": "vf-creative-review/references/final.md",
+   "skills": [
+    "vf-motion-design",
+    "vf-sound-design"
+   ],
+   "inputs": [
+    "storyboard.md",
+    "video.py",
+    "look.py",
+    "sound_design.py",
+    "words.json"
+   ],
+   "locks": [
+    "storyboard.md",
+    "video.py",
+    "look.py",
+    "sound_design.py",
+    "words.json"
+   ],
+   "quotes": [
+    "storyboard.md",
+    "script.md",
+    "sound_design.py"
+   ],
+   "images": true
+  }
+ }
+}

@@ -1,33 +1,46 @@
 # AGENTS.md
 
-VectorFrames turns a request ("make a vertical Spanish short about <repo>") into a finished MP4:
-script → user-recorded voice-over → storyboard → Python composition + procedural sound → HyperFrames render.
+VectorFrames turns a request ("make a vertical Spanish short about <repo>") into a finished MP4. You do the whole production
+and you judge it; the user gives the idea and receives the video.
 
 ## Start here (any agent, any session)
 ```bash
 python -m vectorframes doctor              # what this machine is missing and how to install it (works before installing)
-python -m vectorframes status              # every project: finished stages, the next command, the skill to read
+python -m vectorframes status              # every project: stage, what is wrong, what to read, the next command
 python -m vectorframes new <slug> --request "<what the user asked for>" --language es
+python -m vectorframes read vf-video-workflow --project <slug>
 ```
-`status <slug>` reads the project's files, so it also tells you how to continue work another agent left. It cannot
-know what the user approved: stop at each GATE it names. If `python` does not exist, use `python3`.
+Then repeat: `status <slug>`, do what it says, `status <slug>`. If `python` does not exist, use `python3`.
 
-## Production workflow
-The skills are in [`.claude/skills/`](.claude/skills). Claude Code loads them by itself; Codex and Antigravity find
-them through the pointers in `.agents/skills/`; any other agent reads the files:
+## Skills: read before each stage (mandatory)
+Do not write a deliverable from what you already know about scripts or storyboards. At the start of each stage run
+`python -m vectorframes read <skill> --project <slug>`, read it whole, and then the references it lists whose condition is true.
+The command works in every agent, whatever its own skill loader does, and records what this production has consulted. The
+review of a stage does not open until its skills have been read.
 
-| Stage | Skill |
-|---|---|
-| Whole pipeline and the four approval gates | `vf-video-workflow` |
-| Script (hook, retention, CTA, voice direction) | `vf-scriptwriting` |
-| Storyboard (style bible, scenes on real word times, camera, transitions, sound) | `vf-storyboarding` |
-| Building the composition (API, craft checklist, render) | `vf-video-build` |
-| Sound design (SFX presets, alignment, ladders, ducking, verification) | `vf-sound-design` |
+| When | Skill | Delivers |
+|---|---|---|
+| A video is requested or continued | `vf-video-workflow` | the loop |
+| Before writing about anything | `vf-research` | research.md |
+| After research, before any narration | `vf-storytelling` | story.md |
+| To write the narration | `vf-scriptwriting` | script.md |
+| Before drawing anything | `vf-art-direction` | art.md, look.py, styleframes |
+| To decide and draw what is seen | `vf-storyboarding` | storyboard.md, boards |
+| Whenever you write look.py or video.py | `vf-video-build` | scenes, MP4 |
+| To animate | `vf-motion-design` | video.py |
+| To design the sound | `vf-sound-design` | sound_design.py, mix.m4a |
+| At each of the four gates | `vf-creative-review` | reviews/ |
 
-The user records the narration themselves (for example with their Gemini subscription). Never synthesize
-the voice. The four gates are: script approval, storyboard approval, scene review, and render delivery.
+`python -m vectorframes skills` prints this from the registry (`.claude/skills/registry.json`).
+
+## Autonomy
+The default mode is `autonomous`: nobody approves scripts, storyboards or scenes. You review them with
+`critique <slug> <gate>`, correct the defects and go on. Do not ask the user for creative decisions. The only routine thing they provide is
+the voice, and work continues while it arrives. brief.md changes to `assisted` or `supervised` only if the user asks.
+Never use a paid or online voice service; a local engine is used only if the user configured it.
 
 ## Engineering rules
+- **A friction is a bug.** If a command, check or skill misleads you or limits a video, fix it here with a test before going on.
 - Keep the core stdlib-only and deterministic. All animation is evaluated in Python and baked per frame on the
   global frame grid; the JS runtime only applies values.
 - HTML contract (tested):
@@ -39,13 +52,12 @@ the voice. The four gates are: script approval, storyboard approval, scene revie
 - Element ids must be unique per scene (the compiler prefixes them with `s{i}_` per scene and `ov_` for overlays).
 - No network at render or transcription time. Whisper only loads local models (`models install`).
 - **Never commit video files.** Generated media goes to `build/` (ignored).
-- Before delivering:
-  1. run `pytest` and `ruff check .`;
-  2. run `vectorframes review <slug>` and look at the PNGs;
-  3. run `lint <slug>` and `render <slug>` (it checks the MP4 with `ffprobe` and prints the result).
+- Before committing: `pytest` and `ruff check .`.
 - Errors a user can fix end in one `error:` line that says what to do next; `VECTORFRAMES_DEBUG=1` shows the traceback.
-- Edit skills only in `.claude/skills/`. If you change a skill's `name` or `description`, copy the frontmatter to its
-  pointer in `.agents/skills/` (tested).
+- Skills have one copy, in `.claude/skills/`. After changing a skill's `name`, `description` or references, update `registry.json` and run
+  `python -m vectorframes skills sync`, then `skills check` (tested). Keep every document under 12 KB so that no agent receives it cut.
+- A check may block only what is objectively missing, false or against policy. Never make a creative recipe an error: agents then fill it in.
+  Why, and what code cannot verify: `docs/SKILLS.md`.
 - Report measured facts (lint result, duration, LUFS, parity MAE, intake warnings); never invent quality scores.
 - All repository text (code, docs, skills, commits) is in English. On-screen text and narration use the
   video's language.

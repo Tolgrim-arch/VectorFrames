@@ -1,105 +1,53 @@
 ---
 name: vf-storyboarding
-description: Use after the voice-over is delivered and `vectorframes intake` has written words.json, to write storyboard.md for a VectorFrames vertical video - visual story and thread, tension curve, scenes timed on real words, camera, motivated transitions, captions and sound cues.
+description: Use after the script and the art direction, to plan what is seen in every moment of a vertical video and draw it - pictures that tell something the voice does not, continuity, staging, editing rhythm, camera and transitions with a motive. Produces storyboard.md (which drives the engine) and the visual boards rendered by VectorFrames.
 ---
 
-# Storyboarding for VectorFrames
+# Storyboarding
 
-The storyboard is the contract between script and code. Two things make it good: the pictures tell a story of
-their own, and every time in it comes from `words.json`.
-Evidence and sources: `docs/research/STORYTELLING.md`.
+A storyboard answers one question for every moment: **what exactly is on the screen, and why does it change?** Someone who only has it must be able to draw the video without inventing anything. A list of camera moves,
+emotions and effects describes nothing: "close, push-in, proud" is not a picture of anything.
 
-## 1. Visual story (before any scene list)
-Write these five lines at the top of storyboard.md:
-- **Logline**: who wants what, what is in the way, how it ends.
-- **Visual thread**: one object or character present in most scenes that *changes* (broken → clean → moving → alive).
-- **First and last frame**: a pair. Same composition, opposite state. It lands the payoff and makes the loop work.
-- **Signature shot**: the one image people would send. Give it the most time and the best animation.
-- **What pictures say that the voice doesn't**: a reaction, a joke in the background, a consequence.
+## 1. See the film without sound
+Before dividing it into scenes, write under `The film in pictures` what a deaf viewer would understand from start to end. If it reads "first a text about X, then an icon of Y", there is no film yet: go back to the visual idea in art.md and tell the story
+with what happens to its objects.
 
-If each picture just shows the noun being spoken, it is an illustrated list. Start again from the thread.
+Then receive the obligations: `Channels` in script.md says what picture, text, sound and silence promised to carry.
 
-## 2. Tension curve
-Give each scene an energy from 1 to 5 and look at the sequence. Moderate intensity with contrast holds attention
-better than constant intensity.
-- No more than two scenes in a row at the same level.
-- One low point (1–2) just before the reveal: fewer elements, slower camera, ambience only.
-- The peak is the payoff, not the middle montage.
+## 2. Divide by changes, not by sentences
+A scene lasts while one picture develops. It ends when the viewer needs to see from another place, another thing or another time. Several sentences can live in one developing picture; that is usually better than a new image for each one. Long takes that transform
+hold attention better than many cuts between still compositions.
 
-Fill in `Question` for every scene; `vectorframes check` prints when each one opens and closes. Between the hook and
-the payoff one is always open. If there is a gap, move a reveal later or plant the next question earlier.
-
-## 3. Style bible
-- **Identity** from `projects/CHANNEL.md`: recurring character, palette and running detail.
-- **Palette**: one background family, one primary accent, one secondary, one warning, neutral text; text contrast
-  ≥ 4.5:1. Colour carries meaning: the problem has its colour, the solution another, and the switch happens at the turn.
-- **Typography**: one display face plus a captions preset (`bold_pop`, `clean`, `neon`). Hero words 120–160 px,
-  captions 84–104 px, labels 40–56 px.
-- **Safe area (1080×1920)**: key content y 250–1450, x 60–960; captions near y 1450–1550; bottom 350 px and right
-  120 px clear for the platform UI.
-- **Motion language**: how the protagonist moves (heavy, nervous, proud) and one signature move.
-
-## 4. Scenes: this block is executed
-The engine reads it, so spelling matters. Quoted words must be said during that scene.
+## 3. Write each scene
 ```
-### Scene 2 — storm · "<first words of the scene>"
-- Joint: BUT                      (SO | BUT; "-" in scene 1)
-- Energy: 4                       (1-5)
-- Change: hopeful → scared
-- Question: <what the viewer is waiting to know>
-- Shot: close                     (wide | medium | close | extreme)
-- Focus: 540, 900                 (point the camera zooms on)
-- Camera: push-in; shake on "<word>"
-                                  (push-in pull-out drift-left drift-right rise sink hold; shake/punch on a word)
-- Acting: angry; jump on "<word>"; <other actor>: sad on "<word>"
-- Text: "<ON SCREEN>" on "<word>" (top)   (top | center | bottom; must add something to the voice)
-- Transition out: cut             (cut match flash zoom-in zoom-out, whip-/slide- left right up down)
-- Sound: riser on "<word>" (end); explosion on "<word>" (peak)   (any SFX preset; "loud" skips ducking)
-- Background: #101418
-- Hold: 2                         (last scene only: seconds after the last word)
-- Frame: / Action: / anything else is a note for you and the user
+### Scene 2 - permiso · "Hoy lo metes"
+- Picture: The counter fills the lower third, edge to edge, lit from the left. The disc, now huge and cropped by the right side, half inside the slot.
+  Behind the counter, dark, a door of light with nobody in it. The eye goes to the slot, then to the empty door.
+- Happens: The disc slides in and stops. A red thread that was hidden behind it tightens towards the door, because the machine is asking for permission; the thread goes slack: nobody answers.
+- Says: The object is fine, what is missing is a person at the other end. The voice only says that the server no longer exists.
+- Carries: Same counter and light as scene 1; the disc is the one we saw bright, now in shadow.
+- Offset: -0.3
+- Transition out: match
 ```
-Expressions: neutral happy sad crying angry shocked doubtful proud determined tired.
-Actions: jump startle shiver nod refuse squash push lean-in droop puff-up drop-in. Moods carry over between scenes.
-Whips, slides and zooms already bring their whoosh; don't add it under `Sound`.
+Required: `Picture`, `Happens`, `Says`, and `Carries` from scene 2 on. Optional, only when they do something: `Offset`, `Shot`, `Focus`, `Camera`, `Acting`, `Text`, `Transition out`, `Sound`, `Background`, `Hold`. Their syntax is at the top of `vectorframes/storyboard.py`. Quoted
+words must be said during that scene. An absent field is a decision; a filled one that means nothing is a defect.
 
-**A scene where nothing changes gets cut or merged.**
+Write the prose first. Then derive from it the camera, the text and the sound. If you catch yourself choosing a transition before knowing what is on both sides of it, stop.
 
-### Acting
-A shape becomes a character through reaction. Show the cause first and the reaction
-0.2–0.3 s later. Two or three expressions per scene at most, each on the word that causes it. A product, logo or
-object can be the actor: give `Actor` any body.
+## 4. Draw it
+The deliverable is not the text. For each scene write its function in `video.py` with the pieces of look.py: composition and key poses (entry, development, exit), without polishing movement. This is the first pass of the final video, so nothing is thrown away.
+```
+python -m vectorframes check <slug>
+python -m vectorframes boards <slug>     # review/boards_N.png: entry, middle and exit of each scene beside its narration
+```
+Open the images. In order:
+- **Cover the text column.** Is the story there? Where does it get lost?
+- **Look at the exit of each scene next to the entry of the following one**: does the eye land where the next thing begins? Is the change clear or does it look like a mistake?
+- **Look at all the pages as one strip**: does scale vary? Is there a quiet moment? Do several frames share the same skeleton?
+- **Entry, middle and exit of one scene are nearly the same**: then nothing happens in it, whatever `Happens` says.
+Correct the drawings or the storyboard, and render again. Then the gate.
 
-### Camera: move for a reason
-Push in as pressure or interest grows; pull back to reveal scale; shake only on impact; hold still for a joke
-or a shock. Change shot size between consecutive scenes, or the cut looks like a mistake.
+## Freedom the engine gives
+Words place events; they do not order you to cut on them. Show it before it is said (`Offset: -0.5`), after, or during a silence. Let an image continue under the next sentence. Leave a moment without anything new. Static, when the composition speaks, is a strong choice.
 
-### Transitions follow the story
-- **SO** (consequence): match cut, slide or continuous camera. The energy flows on.
-- **BUT** (reversal): hard cut, sudden silence or a colour flip. The energy breaks.
-- Flash or whip at most once every 3 s and never as the default.
-
-### Pace
-- First frame already shows the problem, fully drawn. No fade-in, no logo.
-- Something new every 1–1.5 s during the hook. Afterwards scenes run 1.5–6 s, following the tension curve.
-- Nothing stays completely frozen for more than 2 s unless the stillness is the point.
-- Payoff frame holds ≥ 1.5 s. The CTA shares it or follows for ≤ 2.5 s, then cuts to the loop.
-
-### Stay buildable
-The engine animates position, rotation, scale and opacity, with camera, flashes and hard on/off swaps. Shape morphing,
-masks, motion blur and motion paths don't exist yet. Use swaps and pops, or say the engine needs the feature.
-
-## 5. Tests before gate 2
-Run `python -m vectorframes check projects/<slug>` and fix every error. Then run
-`python -m vectorframes animatic projects/<slug>` and LOOK at the sheets: stand-in actors play the scenes with the real
-timing, camera and text. If the story doesn't work with grey blobs, artwork won't save it.
-- **Mute test**: read only the Frame and Action lines. Is the story still understood?
-- **Swap test**: could two middle scenes trade places unnoticed? Then they aren't causally linked.
-- **Ledger test**: is a question open at every moment?
-- **Pair test**: do the first and last frames look like before and after?
-- **Repeat test**: does it differ from the last two videos in engine, hook and visual thread?
-
-## Hand-off
-Show the user the five visual-story lines, then a table: scene, t0–t1, cut word, energy, change, hero element,
-transition, sound. Attach the animatic sheets. Name the weakest scene yourself and propose an alternative. Ask for changes (gate 2).
-After approval, implement with `vf-video-build`.
+References: `references/picture-and-voice.md`, `references/explaining-with-pictures.md`, `references/staging-and-camera.md`, `references/editing.md`, `references/contrasts.md`.

@@ -80,6 +80,23 @@ class Layered(Anim):
         return b + sum(a.value(t) - self.rest for a in self.layers)
 
 
+class _Along(Anim):
+    def __init__(self, d: str, progress: Anim, axis: int) -> None:
+        super().__init__([])
+        self.d, self.progress, self.axis = d, progress, axis
+
+    def value(self, t: float) -> float:
+        from vectorframes.pathmath import point_at
+
+        return point_at(self.d, self.progress.value(t))[self.axis]
+
+
+def along(d: str, *pairs: Sequence[Any]) -> tuple[Anim, Anim, Anim]:
+    """Move along an SVG path: x, y, rotation = along(d, (0, 0), (2, 1, "smooth")); values are fractions of the path."""
+    progress = keys(*pairs)
+    return _Along(d, progress, 0), _Along(d, progress, 1), _Along(d, progress, 2)
+
+
 def _noise1(x: float, seed: int) -> float:
     """Smooth deterministic 1D value noise in [-1, 1] (AE wiggle-like, seeded)."""
     i = math.floor(x)

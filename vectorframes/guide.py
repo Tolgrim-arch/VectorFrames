@@ -2,6 +2,7 @@
 
 Both are stdlib-only and work from a fresh clone before anything is installed, so an agent without context can
 start with either one. `status` derives the stage from the files, never from a saved state that could go stale.
+It also decides when the production is ready to move on, so nobody has to: see `gates.py`.
 """
 
 from __future__ import annotations
@@ -90,16 +91,20 @@ class Status:
     done: list[str] = field(default_factory=list)
     stage: str = ""
     todo: str = ""
-    skill: str = ""
+    read: list[str] = field(default_factory=list)      # commands that deliver the knowledge this stage needs
     problems: list[str] = field(default_factory=list)
+    waiting: str = ""                                   # what the user owes, while work continues
+    notes: list[str] = field(default_factory=list)
 
     def __str__(self) -> str:
         lines = [f"{self.project}", *(f"  [x] {d}" for d in self.done), f"  [ ] {self.stage}"]
         lines += [f"      - {p}" for p in self.problems]
-        lines += [f"Next: {self.todo}"]
-        if self.skill:
-            lines.append(f"Read: .claude/skills/{self.skill}/SKILL.md")
-        return "\n".join(lines)
+        if self.waiting:
+            lines.append(f"Waiting for the user (keep working): {self.waiting}")
+        lines += [f"Note: {n}" for n in self.notes]
+        if self.read:
+            lines += ["Read first (this production has not consulted it yet):", *(f"  {r}" for r in self.read)]
+        return "\n".join([*lines, f"Next: {self.todo}"])
 
 
 def words_match_script(project: Path) -> bool:
@@ -119,35 +124,72 @@ def mix_is_stale(project: Path) -> bool:
     return mix.is_file() and any(s.is_file() and s.stat().st_mtime > mix.stat().st_mtime + 5 for s in sources)
 
 
+_WRITTEN = (("research", "research.md", "vf-research"), ("story", "story.md", "vf-storytelling"), ("script", "script.md", "vf-scriptwriting"))
+
+
 def status(project: str | Path) -> Status:
-    from vectorframes import story
-    from vectorframes.project import animatic, voice_files
+    from vectorframes import gates, skills, story
+    from vectorframes.project import animatic, is_fresh, tts_command, voice_files
     from vectorframes.storyboard import StoryboardError, parse
 
     d = Path(project)
     st = Status(d)
     cmd = "python -m vectorframes"
 
-    def stop(stage: str, todo: str, skill: str = "", problems: list[str] | None = None) -> Status:
-        st.stage, st.todo, st.skill, st.problems = stage, todo, skill, problems or []
+    def stop(stage: str, todo: str, skill: str | tuple = (), problems: list[str] | None = None) -> Status:
+        st.stage, st.todo, st.problems = stage, todo, problems or []
+        st.read = skills.missing_reads(d, [skill] if isinstance(skill, str) else list(skill))
         return st
 
-    errs = [str(f) for f in story.check_project(d) if f.level == "error"]
-    if errs:
-        return stop("script", f"fill in brief.md, write script.md, then run: {cmd} check {d}", "vf-scriptwriting", errs)
-    st.done.append("script passes check")
-    has_words = (d / "words.json").is_file()
-    voices = voice_files(d)
+    def gate(name: str) -> Status | None:
+        g = gates.gate(d, name)
+        if g.passed:
+            n = len(gates.reviews(d, name))
+            st.done.append(f"{name} reviewed ({n} round{'s' if n > 1 else ''})")
+            st.notes += [f"{name} ships with a known defect: {k}" for k in g.known]
+            return None
+        label = {"none": "not reviewed yet", "incomplete": "the review is not complete", "open": "defects to correct", "stale": "changed since its review",
+                 "blocked": "BLOCKED by an unresolved defect", "approval": "waiting for the user's approval, as brief.md asks"}[g.state]
+        return stop(f"review of {name}: {label}", g.todo, "vf-creative-review", g.problems)
+
+    if gates.mode_error(d):
+        return stop("brief", "fix the Mode line of brief.md", problems=[gates.mode_error(d)])
+    st.done.append(f"brief ({gates.mode(d)} mode)")
+    for stage, file, skill in _WRITTEN:
+        errs = [str(f) for f in story.check_stage(d, stage) if f.level == "error"]
+        if errs:
+            first = "fill in brief.md, " if stage == "research" else ""
+            return stop(stage, f"{first}write {d / file}, then: {cmd} check {d}", skill, errs)
+        st.done.append(stage)
+    if blocked := gate("script"):
+        return blocked
+
+    # From here the voice can arrive at any time: cues are words, so everything is built on estimated times meanwhile.
+    voices, has_words = voice_files(d), (d / "words.json").is_file()
+    need_voice = ""
+    if not voices and tts_command(d):
+        return stop("voice-over (a local engine is configured)", f"{cmd} voice {d}")
     if not voices:
-        return stop("voice-over (GATE 1: the user approves the script and records it)",
-                    f"send the user the script and wait; their recording goes in {d / 'audio'}. Never synthesize it", "vf-video-workflow",
-                    ["words.json exists but its recording is not here (audio may be left out of git): ask the user for it"] if has_words else [])
-    if not has_words:
-        return stop("intake", f"{cmd} intake {d}", "vf-video-workflow")
-    if not words_match_script(d):
-        return stop("intake", f"get a recording of the current script, then run: {cmd} intake {d}", "vf-video-workflow",
-                    ["the narration in script.md is not the one timed in words.json"])
-    st.done.append("voice-over recorded and timed")
+        need_voice = f"the voice-over. `{cmd} voice {d}` prints the message to send once"
+        st.waiting = need_voice
+        if has_words:
+            st.notes.append("words.json exists but its recording is not here (audio may be left out of git): ask the user for it")
+    elif not has_words:
+        return stop("intake", f"{cmd} intake {d}")
+    elif not words_match_script(d):
+        return stop("intake", f"get a recording of the current script, then: {cmd} intake {d}", problems=["the narration in script.md is not the one timed in words.json"])
+    else:
+        st.done.append("voice-over recorded and timed")
+
+    errs = [str(f) for f in story.check_stage(d, "look") if f.level == "error"]
+    if errs:
+        return stop("art direction", f"write {d / 'art.md'} and {d / 'look.py'}, then: {cmd} look {d} and open the image", "vf-art-direction", errs)
+    if not is_fresh(d, "look") and not gates.gate(d, "look").passed:
+        return stop("styleframes", f"{cmd} look {d}, then open {d / 'review' / 'look.png'}", "vf-art-direction")
+    st.done.append("art direction with styleframes")
+    if blocked := gate("look"):
+        return blocked
+
     md = (d / "storyboard.md").read_text(encoding="utf-8") if (d / "storyboard.md").is_file() else ""
     errs = [] if parse(md) else ["no scenes yet"]
     if not errs:
@@ -156,24 +198,33 @@ def status(project: str | Path) -> Status:
         except StoryboardError as exc:
             errs = [str(exc)]
     if errs:
-        return stop("storyboard", f"write storyboard.md, then run: {cmd} check {d} and {cmd} animatic {d}", "vf-storyboarding", errs)
-    st.done.append("storyboard passes check (GATE 2: needs the user's approval)")
+        return stop("storyboard", f"write {d / 'storyboard.md'}, then: {cmd} check {d}", "vf-storyboarding", errs)
+    st.done.append("storyboard written")
     from vectorframes.cli import load
 
     comp = load(str(d / "video.py"))
     if comp.placeholders:
-        return stop("scenes", f"draw them in {d / 'video.py'} with @board.scene(name), before board.build()", "vf-video-build",
-                    [f"still a placeholder: {', '.join(comp.placeholders)}"])
+        return stop("storyboard drawings", f"draw the key pose of each scene in {d / 'video.py'} with the pieces of look.py, then: {cmd} boards {d}",
+                    ("vf-storyboarding", "vf-video-build"), [f"not drawn: {', '.join(comp.placeholders)}"])
+    if not is_fresh(d, "boards") and not gates.gate(d, "storyboard").passed:
+        return stop("storyboard drawings", f"{cmd} boards {d}, then open {d / 'review'}/boards_*.png", ("vf-storyboarding", "vf-video-build"))
     st.done.append("every scene is drawn")
+    if blocked := gate("storyboard"):
+        return blocked
+    if skills.missing_reads(d, ["vf-motion-design"]):
+        return stop("movement", f"animate the scenes in {d / 'video.py'}, checking ranges with: {cmd} preview {d} --from 2 --to 3", "vf-motion-design")
+    if need_voice:
+        st.waiting = ""
+        return stop("voice-over", f"{cmd} voice {d}, send that message if it was not sent, and wait for the recording: it is the only thing missing to time and mix")
     if not (d / "mix.m4a").is_file() or mix_is_stale(d):
-        return stop("sound mix", f"python {d / 'sound_design.py'}", "vf-sound-design",
+        return stop("sound", f"write {d / 'sound_design.py'}, then: python {d / 'sound_design.py'}", "vf-sound-design",
                     ["mix.m4a is older than the files it is made from"] if (d / "mix.m4a").is_file() else [])
     st.done.append("sound mix")
-    sheets = list((d / "review").glob("*.png"))
-    if not sheets or max(p.stat().st_mtime for p in sheets) + 5 < (d / "video.py").stat().st_mtime:
-        return stop("scene review", f"{cmd} review {d}, look at the PNGs, then show them to the user", "vf-video-workflow")
-    st.done.append("review sheets (GATE 3: needs the user's approval)")
+    if not is_fresh(d, "scenes"):
+        return stop("scene images", f"{cmd} review {d}, then open {d / 'review'}/scene_*.png")
+    if blocked := gate("final"):
+        return blocked
     if not (d / "build" / "video.mp4").is_file():
-        return stop("render", f"{cmd} render {d}", "vf-video-build")
+        return stop("render", f"{cmd} lint {d} && {cmd} render {d}")
     st.done.append("rendered")
-    return stop("delivery (GATE 4)", f"watch {d / 'build' / 'video.mp4'} and send it to the user; never commit it", "vf-video-workflow")
+    return stop("delivery", f"send {d / 'build' / 'video.mp4'} to the user with the facts of production.md; never commit the video")

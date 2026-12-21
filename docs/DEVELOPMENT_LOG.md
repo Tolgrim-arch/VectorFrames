@@ -59,8 +59,18 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
    - `render` hides per-frame progress (about 900 lines) and checks the MP4 itself; HyperFrames telemetry is off;
    - `.agents/skills/` pointers for Codex and Antigravity. They follow the documented folders; not yet tried in either.
 
+9. **Autonomous production** (user feedback: scripts and storyboards were filled-in forms, and every video needed a human director):
+   - audit and reasons in `docs/SKILLS.md`: the checks themselves demanded the form, and the engine drew the generic character;
+   - ten skills with references, a registry, and `read`, which delivers and records them in any agent;
+   - review rounds (`critique`) instead of human approvals; `autonomous`, `assisted` and `supervised` modes;
+   - `story.md`, `art.md`, `look.py` and drawn storyboards (`look`, `boards`); measured layout checks;
+   - engine: gradients, blur, clips, strokes that draw themselves, movement along a path; no automatic sound, ambience or stand-in character;
+   - rules removed from the checks: story engines, energy curve, BUT/SO joints, hook types, a turn every 8 seconds, "static scene" warnings.
+   This replaces the enforced parts of milestones 6 and 7.
+
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.
 - Animations should improve with a more polished storyboard system.
 - Storytelling must improve.
-Both are tracked in `docs/ROADMAP.md`.
+- Scripts and storyboards were superficial, and the user should not have to direct every video (December 2026).
+They are tracked in `docs/ROADMAP.md`.

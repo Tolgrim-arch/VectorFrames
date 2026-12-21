@@ -1,18 +1,20 @@
-"""Story checks: objective problems in a script or storyboard that usually cost viewers.
+"""Structural checks on the written deliverables: research, story, script, art direction and storyboard.
 
-These are measurements and heuristics, never a quality score. `error` blocks the render: platform
-policy, over 60 s, or a story decision left blank. `warn` means look again, and keep it if it is on purpose.
-Reasons and sources: docs/research/STORYTELLING.md.
+These are measurements and heuristics, never a quality score. `error` blocks the pipeline: a missing decision, an
+unsourced figure, platform policy, a scene nobody could draw. `warn` means look again, and keep it if it is on
+purpose. A deliverable with no findings is complete, not good: whether it is good is argued in the gates (gates.py).
 """
 
 from __future__ import annotations
 
 import itertools
 import re
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
 from vectorframes.align import estimate_words
+from vectorframes.captions import STOPWORDS
 from vectorframes.project import narration_text
 from vectorframes.text import normalize
 
@@ -28,6 +30,107 @@ class Finding:
         return f"[{self.level}] {self.code}{f' · {self.where}' if self.where else ''}: {self.message}"
 
 
+# ----------------------------------------------------------------------------- reading markdown
+def strip(md: str) -> str:
+    return re.sub(r"<!--.*?-->", "", md, flags=re.DOTALL)
+
+
+def section(md: str, title: str) -> str:
+    """Text under '## <title>...', without comments."""
+    m = re.search(rf"^## {re.escape(title)}[^\n]*\n(.*?)(?=^## |\Z)", strip(md), flags=re.MULTILINE | re.DOTALL | re.IGNORECASE)
+    return m.group(1).strip() if m else ""
+
+
+def field_of(md: str, label: str) -> str:
+    m = re.search(rf"^[-*]\s*{re.escape(label)}[^:\n]*:[ \t]*(.*)$", strip(md), flags=re.MULTILINE | re.IGNORECASE)
+    return m.group(1).strip() if m else ""
+
+
+def items(text: str) -> list[str]:
+    """Top-level list items ('- ', '1. ', '### ') with their continuation lines."""
+    parts = re.split(r"^(?:[-*]|\d+[.)]|###)\s+", text, flags=re.MULTILINE)[1:]
+    return [re.sub(r"\s+", " ", p).strip() for p in parts if p.strip()]
+
+
+def _count(s: str) -> int:
+    return len(re.findall(r"[\w'’-]+", s))
+
+
+_GLUE = STOPWORDS | {"from", "into", "that", "this", "than", "then", "while", "over", "under", "como", "cuando", "donde", "pero", "muy", "ese", "esa",
+                     "uno", "dos", "are", "its", "his", "her", "their", "has", "have", "was", "were", "not", "but", "all", "one", "two"}
+
+
+def content(text: str) -> list[str]:
+    return [n for w in re.findall(r"[\wÀ-ÿ]+", text) if len(n := normalize(w)) > 2 and n not in _GLUE]
+
+
+def _thin(md: str, wanted: dict[str, tuple[int, str]]) -> list[Finding]:
+    """Sections that are missing or too short to contain the decision: {title: (minimum words, what it must decide)}."""
+    out = []
+    for title, (least, what) in wanted.items():
+        n = _count(section(md, title))
+        if n < least:
+            out.append(Finding("error", "undecided", f"{'missing' if not n else f'only {n} words'}: {what}", f"## {title}"))
+    return out
+
+
+# ----------------------------------------------------------------------------- research.md
+_SOURCE = re.compile(r"https?://\S+|\b[\w./-]+\.(?:md|py|js|ts|json|txt|pdf|toml|html)\b|\b(?:README|LICENSE|CHANGELOG)\b", re.IGNORECASE)
+
+
+def facts(research_md: str) -> list[str]:
+    return items(section(research_md, "Facts"))
+
+
+def check_research(md: str) -> list[Finding]:
+    rows = facts(md)
+    if len(rows) < 3:
+        return [Finding("error", "facts", f"{len(rows)} fact(s) under '## Facts'; a script needs at least 3, one per line: '- claim | source | date'")]
+    return [Finding("error", "no-source", "no link or file that supports it: find the source or drop the claim", r[:90]) for r in rows if not _SOURCE.search(r)]
+
+
+# ----------------------------------------------------------------------------- story.md
+_STORY = {
+    "Viewer now": (12, "what this viewer already believes, knows or feels about the topic"),
+    "Viewer after": (10, "what they understand, feel or can do at the end that they could not before"),
+    "Why it is interesting": (12, "the tension, oddity or consequence that is in the topic itself"),
+    "Chosen": (25, "which option, why it beats the others for this topic, and what it gives up"),
+    "Promise and payoff": (15, "what the opening makes the viewer want, and what exactly pays it"),
+}
+
+
+def check_story(md: str, script_md: str = "") -> list[Finding]:
+    out = _thin(md, _STORY)
+    opts = items(section(md, "Options"))
+    if len(opts) < 2:
+        out.append(Finding("error", "one-idea", "write at least two different ways to tell this (opening image, order of discovery, ending) before choosing", "## Options"))
+    elif any(_alike(a, b) > 0.75 for a, b in itertools.combinations(opts, 2)):
+        out.append(Finding("error", "same-idea", "two options are the same idea in other words", "## Options"))
+    steps = items(section(md, "Progression"))
+    if len(steps) < 3:
+        out.append(Finding("error", "progression", "at least 3 steps; each one says what the viewer knows or feels that they did not a step earlier", "## Progression"))
+    for a, b in itertools.pairwise(steps):
+        if _alike(a, b) > 0.8:
+            out.append(Finding("error", "no-progress", "this step leaves the viewer where the previous one did", b[:90]))
+    if not field_of(md, "Carried by"):
+        out.append(Finding("error", "undecided", "what holds attention here: discovery, evidence, transformation, conflict, comedy...", "Carried by"))
+    hero = field_of(md, "Protagonist")
+    if not hero:
+        out.append(Finding("error", "undecided", "a name, or 'none' if nobody needs to carry it", "Protagonist"))
+    elif script_md and normalize(hero.split()[0]) not in ("none", "no", "ninguno", "nadie") and (said := content(narration_text(script_md))):
+        who = content(hero)
+        if who and who[0] not in said and not any(w.startswith(who[0][:5]) for w in said):
+            out.append(Finding("error", "unused-premise", f"story.md declares {hero[:60]!r} as protagonist and the narration never mentions it: "
+                               "develop it or write 'none'", "Protagonist"))
+    return out
+
+
+def _alike(a: str, b: str) -> float:
+    x, y = set(content(a)), set(content(b))
+    return len(x & y) / len(x | y) if x | y else 0.0
+
+
+# ----------------------------------------------------------------------------- script.md
 _BAIT = [
     (r"\b(?i:comenta|comentá|escribe|escribí|pon|comment|type|drop)\b[^.!?\n]{0,25}(?:[\"'“«][^\"'”»]+[\"'”»]|\b[A-ZÁÉÍÓÚÑ]{3,}\b)", "asks for a specific word"),
     (r"\b(?:comenta|comment)\b[^.!?\n]{0,60}\b(?:te (?:paso|envío|mando|doy)|i'?ll send|to get)\b", "gates something behind a comment"),
@@ -36,7 +139,13 @@ _BAIT = [
 ]
 _SLOW_OPEN = re.compile(r"^\W*(?:hola|buenas|bienvenid|en este video|hoy (?:te|les|vamos)|sab[ií]as que|hi\b|hey guys|hello|welcome|in this video|today (?:i|we)|did you know)", re.IGNORECASE)
 _AND_THEN = re.compile(r"^\W*(?:y (?:luego|después|entonces|también|además)|también|además|luego|después|and then|also|then|next)\b", re.IGNORECASE)
-_TURN = re.compile(r"\b(?:pero|sino|aunque|así que|entonces|por eso|hasta que|excepto|salvo|sin embargo|but|so|until|except|instead|yet|therefore|because)\b|\?", re.IGNORECASE)
+# lines that fit any topic: they take time and say nothing about this one
+_STOCK = re.compile(
+    r"imagina (?:un mundo|por un momento)|pero eso no es todo|y (?:lo|la) mejor(?: de todo)?\b|lo que nadie te (?:cuenta|dice)|esto lo cambia todo|cambi(?:a|ará) (?:todo|para siempre)|"
+    r"en un mundo donde|te (?:sorprenderá|va a sorprender|volará la cabeza)|prepárate para|la respuesta (?:es|te)\b.{0,12}(?:simple|sorprend)|más que un[ao]?\b|"
+    r"al siguiente nivel|revolucionari[oa]|el futuro (?:es hoy|ya está aquí)|no vas a creer|quédate hasta el final|sin más preámbulos|"
+    r"imagine a world|but that'?s not all|here'?s the (?:thing|kicker)|game[- ]changer|changes everything|you won'?t believe|nobody (?:tells|talks)|"
+    r"in a world where|blow your mind|next level|stay (?:tuned|until the end)|let that sink in|more than just a", re.IGNORECASE)
 
 
 def _sentences(text: str) -> list[str]:
@@ -44,189 +153,197 @@ def _sentences(text: str) -> list[str]:
     return [s.strip() for s in re.findall(r"[^.!?…\n]+[.!?…]*", text) if re.search(r"\w", s)]
 
 
-def _count(s: str) -> int:
-    return len(re.findall(r"[\w'’-]+", s))
+def _numbers(text: str) -> set[str]:
+    """Figures as digits, separators removed: '1.200.000' and '1,200,000' are the same claim."""
+    return {re.sub(r"(?<=\d)[.,\s](?=\d{3}\b)", "", n) for n in re.findall(r"\d+(?:[.,]\d+)*", text)}
 
 
-def check_script(script_md: str, *, wpm: float = 160, max_gap: float = 8.0) -> list[Finding]:
+def check_script(script_md: str, *, wpm: float = 160, max_seconds: float = 60, research_md: str = "") -> list[Finding]:
     text = narration_text(script_md)
     sents = _sentences(text)
     if not sents:
         return [Finding("error", "empty", "there is no text under '## Narration'")]
     out: list[Finding] = []
-    words = estimate_words(text, wpm=wpm)
-    dur = words[-1].end
-    if dur > 60:
-        out.append(Finding("error", "length", f"about {dur:.0f} s at {wpm:.0f} wpm; the limit is 60 s"))
-    elif dur > 48:
-        out.append(Finding("warn", "length", f"about {dur:.0f} s; 30–45 s is the default unless every beat still turns"))
-    n = _count(sents[0])
-    if n > 12:
-        out.append(Finding("warn", "hook-long", f"the first sentence has {n} words (aim for 12 or fewer)", sents[0]))
+    dur = estimate_words(text, wpm=wpm)[-1].end
+    if dur > max_seconds:
+        out.append(Finding("error", "length", f"about {dur:.0f} s at {wpm:.0f} wpm; brief.md allows {max_seconds:.0f} s"))
     if _SLOW_OPEN.search(sents[0]):
-        out.append(Finding("warn", "hook-slow", "opens with a greeting or announcement; start inside the problem", sents[0]))
+        out.append(Finding("warn", "slow-open", "opens with a greeting or announcement instead of the topic", sents[0]))
+    out += [Finding("warn", "stock-phrase", f"{m.group(0)!r} fits any video: say what is true only of this topic", s)
+            for s in sents if (m := _STOCK.search(s))]
+    added = [s for s in sents if _AND_THEN.search(s)]
+    if len(added) >= 2:
+        out.append(Finding("warn", "additive", "several sentences are only added on to the previous one; look for the cause, or cut", " / ".join(added)))
     for s in sents:
-        if _AND_THEN.search(s):
-            out.append(Finding("warn", "and-then", "this beat is only added on; connect it with BUT or SO, or cut it", s))
-        if s.count(",") >= 3:
-            out.append(Finding("warn", "list", "reads as a list; keep the one item the story needs and move the rest to the description", s))
-        if _count(s) > 20:
-            out.append(Finding("warn", "sentence-long", f"{_count(s)} words in one breath", s))
-    full = re.sub(r"\s+", " ", re.sub(r"<!--.*?-->", "", script_md, flags=re.DOTALL))
+        if s.count(",") >= 4:
+            out.append(Finding("warn", "list", "a list read aloud: the listener keeps one item; show the rest or drop it", s))
+        if max(_count(p) for p in re.split(r"[,;:—()]", s)) > 24:
+            out.append(Finding("warn", "breath", "more than 24 words with no place to breathe", s))
+    if len(sents) >= 6 and sum(_count(s) <= 5 for s in sents) / len(sents) > 0.55:
+        out.append(Finding("warn", "telegraphic", "most sentences have 5 words or fewer: it will sound like a list of slogans, not a person talking"))
+    full = re.sub(r"\s+", " ", strip(script_md))
     for pat, why in _BAIT:
         for m in re.finditer(pat, full, flags=re.IGNORECASE if "A-Z" not in pat else 0):
             out.append(Finding("error", "engagement-bait", f"{why}; Meta demotes this and may treat gating as spam", m.group(0).strip()))
-    # longest stretch without a turn (but / so / question)
-    k, last_t, worst = 0, 0.0, (0.0, 0.0, "")
-    for s in sents:
-        t0 = words[min(k, len(words) - 1)].start
-        if _TURN.search(s):
-            if t0 - last_t > worst[0]:
-                worst = (t0 - last_t, last_t, s)
-            last_t = t0
-        k += len(estimate_words(s))
-    if dur - last_t > worst[0]:
-        worst = (dur - last_t, last_t, sents[-1])
-    if worst[0] > max_gap:
-        out.append(Finding("warn", "no-turn", f"{worst[0]:.0f} s without a reversal, consequence or question (from {worst[1]:.0f} s)"))
-    plan = {label: plan_field(script_md, label) for label in PLAN}
-    for label, value in plan.items():
-        if not value:
-            out.append(Finding("error", "plan", f"'{label}' is not filled in: decide it before writing"))
-    if plan["Story engine"] and engine_of(script_md) is None:
-        out.append(Finding("error", "engine", f"unknown story engine {plan['Story engine']!r}; use one of {', '.join(ENGINES)}"))
-    last = {normalize(w) for w in re.findall(r"\w+", plan["Last line"])} - {""}
-    if last and not last <= {normalize(w) for s in sents[-3:] for w in re.findall(r"\w+", s)}:
-        out.append(Finding("warn", "payoff-moved", "the planned last line is not in the final three sentences"))
-    hooks = hook_options(script_md)
-    if len(hooks) < 3:
-        out.append(Finding("error", "hooks", f"{len(hooks)} hook option(s) under '## Hook'; write 3, one per line as '- (type) text'"))
-    elif len({t for t, _ in hooks}) < 3:
-        out.append(Finding("warn", "hooks", "the hook options repeat a type; three different types give a real choice"))
-    if hooks and normalize(hooks[0][1].split()[0]) != normalize(re.findall(r"\w+", sents[0])[0]):
-        out.append(Finding("warn", "hook-mismatch", "the narration does not start with the first (recommended) hook"))
+    if research_md:
+        spoken = _numbers(text) | _numbers(" ".join(re.findall(r'"([^"]+)"', section(script_md, "Channels"))))
+        out += [Finding("error", "unsourced-number", f"{n} is not in research.md: add its source or remove it") for n in sorted(spoken - _numbers(research_md))]
+    if _count(section(script_md, "Voice direction")) < 25:
+        out.append(Finding("error", "undecided", "who speaks, to whom, and where and how the delivery changes (it goes to the narrator with the text)", "## Voice direction"))
+    if len(items(section(script_md, "Channels"))) < 2:
+        out.append(Finding("error", "undecided", "which information the picture, on-screen text, sound or silence carries instead of the voice", "## Channels"))
+    cta = section(script_md, "Call to action")
+    if not cta:
+        out.append(Finding("error", "undecided", "the action and how it grows out of the ending, or 'none: why this video is better without one'", "## Call to action"))
+    elif re.match(r"\W*(?:none|ninguna|no)\b", cta, flags=re.IGNORECASE) and _count(cta) < 6:
+        out.append(Finding("error", "undecided", "say why this video is better without one", "## Call to action"))
     return out
 
 
-PLAN = ("Story engine", "Who", "Wants", "Obstacle", "Viewer's question", "Last line", "Send-to-a-friend moment")
-ENGINES = ("transformation", "mystery", "quest", "duel", "myth-bust", "ticking clock", "confession")
+# ----------------------------------------------------------------------------- art.md
+_ART = {
+    "Idea": (25, "the visual idea in one image, and why this topic asks for it"),
+    "Type": (12, "families, weights, sizes and what each level is for"),
+    "Shapes and light": (20, "how things are drawn: geometry, edges, shading, texture, depth"),
+    "Composition": (20, "how the vertical frame is organised and how that varies along the video"),
+    "Motion character": (12, "how this world moves, and what never moves"),
+    "Motif": (10, "the element that returns and changes meaning"),
+    "Refused defaults": (12, "the generic look this topic invites, and what replaces it"),
+}
 
 
-def plan_field(script_md: str, label: str) -> str:
-    m = re.search(rf"^[-*]\s*{re.escape(label)}[^:\n]*:[ \t]*(.*)$", script_md, flags=re.MULTILINE | re.IGNORECASE)
-    return re.sub(r"<!--.*?-->", "", m.group(1)).strip() if m else ""
+def palette(art_md: str) -> dict[str, str]:
+    """{hex: role} from '## Palette'."""
+    return {m.group(1).lower(): m.group(2).strip(" -|:·") for m in re.finditer(r"(#[0-9a-fA-F]{6})\b[`*]*([^\n]*)", section(art_md, "Palette"))}
 
 
-def engine_of(script_md: str) -> str | None:
-    v = plan_field(script_md, "Story engine").lower()
-    return next((e for e in ENGINES if v.startswith(e)), None)
-
-
-def hook_options(script_md: str) -> list[tuple[str, str]]:
-    """[(type, line)] listed under '## Hook'; the first one is the recommended hook."""
-    m = re.search(r"^##\s*Hook[^\n]*\n(.*?)(?=^##\s|\Z)", re.sub(r"<!--.*?-->", "", script_md, flags=re.DOTALL), flags=re.MULTILINE | re.DOTALL)
-    return [(t.strip().lower(), x.strip()) for t, x in re.findall(r"^[-*]\s*\(([^)]+)\)\s*(\S.*)$", m.group(1) if m else "", flags=re.MULTILINE)]
-
-
-def check_repeats(script_md: str, previous: list[tuple[str, str]]) -> list[Finding]:
-    """Compare with the channel's recent scripts [(name, script_md), ...], newest first."""
-    out = []
-    engine, hook = engine_of(script_md), (hook_options(script_md) or [("", "")])[0][0]
-    for name, md in previous[:2]:
-        if engine and engine == engine_of(md):
-            out.append(Finding("warn", "repeat-engine", f"{name} also used {engine!r}; YouTube denies monetization to channels that look template-made"))
-        ph = hook_options(md)
-        if hook and ph and ph[0][0] == hook:
-            out.append(Finding("warn", "repeat-hook", f"{name} also opened with a {hook!r} hook"))
+def check_art(md: str, look_py: str = "") -> list[Finding]:
+    out = _thin(md, _ART)
+    pal = palette(md)
+    if len(pal) < 3:
+        out.append(Finding("error", "palette", f"{len(pal)} colour(s); list each as '- #RRGGBB role: what it means here'", "## Palette"))
+    out += [Finding("error", "colour-role", "has no role: a colour without a meaning is decoration", h) for h, role in pal.items() if _count(role) < 2]
+    if look_py:
+        code = look_py.lower()
+        if gone := [h for h in pal if h not in code]:
+            out.append(Finding("error", "look-differs", f"{', '.join(gone)} in art.md but not in look.py: they describe different videos"))
     return out
 
 
-def previous_scripts(project: str | Path) -> list[tuple[str, str]]:
-    """Sibling projects, newest first (by the `- Created:` line that `vectorframes new` writes in brief.md)."""
-    here, rows = Path(project).resolve(), []
-    for d in here.parent.iterdir():
-        if d != here and (d / "script.md").is_file() and (d / "brief.md").is_file():
-            m = re.search(r"^- Created:\s*(\S+)", (d / "brief.md").read_text(encoding="utf-8"), flags=re.MULTILINE)
-            rows.append((m.group(1) if m else "", d.name, (d / "script.md").read_text(encoding="utf-8")))
-    return [(n, s) for _, n, s in sorted(rows, reverse=True)]
-
-
-def check_project(project: str | Path, *, wpm: float = 160) -> list[Finding]:
-    """Script checks plus comparison with the previous videos in the same folder."""
-    md = (Path(project) / "script.md").read_text(encoding="utf-8")
-    return check_script(md, wpm=wpm) + check_repeats(md, previous_scripts(project))
+# ----------------------------------------------------------------------------- storyboard.md
+_PROSE = {
+    "picture": (14, "what is in the frame, where, how big and lit how, and what the eye reaches first"),
+    "happens": (10, "what changes on screen, in order, and what causes it"),
+    "says": (8, "what the viewer understands or feels from the picture, and how it relates to the voice"),
+    "carries": (3, "what stays or transforms from the previous scene, or 'nothing: why'"),
+}
+# words that describe filming, mood or effects: a Picture made of these cannot be drawn
+_JARGON = {
+    "shot", "close", "medium", "wide", "extreme", "camera", "push", "pull", "zoom", "drift", "shake", "pan", "cut", "transition",
+    "energy", "scene", "plano", "primer", "general", "camara", "escena", "toma", "corte", "transicion", "energia", "cinematic",
+    "cinematico", "epic", "epico", "dramatic", "dramatico", "dynamic", "dinamico", "impactful", "impactante", "beautiful", "bonito",
+    "modern", "moderno", "background", "fondo", "effect", "effects", "efecto", "efectos", "animation", "animacion", "emotion", "emocion",
+    "happy", "sad", "proud", "shocked", "angry", "determined", "feliz", "triste", "orgulloso", "orgullosa", "sorprendido", "sorprendida",
+    "enojado", "determinado", "asustado", "text", "texto", "captions", "subtitulos", "style", "estilo", "visual", "visuals", "image",
+    "imagen", "element", "elements", "elemento", "elementos", "cool", "nice", "glow", "brillo", "particles", "particulas",
+}
 
 
 def check_storyboard(board) -> list[Finding]:
     """Checks on a resolved `Storyboard` (real or estimated word times)."""
     out: list[Finding] = []
     bs = board.beats
-    flow = ("match", "slide")
     for i, b in enumerate(bs):
         w, d = f"scene {b.n} ({b.id})", b.end - b.start
-        change = [normalize(p) for p in re.split(r"→|->", b.get("change")) if p.strip()]
-        if len(change) < 2 or change[0] == change[-1]:
-            out.append(Finding("error", "no-change", "nothing changes here; write 'before → after' or cut the scene", w))
-        if not b.get("question") and i < len(bs) - 1:
-            out.append(Finding("error", "no-question", "the viewer is not waiting for anything during this scene", w))
-        if b.energy is None:
-            out.append(Finding("error", "no-energy", "energy (1–5) is missing", w))
-        if d > 7:
-            out.append(Finding("warn", "scene-long", f"lasts {d:.1f} s; split it or give it a turn", w))
-        elif d < 0.7:
-            out.append(Finding("warn", "scene-short", f"lasts {d:.1f} s; too short to read", w))
-        if not (b.camera or b.acting):
-            out.append(Finding("warn", "static", "no camera and no acting: the scene may freeze", w))
+        for name, (least, what) in _PROSE.items():
+            if name == "carries" and i == 0:
+                continue
+            n = _count(b.get(name))
+            if n < least:
+                out.append(Finding("error", "undrawable", f"'{name.capitalize()}' {'is missing' if not n else f'has only {n} words'}: {what}", w))
+        things = {x for x in content(b.get("picture")) if x not in _JARGON}
+        if _count(b.get("picture")) >= 14 and len(things) < 7:
+            out.append(Finding("error", "no-content", "'Picture' talks about camera, mood or effects and names almost nothing that could be drawn", w))
         spoken = {normalize(x.text) for x in board.words if b.start - 0.3 <= x.start < b.end}
+        says = content(b.get("says"))
+        if len(says) >= 4 and sum(x in spoken for x in says) / len(says) > 0.6:
+            out.append(Finding("warn", "illustrates", "'Says' repeats the narration: what does the picture add that the voice does not?", w))
+        if d > 10:
+            out.append(Finding("warn", "scene-long", f"lasts {d:.1f} s; is there enough development in 'Happens' to hold it?", w))
+        elif d < 0.5:
+            out.append(Finding("warn", "scene-short", f"lasts {d:.1f} s; too short to read", w))
         for c in b.text:
             toks = [normalize(x) for x in re.findall(r"\w+", c.what)]
             if len(toks) > 1 and all(x in spoken for x in toks):
                 out.append(Finding("warn", "text-repeats-voice", f"{c.what} is already being said; add something new or drop it", w))
-        if i == 0:
-            continue
-        p = bs[i - 1]
-        if b.joint not in ("but", "so"):
-            out.append(Finding("error", "no-joint", "say whether this scene is a BUT or a SO of the previous one", w))
-        elif b.joint == "but" and p.transition.split("-")[0] in flow:
-            out.append(Finding("warn", "joint-transition", f"a BUT should break the flow, and {p.transition!r} continues it", w))
-        if b.shot == p.shot and b.focus == p.focus and p.transition == "cut":
-            out.append(Finding("warn", "jump-cut", f"same framing ({b.shot}) as the previous scene across a hard cut", w))
-    e = [b.energy for b in bs]
-    if all(e) and len(e) >= 4:
-        for i in range(len(e) - 2):
-            if e[i] == e[i + 1] == e[i + 2]:
-                out.append(Finding("warn", "flat-energy", f"scenes {bs[i].n}–{bs[i + 2].n} share energy {e[i]}; contrast holds attention better than constant intensity"))
-                break
-        peak = len(e) - 1 - e[::-1].index(max(e))
-        if peak < len(e) / 2:
-            out.append(Finding("warn", "early-peak", f"the peak is scene {bs[peak].n}; the payoff should be at least as strong"))
-        elif peak > 1 and min(e[max(0, peak - 2):peak]) > 2:
-            out.append(Finding("warn", "no-breath", f"no quiet scene (energy 1–2) just before the peak in scene {bs[peak].n}"))
+        for p in bs[:i]:
+            if _alike(p.get("picture"), b.get("picture")) > 0.7:
+                out.append(Finding("warn", "same-picture", f"almost the same picture as scene {p.n}: say what is different, or make them one scene", w))
+    if len(bs) >= 4:
+        for name, rows in (("camera move", [c.what for b in bs for c in b.camera]), ("transition", [b.transition for b in bs[:-1] if b.transition not in ("cut", "match")])):
+            top = Counter(rows).most_common(1)
+            if top and top[0][1] >= max(3, 0.6 * len(bs)):
+                out.append(Finding("warn", "habit", f"{top[0][0]!r} is the {name} of {top[0][1]} of {len(bs)} scenes: is each one motivated?"))
     fl = [b.end for b in bs[:-1] if b.transition == "flash" or b.transition.startswith("whip")]
     if any(b - a < 3 for a, b in itertools.pairwise(fl)):
         out.append(Finding("warn", "transition-noise", "two flashes or whips less than 3 s apart"))
     return out
 
 
-def ledger(board) -> list[tuple[str, float, float]]:
-    """(question, opens, closes) as the viewer experiences them, from each scene's `Question` field."""
-    rows: list[tuple[str, float, float]] = []
-    for b in board.beats:
-        q = b.get("question")
-        if q and rows and normalize(rows[-1][0]) == normalize(q):
-            rows[-1] = (rows[-1][0], rows[-1][1], b.end)
-        elif q:
-            rows.append((q, b.start, b.end))
-    return rows
-
-
 def report(board, findings: list[Finding]) -> str:
-    lines = [f"{'scene':<18}{'time':<15}{'energy':<9}{'shot':<9}{'joint':<6}transition out"]
+    lines = [f"{'scene':<20}{'time':<16}{'shot':<9}{'out':<11}voice"]
     for b in board.beats:
-        bar = "#" * (b.energy or 0)
-        lines.append(f"{b.id[:16]:<18}{b.start:5.2f}–{b.end:<8.2f}{bar:<9}{b.shot:<9}{(b.joint or '-'):<6}{b.transition}")
-    lines += ["", "questions the viewer is holding:"] + [f"  {a:5.2f}–{z:<6.2f} {q}" for q, a, z in ledger(board)]
-    return "\n".join([*lines, "", *(str(f) for f in findings)] if findings else [*lines, "", "no findings"])
+        said = " ".join(w.text for w in board.words if b.start - 0.1 <= w.start < b.end - 0.1)
+        lines.append(f"{b.n} {b.id[:16]:<18}{b.start:5.2f}-{b.end:<9.2f} {b.shot:<9}{b.transition:<11}{said[:70]}")
+    return "\n".join([*lines, "", *(map(str, findings) if findings else ["no findings"])])
 
 
-__all__ = ["ENGINES", "Finding", "check_project", "check_repeats", "check_script", "check_storyboard", "ledger", "report"]
+# ----------------------------------------------------------------------------- the whole project
+def previous_projects(project: str | Path) -> list[Path]:
+    """Sibling projects, newest first (by the `- Created:` line that `vectorframes new` writes in brief.md)."""
+    here, rows = Path(project).resolve(), []
+    for d in here.parent.iterdir():
+        if d != here and (d / "script.md").is_file() and (d / "brief.md").is_file():
+            m = re.search(r"^- Created:\s*(\S+)", (d / "brief.md").read_text(encoding="utf-8"), flags=re.MULTILINE)
+            rows.append((m.group(1) if m else "", d.name, d))
+    return [d for _, _, d in sorted(rows, reverse=True)]
+
+
+def check_repeats(project: str | Path) -> list[Finding]:
+    """Compare with the last two videos: YouTube denies monetization to channels that look template-made."""
+    def of(d: Path) -> tuple[str, str]:
+        read = lambda n: (d / n).read_text(encoding="utf-8") if (d / n).is_file() else ""
+        first = (_sentences(narration_text(read("script.md"))) or [""])[0]
+        return normalize((field_of(read("story.md"), "Carried by").split() or [""])[0]), " ".join(normalize(w) for w in first.split()[:2])
+
+    mine, out = of(Path(project)), []
+    for d in previous_projects(project)[:2]:
+        theirs = of(d)
+        if mine[0] and mine[0] == theirs[0]:
+            out.append(Finding("warn", "repeats", f"{d.name} was also carried by {mine[0]!r}: make sure the two videos do not feel interchangeable"))
+        if mine[1] and mine[1] == theirs[1]:
+            out.append(Finding("warn", "repeats", f"{d.name} opens with the same words"))
+    return out
+
+
+def max_seconds(project: str | Path) -> float:
+    from vectorframes.gates import setting
+
+    nums = re.findall(r"\d+", setting(project, "Length"))
+    return float(nums[-1]) if nums else 60.0
+
+
+def check_stage(project: str | Path, stage: str, *, wpm: float = 160) -> list[Finding]:
+    """Findings of one written deliverable: research | story | script | look."""
+    d = Path(project)
+    read = lambda n: (d / n).read_text(encoding="utf-8") if (d / n).is_file() else ""
+    if stage == "research":
+        return check_research(read("research.md"))
+    if stage == "story":
+        return check_story(read("story.md"), read("script.md"))
+    if stage == "script":
+        return check_script(read("script.md"), wpm=wpm, max_seconds=max_seconds(d), research_md=read("research.md")) + check_repeats(d)
+    return check_art(read("art.md"), read("look.py"))
+
+
+__all__ = ["Finding", "check_art", "check_repeats", "check_research", "check_script", "check_stage", "check_story", "check_storyboard", "report"]

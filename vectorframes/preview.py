@@ -22,16 +22,17 @@ def frame_png(comp: Composition, t: float, *, scale: float = 1.0) -> bytes:
     return bytes(resvg.svg_to_bytes(svg_string=comp.frame_svg(t), zoom=scale))
 
 
-def contact_sheet(comp: Composition, out: str | Path, *, count: int = 8, width: int = 240) -> Path:
-    """Frames sampled at the middle of `count` equal slices, side by side."""
+def contact_sheet(comp: Composition, out: str | Path, *, count: int = 8, width: int = 240, start: float | None = None, end: float | None = None) -> Path:
+    """Frames sampled at the middle of `count` equal slices of the video (or of start-end), side by side."""
     _need("PIL")
     from PIL import Image, ImageDraw
 
     h = round(width * comp.height / comp.width)
     sheet = Image.new("RGB", (count * (width + 8) + 8, h + 36), "#111111")
     d = ImageDraw.Draw(sheet)
+    a, b = start or 0.0, min(comp.duration, end or comp.duration)
     for i in range(count):
-        t = comp.duration * (i + 0.5) / count
+        t = a + (b - a) * (i + 0.5) / count
         im = Image.open(io.BytesIO(frame_png(comp, t, scale=width / comp.width))).convert("RGB").resize((width, h))
         sheet.paste(im, (8 + i * (width + 8), 28))
         d.text((10 + i * (width + 8), 8), f"t={t:.2f}s", fill="#dddddd")

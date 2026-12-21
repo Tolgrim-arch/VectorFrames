@@ -1,6 +1,7 @@
 # Storytelling research: TikTok, Reels and Shorts
 
-Researched December 2026. It backs the rules in `vf-scriptwriting` and `vf-storyboarding`.
+Researched December 2026. Background for `vf-storytelling` and `vf-scriptwriting`. Most of it is correlational: it informs judgement and is
+not turned into mandatory rules (an earlier version did that and produced filled-in forms, see `docs/SKILLS.md`).
 
 **How it was done.** Web search, including searches restricted to each platform's own domains. The pages could
 not be opened in full from the working environment, so findings come from search extracts. Open the linked page
@@ -29,7 +30,7 @@ estimates. Compare each video with the channel's own previous ones.
   template-made or interchangeable, such as narrated stories with superficial differences. AI tools are allowed,
   and so are recurring characters when each video has its own storyline
   ([policy](https://support.google.com/youtube/answer/1311392), [Q&A](https://support.google.com/youtube/blog/356734251)) [P].
-  → Keep the identity constant and change the story engine, hook type and visual idea every time.
+  → Keep the point of view constant and change what carries the story, the opening and the visual world every time.
 - **Comment bait.** Meta defines comment baiting as asking for specific words, numbers, phrases or emojis, and
   demotes it ([engagement bait](https://transparency.meta.com/en-gb/features/approach-to-ranking/content-distribution-guidelines/engagement-bait)).
   Its spam policy bars requiring engagement to unlock content ([spam](https://transparency.meta.com/policies/community-standards/spam/)).
@@ -101,6 +102,6 @@ We keep word captions so the video works on mute (a judgement call; we found no 
 *other* text on screen must add something the voice does not say.
 
 ## 7. Not verified
-- The effect of any single rule on *our* videos. That needs published results: see "Learning loop" in `vf-video-workflow`.
+- The effect of any single rule on *our* videos. That needs published results: see "Delivery" in `vf-video-workflow`.
 - Whether TikTok's rewards program requires videos over one minute. Check it before choosing length for monetization.
 - "3–5× weight" for sends, "4× distribution" for high viewed rates: repeated by blogs, no source found.

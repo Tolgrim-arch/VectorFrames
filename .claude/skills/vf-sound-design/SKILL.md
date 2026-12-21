@@ -1,58 +1,38 @@
 ---
 name: vf-sound-design
-description: Use to design and mix sound effects for a VectorFrames video - choosing SFX presets per moment, aligning hits to cuts and words, reward ladders, stereo space, ambience, ducking under the voice, loudness, and how to verify the mix without listening.
+description: Use to design and mix the sound of a VectorFrames video - what the video sounds like, where there is silence, which events deserve a sound, recurring sonic motifs, layers, perspective, ducking under the voice, loudness - and to verify the mix without being able to listen. Produces sound_design.py and mix.m4a.
 ---
 
-# Sound design (immersive, rewarding, never tiring)
+# Sound design
 
-Tools: `vectorframes.sfx` (49 deterministic procedural presets, the SFX Studio engine) and
-`vectorframes.sound.SoundDesign` (timeline + mix). Reference: `examples/pixelai/sound_design.py`.
+Sound says what the picture cannot: weight, material, distance, danger, relief. In a narrated short the voice is the lead. Every other sound enters because something is worth hearing, and the rest is silence, which also sounds.
 
-## Why sound matters
-Sound tells the brain when something happened. A hit that lands on the frame where the image changes
-makes the edit feel intentional. Rising rewards (pitch ladders) create anticipation and a small "win"
-each step, which is the dopamine loop of games and good ads. Space (stereo, ambience) makes it immersive.
+## Design before placing
+1. **What is this world made of?** Paper, glass, server fans, coins. Choose three to five materials from the story and stay with them. That is the video's acoustic identity.
+2. **What is the motif?** One sound tied to the visual motif, that changes with it: the thread that tightens has a pitch; when it is cut, the pitch is missing.
+3. **Where is silence?** Decide it first. Before the turn or after the hardest sentence, take away the ambience too. A hit is heard as big if there was nothing before it.
+4. **Which events deserve sound?** Go through `Happens`. Usually those with contact, change of state or consequence. A cut is not an event. Something appearing is not an event either, unless it arrives from somewhere.
+5. Write next to each cue, in the code, why it exists. If the reason is "so that it's not empty", delete it.
 
-## Preset map (by job)
-| Moment | Presets |
-|---|---|
-| Cut / scene change | `whoosh`, `swish`, `sweep-up`, `sweep-down` (align="peak" on the cut) |
-| Build to a reveal | `riser` (align="end" on the reveal word), `reverse` |
-| Big reveal / logo / end card | `cinematic-hit`, `logo-reveal`, `stinger` |
-| Element pops in | `pop`, `blip`, `tap`, `click` |
-| Typing / UI | `tick`, `click`, `toggle`, `switch` |
-| Positive result / check | `confirm`, `success`, `coin`, `pickup` |
-| Big achievement | `achievement`, `level-up`, `unlock`, `power-up` |
-| Problem / error | `error`, `glitch`, `retro-damage`, `cancel` |
-| Impact / weight | `punch`, `hit`, `thud`, `crash`, `explosion`, `landing` |
-| Magic / sparkle | `sparkle`, `magic-burst`, `cast`, `heal`, `teleport` |
-| Movement | `jump`, `dash`, `bounce`, `slide`, `footstep` |
-List all: `python -m vectorframes sfx list`. Audition one: `python -m vectorframes sfx render <id> -o x.wav`.
+## Not by default
+Whoosh on a cut, pop on an appearance, riser before a revelation, sparkle on something good, rising scale on lists, ambience under everything. They are the sounds of a template. The storyboard no longer adds any on its own. The user likes sound that rewards and pulls you in, so do use
+impact and progressions, where the story has a reward or a build-up.
 
-## API
+## Write it
+Simple cues go in the storyboard (`Sound: thud on "cierra" (peak)`). Layers, movement and ambience in `sound_design.py`:
 ```python
-sd = SoundDesign(comp.duration, narration=voice_file, words=words, ambience=Ambience(level=0.05), duck_db=-6)
-sd.transition(cut_t, direction=±1)              # whoosh peak on the cut, panned along the motion
-sd.build_up(T("PixelAI"), length=0.8)           # riser ending on the reveal
-sd.add(T("word"), "cinematic-hit", duck=False)  # hero hits are not ducked
-sd.ladder([T("a"), T("b"), T("c")], "confirm", start=2)   # rising major-scale rewards
-sd.add(t, "pop", pan=SoundDesign.pan_from_x(x))  # pan from the element's screen position
-sd.export("mix.m4a")                             # limiter + loudnorm to -14 LUFS
+design = board.sound_design(narration=voice, ambience=Ambience(root_hz=48, level=0.03, brightness=0.15))
+t = board.beats[1].start + 0.9                    # the disc reaches the end of the slot
+design.add(t, "thud", gain=0.5, pan=SoundDesign.pan_from_x(760))      # weight: contact with the machine
+design.add(t + 0.03, "click", gain=0.25, pitch=-5, reverb=0.1)        # material: old plastic
 ```
-Repeated presets are varied automatically (round-robin seed and pitch). Tweak a single cue with
-`pitch=` (semitones), `length=`, `seed=`, `reverb=`.
+`references/palette.md` says what each preset is useful for and how to transform it. `references/mix.md` covers layers, perspective, voice and levels.
 
-## Mixing rules
-- Voice first. Effects are ducked about 6 dB while the narrator speaks; hero moments use `duck=False`.
-- Density: 1 cue per 1–2 s on average; up to 3 per second inside montages; leave silence before big hits.
-- Do not stack more than 2 cues within 80 ms, unless they are designed layers (hit + sparkle).
-- Pitch ladders for 3–5 consecutive rewards; reset the ladder for a new section.
-- Pan follows motion: whoosh toward the direction of the transition; pops at the element's x.
-- Ambience: `Ambience(level=0.04–0.07)`; darker (`brightness` 0.2–0.35) under tech or drama, brighter for upbeat.
-- Final loudness -14 LUFS integrated, true peak ≤ -1 dBTP (export does it).
+Then `python projects/<slug>/sound_design.py`, which writes mix.m4a at -14 LUFS.
 
-## Verify without listening
-- `ffmpeg -i mix.m4a -af ebur128=peak=true -f null -` → I ≈ -14 LUFS, peak ≤ -1 dBTP.
-- Spectrogram: `ffmpeg -i mix.m4a -lavfi showspectrumpic=s=1600x400:legend=1 spec.png`. Look at the image:
-  transients should line up with the cuts and reveal words; no wall of noise over the voice band (300–3 kHz).
-- Ask the user to listen at gate 3; adjust the cues they mention (gain, preset, timing).
+## Verify, and be honest about it
+You can **measure**: loudness, peak, number of cues, their time against the picture, spectrogram. You can **reason** about whether a sound corresponds to what is seen. If you cannot hear, you have not listened: never write that the mix "sounds good". Say what was measured, and that nobody has
+listened to it.
+- Every cue is within one or two frames of its event (compare with `preview --from --to`).
+- Names repeat? Three `whoosh` in thirty seconds is already a habit.
+- Is there a stretch of at least one second with only voice, and another with nothing?

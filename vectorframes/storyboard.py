@@ -1,36 +1,37 @@
-"""Executable storyboards: the markdown the user approves is what drives the video.
+"""Executable storyboards: storyboard.md describes every picture and also drives the video.
 
 `Storyboard.load("storyboard.md", words)` reads each scene block, resolves every quoted cue to the time its
-word is spoken, and `build()` returns a Composition with cuts, camera, transitions, acting, on-screen text and
-matching sound already in place. The code only has to draw what is inside each scene:
+word is spoken, and `build()` returns a Composition with cuts, camera, transitions, acting and on-screen text
+already in place. The code only has to draw what `Picture` and `Happens` describe:
 
     board = Storyboard.load(HERE / "storyboard.md", words)
 
-    @board.scene("hook")
-    def hook(s):                      # s: Shot (local time, cues, the beat's fields)
-        return [ground(), s.perform(Actor("cloud")).element(s.duration)]
+    @board.scene("sky")
+    def sky(s):                       # s: Shot (local time, cues, the scene's fields)
+        return [ground(), air(s.T("atmosphere"))]
 
     composition = board.build()
 
-Scenes without a drawing function become placeholders, so an animatic exists before any artwork (and, with
-estimated word times, before the voice is recorded).
+Four fields say what the viewer sees and are required; the tool rejects a scene that nobody could draw from them.
+The rest are optional and drive the engine. Leave out the ones the scene does not need.
 
-Scene block (fields marked * drive the engine; anything else is a note):
+    ### Scene 2 - air · "Pero cuando"                 (starts on these words)
+    - Picture: what is in the frame, where, how big, lit how; what the eye reaches first
+    - Happens: what changes on screen, in order, and what causes it
+    - Says: what the picture tells that the voice does not
+    - Carries: what stays or transforms from the previous scene (not in scene 1)
+    - Offset: -0.4                        start the picture before (-) or after (+) those words, in seconds
+    - Shot: close                         wide (default: the frame as drawn) | medium | close | extreme
+    - Focus: 540, 900                     point the camera zooms on
+    - Camera: push-in; shake on "trueno"  push-in pull-out drift-left drift-right rise sink hold, shake/punch on "word"
+    - Acting: angry; push on "empuja"     only for characters; several actors: "flower: sad on ..."
+    - Text: "0 GOTAS" on "nada" (top)     top | center | bottom
+    - Transition out: match               cut match flash whip-* slide-* zoom-in zoom-out
+    - Sound: explosion on "trueno" (peak) any SFX preset; without `on` it lands on the cut into this scene
+    - Background: #101418
+    - Hold: 2.0                           last scene only: seconds after the last word
 
-    ### Scene 2 — storm · "Empuja más"
-    - Joint: BUT                          *so | but
-    - Energy: 4                           *1-5
-    - Change: hopeful → scared             checked
-    - Question: will it ever rain?         checked
-    - Shot: close                         *wide | medium | close | extreme
-    - Focus: 540, 900                     *point the camera zooms on
-    - Camera: push-in; shake on "trueno"  *push-in pull-out drift-left drift-right rise sink hold, shake/punch on "word"
-    - Acting: angry; push on "empuja"     *expression or action; several actors: "flower: sad on ..."
-    - Text: "0 GOTAS" on "nada"           *
-    - Transition out: whip-left           *cut match flash whip-* slide-* zoom-in zoom-out
-    - Sound: explosion on "trueno" (peak) *any SFX preset
-    - Background: #101418                 *
-    - Hold: 2.0                           *last scene only: seconds after the last word
+An indented line continues the field above it. Any other field is a note.
 """
 
 from __future__ import annotations
@@ -54,7 +55,6 @@ MOVES = ("push-in", "pull-out", "drift-left", "drift-right", "rise", "sink", "ho
 HITS = ("shake", "punch")
 _DIRS = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
 TRANSITIONS = ("cut", "match", "flash", "zoom-in", "zoom-out", *(f"{k}-{d}" for k in ("whip", "slide") for d in _DIRS))
-_TRANSITION_SFX = {"whip": "whoosh", "slide": "swish", "zoom-in": "sweep-up", "zoom-out": "sweep-down"}
 CUT_LEAD = 0.08  # cut slightly before the word so the picture arrives with its consonant
 
 
@@ -88,21 +88,17 @@ class Beat:
         return self.fields.get(name, default)
 
     @property
-    def energy(self) -> int | None:
-        m = re.match(r"[1-5]\b", self.get("energy"))
-        return int(m.group()) if m else None
-
-    @property
     def shot(self) -> str:
-        return self.get("shot", "medium").lower()
+        return (self.get("shot") or "wide").split(" ")[0].lower().rstrip(",;.")
 
     @property
     def transition(self) -> str:
-        return self.get("transition out", "cut").split(" ")[0].lower().rstrip(",;.")
+        return (self.get("transition out") or "cut").split(" ")[0].lower().rstrip(",;.")
 
     @property
-    def joint(self) -> str:
-        return self.get("joint").split(" ")[0].lower().rstrip(",;.")
+    def offset(self) -> float:
+        m = re.match(r"[+-]?\d*\.?\d+", self.get("offset"))
+        return float(m.group()) if m else 0.0
 
     @property
     def focus(self) -> tuple[float, float]:
@@ -141,17 +137,22 @@ def _cues(value: str) -> list[Cue]:
 
 def parse(markdown: str) -> list[Beat]:
     beats: list[Beat] = []
+    last = ""
     for line in re.sub(r"<!--.*?-->", "", markdown, flags=re.DOTALL).splitlines():
         h = _HEAD.match(line)
         if h:
             q = _QUOTE.search(h.group(3) or "")
             slug = re.sub(r"[^a-z0-9]+", "-", h.group(2).lower()).strip("-") or f"scene-{h.group(1)}"
             beats.append(Beat(int(h.group(1)), slug, q.group(1) if q else None))
+            last = ""
         elif line.startswith("#"):
             if beats and not line.startswith("####"):
                 beats.append(Beat(-1, "", None))  # a new section closes the last scene
         elif beats and (f := _FIELD.match(line)):
-            beats[-1].fields[f.group(1).strip().lower()] = f.group(2).strip()
+            last = f.group(1).strip().lower()
+            beats[-1].fields[last] = f.group(2).strip()
+        elif beats and last and line[:1].isspace() and line.strip():
+            beats[-1].fields[last] += " " + line.strip()
     beats = [b for b in beats if b.n >= 0]
     for b in beats:
         b.camera, b.acting = _cues(b.get("camera")), _cues(b.get("acting"))
@@ -210,7 +211,7 @@ class Storyboard:
                 else:
                     try:
                         w = find_phrase(self.words, b.cue, after=t + 0.2)[0]
-                        b.start = round(max(t, w - CUT_LEAD), 4)
+                        b.start = round(min(max(t + 0.1, w - CUT_LEAD + b.offset), self.duration - 0.1), 4)
                     except KeyError:
                         errs.append(f"scene {b.n} ({b.id}): {b.cue!r} is not said after {t:.2f} s")
                         b.start = t
@@ -319,68 +320,71 @@ class Storyboard:
                      children=[Group("vf_trans_in", x=-w / 2, y=-h / 2, children=[rig])])
 
     def _texts(self, b: Beat, style: dict[str, Any]) -> list[Element]:
+        """On-screen text. `style` (look.TEXT_STYLE): size, weight, family, color, y, x, align, tilt, plate (None = no plate),
+        enter ("fade" | "cut" | "pop")."""
         out: list[Element] = []
+        enter = style.get("enter", "fade")
         for i, c in enumerate(b.text):
             label = m.group(1) if (m := _QUOTE.search(c.what)) else c.what
             t0 = max(0.0, c.t - b.start - 0.04)
             t1 = b.text[i + 1].t - b.start - 0.04 if i + 1 < len(b.text) else None
-            size = style.get("size", 78)
-            wd = measure(label, size, 900)
-            if wd > 800:
-                size, wd = size * 800 / wd, 800
-            on = [Key(0, 1 if t0 <= 0 else 0)] + ([Key(t0, 1, "hold")] if t0 > 0 else []) + ([Key(t1, 0, "hold")] if t1 else [])
-            g = Group(f"vf_text{i}", x=540, y={"bottom": 1290, "center": 860}.get(c.note, style.get("y", 340)), opacity=Anim(on) if len(on) > 1 else 1.0,
-                      rotation=style.get("tilt", -2), children=[
-                          Rect(f"vf_text{i}_p", w=wd + size, h=size * 1.6, r=size * 0.22, fill=style.get("plate", "#ffffff")),
-                          Text(f"vf_text{i}_t", text=label, size=size, weight=900, fill=style.get("color", "#11151c"))])
-            g.scale(pop_in(t0, dur=0.32, start=0.5 if t0 <= 0 else 0.0))
+            size, weight, family = style.get("size", 78), style.get("weight", 700), style.get("family", Text.family)
+            wd = measure(label, size, weight, family)
+            if wd > 860:
+                size, wd = size * 860 / wd, 860
+            soft = enter == "fade" and t0 > 0
+            on = [Key(0, 1 if t0 <= 0 else 0)] + ([Key(t0, 0, "hold"), Key(t0 + 0.25, 1, "out")] if soft else [Key(t0, 1, "hold")] if t0 > 0 else [])
+            if t1:
+                on.append(Key(max(t1, on[-1].t + 0.01), 0, "hold"))
+            x = style.get("x", 540)
+            align = style.get("align", "middle")
+            g = Group(f"vf_text{i}", x=x, y={"bottom": 1290, "center": 860}.get(c.note, style.get("y", 340)), opacity=Anim(on) if len(on) > 1 else 1.0,
+                      rotation=style.get("tilt", 0))
+            if style.get("plate"):
+                g.add(Rect(f"vf_text{i}_p", x={"start": wd / 2, "end": -wd / 2}.get(align, 0), w=wd + size, h=size * 1.6, r=style.get("radius", 0), fill=style["plate"]))
+            g.add(Text(f"vf_text{i}_t", text=label, size=size, weight=weight, family=family, align=align, fill=style.get("color", "#ffffff")))
+            if enter == "pop":
+                g.scale(pop_in(t0, dur=0.32, start=0.5 if t0 <= 0 else 0.0))
             out.append(g)
         return out
 
     def _placeholder(self, s: Shot) -> list[Element]:
-        """Animatic frame: a stand-in actor doing the scene's acting plus the notes that describe the shot."""
+        """A scene nobody has drawn: its own description as text. It is not a picture, so nothing can pass for one."""
         b = s.beat
-        names = list(dict.fromkeys(c.target or "" for c in b.acting)) or [""]
-        out: list[Element] = [Rect("vf_floor", x=540, y=1150, w=3240, h=1900, anchor="center", fill="#ffffff", opacity=0.05)]
-        out[0].y = 1150 + 950
-        for i, n in enumerate(names):
-            x = 540 if len(names) == 1 else 300 + 480 * i / (len(names) - 1)
-            actor = Actor(n or self.lead or "lead", x=x, size=400 if len(names) == 1 else 300, color=("#7f8ea3", "#a08fb0", "#8fa395")[i % 3], seed=i + 1)
-            out.append(s.perform(actor).element(s.duration))
-        note = f"{b.n}. {b.id}" + (f" · {b.get('change')}" if b.get("change") else "")
-        size = min(34.0, 34 * 860 / max(1.0, measure(note, 34, 700)))
-        self._note = [Rect("vf_note_p", x=540, y=200, w=1080, h=84, fill="#000000", opacity=0.6),
-                      Text("vf_note", text=note, x=540, y=200, size=size, weight=700, fill="#ffffff")]
+        title = Text("vf_note", text=f"{b.n}. {b.id}: not drawn yet", x=90, y=520, size=52, weight=800, align="start", fill="#ffffff")
+        out: list[Element] = [title]
+        words, line, y = b.get("picture", "(no Picture in storyboard.md)").split(), "", 640
+        for w in [*words, None]:
+            if w is None or measure(f"{line} {w}", 38, 500) > 880:
+                out.append(Text(f"vf_note{len(out)}", text=line, x=90, y=y, size=38, weight=500, align="start", fill="#aab4c0"))
+                line, y = "", y + 56
+            line = f"{line} {w}".strip()
+            if y > 1400:
+                break
         return out
 
-    def build(self, *, width: int = 1080, height: int = 1920, fps: int = 30, background: str = "#151b24", captions: str | None = "bold_pop",
+    def build(self, *, width: int = 1080, height: int = 1920, fps: int = 30, background: str = "#151b24", captions: str | None = "clean",
               caption_options: dict[str, Any] | None = None, text_style: dict[str, Any] | None = None) -> Composition:
         comp = Composition(width=width, height=height, fps=fps, placeholders=[b.id for b in self.beats if b.id not in self.draw])
         for k, b in enumerate(self.beats):
             shot = Shot(self, b)
-            self._note: list[Element] = []
             drawn = (self.draw.get(b.id) or self._placeholder)(shot)
             els = [drawn] if isinstance(drawn, Element) else list(drawn)
             sc = Scene(b.id, round(b.end - b.start, 4), background=b.get("background", background).split(" ")[0])
-            sc.add(self._camera(b, els, width, height), *self._texts(b, text_style or {}), *self._note)
+            sc.add(self._camera(b, els, width, height), *self._texts(b, text_style or {}))
             if k and self.beats[k - 1].transition == "flash":
                 sc.add(flash("vf_flash", width, height, 0.0))
             comp.add(sc)
         if captions and self.words:
-            comp.overlay(*caption_elements(self.words, captions, until=comp.duration, **{"y": 1530, "size": 88, "hero_size": 120, **(caption_options or {})}))
+            comp.overlay(*caption_elements(self.words, captions, until=comp.duration, **{"y": 1530, **(caption_options or {})}))
         return comp
 
     def sound_design(self, *, narration: str | Path | None = None, ambience: Any = None, **kw: Any):
-        """SoundDesign with every transition and `Sound:` cue already placed. Add more cues to taste."""
-        from vectorframes.sound import Ambience, SoundDesign
+        """SoundDesign with the storyboard's `Sound:` cues placed. Nothing is added on its own: silence is a decision too."""
+        from vectorframes.sound import SoundDesign
 
-        sd = SoundDesign(self.duration, narration=narration, words=self.words, ambience=ambience or Ambience(level=0.05), **kw)
-        for k, b in enumerate(self.beats):
-            if k + 1 < len(self.beats):
-                kind, _, way = b.transition.partition("-")
-                name = _TRANSITION_SFX.get(b.transition) or _TRANSITION_SFX.get(kind)
-                if name:
-                    sd.transition(b.end, kind=name, direction=_DIRS.get(way, (0, 0))[0])
+        sd = SoundDesign(self.duration, narration=narration, words=self.words, ambience=ambience, **kw)
+        for b in self.beats:
             for c in b.sound:
                 sd.add(c.t, c.what, align=c.note if c.note in ("start", "peak", "end") else "start", duck=c.note != "loud")
         return sd

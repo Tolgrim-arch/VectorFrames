@@ -4,8 +4,25 @@ from pathlib import Path
 
 import pytest
 
-from vectorframes import Composition, Ellipse, Group, Rect, Scene, compile_hyperframes, cubic_bezier, keys, loop, pop_in, wiggle
+from vectorframes import (
+    Composition,
+    Ellipse,
+    Gradient,
+    Group,
+    Rect,
+    Scene,
+    Text,
+    along,
+    compile_hyperframes,
+    cubic_bezier,
+    keys,
+    loop,
+    pop_in,
+    wiggle,
+)
+from vectorframes import Path as Path_
 from vectorframes.easing import EASINGS
+from vectorframes.pathmath import longest
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "spot_demo.py"
 
@@ -85,3 +102,41 @@ def test_bake_uses_global_frame_grid():
     for k in (3, 10, 20):
         g = (f0 + k) / 30  # global frame time
         assert b["v"][k - b["o"]][0] == pytest.approx(s2.elements[0].prop("x", g - start), abs=1e-3)
+
+
+def test_gradient_clip_blur_and_drawn_strokes_are_scoped_per_scene(tmp_path):
+    beam = Path_("beam", d="M0 0H300", fill=None, stroke=Gradient(("#fff000", "#000fff")), stroke_width=8, draw=keys((0, 0), (1, 1, "linear")))
+    hole = Group("hole", clip=Ellipse("mask", x=10, rx=40), children=[Rect("inside", w=99, h=99, blur=6)])
+    comp = Composition(scenes=[Scene(n, 1.0, elements=[beam, hole]) for n in ("a", "b")])
+    html = compile_hyperframes(comp, tmp_path).read_text(encoding="utf-8")
+    for p in ("s0_", "s1_"):
+        assert f'id="{p}beam_stroke"' in html and f"url(#{p}beam_stroke)" in html and f'<clipPath id="{p}hole_clip"><ellipse transform="translate(10 0)' in html
+        assert f'filter="url(#{p}inside_blur)"' in html
+    assert '"l":300.0' in html and html.count(',0.5]') >= 2  # seventh baked value: half drawn at half time
+    assert 'stroke-dashoffset="150"' in beam.to_svg(0.5) and 'stroke-dashoffset="350"' in beam.to_svg(0)
+    with pytest.raises(ValueError, match="still"):
+        Group("g", clip=Rect("r", x=keys((0, 0), (1, 9))))
+
+
+def test_along_follows_the_path():
+    x, y, rot = along("M0 0H100V100", (0, 0), (1, 1, "linear"))
+    assert (x.value(0.25), y.value(0.25), rot.value(0.25)) == pytest.approx((50, 0, 0))
+    assert (x.value(0.75), y.value(0.75), rot.value(0.75)) == pytest.approx((100, 50, 90))
+    assert longest("M0 0C0 0 100 0 100 0") == pytest.approx(100) and longest("M0 0l3 4zM10 10h1") == pytest.approx(10)
+    with pytest.raises(ValueError, match="A"):
+        longest("M0 0A5 5 0 0 1 9 9")
+
+
+def test_layout_reports_what_a_phone_would_not_show():
+    from vectorframes.layout import check_layout
+
+    comp = Composition(scenes=[Scene("s", 1.0, background="#202020", elements=[
+        Text("wide", text="A very long title that does not fit", x=540, y=900, size=120),
+        Text("ui", text="low", x=540, y=1800, size=60, fill="#ffffff"),
+        Text("tiny", text="tiny", x=540, y=400, size=20, fill="#ffffff"),
+        Text("over", text="tiny too", x=540, y=405, size=60, fill="#2a2a2a"),
+        Text("deco1", text="texture", x=540, y=600, size=12)])])
+    found = "\n".join(check_layout(comp, per_scene=1))
+    for code in ("text-cut", "text-under-ui", "text-small", "text-overlap", "contrast"):
+        assert code in found, code
+    assert "'texture'" not in found

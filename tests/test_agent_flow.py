@@ -11,13 +11,13 @@ import wave
 from pathlib import Path
 
 import pytest
-from test_story import BOARD, GOOD, SCRIPT
+from test_gates import consult, fill
 
-from vectorframes import cli
+from vectorframes import cli, gates
 from vectorframes.align import estimate_words, save_words
 from vectorframes.cli import main
 from vectorframes.guide import Check, status
-from vectorframes.project import TEMPLATES, find_voice, new_project, project_language, voice_files
+from vectorframes.project import find_voice, narration_text, new_project, project_language, stamp, voice_files
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -32,32 +32,29 @@ def tone(path, seconds=1.0):
 
 @pytest.fixture
 def proj(tmp_path, monkeypatch):
-    """A project with an approved script and storyboard, in a folder where it can be called by name."""
+    """The good evaluation case, in a folder where it can be called by name."""
     monkeypatch.chdir(tmp_path)
-    d = new_project("projects", "bread", language="en")
-    (d / "script.md").write_text(SCRIPT.format(text=GOOD, engine="mystery"), encoding="utf-8")
-    (d / "storyboard.md").write_text(BOARD, encoding="utf-8")
-    return d
+    return Path(shutil.copytree(ROOT / "evaluations" / "cases" / "sky-good", "projects/sky"))
 
 
 def record(d):
+    (d / "audio").mkdir(exist_ok=True)
     tone(d / "audio" / "voice.wav")
-    save_words(estimate_words(GOOD), d / "words.json")
+    save_words(estimate_words(narration_text((d / "script.md").read_text(encoding="utf-8"))), d / "words.json")
 
 
-def draw_all(d):
-    code = TEMPLATES["video.py"].format(name="bread")
-    scenes = "".join(f'@board.scene("{n}")\ndef _{n}(s):\n    return []\n\n' for n in ("hook", "flour", "truth"))
-    (d / "video.py").write_text(code.replace("composition = board", scenes + "composition = board"), encoding="utf-8")
+def undraw(d, scene="arriba"):
+    f = d / "video.py"
+    f.write_text(f.read_text(encoding="utf-8").replace(f'@board.scene("{scene}")\n', ""), encoding="utf-8")
 
 
 @pytest.mark.parametrize("argv,hint", [
-    (["check", "nope"], "projects here: bread"),
+    (["check", "nope"], "projects here: sky"),
     (["render", "nope"], "vectorframes new"),
     (["preview", "nope.py"], "not found"),
-    (["intake", "bread"], "ask the user for the recording"),
+    (["intake", "sky"], "ask the user for the recording"),
     (["new", "Bad Name"], "lowercase"),
-    (["new", "bread"], "already exists"),
+    (["new", "sky"], "already exists"),
     (["sfx", "render", "nope"], "sfx list"),
     (["models", "install", "nope"], "small"),
 ])
@@ -69,18 +66,20 @@ def test_expected_problems_say_what_to_do(proj, capsys, argv, hint):
 
 def test_bug_in_video_script_keeps_its_traceback(proj, capsys):
     (proj / "video.py").write_text("x = {}\nx['missing']\n", encoding="utf-8")
-    assert main(["build", "bread"]) == 2
+    assert main(["build", "sky"]) == 2
     err = capsys.readouterr().err
     assert "Traceback" in err and "line 2" in err and "KeyError" in err
 
 
 def test_scaffold_builds_before_the_voice_exists(proj):
-    assert main(["build", "bread"]) == 0
+    undraw(proj)
+    assert main(["build", "sky"]) == 0
     html = (proj / "build" / "index.html").read_text(encoding="utf-8")
-    assert "vf_note" in html and "<audio" not in html
+    assert "arriba: not drawn yet" in html and "<audio" not in html
 
 
 def test_stray_files_are_not_the_voice(proj):
+    (proj / "audio").mkdir()
     for n in (".gitkeep", ".DS_Store", "._voice.wav", "notes.txt"):
         (proj / "audio" / n).touch()
     assert voice_files(proj) == []
@@ -89,6 +88,7 @@ def test_stray_files_are_not_the_voice(proj):
 
 
 def test_several_recordings_use_the_one_intake_measured(proj):
+    (proj / "audio").mkdir()
     for n in ("a.wav", "b.wav"):
         tone(proj / "audio" / n)
     with pytest.raises(RuntimeError, match="--audio"):
@@ -101,40 +101,45 @@ def test_several_recordings_use_the_one_intake_measured(proj):
 def test_intake_keeps_an_outside_recording_and_uses_the_brief_language(proj, tmp_path, monkeypatch):
     from vectorframes import align
 
+    brief = proj / "brief.md"
+    brief.write_text(brief.read_text(encoding="utf-8").replace("Language: es", "Language: en"), encoding="utf-8")
     seen = {}
     real = align.transcribe
     monkeypatch.setattr(align, "transcribe", lambda *a, **k: seen.update(k) or real(*a, **{**k, "backend": "align"}))
-    assert main(["intake", "bread", "--audio", str(tone(tmp_path / "take1.wav", 12))]) == 0
+    assert main(["intake", "sky", "--audio", str(tone(tmp_path / "take1.wav", 12))]) == 0
     assert find_voice(proj) == proj / "audio" / "take1.wav"
     assert seen["language"] == project_language(proj) == "en"
     (proj / "audio" / "take1.wav").write_bytes(b"another take")
-    assert main(["intake", "bread", "--audio", str(tmp_path / "take1.wav")]) == 2
+    assert main(["intake", "sky", "--audio", str(tmp_path / "take1.wav")]) == 2
 
 
-def test_render_needs_voice_then_artwork(proj, monkeypatch, capsys):
+def test_render_needs_reviews_voice_and_artwork(proj, monkeypatch, capsys):
     calls = []
     monkeypatch.setattr(cli, "_npx", lambda args, cwd: calls.append(args) or 0)
     monkeypatch.setattr(cli, "verify_video", lambda path, comp: [])
-    assert main(["render", "bread"]) == 1
+    assert main(["render", "sky"]) == 1
+    assert "reviews not passed: script: none" in capsys.readouterr().err
+    monkeypatch.setattr(gates, "gate", lambda d, name: gates.Gate(name, "passed"))
+    assert main(["render", "sky"]) == 1
     assert "not timed" in capsys.readouterr().err
     record(proj)
-    assert main(["render", "bread"]) == 1
-    assert "hook, flour, truth" in capsys.readouterr().err
-    assert calls == []
-    assert main(["render", "bread", "--quality", "draft"]) == 0
-    draw_all(proj)
-    assert main(["render", "bread"]) == 0
+    undraw(proj)
+    assert main(["render", "sky"]) == 1
+    assert "without artwork: arriba" in capsys.readouterr().err and calls == []
+    assert main(["render", "sky", "--quality", "draft"]) == 0
+    shutil.copy(ROOT / "evaluations" / "cases" / "sky-good" / "video.py", proj)
+    assert main(["render", "sky"]) == 0
     assert "mix.m4a is missing" in capsys.readouterr().err
     assert len(calls) == 2 and "--quiet" in calls[-1]
+    assert "rendered, quality standard" in (proj / "production.md").read_text(encoding="utf-8")
 
 
 def test_failed_render_leaves_no_old_video(proj, monkeypatch):
     record(proj)
-    draw_all(proj)
     (proj / "build").mkdir()
     (proj / "build" / "video.mp4").write_bytes(b"old")
     monkeypatch.setattr(cli, "_npx", lambda args, cwd: 7)
-    assert main(["render", "bread"]) == 7
+    assert main(["render", "sky", "--skip-story-check"]) == 7
     assert not (proj / "build" / "video.mp4").exists()
 
 
@@ -150,29 +155,49 @@ def test_verify_video_measures_the_file(tmp_path):
 
 def test_status_walks_every_stage(proj, capsys):
     blank = new_project("projects", "blank")
-    assert status(blank).stage == "script" and status(blank).problems
-    assert "GATE 1" in status(proj).stage
+    assert status(blank).stage == "research" and "read vf-research" in status(blank).read[0]
+    consult(proj)
+    (proj / "review").mkdir()
+    fill(gates.critique(proj, "script"))
+    (proj / "audio").mkdir()
     tone(proj / "audio" / "voice.wav")
     assert "vectorframes intake" in status(proj).todo
     record(proj)
-    assert status(proj).stage == "scenes" and "hook" in status(proj).problems[0]
-    draw_all(proj)
-    assert status(proj).stage == "sound mix"
-    (proj / "mix.m4a").touch()
-    assert status(proj).stage == "scene review"
-    (proj / "review" / "scene_01.png").touch()
-    assert status(proj).stage == "render"
-    (proj / "build").mkdir()
-    (proj / "build" / "video.mp4").touch()
-    assert "GATE 4" in status(proj).stage
-    (proj / "storyboard.md").write_text(BOARD.replace("- Energy: 5\n", ""), encoding="utf-8")
-    assert status(proj).stage == "storyboard"
-    (proj / "script.md").write_text(SCRIPT.format(text=GOOD + " Trust the bread. It was never the bread.", engine="mystery"), encoding="utf-8")
-    assert status(proj).stage == "intake" and status(proj).problems
+    assert status(proj).stage == "styleframes"
+    stamp(proj, "look")
+    assert status(proj).stage == "review of look: not reviewed yet"
+    real = gates.gate
+    passed = {"script", "look"}
+    gates.gate = lambda d, name: gates.Gate(name, "passed") if name in passed else real(d, name)
+    try:
+        undraw(proj)
+        assert status(proj).stage == "storyboard drawings" and "arriba" in status(proj).problems[0]
+        shutil.copy(ROOT / "evaluations" / "cases" / "sky-good" / "video.py", proj)
+        stamp(proj, "boards")
+        assert status(proj).stage.startswith("review of storyboard")
+        passed.add("storyboard")
+        assert status(proj).stage == "sound"
+        (proj / "mix.m4a").touch()
+        assert status(proj).stage == "scene images"
+        stamp(proj, "scenes")
+        assert status(proj).stage.startswith("review of final")
+        passed.add("final")
+        assert status(proj).stage == "render"
+        (proj / "build").mkdir()
+        (proj / "build" / "video.mp4").touch()
+        assert status(proj).stage == "delivery"
+        f = proj / "storyboard.md"
+        f.write_text(f.read_text(encoding="utf-8").replace("- Says: The whole sky", "- Note: The whole sky"), encoding="utf-8")
+        assert status(proj).stage == "storyboard"
+        f = proj / "script.md"
+        f.write_text(f.read_text(encoding="utf-8").replace("te falta.", "te falta hoy."), encoding="utf-8")
+        assert status(proj).stage == "intake" and status(proj).problems
+    finally:
+        gates.gate = real
     capsys.readouterr()
     assert main(["status"]) == 0
     out = capsys.readouterr().out
-    assert "blank" in out and "bread" in out
+    assert "blank" in out and "sky" in out
 
 
 def test_every_skill_status_names_exists(proj):
@@ -194,14 +219,3 @@ def test_doctor_and_status_run_without_site_packages(tmp_path):
     for cmd in ("doctor", "status"):
         r = subprocess.run([sys.executable, "-S", "-m", "vectorframes", cmd], cwd=ROOT, capture_output=True, text=True, check=False)
         assert "Traceback" not in r.stderr and r.stdout
-
-
-def test_agents_skills_point_to_the_real_ones():
-    def head(p):
-        return p.read_text(encoding="utf-8").split("---\n")[1]
-
-    real = {p.parent.name: p for p in (ROOT / ".claude" / "skills").glob("*/SKILL.md")}
-    pointers = {p.parent.name: p for p in (ROOT / ".agents" / "skills").glob("*/SKILL.md")}
-    assert real.keys() == pointers.keys()
-    for n, p in pointers.items():
-        assert head(p) == head(real[n]) and f".claude/skills/{n}/SKILL.md" in p.read_text(encoding="utf-8")

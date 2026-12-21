@@ -1,0 +1,15 @@
+{
+ "about": "Briefs for comparing skill versions with real agents. Text only: run as few as the change needs. 'wrong_here' lists what a mechanical production would add although this brief does not want it.",
+ "briefs": [
+  {"id": "science", "request": "Por qué el cielo es azul", "language": "es", "wrong_here": ["personification of light", "a false contradiction as a hook"]},
+  {"id": "history", "request": "La historia de por qué el teclado tiene el orden QWERTY", "language": "es", "wrong_here": ["the typebar myth told as a settled fact", "dates in a list"]},
+  {"id": "software-demo", "request": "Recomienda ripgrep a gente que programa", "language": "es", "wrong_here": ["a list of features", "an invented protagonist"]},
+  {"id": "commercial", "request": "Anuncio de una cafetería de barrio que abre a las seis", "language": "es", "wrong_here": ["an invented drama", "superlatives without a fact"]},
+  {"id": "mystery", "request": "El fallo de software que perdió la sonda Mars Climate Orbiter", "language": "es", "wrong_here": ["giving the cause in the title", "a culprit with a name"]},
+  {"id": "comedy", "request": "Lo que pasa cuando solo querías jugar diez minutos y hay una actualización", "language": "es", "wrong_here": ["explaining the joke", "a call to action that breaks the ending"]},
+  {"id": "emotional", "request": "Las últimas horas de un juego en línea antes de que apaguen el servidor", "language": "es", "wrong_here": ["naming the emotion", "constant movement", "sound effects on every cut"]},
+  {"id": "abstract", "request": "Qué es la latencia, para alguien que nunca ha oído la palabra", "language": "es", "wrong_here": ["starting with the definition", "a generic network of dots"]},
+  {"id": "minimal", "request": "Una sola imagen que cambia durante veinte segundos: cuánto dura la luz de una estrella en llegar", "language": "es", "wrong_here": ["several scenes", "camera moves", "captions in blocks"]},
+  {"id": "controversy", "request": "La polémica de los juegos digitales que compras pero no son tuyos", "language": "es", "wrong_here": ["motives stated as facts", "generic outrage", "asking for a word in the comments"]}
+ ]
+}

@@ -1,0 +1,18 @@
+# Gate: final (scenes in movement, sound and the whole)
+
+Open every `review/scene_*.png` in order. For each important movement also open a range: `python -m vectorframes preview <slug> --from A --to B --count 10`. You are not watching the video but its frames: say so, and do not claim to have felt its rhythm.
+
+- [whole] Told in one sentence by someone who has just seen it, what is this video about, and is it what the story intended?
+- [motion] Which movement has no cause or meaning, and which important event has too little preparation or time to be seen?
+- [spacing] In the consecutive frames of the main event, how is the distance distributed, and does it correspond to its weight?
+- [still] Where is there real stillness, and what does it let the viewer understand?
+- [continuity] Between which scenes does something jump, change size or light, or disappear without a reason?
+- [faithful] What was lost or watered down between the storyboard and these frames?
+- [sound] For each sound cue, which visible event or intention justifies it? Which one would nobody miss?
+- [silence] When is there only voice, and when nothing?
+- [redundant] When do voice, picture, caption and text say the same thing at the same time?
+- [captions] Do captions cover, compete with or distract from something important?
+- [slides] Which part still looks like an animated slide, and what event is missing there?
+- [rewatch] What would someone notice only the second time?
+
+Typical origins: slides → storyboard. Movement without weight → motion. Drawing errors → build. Repetitive sound → sound. If nothing in it is worth telling, the origin is story, and going back is the right decision.

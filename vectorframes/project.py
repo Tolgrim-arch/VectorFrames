@@ -1,15 +1,20 @@
-"""Video project workflow helpers: scaffold, audio intake check and per-scene review sheets.
+"""Video project files: scaffold, voice, audio intake and the images the reviews look at.
 
-A project folder (`projects/<name>/`) follows the production pipeline:
+A project folder (`projects/<name>/`) holds one production. Each stage writes one deliverable:
 
-    brief.md         what was asked (topic, language, platform, length)
-    script.md        narration script; the text under `## Narration` is what gets recorded
-    audio/           the voice-over delivered by the user (any format)
+    brief.md         what was asked, the mode (autonomous by default) and the review budget
+    research.md      facts with their sources
+    story.md         the story design: what the viewer discovers and in what order
+    script.md        the narration (only `## Narration` is recorded) and what the other channels carry
+    audio/           the voice-over (delivered by the user, or made by a local engine they configured)
     words.json       word timings (written by `vectorframes intake`)
-    storyboard.md    scene-by-scene plan (approved before building)
-    video.py         the composition (defines `composition`)
-    sound_design.py  the SFX plan (defines `design`, a SoundDesign)
-    review/          scene sheets shown to the user before the final render
+    art.md, look.py  art direction, and the same decisions as code: palette, type, assets, styleframes
+    storyboard.md    what is seen in every scene; also drives the engine
+    video.py         the composition (defines `composition`); its first pass is the visual storyboard
+    sound_design.py  the sound plan (defines `design`, a SoundDesign)
+    review/          images for the reviews: look.png, boards_*.png, scene_*.png
+    reviews/         the rounds of criticism of each gate
+    production.json  skills consulted, approvals, events; production.md is its readable report
 """
 
 from __future__ import annotations
@@ -21,6 +26,7 @@ from pathlib import Path
 
 from vectorframes.composition import Audio, Composition
 
+# Templates name the decisions and say where they are taught. They never contain a filled example to imitate.
 TEMPLATES: dict[str, str] = {
     "brief.md": """# Brief
 
@@ -28,107 +34,139 @@ TEMPLATES: dict[str, str] = {
 - Request: {request}
 - Language: {language}
 - Platform: TikTok / Reels / YouTube Shorts (9:16, 1080x1920, 30 fps)
-- Target length: under 60 s
+- Length: up to 60 s
 - Source material:
 - Audience:
-- Who it happens to / what is in the way:
-- Goal (follow / comment / share / visit):
+- What we want them to do afterwards:
+- Mode: {mode}
+- Ask approval at: {ask}
+- Review rounds: 3
+- Review minutes: 45
+
+<!-- Mode: autonomous (nobody approves; the agent reviews and corrects its own work), assisted (the user approves
+only the gates listed in "Ask approval at": script, look, storyboard, final) or supervised (every gate).
+Change it only if the user asks. Review rounds and minutes are per gate. -->
 """,
-    "script.md": """# Script — {name}
+    "research.md": """# Research: {name}
 
-<!-- Write with the vf-scriptwriting skill. Only the text under "## Narration" is recorded. -->
+<!-- Skill: vf-research -->
 
-- Story engine: <!-- transformation | mystery | quest | duel | myth-bust | ticking clock | confession -->
-- Who:
-- Wants:
-- Obstacle:
-- Viewer's question:
-- Last line:
-- Send-to-a-friend moment:
+## Facts
+<!-- One per line: - claim | source (link or file) | date checked -->
 
-## Hook (0–3 s)
-<!-- three options, different types, recommended first. Types: problem, curiosity, contrarian, stakes, character
-- (problem) ...
-- (curiosity) ...
-- (contrarian) ...
--->
+## Disputed or unknown
+
+## Oddest true thing
+""",
+    "story.md": """# Story: {name}
+
+<!-- Skill: vf-storytelling. Decide in this order; the script comes later. -->
+
+- Carried by:
+- Protagonist:
+
+## Viewer now
+
+## Viewer after
+
+## Why it is interesting
+
+## Options
+<!-- Ways to tell it that differ in opening image, order of discovery or ending. One list item each. -->
+
+## Chosen
+
+## Progression
+<!-- One list item per step: what the viewer knows or feels after it that they did not before. -->
+
+## Promise and payoff
+""",
+    "script.md": """# Script: {name}
+
+<!-- Skill: vf-scriptwriting. Only the text under "Narration" is recorded. -->
 
 ## Narration
 
-## Causal chain
+## Voice direction
 
-## On-screen text ideas
+## Channels
+<!-- What the voice does not say because something else carries it: - picture: ... - text: ... - sound: ... - silence: ... -->
 
 ## Call to action
 """,
-    "storyboard.md": """# Storyboard — {name}
+    "art.md": """# Art direction: {name}
 
-<!-- Write with the vf-storyboarding skill after the audio is delivered and checked. -->
+<!-- Skill: vf-art-direction. look.py says the same in code. -->
 
-## Visual story
+## Idea
 
-- Logline:
-- Visual thread:
-- First and last frame:
-- Signature shot:
-- What pictures say that the voice doesn't:
+## Palette
+<!-- - #RRGGBB role: what this colour means in this video -->
 
-## Style bible
+## Type
+
+## Shapes and light
+
+## Composition
+
+## Motion character
+
+## Motif
+
+## Refused defaults
+""",
+    "look.py": '''"""Look of {name}: art.md as code. The styleframes and every scene use these pieces, so nothing is designed twice."""
+
+PALETTE = {{}}          # "name": "#rrggbb", the ones in art.md
+CAPTIONS = "clean"     # a preset of vectorframes.captions, or None for a video without captions
+CAPTION_OPTIONS = {{}}  # y, size, family, weight, color, active, plate...
+TEXT_STYLE = {{}}       # on-screen text from the storyboard: size, weight, family, color, y, x, align, plate, enter
+
+# Reusable pieces: functions that return elements, e.g. def horizon(id, y): ...
+
+STYLEFRAMES = {{}}      # "name": function returning a list of elements (the first one covers the background)
+''',
+    "storyboard.md": """# Storyboard: {name}
+
+<!-- Skill: vf-storyboarding. The four prose fields are required; the format is in vectorframes/storyboard.py.
+Scene heading: ### Scene N - name · "words it starts on" -->
+
+## The film in pictures
+<!-- What someone would understand watching this without sound, start to end. -->
 
 ## Scenes
-
-<!-- One block per scene; video.py runs them. Field reference: vectorframes/storyboard.py
-### Scene 1 — hook · "first words"
-- Joint: -
-- Energy: 3
-- Change: before → after
-- Question: what the viewer is waiting to know
-- Shot: close
-- Camera: push-in
-- Acting: sad; startle on "word"
-- Text: "ON SCREEN" on "word"
-- Transition out: cut
-- Sound: thud on "word" (peak)
--->
 """,
-    "video.py": '''"""Composition for {name}. storyboard.md drives timing, camera, transitions, acting, text and sound."""
+    "video.py": '''"""Composition of {name}. storyboard.md drives timing, camera, transitions and text; look.py holds the pieces."""
 
 from pathlib import Path
 
 from vectorframes import Storyboard
-from vectorframes.project import project_audio, project_words
+from vectorframes.project import project_audio, project_look, project_words
 
 HERE = Path(__file__).parent
+look = project_look(HERE)
 words = project_words(HERE)  # words.json after `intake`; estimated from script.md before the voice exists
 board = Storyboard.load(HERE / "storyboard.md", words)
 
-# Draw each scene, above board.build(). Scenes without a function show a placeholder, and `render` refuses them.
-#
-# @board.scene("hook")
-# def hook(s):
-#     hero = s.perform(Actor("hero", color="#39ff88"))      # does this scene's Acting cues
-#     return [Rect("ground", x=540, y=2100, w=3240, h=1900), hero.element(s.duration)]
+# One function per scene, above board.build(): @board.scene("name"), receives s (s.duration, s.T("word")), returns elements.
 
-composition = board.build(captions="bold_pop")
+composition = board.build(captions=look.CAPTIONS, caption_options=look.CAPTION_OPTIONS, text_style=look.TEXT_STYLE)
 composition.audio = project_audio(HERE)  # mix.m4a, else the voice alone, else silent
 ''',
-    "sound_design.py": '''"""SFX plan for {name}. Run: python sound_design.py  (writes mix.m4a)."""
+    "sound_design.py": '''"""Sound of {name}. Skill: vf-sound-design. Run: python sound_design.py  (writes mix.m4a)."""
 
 import runpy
 from pathlib import Path
 
 from vectorframes.project import find_voice
-from vectorframes.sound import Ambience
 
 HERE = Path(__file__).parent
 video = runpy.run_path(str(HERE / "video.py"))
 board = video["board"]
 voice = find_voice(HERE)
 
-# Transitions and the storyboard's Sound cues are already placed; add only what is missing.
-design = board.sound_design(narration=voice, ambience=Ambience(level=0.05))
-# design.build_up(t)                   riser that ends on a reveal
-# design.ladder([t1, t2, t3], "pop")   rising rewards
+# Holds the storyboard's Sound cues and nothing else. Every addition needs a reason that can be written next to it.
+design = board.sound_design(narration=voice)
 
 if __name__ == "__main__":
     print(design.export(HERE / "mix.m4a"))
@@ -136,9 +174,10 @@ if __name__ == "__main__":
 }
 
 
-def new_project(root: str | Path, name: str, *, request: str = "", language: str = "es") -> Path:
+def new_project(root: str | Path, name: str, *, request: str = "", language: str = "es", ask: str = "", mode: str = "") -> Path:
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name):
         raise ValueError(f"project name {name!r}: use lowercase letters, digits, '-' or '_', e.g. 'my-video'")
+    mode = mode or ("assisted" if ask else "autonomous")
     d = Path(root) / name
     if d.exists():
         raise FileExistsError(f"{d} already exists: continue it (`vectorframes status {d}`) or choose another name")
@@ -148,7 +187,7 @@ def new_project(root: str | Path, name: str, *, request: str = "", language: str
 
     created = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
     for fn, tpl in TEMPLATES.items():
-        (d / fn).write_text(tpl.format(name=name, request=request or "-", language=language, created=created), encoding="utf-8")
+        (d / fn).write_text(tpl.format(name=name, request=request or "-", language=language, created=created, mode=mode, ask=ask), encoding="utf-8")
     return d
 
 
@@ -174,7 +213,7 @@ def find_voice(project: str | Path) -> Path:
     """The recording to use: the one `intake` measured, or the only one there is."""
     d, files = Path(project), voice_files(project)
     if not files:
-        raise RuntimeError(f"no voice-over in {d / 'audio'}: ask the user for the recording and save it there (never synthesize it)")
+        raise RuntimeError(f"no voice-over in {d / 'audio'}: run `vectorframes voice` (it uses the local engine if there is one, or prepares the request) or ask the user for the recording")
     if len(files) == 1:
         return files[0]
     if (d / "intake.json").is_file():
@@ -194,6 +233,14 @@ def project_words(project: str | Path):
     if (d / "words.json").is_file():
         return load_words(d / "words.json")
     return estimate_words(narration_text((d / "script.md").read_text(encoding="utf-8")))
+
+
+def project_look(project: str | Path):
+    """look.py as a namespace: look.PALETTE, look.CAPTIONS, look.any_function."""
+    import runpy
+    from types import SimpleNamespace
+
+    return SimpleNamespace(**runpy.run_path(str(Path(project) / "look.py")))
 
 
 def project_audio(project: str | Path) -> Audio | None:
@@ -327,36 +374,175 @@ def intake(audio: str | Path, script_md: str, out_dir: str | Path, *, backend: s
     return rep
 
 
-# ----------------------------------------------------------------------------- review sheets
-def scene_sheets(comp: Composition, out_dir: str | Path, *, per_scene: int = 4, width: int = 216) -> list[Path]:
-    """One PNG per scene (frames at evenly spaced moments), plus an index sheet, for user approval."""
+# ----------------------------------------------------------------------------- voice
+def tts_command(project: str | Path) -> str:
+    """Local voice engine authorised by the user: VECTORFRAMES_TTS or "tts" in projects/studio.json. Never a default."""
+    import os
+
+    f = Path(project).resolve().parent / "studio.json"
+    return os.environ.get("VECTORFRAMES_TTS", "") or (json.loads(f.read_text(encoding="utf-8")).get("tts", "") if f.is_file() else "")
+
+
+def synthesize(project: str | Path, command: str) -> Path:
+    """Run the local engine. {text} and {out} in the command are file paths; without {text} the narration goes to stdin."""
+    import shlex
+    import subprocess
+
+    d = Path(project)
+    out, txt = d / "audio" / "voice.wav", d / "build" / "narration.txt"
+    text = re.sub(r"\s*\[[^\]]*\]\s*", "\n\n", narration_text((d / "script.md").read_text(encoding="utf-8"))).strip()
+    txt.parent.mkdir(exist_ok=True)
+    out.parent.mkdir(exist_ok=True)
+    txt.write_text(text + "\n", encoding="utf-8")
+    args = [a.replace("{text}", str(txt)).replace("{out}", str(out)) for a in shlex.split(command)]
+    r = subprocess.run(args, input=text, capture_output=True, text=True, check=False)
+    if r.returncode or not out.is_file():
+        raise RuntimeError(f"the voice engine failed ({args[0]}): {(r.stderr or r.stdout).strip()[-300:] or 'it did not write ' + str(out)}")
+    return out
+
+
+def voice_request(project: str | Path) -> str:
+    """The one message an autonomous production sends the user before delivery: text to record and how to say it."""
+    from vectorframes.story import section
+
+    d = Path(project)
+    md = (d / "script.md").read_text(encoding="utf-8")
+    es = project_language(d) == "es"
+    ask = (f"Solo necesito la voz: pega este texto en tu generador, exporta el audio y envíamelo (o déjalo en {d / 'audio'}). Mientras tanto sigo con el resto."
+           if es else f"I only need the voice: paste this text into your generator, export the audio and send it (or drop it in {d / 'audio'}). I keep working meanwhile.")
+    return f"{ask}\n\n```\n{narration_text(md)}\n```\n\n{'Dirección de voz' if es else 'Voice direction'}:\n\n```\n{section(md, 'Voice direction')}\n```"
+
+
+# ----------------------------------------------------------------------------- images for the reviews
+def _font(size: int, weight: int = 500):
+    from PIL import ImageFont
+
+    from vectorframes.captions import _font_path
+
+    path = _font_path("Inter", weight)
+    try:
+        return ImageFont.truetype(path, size) if path else ImageFont.load_default(size)
+    except OSError:
+        return ImageFont.load_default(size)
+
+
+def _frame(comp: Composition, t: float, width: int):
+    import io
+
     from vectorframes.preview import _need, frame_png
 
     _need("PIL")
+    from PIL import Image
+
+    h = round(width * comp.height / comp.width)
+    return Image.open(io.BytesIO(frame_png(comp, t, scale=width / comp.width))).convert("RGB").resize((width, h))
+
+
+def scene_sheets(comp: Composition, out_dir: str | Path, *, per_scene: int = 6, width: int = 250) -> list[Path]:
+    """One PNG per scene: frames at evenly spaced moments, for judging movement and continuity."""
     from PIL import Image, ImageDraw
 
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("scene_*.png"):
+        old.unlink()
     h = round(width * comp.height / comp.width)
     paths = []
-    import io
-
     for si, (sc, (a, b)) in enumerate(zip(comp.scenes, comp.windows(), strict=True)):
-        sheet = Image.new("RGB", (per_scene * (width + 8) + 8, h + 40), "#111111")
+        sheet = Image.new("RGB", (per_scene * (width + 8) + 8, h + 40), "#808080")
         d = ImageDraw.Draw(sheet)
-        d.text((10, 8), f"scene {si + 1} · {sc.id} · {a:.2f}-{b:.2f} s", fill="#ffffff")
         for k in range(per_scene):
             t = a + (b - a) * (k + 0.5) / per_scene
-            im = Image.open(io.BytesIO(frame_png(comp, t, scale=width / comp.width))).convert("RGB").resize((width, h))
-            sheet.paste(im, (8 + k * (width + 8), 32))
+            sheet.paste(_frame(comp, t, width), (8 + k * (width + 8), 32))
+            d.text((10 + k * (width + 8), 6), f"{sc.id} {t:.2f} s" if k == 0 else f"{t:.2f} s", fill="#000000", font=_font(18))
         p = out / f"scene_{si + 1:02d}_{sc.id}.png"
         sheet.save(p)
         paths.append(p)
     return paths
 
 
+def look_sheet(look, out: str | Path, *, width: int = 420) -> tuple[Path, Composition]:
+    """The styleframes large, then small in grey (does the hierarchy survive without colour?) and at thumbnail size."""
+    from PIL import Image, ImageDraw
+
+    from vectorframes.composition import Scene
+
+    frames = getattr(look, "STYLEFRAMES", {})
+    if not frames:
+        raise RuntimeError("look.py has no STYLEFRAMES: draw 2 to 4 representative frames ('name': function returning elements)")
+    comp = Composition(scenes=[Scene(re.sub(r"[^a-z0-9]+", "-", n.lower()), 1.0, elements=list(fn())) for n, fn in frames.items()])
+    h = round(width * comp.height / comp.width)
+    sw, tw = 150, 80
+    sheet = Image.new("RGB", (len(frames) * (width + 16) + 16, h + 330), "#808080")
+    d = ImageDraw.Draw(sheet)
+    for i, n in enumerate(frames):
+        im, x = _frame(comp, i + 0.5, width), 16 + i * (width + 16)
+        sheet.paste(im, (x, 40))
+        d.text((x, 10), n, fill="#000000", font=_font(20, 700))
+        sheet.paste(im.convert("L").convert("RGB").resize((sw, sw * h // width)), (x, h + 52))
+        sheet.paste(im.resize((tw, tw * h // width)), (x + sw + 16, h + 52))
+    p = Path(out)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(p)
+    return p, comp
+
+
+def board_sheets(board, comp: Composition, out_dir: str | Path, *, width: int = 300, per_page: int = 3) -> list[Path]:
+    """The visual storyboard: entry, middle and exit of every scene next to what is said and what the picture must tell."""
+    from PIL import Image, ImageDraw
+
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("boards_*.png"):
+        old.unlink()
+    h, text_w, paths = round(width * comp.height / comp.width), 480, []
+    for page in range(0, len(board.beats), per_page):
+        rows = board.beats[page:page + per_page]
+        sheet = Image.new("RGB", (3 * (width + 8) + text_w + 24, len(rows) * (h + 16) + 8), "#f2f2f2")
+        d = ImageDraw.Draw(sheet)
+        for r, b in enumerate(rows):
+            y, dur = 8 + r * (h + 16), b.end - b.start
+            for k, t in enumerate((b.start + min(0.12, dur * 0.1), b.start + dur / 2, b.end - min(0.05, dur * 0.1))):
+                sheet.paste(_frame(comp, t, width), (8 + k * (width + 8), y))
+            x, said = 3 * (width + 8) + 20, " ".join(w.text for w in board.words if b.start - 0.1 <= w.start < b.end - 0.1)
+            d.text((x, y), f"{b.n}. {b.id}  {b.start:.1f}-{b.end:.1f} s", fill="#000000", font=_font(24, 700))
+            yy = y + 40
+            for label, text in (("VOICE", said or "(silence)"), ("SAYS", b.get("says")), ("OUT", b.transition)):
+                d.text((x, yy), label, fill="#777777", font=_font(15, 700))
+                yy, line = yy + 20, ""
+                for w in [*text.split(), None]:
+                    if w is None or d.textlength(f"{line} {w}", font=_font(18)) > text_w - 20:
+                        d.text((x, yy), line, fill="#111111", font=_font(18))
+                        yy, line = yy + 24, ""
+                    line = f"{line} {w}".strip()
+                yy += 10
+        p = out / f"boards_{page // per_page + 1}.png"
+        sheet.save(p)
+        paths.append(p)
+    return paths
+
+
+# What each set of images was rendered from: a review of old images is a review of another video.
+RENDERED_FROM = {"look": ["look.py"], "boards": ["storyboard.md", "video.py", "look.py"], "scenes": ["storyboard.md", "video.py", "look.py", "words.json"]}
+
+
+def stamp(project: str | Path, kind: str) -> None:
+    from vectorframes.gates import digest
+
+    f = Path(project) / "review" / "rendered.json"
+    rows = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+    f.write_text(json.dumps({**rows, kind: digest(project, RENDERED_FROM[kind])}, indent=1) + "\n", encoding="utf-8")
+
+
+def is_fresh(project: str | Path, kind: str) -> bool:
+    from vectorframes.gates import digest
+
+    f = Path(project) / "review" / "rendered.json"
+    return f.is_file() and json.loads(f.read_text(encoding="utf-8")).get(kind) == digest(project, RENDERED_FROM[kind])
+
+
 def animatic(project: str | Path, *, words=None):
-    """Composition of placeholders from storyboard.md. Word times are estimated until the voice is recorded."""
+    """Storyboard and composition without artwork (each scene shows its description), to judge order and timing."""
     from vectorframes.storyboard import Storyboard
 
     d = Path(project)

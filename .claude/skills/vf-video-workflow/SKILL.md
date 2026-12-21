@@ -1,79 +1,74 @@
 ---
 name: vf-video-workflow
-description: Use when the user asks for a short vertical video (TikTok, Reels, YouTube Shorts, ad, promo) made with VectorFrames, from a repository, a story, a trend or a controversy. Defines the end-to-end pipeline and its four approval gates; load the stage skills from here.
+description: Use first, whenever the user asks for a short vertical video (TikTok, Reels, YouTube Shorts, ad, promo) or wants to continue one. The autonomous production loop of VectorFrames - stages, which skill each one needs, how the agent reviews and corrects its own work, and the few reasons to involve the user.
 ---
 
-# VectorFrames video workflow
+# Producing a video on your own
 
-The user records the voice-over themselves (for example with the Gemini voice generator they pay for).
-You never synthesize the narration. Everything else is yours, with four approval gates.
+The user gives an idea and receives a finished video. Between those two moments you are the researcher, writer, art
+director, animator, sound designer and the critic of all of them. If something is mediocre, noticing it and fixing it
+is your job, not the user's.
 
+## The loop
 ```
-request -> research -> SCRIPT [gate 1] -> user records audio -> intake -> STORYBOARD [gate 2]
-        -> build + sound design -> SCENE REVIEW [gate 3] -> render -> DELIVERY [gate 4]
+python -m vectorframes new <slug> --request "<their words>" --language es
+python -m vectorframes status <slug>        # after every step: the stage, what to read, what is wrong, the next command
 ```
+`status` reads the files and decides whether the production can move on. Do what `Next:` says until it says delivery.
 
-## 0. Start the project
-At any point, `python -m vectorframes status <slug>` prints the finished stages, the next command and the skill to read.
-Use it first when you continue a project. It can't see approvals: stop at each gate until the user answers.
-`python -m vectorframes new <slug> --request "<user request>" --language es`
-That creates `projects/<slug>/`: brief.md, script.md, storyboard.md, video.py, sound_design.py, audio/, review/.
-Read `projects/CHANNEL.md` (identity and past videos); if missing, draft it with the first script.
-Fill `brief.md` from the request. Infer audience, goal and tone; ask only for facts you cannot find.
+| Stage | Skill | Deliverable |
+|---|---|---|
+| Research | `vf-research` | research.md |
+| Story | `vf-storytelling` | story.md |
+| Script | `vf-scriptwriting` | script.md |
+| **Gate: script** | `vf-creative-review` | reviews/script-N.md |
+| Voice | (see below) | audio/, words.json |
+| Art direction | `vf-art-direction` | art.md, look.py, review/look.png |
+| **Gate: look** | `vf-creative-review` | reviews/look-N.md |
+| Storyboard | `vf-storyboarding`, `vf-video-build` | storyboard.md, first pass of video.py, review/boards_*.png |
+| **Gate: storyboard** | `vf-creative-review` | reviews/storyboard-N.md |
+| Movement | `vf-motion-design` | video.py |
+| Sound | `vf-sound-design` | sound_design.py, mix.m4a |
+| **Gate: final** | `vf-creative-review` | reviews/final-N.md |
+| Render | `vf-video-build` | build/video.mp4, production.md |
 
-## 1. Research
-Read the source (repository README, docs and code; article; thread). Collect 3–6 concrete, checkable facts,
-one surprising angle, who it happens to, what is in the way,
-and what the viewer gets out of it. If you find no conflict, keep looking: a list of features is not a story. Never invent features, numbers or quotes.
+**Read each skill with `python -m vectorframes read <skill> --project <slug>`** at the moment you start its stage, not all
+at once. The command prints it and records it; gates do not open for a production that has not consulted what they judge.
+It ends with a list of references: read those whose condition is true for this video.
 
-## 2. Script — skill `vf-scriptwriting` — GATE 1
-Write `script.md`. Then send the user exactly this (in the user's language):
+## Decide, don't ask
+In `autonomous` mode (the default) nobody approves anything. Do not ask "do you like it?", "shall I continue?" or "which do you
+prefer?". When you hesitate between two options, compare them against this topic and this viewer, pick one, and write why
+in the deliverable. The only reasons to stop:
+1. **The voice**, when no local engine is configured.
+2. A fact, file or access that only the user has, after you looked for it.
+3. A defect marked `unresolved, blocks`.
+4. A step outside the project: publishing, paying, contacting someone.
 
-> This is the script I wrote. Do you approve it? If so, paste it into your voice generator (Gemini),
-> export the audio and send it to me (or drop it in `projects/<slug>/audio/`). I will assume the audio
-> quality is final and write the storyboard from it. If you don't approve it, tell me what to fix.
+`assisted` and `supervised` exist for users who ask for them. brief.md says which one applies, and `status` tells you
+when to wait. Record the answer with `approve`.
 
-Before sending it, `python -m vectorframes check projects/<slug>` must report no errors.
-Follow it with the copy-ready narration in one code block, then the **voice direction** block for the
-generator (from the skill), and the two alternative hooks so the user can swap one in. Stop and wait.
+## The voice does not stop the work
+Cues are words, not seconds: everything can be written, drawn and animated on estimated times. After the script gate run
+`python -m vectorframes voice <slug>`. With an engine configured (`VECTORFRAMES_TTS`, or `"tts"` in `projects/studio.json`) it makes the
+recording. Without one it prints the message with the text to record and how to say it: send it once, as it is, and go on with
+the art direction. Never use a paid or online voice service unless the user configured it.
+When the recording arrives: `intake <slug>`, then `status`. Real times move the cuts, so look at the boards again.
 
-## 3. Intake (no gate unless something is wrong)
-When the audio arrives: `python -m vectorframes intake projects/<slug>`.
-It checks duration, loudness, clipping, leading silence, and writes `words.json` (one timestamp per word,
-spelled as the script). If Whisper is installed, it also reports words the voice skipped or added.
-- Silence at the start, clipping, or more than 60 s: tell the user in one line and ask for a re-export, or
-  trim it yourself with `vectorframes convert --start/--duration` if that is all it needs.
-- Script deviations: words.json follows the script spelling; mention any real change of meaning.
+## Gates
+`python -m vectorframes critique <slug> <gate>` opens a review round with questions. You answer with evidence, list defects,
+correct the files and open the next round. The full method is in `vf-creative-review`.
+- A defect goes back to the stage where it was born. A scene that cannot be drawn well is often a story problem: go back
+  and change the story. Later stages are cheap to redo compared with a video nobody wants to watch.
+- The budget (brief.md: rounds and minutes per gate) prevents endless loops. Using it up is not an approval: what remains
+  is recorded as unresolved, with whether it blocks.
 
-## 4. Storyboard — skill `vf-storyboarding` — GATE 2
-Write `storyboard.md` using the real word times from `words.json` (scene boundaries on words, not guesses).
-`check` must report no errors; run `python -m vectorframes animatic projects/<slug>` and send its sheets with it.
-Show it to the user and ask: "Do you want me to change anything?" Wait.
+## When the engine is what fails
+If a command misleads you, a check rejects something good, or VectorFrames cannot draw what the idea needs, fix the tool
+first (with a test) and then go on. A workaround inside one video is lost; a fix in the tool serves every video after it.
 
-## 5. Build + sound — skills `vf-video-build` and `vf-sound-design`
-Implement `video.py` from the storyboard, then `sound_design.py`, and run `python sound_design.py` (writes mix.m4a).
-Self-review before showing anything (checklists in the skills).
-
-## 6. Scene review — GATE 3
-`python -m vectorframes review <slug>` writes one PNG sheet per scene into `review/`.
-Send the sheets (and, if you can render, a draft: `render <slug> --quality draft`) with a short
-list of what each scene does. Ask for feedback. Apply it with at most 3 iteration rounds per scene.
-
-## 7. Render — GATE 4
-`python -m vectorframes lint <slug>`, then `python -m vectorframes render <slug>` → `projects/<slug>/build/video.mp4`.
-`render` stops if `check` has errors, the voice is not timed or a scene has no artwork. It then measures the MP4 (size,
-duration, audio) and fails if it doesn't match. Deliver the MP4 with those facts.
-
-## 8. Learning loop
-After publishing, ask the user for the numbers they can see and record them in `projects/CHANNEL.md`:
-- *Stayed to watch* or skip rate low → the hook failed: change the first frame and hook type next time.
-- Average percentage viewed low → the story failed: find the second where the curve drops and name that scene.
-- Watched to the end but few sends or comments → no sendable moment or no real question.
-Compare with the channel's own earlier videos; platforms publish no official "good" threshold.
-Change one main thing per video, and don't draw conclusions from a single one.
-
-## Rules
-- Never commit video files (`*.mp4`, `*.mov`, `*.webm`): the repository is not storage for videos.
-  Commit the project sources, `words.json`, `storyboard.md`, review sheets and audio only if the user agrees.
-- Everything deterministic: fixed seeds, no network at render time.
-- Report facts (lint result, duration, LUFS, intake warnings); never invent quality scores.
+## Delivery
+Send the MP4 with what you measured (duration, loudness, warnings) and any defect that shipped, in a few lines. Do not grade
+your own video, and do not predict views. Never commit video files. If the user later shares numbers, note in
+`projects/CHANNEL.md` what the video did and what you would change: a low "stayed to watch" points at the opening, a drop in
+the middle at the scene where it happens.

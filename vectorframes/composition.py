@@ -14,7 +14,9 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from vectorframes.animation import Anim
 from vectorframes.elements import ANIMATABLE, Element
+from vectorframes.elements import Path as VectorPath
 
 
 @dataclass
@@ -107,6 +109,8 @@ class Composition:
 def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
     """Per animated element: {"o": first stored frame, "v": [[x, y, rot, sx, sy, op], ...]}.
 
+    A path whose `draw` is animated adds a seventh value and its length ("l").
+
     Leading/trailing runs of identical frames are trimmed (the runtime clamps), which keeps long
     compositions with many short-lived elements (word captions) small.
 
@@ -117,15 +121,19 @@ def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
     n = max(1, round((start + scene.duration) * fps) - f0)
     out: dict[str, dict] = {}
     for e in scene.all_elements():
-        if not e.animated_props():
+        draws = isinstance(e, VectorPath) and isinstance(e.draw, Anim)
+        if not e.animated_props() and not draws:
             continue
         v = [[round(e.prop(p, (f0 + f) / fps - start), 3) for p in ANIMATABLE] for f in range(n + 1)]
+        if draws:
+            for f, row in enumerate(v):
+                row.append(round(max(0.0, min(1.0, e.prop("draw", (f0 + f) / fps - start))), 4))
         a, b = 0, len(v) - 1
         while a < b and v[a + 1] == v[a]:
             a += 1
         while b > a and v[b - 1] == v[b]:
             b -= 1
-        out[e.id] = {"o": a, "v": v[a: b + 1]}
+        out[e.id] = {"o": a, "v": v[a: b + 1], **({"l": round(e.length(), 3)} if draws else {})}
     return out
 
 
@@ -143,6 +151,7 @@ _RUNTIME = r"""
       el.setAttribute("transform", "translate(" + P(v[0]) + " " + P(v[1]) + ") rotate(" + P(v[2]) + ") scale(" + P(v[3]) + " " + P(v[4]) + ")");
       const op = Math.max(0, Math.min(1, v[5]));
       if (op >= 0.999999) el.removeAttribute("opacity"); else el.setAttribute("opacity", String(op));
+      if (v.length > 6) el.querySelector("path").setAttribute("stroke-dashoffset", String(b.l * (1 - v[6]) + (v[6] <= 0 ? 50 : 0)));
     }
   }
   function seekTo(t) {

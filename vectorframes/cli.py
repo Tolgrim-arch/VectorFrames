@@ -98,39 +98,123 @@ def verify_video(path: Path, comp: Composition) -> list[str]:
     return bad
 
 
-def _story(a: argparse.Namespace) -> int:
+def _check(a: argparse.Namespace) -> int:
+    """Structural checks on every deliverable that exists. Exit 1 on errors."""
     from vectorframes import story
-    from vectorframes.project import animatic, scene_sheets
+    from vectorframes.project import animatic
     from vectorframes.storyboard import StoryboardError, parse
 
     proj = resolve_project(a.project)
-    md = (proj / "storyboard.md").read_text(encoding="utf-8") if (proj / "storyboard.md").is_file() else ""
     errors = 0
-    if a.cmd == "check":
-        found = story.check_project(proj, wpm=a.wpm)
-        errors = sum(f.level == "error" for f in found)
-        print("script.md\n" + ("\n".join(map(str, found)) or "no findings") + "\n")
-        if not parse(md):
-            print("storyboard.md: no scenes yet")
-            return int(errors > 0)
+    for stage, file in (("research", "research.md"), ("story", "story.md"), ("script", "script.md"), ("look", "art.md")):
+        found = story.check_stage(proj, stage, wpm=a.wpm)
+        bad = sum(f.level == "error" for f in found)
+        print(f"{file}\n" + ("\n".join(map(str, found)) or "no findings") + "\n")
+        if bad:
+            errors += bad
+            if a.upto_first:
+                break
+    md = (proj / "storyboard.md").read_text(encoding="utf-8") if (proj / "storyboard.md").is_file() else ""
+    if not parse(md):
+        print("storyboard.md: no scenes yet")
+        return int(errors > 0)
     try:
-        board, comp = animatic(proj)
+        board, _ = animatic(proj)
     except StoryboardError as exc:
         print(exc, file=sys.stderr)
         return 1
-    if not (proj / "words.json").is_file():
-        print("(word times are estimated: the voice is not recorded yet)")
-    if a.cmd == "check":
-        found = story.check_storyboard(board)
-        errors += sum(f.level == "error" for f in found)
-        print(story.report(board, found))
-        return int(errors > 0)
-    for p in scene_sheets(comp, proj / "build" / "animatic"):
-        print(p)
-    if a.video:
-        from vectorframes.preview import render_mp4
+    found = story.check_storyboard(board)
+    errors += sum(f.level == "error" for f in found)
+    print("storyboard.md" + ("" if (proj / "words.json").is_file() else "  (word times are estimated: the voice is not recorded yet)"))
+    print(story.report(board, found))
+    print("\nNo findings means complete, not good. What is good is argued in the review: python -m vectorframes critique " + str(proj))
+    return int(errors > 0)
 
-        print(render_mp4(comp, proj / "build" / "animatic.mp4", scale=0.4))
+
+def _images(a: argparse.Namespace) -> int:
+    """look, boards and animatic: the images that a review opens."""
+    from vectorframes import project as pj
+    from vectorframes.layout import check_layout
+
+    proj = resolve_project(a.project)
+    if a.cmd == "animatic":
+        _, comp = pj.animatic(proj)
+        for p in pj.scene_sheets(comp, proj / "build" / "animatic", per_scene=2):
+            print(p)
+        if a.video:
+            from vectorframes.preview import render_mp4
+
+            print(render_mp4(comp, proj / "build" / "animatic.mp4", scale=0.4))
+        return 0
+    if a.cmd == "look":
+        path, comp = pj.look_sheet(pj.project_look(proj), proj / "review" / "look.png")
+        paths = [path]
+    else:
+        ns = runpy.run_path(str(proj / "video.py"))
+        comp = ns["composition"]
+        if comp.placeholders:
+            raise RuntimeError(f"not drawn yet: {', '.join(comp.placeholders)}. A visual storyboard needs a picture per scene: draw it with "
+                               f"@board.scene(name) in {proj / 'video.py'}, using the pieces of look.py")
+        paths = pj.board_sheets(ns["board"], comp, proj / "review")
+    for p in paths:
+        print(p)
+    pj.stamp(proj, a.cmd)
+    print("\n".join(check_layout(comp)) or "layout: no measured problems")
+    print("Now open the image(s) above and look at them before going on.")
+    return 0
+
+
+def _measured(proj: Path, gate: str) -> list[str]:
+    """Facts for the reviewer. Raises when the images are not of the current version."""
+    from vectorframes import project as pj
+    from vectorframes.layout import check_layout
+
+    kind = {"look": "look", "storyboard": "boards", "final": "scenes"}.get(gate)
+    if kind is None:
+        return []
+    if not pj.is_fresh(proj, kind):
+        raise RuntimeError(f"the images are not of the current version: python -m vectorframes {'review' if kind == 'scenes' else kind} {proj}")
+    if gate == "look":
+        comp = pj.look_sheet(pj.project_look(proj), proj / "review" / "look.png")[1]
+    else:
+        comp = load(str(proj / "video.py"))
+    out = check_layout(comp) or ["layout: text is inside the safe area, readable in size and contrast, and does not collide"]
+    if gate == "final":
+        mix = proj / "mix.m4a"
+        if not mix.is_file():
+            raise RuntimeError(f"there is no mix yet: python {proj / 'sound_design.py'}")
+        lufs, peak = pj._ebur128(mix)
+        design = runpy.run_path(str(proj / "sound_design.py"))["design"]
+        names = sorted({c.sound if isinstance(c.sound, str) else "custom" for c in design.cues})
+        out.append(f"mix: {lufs} LUFS, true peak {peak} dBTP; {len(design.cues)} sound cue(s) in {comp.duration:.1f} s: {', '.join(names) or 'none'}")
+        out.append("nobody has listened to this mix: levels and timing are measured, taste is not")
+    return out
+
+
+def _critique(a: argparse.Namespace) -> int:
+    from vectorframes import gates, skills, story
+
+    proj = resolve_project(a.project)
+    if not a.gate:
+        for name in skills.registry()["gates"]:
+            g = gates.gate(proj, name)
+            print(f"{name}: {g.state}")
+        return 0
+    stages = {"script": ("research", "story", "script"), "look": ("look",)}.get(a.gate, ())
+    errs = [str(f) for s in stages for f in story.check_stage(proj, s) if f.level == "error"]
+    if errs:
+        raise RuntimeError("correct the structural errors before reviewing:\n- " + "\n- ".join(errs))
+    if a.gate in ("storyboard", "final"):
+        found = story.check_storyboard(__import__("vectorframes.project", fromlist=["animatic"]).animatic(proj)[0])
+        errs = [str(f) for f in found if f.level == "error"]
+        if errs:
+            raise RuntimeError("correct the structural errors before reviewing:\n- " + "\n- ".join(errs))
+    path = gates.critique(proj, a.gate, measured=_measured(proj, a.gate), over_budget=a.over_budget)
+    if a.over_budget:
+        skills.record_event(proj, f"review round over budget: {a.gate}")
+    print(f"{path}\nAnswer every question in it with evidence, list the defects, correct them and run critique again.\n")
+    print(path.read_text(encoding="utf-8"))
+
     return 0
 
 
@@ -162,9 +246,11 @@ def _main(argv: list[str] | None = None) -> int:
         p.add_argument("-o", "--out", help="default: <project>/build, or ./build for a loose script")
         if name == "preview":
             p.add_argument("--count", type=int, default=8)
+            p.add_argument("--from", dest="t0", type=float, help="start of the range in seconds: consecutive frames show how something moves")
+            p.add_argument("--to", dest="t1", type=float)
         if name == "render":
             p.add_argument("--quality", default="standard")
-            p.add_argument("--skip-story-check", action="store_true", help="render a project even if `check` reports errors")
+            p.add_argument("--skip-story-check", action="store_true", help="render even if checks or reviews are not passed (recorded in production.md)")
             p.add_argument("--allow-placeholders", action="store_true", help="render scenes that have no artwork yet")
             p.add_argument("--verbose", action="store_true", help="show HyperFrames' frame-by-frame progress")
     c = sub.add_parser("convert", help="convert audio between formats (wav, mp3, m4a, aac, ogg, opus, flac)")
@@ -200,19 +286,42 @@ def _main(argv: list[str] | None = None) -> int:
     nw.add_argument("--request", default="")
     nw.add_argument("--language", default="es")
     nw.add_argument("--root", default="projects")
+    nw.add_argument("--mode", default="", choices=["", "autonomous", "assisted", "supervised"], help="default: autonomous (the user approves nothing)")
+    nw.add_argument("--ask", default="", help="gates the user wants to approve, e.g. script,storyboard (implies assisted)")
     it = sub.add_parser("intake", help="check a delivered voice-over and write word timings next to script.md")
     it.add_argument("project")
     it.add_argument("--audio", help="audio file (default: the file in <project>/audio/)")
     it.add_argument("--backend", default="auto", choices=["auto", "faster-whisper", "vosk", "align"])
-    rv = sub.add_parser("review", help="per-scene PNG sheets for user approval before the final render")
+    rv = sub.add_parser("review", help="per-scene PNG sheets (movement and continuity) for the final review")
     rv.add_argument("script", help="project (folder or name) or a Python file that defines `composition`")
     rv.add_argument("-o", "--out")
-    ck = sub.add_parser("check", help="narrative checks on script.md and storyboard.md (exit 1 on errors)")
+    ck = sub.add_parser("check", help="structural checks on every written deliverable (exit 1 on errors)")
     ck.add_argument("project")
+    ck.add_argument("--upto-first", action="store_true", help="stop at the first deliverable with errors")
     ck.add_argument("--wpm", type=float, default=160)
-    an = sub.add_parser("animatic", help="placeholder video from storyboard.md, before any artwork or voice exists")
+    an = sub.add_parser("animatic", help="timing and descriptions of storyboard.md, before any drawing exists")
     an.add_argument("project")
     an.add_argument("--video", action="store_true", help="also write a small MP4 (build/, ignored by git)")
+    lk = sub.add_parser("look", help="render the styleframes of look.py to review/look.png")
+    lk.add_argument("project")
+    bd = sub.add_parser("boards", help="visual storyboard: entry, middle and exit of every scene next to its narration")
+    bd.add_argument("project")
+    cr = sub.add_parser("critique", help="open the next review round of a gate: script, look, storyboard or final")
+    cr.add_argument("project")
+    cr.add_argument("gate", nargs="?")
+    cr.add_argument("--over-budget", action="store_true", help="one more round after the review budget is used (recorded)")
+    ap_ = sub.add_parser("approve", help="record the user's approval of a gate (assisted and supervised modes only)")
+    ap_.add_argument("project")
+    ap_.add_argument("gate")
+    ap_.add_argument("words", help="what the user wrote")
+    vo = sub.add_parser("voice", help="make the voice with the configured local engine, or print the request for the user")
+    vo.add_argument("project")
+    rd = sub.add_parser("read", help="print a skill or one of its references, and record it for a project")
+    rd.add_argument("skill")
+    rd.add_argument("reference", nargs="?")
+    rd.add_argument("--project")
+    sk = sub.add_parser("skills", help="list the skills and when to use each; check or regenerate their pointers")
+    sk.add_argument("action", nargs="?", default="list", choices=["list", "check", "sync"])
     sub.add_parser("doctor", help="check this machine: what is missing, what it is for and how to install it")
     ss = sub.add_parser("status", help="where a project is in the pipeline and the exact next step (no name: all projects)")
     ss.add_argument("project", nargs="?")
@@ -231,14 +340,55 @@ def _main(argv: list[str] | None = None) -> int:
         found = [resolve_project(a.project)] if a.project else sorted(p.parent for p in Path("projects").glob("*/script.md"))
         print("\n\n".join(str(status(p)) for p in found) or
               "No projects yet.\nNext: python -m vectorframes new <name> --request \"<what the user asked for>\" --language es\n"
-              "Read: .claude/skills/vf-video-workflow/SKILL.md")
+              "Read: python -m vectorframes read vf-video-workflow")
         return 0
-    if a.cmd in ("check", "animatic"):
-        return _story(a)
+    if a.cmd == "check":
+        return _check(a)
+    if a.cmd in ("look", "boards", "animatic"):
+        return _images(a)
+    if a.cmd == "critique":
+        return _critique(a)
+    if a.cmd == "approve":
+        from vectorframes.gates import approve
+
+        approve(resolve_project(a.project), a.gate, a.words)
+        return 0
+    if a.cmd == "read":
+        from vectorframes.skills import read
+
+        print(read(a.skill, a.reference, resolve_project(a.project) if a.project else None))
+        return 0
+    if a.cmd == "skills":
+        from vectorframes import skills
+
+        if a.action == "sync":
+            print("\n".join(map(str, skills.sync())) or "pointers are up to date")
+        elif a.action == "check":
+            bad = skills.check()
+            print("\n".join(bad) or "registry, references and pointers agree")
+            return int(bool(bad))
+        else:
+            for n, s in skills.registry()["skills"].items():
+                print(f"{n} [{s['stage']}]\n  use when: {s['use_when']}\n  delivers: {', '.join(s['deliverables'])}")
+        return 0
+    if a.cmd == "voice":
+        from vectorframes import project as pj
+        from vectorframes.skills import record_event
+
+        proj = resolve_project(a.project)
+        if files := pj.voice_files(proj):
+            print(f"there is already a recording: {files[0]}. Next: python -m vectorframes intake {proj}")
+        elif command := pj.tts_command(proj):
+            print(pj.synthesize(proj, command))
+            record_event(proj, f"voice made with the local engine: {command.split()[0]}")
+            print(f"Next: python -m vectorframes intake {proj}")
+        else:
+            print(pj.voice_request(proj))
+        return 0
     if a.cmd == "new":
         from vectorframes.project import new_project
 
-        d = new_project(a.root, a.name, request=a.request, language=a.language)
+        d = new_project(a.root, a.name, request=a.request, language=a.language, mode=a.mode, ask=a.ask)
         print(d)
         print(f"Next: python -m vectorframes status {d}", file=sys.stderr)
         return 0
@@ -270,6 +420,10 @@ def _main(argv: list[str] | None = None) -> int:
         comp = load(str(script))
         for p in scene_sheets(comp, a.out or script.parent / "review"):
             print(p)
+        if (script.parent / "brief.md").is_file() and not a.out:
+            from vectorframes.project import stamp
+
+            stamp(script.parent, "scenes")
         if comp.placeholders:
             print(f"warning: these scenes are still placeholders: {', '.join(comp.placeholders)}", file=sys.stderr)
         return 0
@@ -320,9 +474,16 @@ def _main(argv: list[str] | None = None) -> int:
     script = resolve_script(a.script)
     proj = script.parent
     is_project = (proj / "brief.md").is_file()
-    if a.cmd == "render" and is_project and not a.skip_story_check and main(["check", str(proj)]):
-        print("render stopped: fix the errors above (or --skip-story-check)", file=sys.stderr)
-        return 1
+    if a.cmd == "render" and is_project and not a.skip_story_check and a.quality != "draft":
+        from vectorframes import gates, skills
+
+        if main(["check", str(proj)]):
+            print("render stopped: fix the errors above (or --skip-story-check)", file=sys.stderr)
+            return 1
+        waiting = [f"{n}: {g.state}" for n in skills.registry()["gates"] if not (g := gates.gate(proj, n)).passed]
+        if waiting:
+            print("render stopped, reviews not passed: " + "; ".join(waiting) + f"\nNext: python -m vectorframes status {proj}   (a silent draft: --quality draft)", file=sys.stderr)
+            return 1
     comp = load(str(script))
     out = Path(a.out) if a.out else (proj / "build" if is_project else Path("build"))
     if a.cmd == "render" and is_project:
@@ -337,7 +498,7 @@ def _main(argv: list[str] | None = None) -> int:
         from vectorframes.preview import contact_sheet
 
         out.mkdir(parents=True, exist_ok=True)
-        print(contact_sheet(comp, out / "sheet.png", count=a.count))
+        print(contact_sheet(comp, out / "sheet.png", count=a.count, start=a.t0, end=a.t1))
         return 0
     html = compile_hyperframes(comp, out)
     print(html)
@@ -352,6 +513,12 @@ def _main(argv: list[str] | None = None) -> int:
         if bad := verify_video(out / "video.mp4", comp):
             print("the MP4 does not match the composition: " + "; ".join(bad), file=sys.stderr)
             return 1
+        if is_project:
+            from vectorframes import gates, skills
+
+            skills.record_event(proj, f"rendered, quality {a.quality}" + (", checks and reviews skipped" if a.skip_story_check else ""))
+            (proj / "production.md").write_text(gates.production_report(proj), encoding="utf-8")
+            print(proj / "production.md")
     return 0
 
 

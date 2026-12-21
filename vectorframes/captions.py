@@ -121,11 +121,13 @@ class CaptionStyle:
     pop: str = "punch"
     tilt: float = 3.0                 # hero rotation (deg)
     karaoke: bool = True
+    enter: float = 0.4                # scale each word starts from (1 = no pop)
 
 
 PRESETS: dict[str, CaptionStyle] = {
     "bold_pop": CaptionStyle(),
-    "clean": CaptionStyle(weight=800, size=84, hero_size=110, plate=None, active="#7cf5c8", tilt=0.0, pop="snappy"),
+    "clean": CaptionStyle(weight=700, size=76, hero_size=76, plate=None, active="#ffffff", hero_colors=(), uppercase=False, tilt=0.0, pop="snappy",
+                          karaoke=False, enter=1.0),
     "neon": CaptionStyle(family="'JetBrains Mono', monospace", weight=800, size=84, hero_size=120, active="#39ff88",
                          hero_colors=("#00e5ff", "#39ff88", "#ff2bd6"), hero_text="#0b0f14", plate="#0b0f14", plate_opacity=0.8,
                          tilt=0.0, pop="snappy"),
@@ -153,7 +155,7 @@ class Captions:
             t_in = max(0.0, words[idx[0]].start - st.lead)
             nxt = words[pgs[pi + 1][0]].start - st.lead if pi + 1 < len(pgs) else (until or words[idx[-1]].end + 0.6)
             t_out = min(nxt, words[idx[-1]].end + 1.2)
-            hero = len(idx) == 1 and emph[idx[0]]
+            hero = bool(st.hero_colors) and len(idx) == 1 and emph[idx[0]]
             pid = f"{self.id_prefix}{pi}"
             vis = Anim([Key(0, 0), Key(t_in, 0, "hold"), Key(t_in + 0.001, 1, "hold"), Key(t_out, 1, "hold"), Key(t_out + 0.001, 0, "hold")])
             g = Group(pid, x=540, y=st.y, opacity=vis)
@@ -185,12 +187,13 @@ class Captions:
         x = -total / 2
         for k, (i, t, wd) in enumerate(zip(idx, texts, widths, strict=True)):
             w = self.words[i]
-            ts = max(t_in, w.start - st.lead)
+            ts = max(t_in, w.start - st.lead) if st.karaoke or st.enter < 1 else t_in  # a calm style shows the whole page at once
             cx = x + wd / 2
             wid = f"{g.id}w{k}"
             word = Group(wid, x=cx, children=[Text(f"{wid}b", text=t, size=size, weight=st.weight, family=st.family, fill=st.color)])
-            word.scale(keys((ts, 0.4), (ts + 0.22, 1, st.pop)))
-            word.y = keys((ts, size * 0.25), (ts + 0.2, 0, "snappy"))
+            if st.enter < 1:
+                word.scale(keys((ts, st.enter), (ts + 0.22, 1, st.pop)))
+                word.y = keys((ts, size * 0.25), (ts + 0.2, 0, "snappy"))
             word.opacity = Anim([Key(0, 0), Key(ts, 0, "hold"), Key(ts + 0.001, 1, "hold")])
             if st.karaoke or emph[i]:
                 end = w.end if st.karaoke and not emph[i] else 1e6
