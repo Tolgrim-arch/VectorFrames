@@ -55,7 +55,7 @@ defects, corrects them and reviews again. If you want to approve something yours
   (on the global frame grid). The browser runtime only applies values. No GSAP, no CDN, so the preview and the
   HyperFrames render match by construction (measured below).
 - **Stdlib-only core** (`dependencies = []`), offline and deterministic. Optional extras: `preview`
-  (resvg + Pillow), `asr` (faster-whisper).
+  (resvg + Pillow), `asr` (faster-whisper), `media` (ffmpeg), `voice` (edge-tts, tests only).
 - No default look: an undrawn scene is a text note, and nothing is added (sound, camera, effects) that nobody decided.
 
 ## Features
@@ -74,11 +74,15 @@ defects, corrects them and reviews again. If you want to approve something yours
 
 ## Install
 ```bash
-python -m vectorframes doctor            # works from the clone: lists what is missing and the command that installs it
-python3 -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -e ".[preview,asr,dev]"      # Python >= 3.10, ffmpeg; Node >= 22 for HyperFrames lint/render
+python3 -m vectorframes setup            # from the clone, Python >= 3.10: creates .venv and installs everything below
+. .venv/bin/activate                     # Windows: .venv\Scripts\activate
+python -m vectorframes doctor            # what is still missing; Node >= 22 is yours to install (HyperFrames lint/render)
 python -m vectorframes models install    # optional: Whisper small (~460 MB) from this repo's release, SHA-256 checked
 ```
+`setup` needs no administrator rights. It installs the Python packages, `ffmpeg` (inside the `imageio-ffmpeg` wheel),
+`ffprobe` (pinned build from the npm registry, SHA-512 checked) and `edge-tts`. The binaries stay out of git because
+each platform needs its own, about 80 MB each. If the system already has ffmpeg or ffprobe, that one is used.
+
 The model download needs access to this private repository (`gh auth login` or `GITHUB_TOKEN`). Without the model,
 `intake` uses the offline aligner. HyperFrames runs with its telemetry off.
 
@@ -91,6 +95,7 @@ python -m vectorframes read vf-storytelling --project my-video   # print a skill
 python -m vectorframes check my-video             # what is missing or wrong in the written deliverables
 python -m vectorframes critique my-video script   # next review round: script, look, storyboard or final
 python -m vectorframes voice my-video             # local voice engine, or the message with the text to record
+python -m vectorframes voice my-video --test      # temporary edge-tts voice, for tests only
 python -m vectorframes intake my-video            # check the delivered voice-over, write words.json
 python -m vectorframes look my-video              # styleframes of look.py -> review/look.png
 python -m vectorframes boards my-video            # visual storyboard -> review/boards_*.png
@@ -113,8 +118,11 @@ defines `composition` (output in `./build`). `-o` changes the output folder.
   captions, and `sound_design.py` with 37 SFX cues tied to words and cuts (`mix.m4a`). `storyboard.md`
   documents the scenes; `review/` holds the per-scene sheets.
 
-## Voice engine (optional)
-With `VECTORFRAMES_TTS` or `{"tts": "..."}` in `projects/studio.json`, `voice` runs that local command. `{text}` and `{out}` are the paths of the
+## Voice
+The final voice is your recording. `voice my-video --test` makes a temporary one with edge-tts (free, online) to try scripts, timing
+and drafts; `render` refuses it unless `--quality draft`.
+
+A local engine can also make the final voice, if you configure it. With `VECTORFRAMES_TTS` or `{"tts": "..."}` in `projects/studio.json`, `voice` runs that local command. `{text}` and `{out}` are the paths of the
 narration and of the WAV to write; without `{text}` the narration goes to standard input. Example with Piper:
 `piper --model es_MX-voice.onnx --output_file {out}`. Nothing is installed or used unless you set it.
 

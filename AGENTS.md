@@ -5,6 +5,7 @@ and you judge it; the user gives the idea and receives the video.
 
 ## Start here (any agent, any session)
 ```bash
+python3 -m vectorframes setup              # new machine: .venv with every package, ffmpeg, ffprobe and edge-tts (not Node)
 python -m vectorframes doctor              # what this machine is missing and how to install it (works before installing)
 python -m vectorframes status              # every project: stage, what is wrong, what to read, the next command
 python -m vectorframes new <slug> --request "<what the user asked for>" --language es
@@ -37,7 +38,8 @@ review of a stage does not open until its skills have been read.
 The default mode is `autonomous`: nobody approves scripts, storyboards or scenes. You review them with
 `critique <slug> <gate>`, correct the defects and go on. Do not ask the user for creative decisions. The only routine thing they provide is
 the voice, and work continues while it arrives. brief.md changes to `assisted` or `supervised` only if the user asks.
-Never use a paid or online voice service; a local engine is used only if the user configured it.
+Never use a paid or online voice service for a final video; a local engine is used only if the user configured it.
+`voice <slug> --test` (edge-tts, online) exists for tests and benchmarks: timing a script, trying boards or animation, draft renders.
 
 ## Engineering rules
 - **A friction is a bug.** If a command, check or skill misleads you or limits a video, fix it here with a test before going on.
@@ -50,6 +52,7 @@ Never use a paid or online voice service; a local engine is used only if the use
   - no CSS `transform-origin`;
   - no external scripts.
 - Element ids must be unique per scene (the compiler prefixes them with `s{i}_` per scene and `ov_` for overlays).
+- ffmpeg and ffprobe are found with `vectorframes.tools`, never called by bare name; no binaries in git.
 - No network at render or transcription time. Whisper only loads local models (`models install`).
 - **Never commit video files.** Generated media goes to `build/` (ignored).
 - Before committing: `pytest` and `ruff check .`.

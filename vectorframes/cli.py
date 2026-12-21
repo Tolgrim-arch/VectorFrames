@@ -17,6 +17,7 @@ import traceback
 from pathlib import Path
 
 from vectorframes.composition import Composition, compile_hyperframes
+from vectorframes.tools import find
 
 HYPERFRAMES = "hyperframes@0.10.58"
 
@@ -44,7 +45,8 @@ def _npx(args: list[str], cwd: Path) -> int:
         print("npx not found: install Node.js >= 22 to use HyperFrames (see `vectorframes doctor`)", file=sys.stderr)
         return 3
     quiet = {"HYPERFRAMES_NO_TELEMETRY": "1", "HYPERFRAMES_NO_UPDATE_CHECK": "1", "NPM_CONFIG_UPDATE_NOTIFIER": "false"}
-    return subprocess.call([shutil.which("npx"), "-y", HYPERFRAMES, *args], cwd=cwd, env={**quiet, **os.environ})
+    paths = {f"HYPERFRAMES_{n.upper()}_PATH": exe for n in ("ffmpeg", "ffprobe") if (exe := find(n))}
+    return subprocess.call([shutil.which("npx"), "-y", HYPERFRAMES, *args], cwd=cwd, env={**quiet, **paths, **os.environ})
 
 
 def resolve_project(arg: str) -> Path:
@@ -64,9 +66,14 @@ def resolve_script(arg: str) -> Path:
 
 
 def _render_blockers(proj: Path, comp: Composition, a: argparse.Namespace) -> list[str]:
-    from vectorframes.project import voice_files
+    from vectorframes.project import timed_audio, voice_files
 
-    out = []
+    out, final = [], voice_files(proj, final=True)
+    if voice_files(proj) and not final and a.quality != "draft":
+        out.append("the voice is the edge-tts test voice, which is not allowed in a final video: get the recording "
+                   f"(`voice {proj}`), or use --quality draft for a test")
+    if final and timed_audio(proj) not in ("", *(f.name for f in final)):
+        out.append(f"words.json times {timed_audio(proj)}, not {final[0].name}: run `intake {proj}`")
     if not (proj / "words.json").is_file():
         out.append(f"the voice is not timed yet, so cuts and captions are estimates: run `intake {proj}` (for a silent draft use `animatic {proj} --video`)")
     elif comp.audio is None and not voice_files(proj):
@@ -79,10 +86,11 @@ def _render_blockers(proj: Path, comp: Composition, a: argparse.Namespace) -> li
 
 def verify_video(path: Path, comp: Composition) -> list[str]:
     """Print what ffprobe measures and return what does not match the composition."""
-    if not shutil.which("ffprobe"):
+    ffprobe = find("ffprobe")
+    if not ffprobe:
         print("ffprobe not found: the MP4 was not checked", file=sys.stderr)
         return []
-    raw = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height:format=duration", "-of", "json", str(path)],
+    raw = subprocess.run([ffprobe, "-v", "error", "-show_entries", "stream=codec_type,width,height:format=duration", "-of", "json", str(path)],
                          capture_output=True, text=True, check=False).stdout
     info = json.loads(raw or "{}")
     streams = {s["codec_type"]: s for s in info.get("streams", [])}
@@ -205,7 +213,9 @@ def _critique(a: argparse.Namespace) -> int:
     if errs:
         raise RuntimeError("correct the structural errors before reviewing:\n- " + "\n- ".join(errs))
     if a.gate in ("storyboard", "final"):
-        found = story.check_storyboard(__import__("vectorframes.project", fromlist=["animatic"]).animatic(proj)[0])
+        from vectorframes.project import animatic
+
+        found = story.check_storyboard(animatic(proj)[0])
         errs = [str(f) for f in found if f.level == "error"]
         if errs:
             raise RuntimeError("correct the structural errors before reviewing:\n- " + "\n- ".join(errs))
@@ -316,16 +326,24 @@ def _main(argv: list[str] | None = None) -> int:
     ap_.add_argument("words", help="what the user wrote")
     vo = sub.add_parser("voice", help="make the voice with the configured local engine, or print the request for the user")
     vo.add_argument("project")
+    vo.add_argument("--test", action="store_true", help="test voice with edge-tts (online), to try timing and drafts; it can never be the final voice")
+    vo.add_argument("--voice", help="with --test: for example es-ES-AlvaroNeural (all: `edge-tts --list-voices`); default: by project language")
+    vo.add_argument("--rate", default="+0%", help="with --test: speed; write negative values with =, as in --rate=-10%%")
     rd = sub.add_parser("read", help="print a skill or one of its references, and record it for a project")
     rd.add_argument("skill")
     rd.add_argument("reference", nargs="?")
     rd.add_argument("--project")
     sk = sub.add_parser("skills", help="list the skills and when to use each; check or regenerate their pointers")
     sk.add_argument("action", nargs="?", default="list", choices=["list", "check", "sync"])
+    sub.add_parser("setup", help="prepare this machine: .venv, all Python packages, ffmpeg, ffprobe and edge-tts")
     sub.add_parser("doctor", help="check this machine: what is missing, what it is for and how to install it")
     ss = sub.add_parser("status", help="where a project is in the pipeline and the exact next step (no name: all projects)")
     ss.add_argument("project", nargs="?")
     a = ap.parse_args(argv)
+    if a.cmd == "setup":
+        from vectorframes.tools import setup
+
+        return setup()
     if a.cmd == "doctor":
         from vectorframes.guide import doctor
 
@@ -376,7 +394,13 @@ def _main(argv: list[str] | None = None) -> int:
         from vectorframes.skills import record_event
 
         proj = resolve_project(a.project)
-        if files := pj.voice_files(proj):
+        if a.test:
+            from vectorframes.tts import synthesize
+
+            print(synthesize(proj, voice=a.voice, rate=a.rate))
+            record_event(proj, "test voice made with edge-tts")
+            print(f"Only for tests: `render` accepts it with --quality draft.\nNext: python -m vectorframes intake {proj}", file=sys.stderr)
+        elif files := pj.voice_files(proj, final=True):
             print(f"there is already a recording: {files[0]}. Next: python -m vectorframes intake {proj}")
         elif command := pj.tts_command(proj):
             print(pj.synthesize(proj, command))

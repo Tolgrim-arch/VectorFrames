@@ -33,13 +33,9 @@ class Check:
         return f"[{mark}] {self.name}: {self.needed_for}" + ("" if self.ok else f"\n          fix: {self.fix}")
 
 
-def _system_install(package: str) -> str:
-    winget = {"ffmpeg": "Gyan.FFmpeg", "node": "OpenJS.NodeJS.LTS"}[package]
-    if platform.system() == "Darwin":
-        return f"brew install {package}"
-    if platform.system() == "Windows":
-        return f"winget install {winget}"
-    return "sudo apt-get install -y ffmpeg" if package == "ffmpeg" else "install Node.js 22 or newer from https://nodejs.org"
+def _install_node() -> str:
+    return {"Darwin": "brew install node", "Windows": "winget install OpenJS.NodeJS.LTS"}.get(
+        platform.system(), "install Node.js 22 or newer from https://nodejs.org")
 
 
 def node_major() -> int | None:
@@ -52,6 +48,7 @@ def node_major() -> int | None:
 
 def doctor() -> list[Check]:
     from vectorframes.models import find_model
+    from vectorframes.tools import find
 
     def has(mod: str) -> bool:
         return importlib.util.find_spec(mod) is not None
@@ -60,15 +57,17 @@ def doctor() -> list[Check]:
     activate = ".venv\\Scripts\\activate" if platform.system() == "Windows" else ". .venv/bin/activate"
     enter = "" if in_venv else f'"{sys.executable}" -m venv .venv && {activate} && '
     pip = f'cd "{ROOT}" && {enter}python -m pip install -e'
+    setup = f'cd "{ROOT}" && "{sys.executable}" -m vectorframes setup'
     node = node_major()
     return [
         Check("Python >= 3.10", sys.version_info >= (3, 10), f"everything (this is {platform.python_version()})", "use a newer Python"),
         Check("vectorframes package", has("vectorframes") and _installed(), "running video.py and sound_design.py from any folder",
-              f'{pip} ".[preview,asr,dev]"'),
-        Check("ffmpeg and ffprobe", bool(shutil.which("ffmpeg") and shutil.which("ffprobe")), "intake, sound mix, MP4 checks", _system_install("ffmpeg")),
+              setup),
+        Check("ffmpeg and ffprobe", bool(find("ffmpeg") and find("ffprobe")), "intake, sound mix, render, MP4 checks", setup),
         Check("resvg_py and Pillow", has("resvg_py") and has("PIL"), "animatic, preview, review", f'{pip} ".[preview]"'),
         Check("Node.js >= 22 with npx", (node or 0) >= 22 and bool(shutil.which("npx")),
-              f"lint and render (found: {f'v{node}' if node else 'none'})", _system_install("node")),
+              f"lint and render (found: {f'v{node}' if node else 'none'})", _install_node()),
+        Check("edge-tts", has("edge_tts"), "test voice for drafts and benchmarks, never for a final video (needs internet)", setup, required=False),
         Check("Whisper and its model", has("faster_whisper") and find_model("small") is not None,
               "more exact word times; without it intake uses the offline aligner",
               f'{pip} ".[asr]" && python -m vectorframes models install (needs access to the GitHub repository)', required=False),
@@ -129,7 +128,7 @@ _WRITTEN = (("research", "research.md", "vf-research"), ("story", "story.md", "v
 
 def status(project: str | Path) -> Status:
     from vectorframes import gates, skills, story
-    from vectorframes.project import animatic, is_fresh, tts_command, voice_files
+    from vectorframes.project import animatic, is_fresh, timed_audio, tts_command, voice_files
     from vectorframes.storyboard import StoryboardError, parse
 
     d = Path(project)
@@ -165,9 +164,9 @@ def status(project: str | Path) -> Status:
         return blocked
 
     # From here the voice can arrive at any time: cues are words, so everything is built on estimated times meanwhile.
-    voices, has_words = voice_files(d), (d / "words.json").is_file()
+    voices, final, has_words = voice_files(d), voice_files(d, final=True), (d / "words.json").is_file()
     need_voice = ""
-    if not voices and tts_command(d):
+    if not final and tts_command(d):
         return stop("voice-over (a local engine is configured)", f"{cmd} voice {d}")
     if not voices:
         need_voice = f"the voice-over. `{cmd} voice {d}` prints the message to send once"
@@ -176,10 +175,15 @@ def status(project: str | Path) -> Status:
             st.notes.append("words.json exists but its recording is not here (audio may be left out of git): ask the user for it")
     elif not has_words:
         return stop("intake", f"{cmd} intake {d}")
+    elif final and timed_audio(d) not in ("", *(f.name for f in final)):
+        return stop("intake", f"{cmd} intake {d}", problems=[f"words.json times {timed_audio(d)}, not {final[0].name}"])
     elif not words_match_script(d):
         return stop("intake", f"get a recording of the current script, then: {cmd} intake {d}", problems=["the narration in script.md is not the one timed in words.json"])
-    else:
+    elif final:
         st.done.append("voice-over recorded and timed")
+    else:
+        st.done.append("edge-tts test voice timed (never the final one)")
+        need_voice = st.waiting = f"the final voice-over. `{cmd} voice {d}` prints the message to send once"
 
     errs = [str(f) for f in story.check_stage(d, "look") if f.level == "error"]
     if errs:
@@ -215,7 +219,8 @@ def status(project: str | Path) -> Status:
         return stop("movement", f"animate the scenes in {d / 'video.py'}, checking ranges with: {cmd} preview {d} --from 2 --to 3", "vf-motion-design")
     if need_voice:
         st.waiting = ""
-        return stop("voice-over", f"{cmd} voice {d}, send that message if it was not sent, and wait for the recording: it is the only thing missing to time and mix")
+        return stop("voice-over", f"{cmd} voice {d}, send that message if it was not sent, and wait for the recording: it is the only thing missing to time and mix. "
+                    f"For a test video: {cmd} voice {d} --test, intake, sound_design.py and render --quality draft")
     if not (d / "mix.m4a").is_file() or mix_is_stale(d):
         return stop("sound", f"write {d / 'sound_design.py'}, then: python {d / 'sound_design.py'}", "vf-sound-design",
                     ["mix.m4a is older than the files it is made from"] if (d / "mix.m4a").is_file() else [])

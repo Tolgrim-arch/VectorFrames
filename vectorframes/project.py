@@ -204,23 +204,30 @@ def narration_text(script_md: str) -> str:
 _AUDIO = {".wav", ".mp3", ".m4a", ".aac", ".ogg", ".opus", ".flac", ".mp4", ".webm", ".aiff", ".aif", ".wma"}
 
 
-def voice_files(project: str | Path) -> list[Path]:
-    """Recordings in <project>/audio/, ignoring .DS_Store, .gitkeep, notes and other strays."""
-    return sorted(p for p in (Path(project) / "audio").glob("*") if p.is_file() and p.suffix.lower() in _AUDIO and not p.name.startswith("."))
+def voice_files(project: str | Path, *, final: bool = False) -> list[Path]:
+    """Recordings in <project>/audio/, ignoring strays. `final` leaves out the edge-tts test voice."""
+    from vectorframes.tts import FILE
+
+    return sorted(p for p in (Path(project) / "audio").glob("*") if p.is_file() and p.suffix.lower() in _AUDIO and not p.name.startswith(".")
+                  and not (final and p.name == FILE))
+
+
+def timed_audio(project: str | Path) -> str:
+    """Name of the recording that `intake` measured, or ""."""
+    f = Path(project) / "intake.json"
+    return re.split(r"[/\\]", json.loads(f.read_text(encoding="utf-8"))["audio"])[-1] if f.is_file() else ""
 
 
 def find_voice(project: str | Path) -> Path:
     """The recording to use: the one `intake` measured, or the only one there is."""
-    d, files = Path(project), voice_files(project)
+    d, files = Path(project), voice_files(project, final=True) or voice_files(project)
     if not files:
         raise RuntimeError(f"no voice-over in {d / 'audio'}: run `vectorframes voice` (it uses the local engine if there is one, or prepares the request) or ask the user for the recording")
     if len(files) == 1:
         return files[0]
-    if (d / "intake.json").is_file():
-        used = re.split(r"[/\\]", json.loads((d / "intake.json").read_text(encoding="utf-8"))["audio"])[-1]
-        for f in files:
-            if f.name == used:
-                return f
+    for f in files:
+        if f.name == timed_audio(d):
+            return f
     raise RuntimeError(f"several recordings in {d / 'audio'} ({', '.join(f.name for f in files)}): "
                        f"choose one with `vectorframes intake {d} --audio <file>`")
 
@@ -330,12 +337,13 @@ def intake(audio: str | Path, script_md: str, out_dir: str | Path, *, backend: s
     from vectorframes.align import asr_words, save_words, to_srt, transcribe
     from vectorframes.audio import load_pcm, probe_duration
     from vectorframes.text import normalize
+    from vectorframes.tools import require
 
     audio, out = Path(audio), Path(out_dir)
     script = narration_text(script_md)
     import subprocess
 
-    info = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=sample_rate,channels",
+    info = subprocess.run([require("ffprobe"), "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=sample_rate,channels",
                            "-of", "json", str(audio)], capture_output=True, text=True, check=False).stdout
     st = (json.loads(info or "{}").get("streams") or [{}])[0]
     dur = probe_duration(audio)

@@ -1,0 +1,107 @@
+"""ffmpeg/ffprobe lookup, the pinned ffprobe download and the edge-tts test voice."""
+
+import io
+import sys
+import tarfile
+from argparse import Namespace
+
+import pytest
+
+from vectorframes import Composition, cli, tools, tts
+from vectorframes.cli import main
+from vectorframes.project import find_voice, new_project
+
+
+@pytest.fixture
+def bare(tmp_path, monkeypatch):
+    """A machine with no system ffmpeg and an empty tools folder."""
+    monkeypatch.setattr(tools.shutil, "which", lambda name: None)
+    monkeypatch.setenv("VECTORFRAMES_TOOLS", str(tmp_path / "tools"))
+    monkeypatch.setattr(tools, "platform_key", lambda: "linux-x64")
+    return tmp_path
+
+
+def serve(monkeypatch, content=b"probe"):
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+        info = tarfile.TarInfo("package/ffprobe" + (".exe" if sys.platform == "win32" else ""))
+        info.size = len(content)
+        tf.addfile(info, io.BytesIO(content))
+    monkeypatch.setattr(tools.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(buf.getvalue()))
+    return buf.getvalue()
+
+
+def test_missing_tool_points_to_setup(bare):
+    assert tools.find("ffprobe") is None
+    with pytest.raises(RuntimeError, match="vectorframes setup"):
+        tools.require("ffprobe")
+
+
+def test_ffprobe_is_checked_then_found(bare, monkeypatch):
+    import base64
+    import hashlib
+
+    data = serve(monkeypatch)
+    with pytest.raises(RuntimeError, match="SHA-512"):
+        tools.install_ffprobe()
+    assert tools.find("ffprobe") is None
+    monkeypatch.setitem(tools.FFPROBE, "linux-x64", ("5.2.0", base64.b64encode(hashlib.sha512(data).digest()).decode()))
+    installed = tools.install_ffprobe()
+    assert tools.find("ffprobe") == str(installed)
+
+
+def test_ffmpeg_falls_back_to_the_wheel(bare):
+    imageio_ffmpeg = pytest.importorskip("imageio_ffmpeg")
+    assert tools.find("ffmpeg") == imageio_ffmpeg.get_ffmpeg_exe()
+
+
+def test_hyperframes_gets_the_same_binaries(tmp_path, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(cli.shutil, "which", lambda name: name)
+    monkeypatch.setattr(cli, "find", lambda name: f"/x/{name}")
+    monkeypatch.setattr(cli.subprocess, "call", lambda cmd, cwd, env: seen.update(env) or 0)
+    monkeypatch.delenv("HYPERFRAMES_FFPROBE_PATH", raising=False)
+    cli._npx(["lint"], tmp_path)
+    assert seen["HYPERFRAMES_FFPROBE_PATH"] == "/x/ffprobe"
+
+
+@pytest.fixture
+def proj(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    d = new_project("projects", "bread", language="es")
+    (d / "audio").mkdir(exist_ok=True)
+    (d / "script.md").write_text("## Narration\nHola. [pausa breve] Esto es pan.\n## Causal chain\nno\n", encoding="utf-8")
+    return d
+
+
+def test_voice_speaks_only_the_narration(proj, monkeypatch):
+    seen = []
+    monkeypatch.setattr(tts, "_save", lambda text, voice, rate, out: seen.append((text, voice, rate)) or out.write_bytes(b"mp3"))
+    (proj / "words.json").write_text("{}", encoding="utf-8")
+    assert main(["voice", "bread", "--test", "--rate=-10%"]) == 0
+    assert seen == [("Hola. Esto es pan.", "es-MX-DaliaNeural", "-10%")]
+    assert not (proj / "words.json").exists()
+    assert [p.name for p in (proj / "audio").glob("*.mp3")] == [tts.FILE]
+    assert main(["voice", "bread", "--test"]) == 0  # it may replace its own file
+
+
+def test_voice_never_replaces_a_recording(proj, monkeypatch, capsys):
+    monkeypatch.setattr(tts, "_save", lambda *a: pytest.fail("must not synthesize"))
+    (proj / "audio" / "mine.wav").write_bytes(b"x")
+    assert main(["voice", "bread", "--test"]) == 2
+    assert "mine.wav" in capsys.readouterr().err
+
+
+def test_the_test_voice_is_never_final(proj):
+    (proj / "audio" / tts.FILE).write_bytes(b"x")
+    (proj / "intake.json").write_text(f'{{"audio": "audio/{tts.FILE}"}}', encoding="utf-8")
+    (proj / "words.json").write_text("{}", encoding="utf-8")
+
+    def blockers(quality):
+        a = Namespace(quality=quality, allow_placeholders=False)
+        return cli._render_blockers(proj, Composition(scenes=[]), a)
+
+    assert "not allowed in a final video" in blockers("standard")[0] and blockers("draft") == []
+    (proj / "audio" / "mine.wav").write_bytes(b"x")  # the recording arrives: it wins, and has to be timed
+    assert find_voice(proj).name == "mine.wav"
+    assert "run `intake" in blockers("standard")[0]

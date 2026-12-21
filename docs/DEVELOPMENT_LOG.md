@@ -59,7 +59,12 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
    - `render` hides per-frame progress (about 900 lines) and checks the MP4 itself; HyperFrames telemetry is off;
    - `.agents/skills/` pointers for Codex and Antigravity. They follow the documented folders; not yet tried in either.
 
-9. **Autonomous production** (user feedback: scripts and storyboards were filled-in forms, and every video needed a human director):
+9. **One command per machine** (`vectorframes setup`), tried on a copy of the clone with no system ffmpeg:
+   - ffmpeg comes from the `imageio-ffmpeg` wheel; HyperFrames also needs a real ffprobe, so a pinned one is downloaded
+     from npm and both paths are passed to it (`HYPERFRAMES_FFMPEG_PATH`, `HYPERFRAMES_FFPROBE_PATH`);
+   - `vectorframes voice` (edge-tts) is for tests only. Its `wss://` connection ignores `HTTPS_PROXY` and trusts only
+     certifi, so the proxy and `SSL_CERT_FILE` are passed explicitly.
+10. **Autonomous production** (user feedback: scripts and storyboards were filled-in forms, and every video needed a human director):
    - audit and reasons in `docs/SKILLS.md`: the checks themselves demanded the form, and the engine drew the generic character;
    - ten skills with references, a registry, and `read`, which delivers and records them in any agent;
    - review rounds (`critique`) instead of human approvals; `autonomous`, `assisted` and `supervised` modes;

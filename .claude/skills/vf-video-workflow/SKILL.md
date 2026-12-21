@@ -52,7 +52,9 @@ when to wait. Record the answer with `approve`.
 Cues are words, not seconds: everything can be written, drawn and animated on estimated times. After the script gate run
 `python -m vectorframes voice <slug>`. With an engine configured (`VECTORFRAMES_TTS`, or `"tts"` in `projects/studio.json`) it makes the
 recording. Without one it prints the message with the text to record and how to say it: send it once, as it is, and go on with
-the art direction. Never use a paid or online voice service unless the user configured it.
+the art direction. Never use a paid or online voice service for a final video.
+For a test or a benchmark, `voice <slug> --test` makes a temporary edge-tts voice (online) that can be timed with `intake` and rendered with
+`--quality draft`. The real recording replaces it, and the final render rejects it.
 When the recording arrives: `intake <slug>`, then `status`. Real times move the cuts, so look at the boards again.
 
 ## Gates
