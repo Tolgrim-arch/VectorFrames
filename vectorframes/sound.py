@@ -29,6 +29,7 @@ from vectorframes.music import Score, loudness
 
 SR = 48000
 EFFECT_LUFS, VOICE_LUFS = -12.0, -16.0  # loudest 100 ms of an effect at gain 1; the narration as a whole
+MUSIC_GAIN = 0.9          # the user listened to the first mixes and asked for the music 10 % lower
 MAJOR = (0, 2, 4, 5, 7, 9, 11, 12, 14, 16)
 
 
@@ -140,7 +141,7 @@ class SoundDesign:
         self.ambience = ambience
         self.duck_db = duck_db
         self.words = words or []
-        self.music = music          # plays at about -20 LUFS alone and 9 dB lower under the voice; music_db moves both
+        self.music = music          # plays at about -21 LUFS alone and 9 dB lower under the voice; music_db moves both
         self.music_db = music_db
         self.polish = polish        # False: raw effects and voice at their own levels
         self.cues: list[Cue] = []
@@ -249,7 +250,7 @@ class SoundDesign:
     def _music(self, n: int, voice: list[float]) -> tuple[list[float], list[float]]:
         """The score, 9 dB lower while somebody speaks. It returns slowly, so it does not pump between words."""
         L, R = self.music.render(self.duration)
-        base, under = 10 ** (self.music_db / 20), 10 ** (-9 / 20)
+        base, under = MUSIC_GAIN * 10 ** (self.music_db / 20), 10 ** (-9 / 20)
         down, up = math.exp(-1 / (0.06 * SR)), math.exp(-1 / (0.45 * SR))
         hold, wait, g = int(0.35 * SR), 0, 1.0
         for i in range(n):

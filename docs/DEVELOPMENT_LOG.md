@@ -88,6 +88,7 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
       running sound_design.py (which ended in a traceback without a recording), `set` takes `--volume` and `--ending`, `check` questions a music that
       changes too often, and a question added to a review protocol no longer reopens reviews that had passed.
     No agent can listen: whether it sounds good is for the user.
+    The user listened (December 2026): good as background music, 10 % lower. That is now the normal level (`MUSIC_GAIN`).
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

@@ -12,7 +12,7 @@ from vectorframes.cli import main
 from vectorframes.music import MOODS, SR, Score, loudness
 from vectorframes.project import TEMPLATES, animatic
 from vectorframes.sfx import write_wav
-from vectorframes.sound import EFFECT_LUFS, SoundDesign, _tonal, polish
+from vectorframes.sound import EFFECT_LUFS, MUSIC_GAIN, SoundDesign, _tonal, polish
 from vectorframes.story import music_report, music_undecided
 from vectorframes.storyboard import StoryboardError, parse_music
 
@@ -85,7 +85,7 @@ def test_music_steps_back_for_the_voice(tmp_path):
     sd = SoundDesign(8, narration=tmp_path / "v.wav", music=Score("wonder", [(0, 2)], ending="cut"))
     env = sd._voice(8 * SR)[2]
     free, ducked = sd.music.render(8)[0], sd._music(8 * SR, env)[0]
-    gain = lambda a, b: 20 * math.log10(level(ducked, a, b) / level(free, a, b))
+    gain = lambda a, b: 20 * math.log10(level(ducked, a, b) / level(free, a, b) / MUSIC_GAIN)
     assert gain(0.5, 1.9) == pytest.approx(0, abs=0.2) and gain(3, 4.5) == pytest.approx(-9, abs=0.5) and gain(7, 7.9) > -1.5
 
 
