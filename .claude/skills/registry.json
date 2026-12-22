@@ -189,6 +189,44 @@
     ]
    }
   },
+  "vf-illustration": {
+   "stage": "look",
+   "use_when": "whenever something has to be drawn: an SVG or illustration on its own, or the characters, places, objects and diagrams of a video",
+   "depends": [],
+   "references": {
+    "references/toolkit.md": {
+     "always": true
+    },
+    "references/figures.md": {
+     "when": "there is a person, a face, a hand or an animal"
+    },
+    "references/places-and-things.md": {
+     "when": "there is a landscape, building, room, object, machine, effect or diagram"
+    },
+    "references/light-and-colour.md": {
+     "when": "you choose the light and the palette, or the drawing looks flat or dirty"
+    },
+    "references/moving.md": {
+     "when": "the drawing moves"
+    }
+   },
+   "deliverables": [
+    "look.py",
+    "or an .svg and .png on their own"
+   ],
+   "accepted_when": {
+    "verified": [
+     "the drawing renders",
+     "it exports as SVG"
+    ],
+    "judged": [
+     "the subject separates in grey",
+     "the silhouette is recognised",
+     "one light, and nothing floats",
+     "it is understood at 120 px"
+    ]
+   }
+  },
   "vf-storyboarding": {
    "stage": "storyboard",
    "use_when": "after script and art direction, to plan and draw every scene",

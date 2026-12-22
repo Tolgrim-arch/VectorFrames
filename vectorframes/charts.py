@@ -105,7 +105,7 @@ def line(id: str, points: Sequence[tuple[float, float]], *, w: float = 900, h: f
         t = dur * fx(x) / w
         k = pts.index((x, lookup[x]))
         before, after = lookup[x] - pts[max(0, k - 1)][1], pts[min(len(pts) - 1, k + 1)][1] - lookup[x]
-        up = not (before < 0 < after)                                          # the label goes where the line does not pass: under a valley, behind a climb
+        up = not (before < 0 < after) or fy(lookup[x]) + size * 1.8 > base                                          # the label goes where the line does not pass: under a valley, behind a climb
         end = "start" if fx(x) < w * 0.25 or up and after < 0 and before <= 0 else "end" if fx(x) > w * 0.75 or up and after > 0 else "middle"
         g.add(Group(f"{id}_m{i}", x=fx(x), y=fy(lookup[x]), opacity=_show(at, t), children=[Ellipse(f"{id}_mo{i}", rx=12, fill="#ffffff", stroke=color, stroke_width=7), Text(f"{id}_mt{i}", text=label, y=-size * 1.2 if up else size * 1.2, size=size, weight=600, family=family, align=end, fill=ink)]))
     if pts[-1][0] not in (marks or {}):

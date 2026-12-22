@@ -45,7 +45,7 @@ GESTURES: dict[str, tuple[tuple[float, float, str], tuple[float, float, str]]] =
     "point_up": ((9, 3, "relaxed"), (44, 170, "point")),
     "explain": ((26, 78, "open"), (26, 78, "open")),
     "present": ((12, 4, "relaxed"), (48, 98, "open")),
-    "think": ((22, -62, "relaxed"), (56, -128, "fist")),
+    "think": ((22, -62, "relaxed"), (12, -150, "fist")),
     "hips": ((52, -38, "fist"), (52, -38, "fist")),
     "shrug": ((30, 112, "open"), (30, 112, "open")),
     "cheer": ((138, 168, "fist"), (138, 168, "fist")),

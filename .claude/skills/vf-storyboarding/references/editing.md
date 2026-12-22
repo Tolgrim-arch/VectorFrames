@@ -23,6 +23,7 @@ scene has the same calm is monotonous too.
 - *Match*: the same shape, position or movement on both sides. Draw both sides for it, or it is only a cut.
 - *Slide, whip*: a change of place in a direction that makes sense in the space of the story.
 - *Zoom*: going into a thing, or out of it.
+- *Iris* (closes on the `Focus` of the scene and opens on that of the next): an ending, a joke, an old film, an eye. *Wipe-left/right/up/down*: a page, a curtain, a "meanwhile". Both take a colour of the film: `Transition out: iris #e0a030`.
 - *Flash*: an explosion, a photograph. Nothing else.
 A transition between two images with no relation will not give them one.
 

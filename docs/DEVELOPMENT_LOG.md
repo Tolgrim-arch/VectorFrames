@@ -100,6 +100,14 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     - frictions fixed: `preview` made one very long row, shrunk until unreadable; four tests failed on a machine without the preview packages; `parity.py` needed ffmpeg on the PATH.
     Checked: lint without errors or warnings, a draft MP4 of `examples/kit.py`, and its parity with the Python preview. Not checked: a whole video written with the new skills.
 
+13. **Illustration** (the user asked for everything needed to make excellent SVGs, illustrations and SVG animations; VectorAI-Tools was read, not changed):
+    - its 55 illustration skills became one, `vf-illustration`; its drawing modules were redesigned for this engine instead of copied;
+    - new modules `colour`, `drawing`, `svgfile`, `character`, `space`, `nature`, `charts`, `particles`; the `draw` command with a sheet to judge a drawing; `iris` and `wipe` transitions; arcs in paths;
+    - measured: 2,400 real SVG files (devicon, simple-icons, OpenMoji): 2,386 drawn, 14 refused with their reason (filters, masks, no shapes); in devicon two logos still differ from the original (poetry, hoppscotch: radial
+      gradients). Animated SVG in Chromium against the Python preview: MAE 0.003 or less at seven moments; the HTML runtime with characters, changing colours and iris: 0.0002 or less on whole frames;
+    - known limits: opacity of an imported group with overlapping shapes is applied to each shape; text in an exported SVG needs its font on the viewer's machine; resvg redraws the canvas for each clip, so previews full of `solid` take 1 to 2 s at full size.
+    Not checked: a whole video made with these pieces.
+
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.
 - Animations should improve with a more polished storyboard system.

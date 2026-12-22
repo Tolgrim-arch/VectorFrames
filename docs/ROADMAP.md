@@ -6,7 +6,8 @@ storyboards were found superficial.
 ## 1. Storyboard system (highest priority)
 - Done: executable `storyboard.md` (`storyboard.py`), actors (`actor.py`), camera moves, transitions, animatics, and storyboards drawn
   with the final pieces (`boards`).
-- More transitions (mask wipe) and rack focus between two elements.
+- Done: iris and wipe transitions.
+- Rack focus between two elements.
 
 ## 2. Storytelling
 - Done: evidence review (`docs/research/STORYTELLING.md`) and rewritten script and storyboard skills.
@@ -16,7 +17,11 @@ storyboards were found superficial.
 
 ## 3. Motion
 - Done: movement along a path, strokes that draw themselves, still clips, relative timelines, text by letters, words or lines, morphing, held poses.
-- Animated clips and mattes, soft-edged masks, motion blur, strokes of variable width.
+- Animated clips and mattes, soft-edged masks, motion blur.
+
+## 3b. Illustration
+- Done: outlines, light, characters from the front, perspective, nature, charts, particles, SVG in and out, `draw`, `vf-illustration`.
+- Ready animals (quadruped, bird) with their gaits; characters from the front that sit and walk; text as outlines in exported SVG.
 
 ## 4. Sound
 - Beat detection when the user adds music: snap cuts to beats.

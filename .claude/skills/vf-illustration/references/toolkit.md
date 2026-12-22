@@ -1,0 +1,45 @@
+# Drawing functions
+
+All return elements (`id` first; most accept `x, y, rotation, scale_x, scale_y, opacity`) or path data (`d`). `sun`: where the light comes from, -125 above left, -55 above right.
+
+## `vectorframes.drawing`
+```python
+body = curve([(0, -90), (60, -40), (48, 70, "corner"), (-48, 70, "corner"), (-60, -40)])    # smooth through every point; "corner" makes an edge
+g = solid("jar", body, "#c4553d", sun=-125, shade=0.25, lit=0.1, rim=5, inside=[Rect("band", y=20, w=200, h=18, fill="#f5efe2")])
+```
+- Outlines: `curve(points, closed=True)` · `soft(points, r)` polygon with rounded corners (a point may bring its own radius) · `symmetric(right_half)` vases, heads, bottles · `tube(points, widths, ends="round"|"point"|"flat")` limbs, tails, branches, strokes of variable width · `blob(rx, ry, seed=, wobble=)` · `leaf(length, width, bend)` also flames, feathers, petals.
+- `place(d, x, y, rotation, sx, sy)`, `mirror(d)`, `bounds(d)`. Several `d` can be added into one `Path`. A hole: `Path(d=outer + inner, rule="evenodd")`.
+- Light: `solid` (planes that follow the outline; `inside` = pattern that cannot leave it) · `contact(id, w)` under what touches the floor · `cast(id, d, ground, sun, length)` · `glow(id, r, color, strength=)` · `gleam(id, d)` hard bands of glass or metal.
+
+## `vectorframes.colour`
+`shadow(c, 0.5)`, `light(c, 0.5)` move the hue as well · `mix(a, b, k)` · `haze(c, air, 0..1)` distance · `ramp(c, n)` · `palette(base, "near"|"opposite"|"split"|"triad", dark=False)` → field, field2, ink, main, second, accent, grey. `colours((0, "#a"), (2, "#b", "smooth"))` as `fill` or `stroke` changes over time.
+
+## `vectorframes.character`: people from the front, with a face
+```python
+ana = Character("ana", x=540, y=1500, size=1.5, hair="bob", hair_color="#3a2230", top="coat", top_color="#e0a030", extras=("scarf",), turn=0.4)
+ana.feel("neutral").feel("worried", at=1.2).gaze(0.8, 0.2, at=1.0).pose("explain", at=1.4).talk(1.5, 3.0)
+ana.element(seconds)
+```
+- (x, y) is the floor between the feet; 660 px tall at size 1. Blinks and breath are included. `held=` an element in the right hand (with `offer`, `phone`).
+- hair: short bob long bun curly spiky side tail none. top: tee sweater hoodie coat suit shirt dress. extras: glasses beard moustache cap headphones freckles earrings scarf. Also `skin bottom_color eye_color accent build legs head_size sun seed`.
+- feel: neutral happy laugh sad worried angry surprised scared sceptic proud tired thinking determined; keywords adjust it (`feel("sad", mouth="wavy", look=(0, 1))`).
+- pose: rest wave point point_up explain present think hips shrug cheer stop phone offer thumb despair, or your own `((upper, fore, "hand"), (upper, fore, "hand"))` in degrees: 0 down, 90 outwards, 180 up, negative across the body.
+- `hand(id, "relaxed"|"open"|"fist"|"point"|"thumb"|"hold", color, size)` alone, for close-ups. Whole bodies in profile, sitting, walking or running: `vectorframes.people`. Things with a face: `Actor`.
+
+## `vectorframes.space`: perspective in metres
+`sp = Space(horizon=900, eye=1.6, turn=0, lens=1, light="left")`; `x, y, m = sp.at(x, z)` gives a point of the floor and px per metre: a person is `Character(x=x, y=y, size=m * 1.68 / 660)`.
+`sp.room(id, w, h, d, wall, floor)` · `sp.opening(id, plane, u, v, w, h, inside, frame, bars=(2, 1))` windows, posters, with `plane=lambda u, v: (u, v, depth)` · `sp.box(id, x, z, w, h, d, color, y=0)` · `sp.building(id, x, z, w, h, d, color, floors=, cols=, roof="flat"|"gable", shop=, lit=0.3)` · `sp.floor(id, x0, x1, z0, z1, color)` · `sp.tiles(...)` · `sp.face(id, points3d, color)` · `sp.outline(points3d)`.
+Draw from far to near, or `stack((distance, element), ...)`.
+
+## `vectorframes.nature`
+`tree(id, "round"|"tall"|"pine"|"palm"|"bare", height, color, seed=, sway=1)` · `bush(id, w, flowers=)` · `rock(id, w, moss=)` · `grass(id, w, h)` · `cloud(id, w, shade=)` · `ridge(id, color, kind="hills"|"mountains"|"trees", height=, seed=, y=)` · `water(id, w, h, color)`. They stand on (0, 0).
+
+## `vectorframes.charts`
+`at=` second in which it grows, `None` finished. `bars(id, {"name": value}, focus=)` · `line(id, [(x, y)], marks={x: "what happened"})` · `share(id, 0.37, label=)` · `gauge(id, 0.7)` · `pictogram(id, 3, 10, make)` · `graph(id, {"API": (x, y)}, [("App", "API", "label")])` with traffic · `git_tree(id, [("a", 0), ("b", 1, ["a"], "branch")])`. Lengths are always proportional to the data and start at zero.
+
+## `vectorframes.particles`
+`confetti sparks dust ring` need the second of their cause (`at`); `rays` behind something, `drift(id, w, h, fall=90)` snow, embers (negative), dust in the light.
+
+## `vectorframes.svgfile`: real SVG files
+`logo = load_svg("logo", "assets/logo.svg", w=400, x=540, y=800)` → `.parts`, `.part("name")`, `.named("name")`, `.recolour(all="#fff")`. Paths, groups, `use`, styles, gradients and clips are read; filters, masks and images are refused by name.
+A real logo or interface is loaded, never drawn from memory: save the official file in the project's folder and note where it came from in research.md. `save_svg(composition, path)` writes one.

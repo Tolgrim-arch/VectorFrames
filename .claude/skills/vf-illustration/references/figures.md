@@ -1,0 +1,27 @@
+# People, hands and animals
+
+**Start from an attitude.** One line of action, a C or an S, runs from the head to the foot that carries the weight. Head, chest and hips are three masses that tilt differently. A body with everything vertical is a mannequin.
+
+**Shape says who it is.** Round: kind, harmless. Square: firm, stubborn, slow. Triangle: quick, dangerous, sharp. Pick one as dominant and repeat it in head, body and hair. The villain is not the hero in black.
+
+**Proportion in heads.** Realistic 7.5; stylised adult 5 to 6; expressive, for a phone screen, 3 to 4; mascot 2. The smaller the figure on the screen, the bigger the head. `Character` is about 3.4 heads: change `head_size`, `legs` and `build` between people.
+
+**Face.** The eyes are at half the height of the skull, one eye apart. The expression is read in this order: brows, eyelids, mouth, tilt of the head. Asymmetry is life: one brow up, half a smile. For an emotion, use only two strong signs, not all of them.
+- Where they look is where the viewer looks. Eyes first, head 2 to 4 frames later, body last. Two people who talk look at each other, not at us.
+- A smile lifts the lower lid. Fear shows white around the iris. Tiredness is the upper lid, not the mouth.
+- Hair is one mass with a direction, in three layers (behind the head, over the skull, fringe) and three or four locks; never lines from the scalp.
+
+**Order of layers.** Hair behind, far arm, far leg, body, neck, near leg, head, features, fringe, near arm, what the hand holds, its fingers. The neck goes into the clothes; the sleeve covers the wrist; the shoe covers the ankle.
+
+**Hands.** A trapezoid palm, with the knuckles on an arc and the middle finger the longest. Fingers as long as the palm. The thumb starts low, on its own plane, and points elsewhere. Group the fingers (two together, one apart, one bent) instead of a fan. At less than 40 px a mitten with a thumb is better than five fingers.
+A hand that holds: thumb on one side, fingers on the other, and the object between them in the layers.
+
+**Clothes.** Folds start where the cloth is held or bent (armpit, elbow, waist, knee) and die in the loose part. Three or four per garment. Hems and cuffs are curves around a cylinder.
+
+**Animals.** Find first the box of the chest, the box of the hip and the line that joins them; then neck, head, legs, tail.
+- Quadruped: what looks like a knee turned backwards in the hind leg is the ankle. The shoulder blade slides under the skin; the belly rises towards the hip. The four feet never form a line.
+- Bird: an egg with a direction. The wing is arm, forearm and hand; the long feathers of the hand open. In flight the downstroke is quicker than the rise, and the tips arrive late. The legs leave from the middle of the body, not from the tail.
+- Fish and reptiles: one curve from nose to tail; the pattern follows it.
+- There is no ready animal in the engine. Build it: `curve` for body and head, `tube` for legs, neck and tail, `solid` for the light, each limb in a `Group` whose origin is the joint.
+
+**Test.** Fill it black (`draw --of <id>`). Who is it? What do they feel? What are they doing? If the outline does not answer two of the three, change the pose.

@@ -26,6 +26,7 @@ review of a stage does not open until its skills have been read.
 | After research, before any narration | `vf-storytelling` | story.md |
 | To write the narration | `vf-scriptwriting` | script.md |
 | Before drawing anything | `vf-art-direction` | art.md (written); later look.py, styleframes |
+| To draw anything: an SVG or illustration on its own (`python -m vectorframes draw`), or the figures, places and diagrams of a video | `vf-illustration` | .svg and .png, or pieces for look.py |
 | To decide what is seen, **always written and reviewed before drawing** | `vf-storyboarding` | storyboard.md; later boards |
 | Whenever you write look.py or video.py | `vf-video-build` | scenes, MP4 |
 | To animate | `vf-motion-design` | video.py |

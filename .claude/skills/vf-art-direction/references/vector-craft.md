@@ -9,7 +9,9 @@ haze  = Rect("haze", x=540, y=1180, w=1400, h=160, fill="#cfe0ea", opacity=0.35,
 beam  = Path("beam", d="M900 200Q600 700 200 1300", fill=None, stroke="#ffe9c4", stroke_width=10, draw=keys((0, 0), (1.4, 1, "smooth")))
 porthole = Group("porthole", x=540, y=900, clip=Ellipse("hole", rx=300), children=[...])
 ```
-**What does not exist:** perspective 3D, photographs, animated clips, variable-width strokes, blend modes. Solve it with swaps on a cut, moving the content inside a still clip, or building the stroke as a filled shape. If the idea truly needs one of them, add it to the engine; do not fake it badly.
+**Before you draw a person, a place, an object or a diagram, read `vf-illustration`**: outlines, light on shapes, characters with faces, perspective, trees, charts, particles, and real SVG logos (`load_svg`).
+
+**What does not exist:** photographs, animated clips, blend modes. Solve it with swaps on a cut, or moving the content inside a still clip. If the idea truly needs one of them, add it to the engine; do not fake it badly.
 
 **Making flat shapes look designed**
 - *Silhouette first.* Fill it black: still recognisable? Adjust the outline before adding any detail.

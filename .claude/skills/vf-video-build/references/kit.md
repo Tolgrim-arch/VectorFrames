@@ -1,9 +1,11 @@
 # Kit: people, timelines, split text, solids, devices, pixel art, textures
 
+Characters with a face, perspective, trees, charts, particles, light on shapes and real SVG logos are in `vf-illustration/references/toolkit.md`.
+
 All of these return normal elements or `Anim`s: they can be moved, clipped, grouped and used in look.py. See them together: `python -m vectorframes preview examples/kit.py --count 16`.
 
 ## `vectorframes.people`
-Do not build a human figure from scratch. See all the poses and heads: `python -m vectorframes preview examples/people.py --at 0.5 --width 800`.
+Jointed figures in profile, without features. Do not build a human figure from scratch. See all the poses and heads: `python -m vectorframes preview examples/people.py --at 0.5 --width 800`.
 ```python
 who = person("ana", [(0, "sit"), (t - 0.3, "sit"), (t, pose("point", head=-10), "out")], x=540, y=1400, size=1.6, color=INK, head="hood", anchor="hip")
 them = person("leo", walk(0, 0.9), x=keys((0, 150), (0.9, 150 + 2 * 165 * 1.6, "linear")), y=1400, size=1.6, color=INK, anchor="ground")
@@ -30,7 +32,7 @@ tl.set(stamp, at="lee", opacity=1).wait(0.8)         # set = from one frame to t
 - Extra eases (`vectorframes.easing`): `spring(bounce)`, `steps(n)`, and the names `sine_in_out expo_in expo_out expo_in_out circ_out spring`.
 
 ## Morphing
-`Path("p", d=A, to=B, morph=keys((1, 0), (1.6, 1, "smooth")), fill=...)`. Closed outlines are aligned on their own; pieces without a partner grow from the centre. `morph` can go there and back. Not together with `draw`. No arcs (`A`).
+`Path("p", d=A, to=B, morph=keys((1, 0), (1.6, 1, "smooth")), fill=...)`. Closed outlines are aligned on their own; pieces without a partner grow from the centre. `morph` can go there and back. Not together with `draw`.
 
 ## `vectorframes.technical`
 ```python
@@ -57,4 +59,4 @@ Use your palette, not a named one, unless it already says what you want. The low
 `halftone(id, w, h, spacing=22, tone=lambda u, v: v, fill=)` · `hatch(id, w, h, spacing=16, angle=45, wobble=0, clip=shape)` · `grain(id, w, h, n=900, opacity=0.12)` · `misprint(id, lambda id, color: element, inks=(...), shift=(7, -5))`. All centred on their origin, still, and with a fixed seed. One texture per material; `halftone` below 12 px of spacing shimmers after compression.
 
 ## Not possible yet
-Perspective 3D, photographs, animated clips, blend modes, strokes of variable width (build them as filled shapes), masks with soft edges.
+Photographs, animated clips, blend modes, masks with soft edges, cameras that turn inside a perspective drawing.

@@ -2,7 +2,7 @@
 
 **Elements** (`from vectorframes import ...`): all take `id, x, y, rotation, scale_x, scale_y, opacity` (number or `Anim`), `fill`, `stroke`, `stroke_width`, `blur`. They are drawn around (0, 0), which is their pivot. `.scale(v)` sets both axes.
 - `Rect(id, w=, h=, r=, anchor="center"|"top_left"|"bottom")` · `Ellipse(id, rx=, ry=)`
-- `Path(id, d="M0 0L10 10", draw=1.0)`: `draw` (0–1, may be `Anim`) shows a fraction of the stroke. `to=` and `morph=` (0–1) turn it into another outline. No arcs (`A`) when `draw`, `morph` or `along` are used.
+- `Path(id, d="M0 0L10 10", draw=1.0)`: `draw` (0–1, may be `Anim`) shows a fraction of the stroke. `to=` and `morph=` (0–1) turn it into another outline. `rule="evenodd"` leaves holes; `cap=`, `join=` for the ends and corners of strokes.
 - `Text(id, text=, size=, weight=, family=, align="start"|"middle"|"end", letter_spacing=)`: one line, vertically centred on y.
 - `Group(id, children=[...], clip=None)`: children inherit its transform; `clip` is a still Rect, Ellipse or Path in the group's coordinates.
 - `Gradient(("#a", "#b"), angle=90)` / `Gradient(((0, "#a", 1), (1, "#a", 0)), radial=True, center=(0.5, 0.5))` for `fill` or `stroke`. Stops: colour, or (position, colour, opacity).

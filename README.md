@@ -64,6 +64,8 @@ defects, corrects them and reviews again. If you want to approve something yours
 | Area | What you get |
 |---|---|
 | Vector elements | `Rect`, `Ellipse`, `Path`, `Text`, `Group` (nesting, clipping); gradients, blur, strokes that draw themselves; `pixel_art`, `iso_box`, `camera`, `flash` |
+| Illustration | characters with faces, hands, 13 expressions and 15 gestures; organic outlines with planes of light; perspective rooms, streets and buildings; trees, hills, water; charts, graphs and git histories; particles; palettes and shadows computed in OKLab |
+| SVG in and out | real logos and drawings become movable elements; any composition is saved as a still or animated SVG (no scripts) |
 | Animation (After Effects style) | keyframes with cubic-bezier eases (`snappy`, `punch`, `smooth`, `anticipate`, `back_out`, ...), `wiggle`, `loop` (cycle/pingpong), `pop_in`, `stagger`, `along` a path |
 | Composition | scenes with local time, global overlays (captions, logos), audio track, HyperFrames compiler |
 | Audio | conversion between wav/mp3/m4a/aac/ogg/opus/flac, -14 LUFS normalization, intake checks |
@@ -102,6 +104,7 @@ python -m vectorframes voice my-video --test      # temporary edge-tts voice, fo
 python -m vectorframes intake my-video            # check the delivered voice-over, write words.json
 python -m vectorframes look my-video              # styleframes of look.py -> review/look.png
 python -m vectorframes boards my-video            # visual storyboard -> review/boards_*.png
+python -m vectorframes draw picture.py --of ana    # an illustration on its own: .svg (animated if it moves), .png and a sheet to judge it
 python -m vectorframes hooks my-video                     # candidate openings: what is heard by second 3, when the topic is named
 python -m vectorframes lessons                            # what past videos taught (projects/LESSONS.md); `add`, `show`
 python -m vectorframes preview my-video --from 2 --to 3   # consecutive frames of a range
@@ -122,6 +125,7 @@ defines `composition` (output in `./build`). `-o` changes the output folder.
 
 ## Examples
 - `examples/spot_demo.py` — 6 s brand spot (shapes, bezier pops, staggered text, wiggle).
+- `examples/illustrations/` — a landscape and a night interior, animated, saved as SVG with `draw`.
 - `examples/people.py` — every pose and head of the jointed people, somebody walking, and seated people from above.
 - `examples/kit.py` — the ready pieces in one second each: pixel-art landscapes, isometric exploded view, dimension lines, phone, terminal, split text, morphing, textures.
 - `examples/pixelai/` — 45 s narrated spot for PixelAI-Tools: 6 scenes cut on narration words, `neon`
