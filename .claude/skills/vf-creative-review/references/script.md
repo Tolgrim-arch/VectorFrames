@@ -13,6 +13,7 @@ Read the narration alone first, aloud or as if it were. Then compare it with the
 - [payoff] What exactly pays the opening, and what does the viewer now see differently?
 - [voice] Which sentence would nobody say in a conversation, and which two consecutive ones have the same music?
 - [picture] Which sentence tells something that will be shown, and what will be interesting to see while it is heard?
+- [subject] At what second does someone notice that this is about what brief.md asked for, and do the ending and the action answer that same subject?
 - [action] What will the viewer want to do after the last line, and is that what they are asked to do, as something that can be done today in one gesture?
 - [special] What is in here that only someone who has really looked into this topic could have written?
 

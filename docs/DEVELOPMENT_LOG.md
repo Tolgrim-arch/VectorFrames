@@ -71,6 +71,7 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
    - `story.md`, `art.md`, `look.py` and drawn storyboards (`look`, `boards`); measured layout checks;
    - engine: gradients, blur, clips, strokes that draw themselves, movement along a path; no automatic sound, ambience or stand-in character;
    - rules removed from the checks: story engines, energy curve, BUT/SO joints, hook types, a turn every 8 seconds, "static scene" warnings.
+   - tried with real agents on one brief, old against new: `evaluations/results.md`.
    This replaces the enforced parts of milestones 6 and 7.
 
 ## User feedback

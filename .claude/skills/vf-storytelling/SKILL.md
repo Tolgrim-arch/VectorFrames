@@ -59,6 +59,7 @@ The user wants videos that are immersive, striking and hard to leave, and that m
   y aun así el cielo es azul" is true and stranger.
 - Something causes something else only because one sentence follows another.
 - It opens a question it does not answer, or answers one nobody asked.
+- The case has taken over: the video is about the case and not about what the user asked for. The requested subject is recognisable within ten seconds, and the ending is about it.
 - It is clever and nobody in it wins or loses anything until the second half.
 - You could swap the topic and keep the structure untouched.
 - A thing has been given eyes and feelings because the video seemed cold. Personify only when acting shows something the thing

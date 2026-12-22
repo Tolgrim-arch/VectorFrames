@@ -264,7 +264,7 @@ def gate(project: str | Path, name: str) -> Gate:
                         f"or write in {r.path} 'unresolved, ships: why' or 'unresolved, blocks: why'")
         return Gate(name, "open", found, origin, f"correct the files, starting at the {origin} stage, then: {cmd}")
     if digest(project, spec["locks"]) != r.locks:
-        return Gate(name, "stale", [f"{', '.join(spec['locks'])} changed after round {r.round}"], todo=cmd)
+        return Gate(name, "stale", [f"changed after round {r.round} (any of: {', '.join(spec['locks'])})"], todo=cmd)
     known = [f"{x.title}: {x.reason}" for x in r.defects if x.status == "unresolved"]
     if any(x.blocks for x in r.defects):
         return Gate(name, "blocked", known, todo="tell the user what blocks the production and what you tried")
@@ -289,13 +289,18 @@ def critique(project: str | Path, name: str, *, measured: list[str] | None = Non
             raise RuntimeError(f"complete {last.path} first:\n- " + "\n- ".join(bad))
         if any(x.status == "open" for x in last.defects) and now == last.inputs:
             raise RuntimeError(f"{last.path} has open defects and {', '.join(spec['inputs'])} have not changed since: correct them first")
+        if gate(d, name).passed and not over_budget:
+            raise RuntimeError(f"{name} already passed for this version: continue with `python -m vectorframes status {d}` (--over-budget reviews it again)")
         if exhausted(d, name) and not over_budget and any(x.status == "open" for x in last.defects):
             raise RuntimeError(f"the review budget of {name!r} is used: see `python -m vectorframes status {d}` (or --over-budget)")
     n = len(rs) + 1
     lines = [f"# Review: {name}, round {n}", f"<!-- review round={n} inputs={now} locks={digest(d, spec['locks'])} started={skills.now()} -->", "",
              f"Reviewed: {', '.join(f for f in spec['inputs'] if (d / f).is_file())}"
              + (f" and the images in {d / 'review'} (open them)" if spec["images"] else ""),
-             "", "- Reviewer:", "- Weakest part:", ""]
+             "", "<!-- Evidence, and the weakest part: "
+             + ("name the image file and say in several words what is seen in it, or copy" if spec["images"] else "copy")
+             + " a literal phrase from the files, between quotes. -->",
+             "- Reviewer:", "- Weakest part:", ""]
     if measured:
         lines += ["## Measured by the tool", "", *(f"- {m}" for m in measured), ""]
     lines += ["## Questions", ""]

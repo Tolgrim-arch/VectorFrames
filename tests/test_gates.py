@@ -259,3 +259,12 @@ def test_local_voice_engine_is_used_only_if_configured(proj, monkeypatch):
     find_voice(proj).unlink()
     monkeypatch.setenv("VECTORFRAMES_TTS", "false")
     assert main(["voice", "sky"]) == 2
+
+
+def test_a_passed_gate_does_not_open_another_round_by_accident(proj):
+    consult(proj)
+    fill(gates.critique(proj, "script"))
+    assert gates.gate(proj, "script").passed
+    with pytest.raises(RuntimeError, match="already passed"):
+        gates.critique(proj, "script")
+    assert gates.critique(proj, "script", over_budget=True).name == "script-2.md"

@@ -164,3 +164,11 @@ def test_layout_ignores_the_contrast_of_hidden_or_flickering_text():
         Text("lit", text="lit", y=1300, **dark)])])
     found = "\n".join(check_layout(comp))
     assert "'pale'" in found and "'hidden'" not in found and "'lit'" not in found
+
+
+def test_layout_ignores_a_flip_when_measuring_text_size():
+    from vectorframes.layout import check_layout
+
+    sign = Text("sign", text="sign", x=540, y=500, size=90, fill="#ffffff", scale_y=keys((0, 1), (0.45, 1), (0.5, 0.05), (0.55, 1)))
+    comp = Composition(scenes=[Scene("s", 1.0, background="#202020", elements=[sign])])
+    assert check_layout(comp) == []

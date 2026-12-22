@@ -151,7 +151,7 @@ def check_layout(comp: Composition, *, per_scene: int = 5, pixels: bool = True) 
     import io
 
     seen: dict[tuple[str, str], str] = {}
-    pale: dict[str, int] = {}  # samples with bad contrast; one of several is a fade, a flicker or something passing over
+    often: dict[tuple[str, str], int] = {}  # one bad sample of several is a fade, a flicker, a flip or something passing over
     shown: dict[str, int] = {}
     entered: set[str] = set()
     for sc, (a, b) in zip(comp.scenes, comp.windows(), strict=True):
@@ -166,11 +166,10 @@ def check_layout(comp: Composition, *, per_scene: int = 5, pixels: bool = True) 
             for x in {x.id for x in text_boxes(sc.elements, t - a) + text_boxes(comp.overlays, t)}:
                 shown[x] = shown.get(x, 0) + 1
             for code, eid, msg in check_frame(comp, t, image):
-                if code == "contrast":
-                    if _covered(comp, sc, eid, t, image):
-                        shown[eid] -= 1
-                        continue
-                    pale[eid] = pale.get(eid, 0) + 1
+                if code == "contrast" and _covered(comp, sc, eid, t, image):
+                    shown[eid] -= 1
+                    continue
+                often[code, eid] = often.get((code, eid), 0) + 1
                 seen.setdefault((code, eid), f"{code} · scene {sc.id}, {t:.1f} s: {msg}")
         if any(code == "text-off" for code, _ in seen):  # positions are cheap: look closely before saying that it never enters
             for k in range(61):
@@ -178,4 +177,4 @@ def check_layout(comp: Composition, *, per_scene: int = 5, pixels: bool = True) 
                 boxes = text_boxes(sc.elements, t - a) + text_boxes(comp.overlays, t)
                 entered |= {x.id for x in boxes if x.x1 > 0 and x.x0 < comp.width and x.y1 > 0 and x.y0 < comp.height}
     return [msg for (code, eid), msg in seen.items()
-            if not (code == "text-off" and eid in entered) and not (code == "contrast" and pale[eid] * 2 <= shown[eid] and shown[eid] > 1)]
+            if not (code == "text-off" and eid in entered) and not (code in ("contrast", "text-small") and often[code, eid] * 2 <= shown[eid] and shown[eid] > 1)]

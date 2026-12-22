@@ -2,6 +2,7 @@
 
 Open every page of `review/boards_*.png`. Cover the right column and write down the story that you understand from the pictures. Then uncover it.
 
+- [true] Which figure, date, name or quotation drawn on screen is not in research.md, or could be taken for a fact when it is only an illustration?
 - [silent] What does a viewer understand without sound, and at which scene do they get lost?
 - [adds] Which scene only shows what the voice says, and what could it tell instead?
 - [happens] In which scene are all the moments almost the same image, although `Happens` says otherwise?
