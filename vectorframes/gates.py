@@ -23,6 +23,7 @@ from vectorframes import skills
 from vectorframes.text import normalize
 
 MODES = ("autonomous", "assisted", "supervised")
+DELIVERABLES = ("video", "script", "storyboard")
 STATUS = ("open", "fixed", "rejected", "unresolved")
 
 
@@ -40,9 +41,19 @@ def mode(project: str | Path) -> str:
     return v
 
 
+def deliverable(project: str | Path) -> str:
+    """What the user asked for. A production that owes only a script ends when its script passes review."""
+    v = setting(project, "Deliver", "video").split()[0].lower()
+    if v not in DELIVERABLES:
+        raise ValueError(f"brief.md: unknown Deliver {v!r}; use {', '.join(DELIVERABLES)}")
+    return v
+
+
 def mode_error(project: str | Path) -> str:
+    """What is wrong with the Mode or Deliver line of brief.md, or nothing."""
     try:
         mode(project)
+        deliverable(project)
     except ValueError as exc:
         return str(exc)
     return ""

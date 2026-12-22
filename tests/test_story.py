@@ -179,4 +179,6 @@ def test_stale_quotes_and_length_are_reported():
     good = read("sky-good", "script.md")
     old = good.replace("## Voice direction\n", "## Voice direction\nSlow on «una frase que ya no existe».\n")
     assert "stale-direction" in codes(check_script(old)) and "stale-direction" not in codes(check_script(good))
+    spoken = good.replace("## Voice direction\n", "## Voice direction\nPronunciación: Dragon Age, «dragon éich».\n")
+    assert "stale-direction" not in codes(check_script(spoken))
     assert "length" in codes(check_storyboard(board(), max_seconds=20)) and "length" not in codes(check_storyboard(board(), max_seconds=60))

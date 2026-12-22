@@ -38,12 +38,14 @@ TEMPLATES: dict[str, str] = {
 - Source material:
 - Audience:
 - What we want them to do afterwards:
+- Deliver: {deliver}
 - Mode: {mode}
 - Ask approval at: {ask}
 - Review rounds: 3
 - Review minutes: 45
 
-<!-- Mode: autonomous (nobody approves; the agent reviews and corrects its own work), assisted (the user approves
+<!-- Deliver: video, or where to stop because the user asked only for that part: script, storyboard.
+Mode: autonomous (nobody approves; the agent reviews and corrects its own work), assisted (the user approves
 only the gates listed in "Ask approval at": script, look, storyboard, final) or supervised (every gate).
 Change it only if the user asks. Review rounds and minutes are per gate. -->
 """,
@@ -181,7 +183,7 @@ if __name__ == "__main__":
 }
 
 
-def new_project(root: str | Path, name: str, *, request: str = "", language: str = "es", ask: str = "", mode: str = "") -> Path:
+def new_project(root: str | Path, name: str, *, request: str = "", language: str = "es", ask: str = "", mode: str = "", deliver: str = "video") -> Path:
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name):
         raise ValueError(f"project name {name!r}: use lowercase letters, digits, '-' or '_', e.g. 'my-video'")
     mode = mode or ("assisted" if ask else "autonomous")
@@ -194,7 +196,7 @@ def new_project(root: str | Path, name: str, *, request: str = "", language: str
 
     created = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
     for fn, tpl in TEMPLATES.items():
-        (d / fn).write_text(tpl.format(name=name, request=request or "-", language=language, created=created, mode=mode, ask=ask), encoding="utf-8")
+        (d / fn).write_text(tpl.format(name=name, request=request or "-", language=language, created=created, mode=mode, ask=ask, deliver=deliver), encoding="utf-8")
     return d
 
 

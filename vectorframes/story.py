@@ -214,7 +214,9 @@ def check_script(script_md: str, *, wpm: float = 160, max_seconds: float = 60, r
     if _count(section(script_md, "Voice direction")) < 25:
         out.append(Finding("error", "undecided", "who speaks, to whom, and where and how the delivery changes (it goes to the narrator with the text)", "## Voice direction"))
     said = " ".join(re.findall(r"\w+", text.lower()))
-    for q in re.findall(r'[«“"]([^«»“”"]+)[»”"]', section(script_md, "Voice direction")):
+    # A pronunciation line quotes how names sound («dragon éich»), not words of the narration.
+    directed = "\n".join(x for x in section(script_md, "Voice direction").splitlines() if not re.match(r"\W*(?:pronunciaci[oó]n|pronunciation|pronounce)\b", x, flags=re.IGNORECASE))
+    for q in re.findall(r'[«“"]([^«»“”"]+)[»”"]', directed):
         if _count(q) > 1 and " ".join(re.findall(r"\w+", q.lower())) not in said:
             out.append(Finding("warn", "stale-direction", f"quotes {q!r}, which is not in the narration: the narrator would look for it", "## Voice direction"))
     if len(items(section(script_md, "Channels"))) < 2:

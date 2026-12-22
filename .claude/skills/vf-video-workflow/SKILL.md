@@ -14,6 +14,7 @@ is your job, not the user's.
 python -m vectorframes new <slug> --request "<their words>" --language es
 python -m vectorframes status <slug>        # after every step: the stage, what to read, what is wrong, the next command
 ```
+If they asked only for a script or a storyboard, add `--deliver script` (or `storyboard`): `status` then ends there.
 `status` reads the files and decides whether the production can move on. Do what `Next:` says until it says delivery.
 
 | Stage | Skill | Deliverable |

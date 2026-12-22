@@ -205,6 +205,22 @@ def test_status_walks_every_stage(proj, capsys):
     assert "blank" in out and "sky" in out
 
 
+def test_a_request_for_a_script_ends_with_the_script(proj, capsys, monkeypatch):
+    """Someone who asks only for a script is not sent on to draw a video, nor shown errors about art they did not ask for."""
+    assert "- Deliver: script" in (new_project("projects", "words", deliver="script") / "brief.md").read_text(encoding="utf-8")
+    brief = proj / "brief.md"
+    brief.write_text(brief.read_text(encoding="utf-8") + "\n- Deliver: script\n", encoding="utf-8")
+    consult(proj)
+    assert status(proj).stage.startswith("review of script")
+    monkeypatch.setattr(gates, "gate", lambda d, name: gates.Gate(name, "passed"))
+    assert status(proj).stage == "delivery" and "script.md" in status(proj).todo
+    (proj / "art.md").write_text("# Art\n", encoding="utf-8")
+    capsys.readouterr()
+    assert main(["check", str(proj)]) == 0 and "art.md" not in capsys.readouterr().out
+    brief.write_text(brief.read_text(encoding="utf-8").replace("Deliver: script", "Deliver: poem"), encoding="utf-8")
+    assert status(proj).stage == "brief" and "poem" in status(proj).problems[0]
+
+
 def test_every_skill_status_names_exists(proj):
     names = set(re.findall(r'"(vf-[a-z-]+)"', (ROOT / "vectorframes" / "guide.py").read_text(encoding="utf-8")))
     assert names and all((ROOT / ".claude" / "skills" / n / "SKILL.md").is_file() for n in names)

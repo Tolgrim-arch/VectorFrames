@@ -8,7 +8,7 @@ and you judge it; the user gives the idea and receives the video.
 python3 -m vectorframes setup              # new machine: .venv with every package, ffmpeg, ffprobe and edge-tts (not Node)
 python -m vectorframes doctor              # what this machine is missing and how to install it (works before installing)
 python -m vectorframes status              # every project: stage, what is wrong, what to read, the next command
-python -m vectorframes new <slug> --request "<what the user asked for>" --language es
+python -m vectorframes new <slug> --request "<what the user asked for>" --language es   # only a script or a storyboard? add --deliver script
 python -m vectorframes read vf-video-workflow --project <slug>
 ```
 Then repeat: `status <slug>`, do what it says, `status <slug>`. If `python` does not exist, use `python3`.

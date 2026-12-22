@@ -156,7 +156,7 @@ def status(project: str | Path) -> Status:
         return stop(f"review of {name}: {label}", g.todo, "vf-creative-review", g.problems)
 
     if gates.mode_error(d):
-        return stop("brief", "fix the Mode line of brief.md", problems=[gates.mode_error(d)])
+        return stop("brief", "fix that line of brief.md", problems=[gates.mode_error(d)])
     st.done.append(f"brief ({gates.mode(d)} mode)")
     for stage, file, skill in _WRITTEN:
         errs = [str(f) for f in story.check_stage(d, stage) if f.level == "error"]
@@ -166,6 +166,10 @@ def status(project: str | Path) -> Status:
         st.done.append(stage)
     if blocked := gate("script"):
         return blocked
+    only = gates.deliverable(d)
+    go_on = "If they then want the video, change Deliver to video in brief.md"
+    if only == "script":
+        return stop("delivery", f"send the narration of {d / 'script.md'} to the user, with its sources and any known defect. {go_on}")
 
     # From here the voice can arrive at any time: cues are words, so everything is built on estimated times meanwhile.
     voices, final, has_words = voice_files(d), voice_files(d, final=True), (d / "words.json").is_file()
@@ -219,6 +223,8 @@ def status(project: str | Path) -> Status:
     st.done.append("every scene is drawn")
     if blocked := gate("storyboard"):
         return blocked
+    if only == "storyboard":
+        return stop("delivery", f"send {d / 'review'}/boards_*.png and {d / 'storyboard.md'} to the user, with any known defect. {go_on}")
     if skills.missing_reads(d, ["vf-motion-design"]):
         return stop("movement", f"animate the scenes in {d / 'video.py'}, checking ranges with: {cmd} preview {d} --from 2 --to 3", "vf-motion-design")
     if skills.missing_reads(d, ["vf-music"]) or story.music_undecided(d):

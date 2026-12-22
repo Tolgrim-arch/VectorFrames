@@ -123,13 +123,15 @@ def verify_video(path: Path, comp: Composition) -> list[str]:
 
 def _check(a: argparse.Namespace) -> int:
     """Structural checks on every deliverable that exists. Exit 1 on errors."""
-    from vectorframes import story
+    from vectorframes import gates, story
     from vectorframes.project import animatic
     from vectorframes.storyboard import StoryboardError, parse
 
     proj = resolve_project(a.project)
     errors = 0
-    for stage, file in (("research", "research.md"), ("story", "story.md"), ("script", "script.md"), ("look", "art.md")):
+    script_only = gates.deliverable(proj) == "script"
+    stages = (("research", "research.md"), ("story", "story.md"), ("script", "script.md"), ("look", "art.md"))
+    for stage, file in stages[:3] if script_only else stages:
         found = story.check_stage(proj, stage, wpm=a.wpm)
         bad = sum(f.level == "error" for f in found)
         print(f"{file}\n" + ("\n".join(map(str, found)) or "no findings") + "\n")
@@ -137,6 +139,9 @@ def _check(a: argparse.Namespace) -> int:
             errors += bad
             if a.upto_first:
                 break
+    if script_only:
+        print("brief.md asks only for the script: nothing after it is checked")
+        return int(errors > 0)
     md = (proj / "storyboard.md").read_text(encoding="utf-8") if (proj / "storyboard.md").is_file() else ""
     if not parse(md):
         print("storyboard.md: no scenes yet")
@@ -400,6 +405,7 @@ def _main(argv: list[str] | None = None) -> int:
     nw.add_argument("--language", default="es")
     nw.add_argument("--root", default="projects")
     nw.add_argument("--mode", default="", choices=["", "autonomous", "assisted", "supervised"], help="default: autonomous (the user approves nothing)")
+    nw.add_argument("--deliver", default="video", choices=["video", "script", "storyboard"], help="where to stop when the user asked only for a part")
     nw.add_argument("--ask", default="", help="gates the user wants to approve, e.g. script,storyboard (implies assisted)")
     it = sub.add_parser("intake", help="check a delivered voice-over and write word timings next to script.md")
     it.add_argument("project")
@@ -531,7 +537,7 @@ def _main(argv: list[str] | None = None) -> int:
     if a.cmd == "new":
         from vectorframes.project import new_project
 
-        d = new_project(a.root, a.name, request=a.request, language=a.language, mode=a.mode, ask=a.ask)
+        d = new_project(a.root, a.name, request=a.request, language=a.language, mode=a.mode, ask=a.ask, deliver=a.deliver)
         print(d)
         print(f"Next: python -m vectorframes status {d}", file=sys.stderr)
         return 0
