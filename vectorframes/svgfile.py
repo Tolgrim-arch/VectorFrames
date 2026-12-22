@@ -449,6 +449,12 @@ class _Writer:
             idx = _reduce(rows, (0.01,))
             own += self.animate("d", [whole(ts[i]) for i in idx], [blend(a, b, closed, rows[i][0]) for i in idx])
             out = out.replace(f'd="{e.d_at(0.0)}"', f'd="{blend(a, b, closed, rows[0][0])}"', 1)
+        if isinstance(e, Path) and e.bends():
+            shapes = [e.d_at(t) for t in ts]
+            rows = [tuple(float(n) for n in re.findall(r"-?[\d.]+", d)) for d in shapes]
+            same = len({re.sub(r"[-\d. ]+", " ", d) for d in shapes}) == 1 and len({len(r) for r in rows}) == 1
+            idx = _reduce(rows, (0.8,) * len(rows[0])) if same else [i for i in range(len(ts)) if i == 0 or shapes[i] != shapes[i - 1]]
+            own += self.animate("d", [whole(ts[i]) for i in idx], [shapes[i] for i in idx], steps=not same)
         for k in ("fill", "stroke"):
             if isinstance(c := getattr(e, k), Colours):
                 rows = [tuple(255 * v for v in rgb(c.at(t))) for t in ts]
@@ -520,7 +526,7 @@ def moves(comp: Composition) -> bool:
     """Does anything change from one moment to another?"""
     if len(comp.scenes) > 1:
         return True
-    return any(e.animated_props() or isinstance(e, Path) and (isinstance(e.draw, Anim) or e.morphs()) or isinstance(e.fill, Colours) or isinstance(e.stroke, Colours) or (e.finish is not None and e.finish.boils)
+    return any(e.animated_props() or isinstance(e, Path) and (isinstance(e.draw, Anim) or e.morphs() or e.bends()) or isinstance(e.fill, Colours) or isinstance(e.stroke, Colours) or (e.finish is not None and e.finish.boils)
                for e in [*(x for s in comp.scenes for x in s.all_elements()), *(x for o in comp.overlays for x in o.iter())])
 
 

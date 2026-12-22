@@ -27,6 +27,9 @@ ana.element(seconds)
 - pose: rest wave point point_up explain present think hips shrug cheer stop phone offer thumb despair, or your own `((upper, fore, "hand"), (upper, fore, "hand"))` in degrees: 0 down, 90 outwards, 180 up, negative across the body.
 - `hand(id, "relaxed"|"open"|"fist"|"point"|"thumb"|"hold", color, size)` alone, for close-ups. Always one flat silhouette without drawn fingers. Whole bodies in profile, sitting, walking or running: `vectorframes.people`. Things with a face: `Actor`.
 
+## `vectorframes.bighand`: a giant hand that handles what is on screen
+`BigHand("h", arm="top right").grab(card, at=1).move(540, 700).release(fall="back").leave()`: read `giant-hand.md` (same folder).
+
 ## `vectorframes.painted`: the second style of people, painted by hand
 `leo = Painted("leo", hair="bowl", top="coat", top_color="#a8553f", bottom="wide", shoes="boots", extras=("scarf",), stance="wide")`, then `feel`, `gaze`, `pose`, `talk`, `element` as in `Character`. Big head and eyes, thin limbs, muted colours, planes of shade, ragged brush edges; 700 px tall at size 1.
 - hair (the cut and what is behind): short bob long bun ponytail low_ponytail pigtails pigtails_ball pigtails_pointed pigtails_long braid braid_shoulder braids spiky bowl curly blunt shag parted quiff crew none; `tips=` colours the ends, `accent` the ties.

@@ -13,7 +13,7 @@
 
 **Order of layers.** Hair behind, far arm, far leg, body, neck, near leg, head, features, fringe, near arm, what the hand holds, its fingers. The neck goes into the clothes; the sleeve covers the wrist; the shoe covers the ankle.
 
-**Hands.** One flat silhouette in one colour: no lines between fingers, no nails, no knuckles. The author asked for it, because drawn fingers look deformed. A thumbs-up is a circle with a thumb. Open: a mitten with the thumb apart. Never a single long shape in the middle of a fist, which reads as an insult: whoever points shows index and thumb in an L. Use `hand(...)` instead of drawing one.
+**Hands.** One flat silhouette in one colour: no lines between fingers, no nails, no knuckles. The author asked for it, because drawn fingers look deformed. A thumbs-up is a circle with a thumb. Open: a mitten with the thumb apart. Never a single long shape in the middle of a fist, which reads as an insult: whoever points shows index and thumb in an L. Use `hand(...)` instead of drawing one. A giant hand that takes people, words and cards is another thing, with real joints: `BigHand`, in `giant-hand.md`.
 A hand that holds: thumb on one side, fingers on the other, and the object between them in the layers.
 
 **Clothes.** Folds start where the cloth is held or bent (armpit, elbow, waist, knee) and die in the loose part. Three or four per garment. Hems and cuffs are curves around a cylinder.

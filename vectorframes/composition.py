@@ -111,7 +111,7 @@ class Composition:
 def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
     """Per animated element: {"o": first stored frame, "v": [[x, y, rot, sx, sy, op], ...]}.
 
-    A path whose `draw` is animated adds a seventh value and its length ("l"); one that morphs adds the mix and both outlines ("m").
+    A path whose `draw` is animated adds a seventh value and its length ("l"); one that morphs adds the mix and both outlines ("m"); one that bends (`Outline`) adds which of its outlines ("d").
     Colours that change come next; "c" says which attribute each one is and in which column. A finish that boils ends with its seed ("s"); "h" marks a finish between the element and its shape.
 
     Leading/trailing runs of identical frames are trimmed (the runtime clamps), which keeps long
@@ -126,9 +126,10 @@ def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
     for e in scene.all_elements():
         draws = isinstance(e, VectorPath) and isinstance(e.draw, Anim)
         morphs = isinstance(e, VectorPath) and e.morphs()
+        bends = isinstance(e, VectorPath) and e.bends()
         tints = [k for k in ("fill", "stroke") if isinstance(getattr(e, k), Colours)]
         boils = e.finish is not None and e.finish.boils
-        if not e.animated_props() and not draws and not morphs and not tints and not boils:
+        if not e.animated_props() and not draws and not morphs and not bends and not tints and not boils:
             continue
         v = [[round(e.prop(p, (f0 + f) / fps - start), 3) for p in ANIMATABLE] for f in range(n + 1)]
         if draws:
@@ -140,6 +141,11 @@ def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
                 row.append(round(max(0.0, min(1.0, e.prop("morph", (f0 + f) / fps - start))), 4))
             pa, pb, closed = matched(e.d, e.to)
             extra = {"m": {"d": [e.d, e.to], "a": pa, "b": pb, "z": closed}}
+        if bends:  # last value: which of the different outlines
+            shapes: dict[str, int] = {}
+            for f, row in enumerate(v):
+                row.append(shapes.setdefault(e.d_at((f0 + f) / fps - start), len(shapes)))
+            extra = {"d": list(shapes)}
         if tints:
             extra["c"] = {k: len(v[0]) + i for i, k in enumerate(tints)}
             for f, row in enumerate(v):
@@ -183,6 +189,7 @@ _RUNTIME = r"""
       if (b.c) for (const k in b.c) (b.h ? el.lastElementChild : el).lastElementChild.setAttribute(k, v[b.c[k]]);
       if (b.s) el.querySelectorAll(":scope > defs feTurbulence").forEach((n, i) => n.setAttribute("seed", v[b.s] + 50 * i));
       if (b.m) el.querySelector("path").setAttribute("d", outline(b.m, v[6]));
+      if (b.d) el.querySelector("path").setAttribute("d", b.d[v[6]]);
       if (b.l !== undefined) el.querySelector("path").setAttribute("stroke-dashoffset", String(b.l * (1 - v[6]) + (v[6] <= 0 ? 50 : 0)));
     }
   }

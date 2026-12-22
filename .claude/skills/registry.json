@@ -208,6 +208,9 @@
     },
     "references/moving.md": {
      "when": "the drawing moves"
+    },
+    "references/giant-hand.md": {
+     "when": "a giant hand handles something on screen: takes, brings, drops, presses or flicks a person, a word or a card"
     }
    },
    "deliverables": [

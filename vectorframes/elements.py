@@ -9,6 +9,7 @@ SVG transform order: translate(x, y) rotate(r) scale(sx, sy) -> pivot is always 
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 from xml.sax.saxutils import escape
@@ -184,9 +185,25 @@ class Ellipse(Element):
         return f'<ellipse cx="0" cy="0" rx="{_n(self.rx)}" ry="{_n(ry)}"{self._paint(prefix, t)}/>'
 
 
+class Outline:
+    """An outline that is drawn anew at every moment, for limbs that bend: `Path(d=Outline(lambda t: "M..."))`.
+
+    The function depends only on t and always writes the same commands, so that an animated SVG can go from one to the next.
+    What does not bend should stay a fixed `d`: every different outline is stored in the video."""
+
+    def __init__(self, fn: Callable[[float], str]) -> None:
+        self.fn, self._made = fn, {}
+
+    def at(self, t: float) -> str:
+        t = round(t, 5)
+        if t not in self._made:
+            self._made[t] = self.fn(t)
+        return self._made[t]
+
+
 @dataclass
 class Path(Element):
-    d: str = "M0 0"
+    d: str | Outline = "M0 0"
     draw: Any = 1.0  # visible fraction of the stroke, 0-1 (number or Anim): lines, routes and beams that draw themselves
     to: str | None = None  # a second shape; `morph` (0 = d, 1 = to, number or Anim) turns one into the other
     morph: Any = 0.0
@@ -199,12 +216,19 @@ class Path(Element):
         self._cap, self._join = self.cap, self.join
         if self.to is not None and self.draws():
             raise ValueError(f"{self.id!r}: a path cannot draw itself and morph at once; use two paths")
+        if self.bends() and (self.to is not None or self.draws()):
+            raise ValueError(f"{self.id!r}: an Outline already changes with time; it takes neither `to` nor `draw`")
+
+    def bends(self) -> bool:
+        return isinstance(self.d, Outline)
 
     def morphs(self) -> bool:
         return self.to is not None and isinstance(self.morph, Anim)
 
     def d_at(self, t: float) -> str:
         """The outline at time t. The ends are the exact paths; in between, both are resampled and interpolated."""
+        if self.bends():
+            return self.d.at(t)
         if self.to is None:
             return self.d
         v = max(0.0, min(1.0, self.prop("morph", t)))
@@ -219,7 +243,8 @@ class Path(Element):
     def _local_box(self) -> Extent | None:
         if self.d == "M0 0":                                                   # nothing to draw
             return None
-        boxes, w = [bounds(d) for d in (self.d, self.to) if d], self.stroke_width / 2
+        shapes = {self.d.at(i * 0.3) for i in range(30)} if self.bends() else {d for d in (self.d, self.to) if d}
+        boxes, w = [bounds(d) for d in shapes], self.stroke_width / 2
         return min(b[0] for b in boxes) - w, min(b[1] for b in boxes) - w, max(b[2] for b in boxes) + w, max(b[3] for b in boxes) + w
 
     def _shape(self, t: float = 0.0, prefix: str = "") -> str:

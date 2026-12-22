@@ -50,6 +50,9 @@ Character → numbers: *calm* 0.6–1.2 s, sine and expo_out, no overshoot · *p
 - **Follow-through** `follow(lead, 0.08, gain=1.1)` for what hangs. **Lean** `drag(card.x, -0.012)` tilts what is carried, in proportion to its speed. **On twos** `on_twos(anim)` for paper, puppets and pixels; never for the camera.
 - **Breath**: 1–2 % of scale over 3–4 s, `sine_in_out`, in one element. **Settle**: after an impact, everything still 4 frames, then only the light thing trembles.
 
+## The hand of the author
+A giant hand takes a thing away, brings the true one, puts someone in their place, presses, flicks (`BigHand`; `vf-illustration/references/giant-hand.md`). It says "somebody decides this". Trap: the hand as a transition for everything; one or two scenes, at the turn of the story.
+
 ## Exits
 Pushed by what enters · shrinks to where it came from · its light is turned off · the camera leaves it behind · cut. Exits last 60 % of entrances and use `"in"` or `expo_in`.
 
