@@ -540,9 +540,12 @@ def _cheeks(p: Any, f: Face, rows: list, at: list[tuple[int, int, float]], y: fl
     c = f.blush_color or colour.mix(p.skin, "#dd4f4a", 0.58)
     felt = scaled(p._track(rows, "blush", 0.0), 0.85)
     much = limit(total(0 if kind == "none" else f.blush * 0.75, felt), 0, 1)
+    if kind == "circles":                                                      # they are big: inside the edge of a narrow face
+        heart = f.skull == "heart"
+        at, y = [(s, side, x - s * (8 if heart else 3)) for s, side, x in at], y - 3 * heart
     if kind == "band":
         return [Path(f"{p.id}_face_band", y=y - 5, d=curve([(-62, 0), (-40, -8), (0, -11), (40, -8), (62, 0), (40, 8), (0, 5), (-40, 8)]), fill=c, opacity=much)]
-    d = {"circles": lambda s: curve([(-10, 0), (0, -10), (10, 0), (0, 10)]), "dots": lambda s: curve([(-9, 0), (-5, -4), (-1, 0), (-5, 4)]) + curve([(3, 4), (7, 0), (11, 4), (7, 8)]),
+    d = {"circles": lambda s: curve([(-17.5, 5), (0, -12.5), (17.5, 5), (0, 22.5)]), "dots": lambda s: curve([(-9, 0), (-5, -4), (-1, 0), (-5, 4)]) + curve([(3, 4), (7, 0), (11, 4), (7, 8)]),
          "lines": lambda s: "".join(tube([(x + 4, -6), (x - 4, 6)], (2, 4, 2)) for x in (-9, 0, 9))}.get(kind, lambda s: curve([(-15, 0), (-8, -7), (8, -7), (15, 0), (7, 7), (-8, 7)]))
     return [Path(f"{p.id}_face_e{side}_ck", x=x, y=y, d=d(s), fill=c, opacity=much) for s, side, x in at]
 
