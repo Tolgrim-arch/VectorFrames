@@ -434,6 +434,7 @@ class _Writer:
         if isinstance(e, Group):
             head = Group.to_svg(_Hollow(e), 0.0, prefix)
             inner = "".join(self.element(c, prefix, start, dur) for c in e.children)
+            head = self.boil(e, head, ts, whole)
             return head.replace(">", ">" + move, 1).replace("<!--children-->", inner, 1)
         assert out is not None
         own = ""
@@ -457,8 +458,19 @@ class _Writer:
             out = out.replace("</text>", own + "</text>", 1)
         elif own:
             tag = re.findall(r"<(path|rect|ellipse)\b", out)[-1]
-            out = re.sub(r"/></g>$", lambda _: f">{own}</{tag}></g>", out)
+            out = re.sub(r"/>((?:</g>)+)$", lambda m: f">{own}</{tag}>{m[1]}", out)
+        out = self.boil(e, out, ts, whole)
         return out.replace(">", ">" + move, 1)
+
+    def boil(self, e: Element, text: str, ts: list[float], whole: Any) -> str:
+        """The noise of a finish that trembles takes another seed several times per second."""
+        if not (e.finish and e.finish.boils):
+            return text
+        seeds = [e.finish.seed_at(t) for t in ts]
+        idx = [i for i in range(len(ts)) if i == 0 or seeds[i] != seeds[i - 1]]
+        own = text.index("</filter>")
+        moving = re.sub(r'(<feTurbulence [^>]*seed=")(\d+)("[^>]*)/>', lambda m: f"{m[1]}{m[2]}{m[3]}>" + self.animate("seed", [whole(ts[i]) for i in idx], [str(seeds[i] + int(m[2]) - seeds[0]) for i in idx], steps=True) + "</feTurbulence>", text[:own])
+        return moving + text[own:]
 
     def scene(self, sc: Scene, prefix: str, start: float) -> str:
         return "".join(self.element(e, prefix, start, sc.duration) for e in sc.elements)
@@ -508,7 +520,7 @@ def moves(comp: Composition) -> bool:
     """Does anything change from one moment to another?"""
     if len(comp.scenes) > 1:
         return True
-    return any(e.animated_props() or isinstance(e, Path) and (isinstance(e.draw, Anim) or e.morphs()) or isinstance(e.fill, Colours) or isinstance(e.stroke, Colours)
+    return any(e.animated_props() or isinstance(e, Path) and (isinstance(e.draw, Anim) or e.morphs()) or isinstance(e.fill, Colours) or isinstance(e.stroke, Colours) or (e.finish is not None and e.finish.boils)
                for e in [*(x for s in comp.scenes for x in s.all_elements()), *(x for o in comp.overlays for x in o.iter())])
 
 

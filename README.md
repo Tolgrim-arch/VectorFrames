@@ -64,7 +64,7 @@ defects, corrects them and reviews again. If you want to approve something yours
 | Area | What you get |
 |---|---|
 | Vector elements | `Rect`, `Ellipse`, `Path`, `Text`, `Group` (nesting, clipping); gradients, blur, strokes that draw themselves; `pixel_art`, `iso_box`, `camera`, `flash` |
-| Illustration | characters with faces, hands, 13 expressions and 15 gestures; organic outlines with planes of light; perspective rooms, streets and buildings; trees, hills, water; charts, graphs and git histories; particles; palettes and shadows computed in OKLab |
+| Illustration | characters with faces, hands, 13 expressions and 15 gestures; organic outlines with planes of light; perspective rooms, streets and buildings; trees, hills, water; charts, graphs and git histories; particles; a second, painted style of people; handmade finishes (gouache, cut paper, chalk, trembling) on the elements you choose; palettes and shadows computed in OKLab |
 | SVG in and out | real logos and drawings become movable elements; any composition is saved as a still or animated SVG (no scripts) |
 | Animation (After Effects style) | keyframes with cubic-bezier eases (`snappy`, `punch`, `smooth`, `anticipate`, `back_out`, ...), `wiggle`, `loop` (cycle/pingpong), `pop_in`, `stagger`, `along` a path |
 | Composition | scenes with local time, global overlays (captions, logos), audio track, HyperFrames compiler |
@@ -125,7 +125,7 @@ defines `composition` (output in `./build`). `-o` changes the output folder.
 
 ## Examples
 - `examples/spot_demo.py` — 6 s brand spot (shapes, bezier pops, staggered text, wiggle).
-- `examples/illustrations/` — a landscape and a night interior, animated, saved as SVG with `draw`.
+- `examples/illustrations/` — a landscape, a night interior and a painted market, animated, saved as SVG with `draw`.
 - `examples/people.py` — every pose and head of the jointed people, somebody walking, and seated people from above.
 - `examples/kit.py` — the ready pieces in one second each: pixel-art landscapes, isometric exploded view, dimension lines, phone, terminal, split text, morphing, textures.
 - `examples/pixelai/` — 45 s narrated spot for PixelAI-Tools: 6 scenes cut on narration words, `neon`

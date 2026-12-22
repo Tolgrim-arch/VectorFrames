@@ -23,4 +23,6 @@
 
 **Atmosphere.** With distance, contrast and saturation go down together and the colour approaches the air. Do it with `haze`, not with a white rectangle on top. Dust, snow or rain in two sizes, near and far.
 
+**Handmade surface** (`finish=`). It says "somebody made this", so it goes on what deserves the eye: the person, the object of the story, one title. Leave sky, floor and far things clean; if everything is rough, nothing is, and the picture turns to noise. One finish per picture, two at most. `handmade` trembles: keep it for one small thing, never behind text that has to be read. Muted colours suit it (`soften`).
+
 **Line or no line.** Flat shapes without a line by default. If there is one, it has a colour (the shadow of what it surrounds), it is thicker below and outside and thinner inside, and it follows the same rule in the whole picture.

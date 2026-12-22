@@ -107,6 +107,13 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
       gradients). Animated SVG in Chromium against the Python preview: MAE 0.003 or less at seven moments; the HTML runtime with characters, changing colours and iris: 0.0002 or less on whole frames;
     - known limits: opacity of an imported group with overlapping shapes is applied to each shape; text in an exported SVG needs its font on the viewer's machine; resvg redraws the canvas for each clip, so previews full of `solid` take 1 to 2 s at full size.
     Not checked: a whole video made with these pieces.
+14. **Flat hands, painted people, handmade finishes** (the user kept the first style of people, disliked detailed hands and sent four pictures for a second style):
+    - `hand` draws one silhouette in one colour; pointing is an L of index and thumb, so that it cannot be read as an insult;
+    - `painted.Painted`: proportions, edges and colours learnt from the pictures; the characters are new;
+    - `finish=` on any element: a real SVG filter baked with the object, also in exported SVG; `handmade` trembles at 3 redraws per second;
+    - found: resvg 0.5.0 applies the scale of a displacement twice, so previews came out shattered; `preview.svg_png` corrects its copy. Other viewers built on resvg will show exported SVGs with a finish wrongly; browsers are right;
+    - measured in Chromium against the preview: ten painted people, MAE 0.008; the HTML runtime with finishes, 0.003 or less.
+    Not checked: render time of a whole video full of finishes.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

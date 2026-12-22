@@ -112,7 +112,7 @@ def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
     """Per animated element: {"o": first stored frame, "v": [[x, y, rot, sx, sy, op], ...]}.
 
     A path whose `draw` is animated adds a seventh value and its length ("l"); one that morphs adds the mix and both outlines ("m").
-    Colours that change come last in each row; "c" says which attribute each one is and in which column.
+    Colours that change come next; "c" says which attribute each one is and in which column. A finish that boils ends with its seed ("s"); "h" marks a finish between the element and its shape.
 
     Leading/trailing runs of identical frames are trimmed (the runtime clamps), which keeps long
     compositions with many short-lived elements (word captions) small.
@@ -127,7 +127,8 @@ def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
         draws = isinstance(e, VectorPath) and isinstance(e.draw, Anim)
         morphs = isinstance(e, VectorPath) and e.morphs()
         tints = [k for k in ("fill", "stroke") if isinstance(getattr(e, k), Colours)]
-        if not e.animated_props() and not draws and not morphs and not tints:
+        boils = e.finish is not None and e.finish.boils
+        if not e.animated_props() and not draws and not morphs and not tints and not boils:
             continue
         v = [[round(e.prop(p, (f0 + f) / fps - start), 3) for p in ANIMATABLE] for f in range(n + 1)]
         if draws:
@@ -143,6 +144,12 @@ def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
             extra["c"] = {k: len(v[0]) + i for i, k in enumerate(tints)}
             for f, row in enumerate(v):
                 row.extend(getattr(e, k).at((f0 + f) / fps - start) for k in tints)
+        if boils:
+            extra["s"] = len(v[0])
+            for f, row in enumerate(v):
+                row.append(e.finish.seed_at((f0 + f) / fps - start))
+        if tints and e.finish:
+            extra["h"] = 1
         a, b = 0, len(v) - 1
         while a < b and v[a + 1] == v[a]:
             a += 1
@@ -173,7 +180,8 @@ _RUNTIME = r"""
       el.setAttribute("transform", "translate(" + P(v[0]) + " " + P(v[1]) + ") rotate(" + P(v[2]) + ") scale(" + P(v[3]) + " " + P(v[4]) + ")");
       const op = Math.max(0, Math.min(1, v[5]));
       if (op >= 0.999999) el.removeAttribute("opacity"); else el.setAttribute("opacity", String(op));
-      if (b.c) for (const k in b.c) el.lastElementChild.setAttribute(k, v[b.c[k]]);
+      if (b.c) for (const k in b.c) (b.h ? el.lastElementChild : el).lastElementChild.setAttribute(k, v[b.c[k]]);
+      if (b.s) el.querySelectorAll(":scope > defs feTurbulence").forEach((n, i) => n.setAttribute("seed", v[b.s] + 50 * i));
       if (b.m) el.querySelector("path").setAttribute("d", outline(b.m, v[6]));
       if (b.l !== undefined) el.querySelector("path").setAttribute("stroke-dashoffset", String(b.l * (1 - v[6]) + (v[6] <= 0 ? 50 : 0)));
     }

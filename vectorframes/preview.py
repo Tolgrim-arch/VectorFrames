@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import io
+import math
+import re
 import subprocess
 from pathlib import Path
 
@@ -18,12 +20,13 @@ def _need(mod: str):
 
 
 def frame_png(comp: Composition, t: float, *, scale: float = 1.0) -> bytes:
-    resvg = _need("resvg_py")
-    return bytes(resvg.svg_to_bytes(svg_string=comp.frame_svg(t), zoom=scale))
+    return svg_png(comp.frame_svg(t), scale)
 
 
 def svg_png(svg: str, zoom: float = 1.0) -> bytes:
     """Each clip costs a pass over the whole canvas, so a picture with many `solid` is much faster at a small zoom."""
+    # resvg applies the scale of a displacement twice (measured with 0.5.0: 4 moves like 16); browsers do it right, so only this copy is corrected
+    svg = re.sub(r'(<feDisplacementMap [^>]*scale=")([\d.]+)', lambda m: f"{m[1]}{math.sqrt(float(m[2])):.4f}", svg)
     return bytes(_need("resvg_py").svg_to_bytes(svg_string=svg, zoom=zoom))
 
 

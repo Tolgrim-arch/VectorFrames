@@ -8,15 +8,18 @@ SVG transform order: translate(x, y) rotate(r) scale(sx, sy) -> pivot is always 
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 from xml.sax.saxutils import escape
 
 from vectorframes.animation import Anim
 from vectorframes.colour import Colours
-from vectorframes.pathmath import blend, longest, matched
+from vectorframes.finish import as_finish
+from vectorframes.pathmath import blend, bounds, longest, matched
 
 ANIMATABLE = ("x", "y", "rotation", "scale_x", "scale_y", "opacity")
+Extent = tuple[float, float, float, float]  # x0, y0, x1, y1
 _DEFAULTS = {"x": 0.0, "y": 0.0, "rotation": 0.0, "scale_x": 1.0, "scale_y": 1.0, "opacity": 1.0}
 
 
@@ -60,13 +63,16 @@ class Element:
     stroke: str | Gradient | Colours | None = None  # lineless by default
     stroke_width: float = 0.0
     blur: float = 0.0  # static Gaussian blur in px: haze, glow, depth of field, soft shadow
+    finish: Any = field(default=None, kw_only=True)  # "gouache" | "cutout" | "chalk" | "handmade" or a finish.Finish: ragged edges and grain
 
+    _area: ClassVar[Any] = None
     _cap: ClassVar[str] = "round"
     _join: ClassVar[str] = "round"
 
     def __post_init__(self) -> None:
         if not self.id or not str(self.id).replace("_", "").replace("-", "").isalnum():
             raise ValueError(f"element id must be alphanumeric/_/-, got {self.id!r}")
+        self.finish = as_finish(self.finish)
 
     # -- animation -----------------------------------------------------------
     def scale(self, s: Any) -> Element:
@@ -88,12 +94,40 @@ class Element:
         return f"translate({_n(x)} {_n(y)}) rotate({_n(r)}) scale({_n(sx)} {_n(sy)})"
 
     # -- svg -----------------------------------------------------------------
-    def _defs(self, prefix: str) -> str:
+    def _defs(self, prefix: str, t: float = 0.0) -> str:
         out = "".join(p.svg(f"{prefix}{self.id}_{k}") for k, p in (("fill", self.fill), ("stroke", self.stroke)) if isinstance(p, Gradient))
         if self.blur > 0:
             out += (f'<filter id="{prefix}{self.id}_blur" x="-100%" y="-100%" width="300%" height="300%">'
                     f'<feGaussianBlur stdDeviation="{_n(self.blur)}"/></filter>')
+        if self.finish:
+            out = self.finish.svg(f"{prefix}{self.id}_finish", t, self._finish_box()) + out
         return f"<defs>{out}</defs>" if out else ""
+
+    # -- extent --------------------------------------------------------------
+    def _local_box(self) -> Extent | None:
+        """What it covers around its own origin, whatever happens in time; None if it draws nothing."""
+        return None
+
+    def _outer_box(self) -> Extent | None:
+        """The same in the coordinates of its parent, over the first seconds of its movement."""
+        box = self._local_box()
+        if box is None:
+            return None
+        xs, ys = [], []
+        for t in (i * 0.3 for i in range(30 if self.animated_props() else 1)):
+            x, y, r, sx, sy = (self.prop(p, t) for p in ANIMATABLE[:5])
+            c, s = math.cos(math.radians(r)), math.sin(math.radians(r))
+            for px, py in ((box[0], box[1]), (box[2], box[1]), (box[0], box[3]), (box[2], box[3])):
+                xs.append(x + px * sx * c - py * sy * s)
+                ys.append(y + px * sx * s + py * sy * c)
+        return min(xs), min(ys), max(xs), max(ys)
+
+    def _finish_box(self) -> tuple[float, float, float, float] | None:
+        """Where the filter works. The browser's own measure ignores clips (a `solid` would need a canvas 9 times larger) and loses lines without area."""
+        if self._area is None and (box := self._local_box()) is not None:
+            m = 12 + self.stroke_width + 2 * self.finish.v["edge"]
+            self._area = (box[0] - m, box[1] - m, box[2] - box[0] + 2 * m, box[3] - box[1] + 2 * m)
+        return self._area
 
     def _paint(self, prefix: str = "", t: float = 0.0) -> str:
         ref = lambda paint, k: f"url(#{prefix}{self.id}_{k})" if isinstance(paint, Gradient) else paint.at(t) if isinstance(paint, Colours) else paint
@@ -110,7 +144,8 @@ class Element:
         attrs = "" if abs(op - 1.0) < 1e-6 else f' opacity="{_n(max(0.0, min(1.0, op)))}"'
         if self.blur > 0:
             attrs += f' filter="url(#{prefix}{self.id}_blur)"'
-        return f'<g id="{prefix}{self.id}" transform="{self.transform_at(t)}"{attrs}>{self._defs(prefix)}{self._shape(t, prefix)}</g>'
+        shape = f'<g filter="url(#{prefix}{self.id}_finish)">{self._shape(t, prefix)}</g>' if self.finish else self._shape(t, prefix)
+        return f'<g id="{prefix}{self.id}" transform="{self.transform_at(t)}"{attrs}>{self._defs(prefix, t)}{shape}</g>'
 
     def iter(self):
         yield self
@@ -129,10 +164,20 @@ class Rect(Element):
         return f'<rect x="{_n(ox)}" y="{_n(oy)}" width="{_n(self.w)}" height="{_n(self.h)}" rx="{_n(self.r)}"{self._paint(prefix, t)}/>'
 
 
+    def _local_box(self) -> Extent:
+        s = self.stroke_width / 2
+        x, y = (0.0 if self.anchor == "top_left" else -self.w / 2), {"center": -self.h / 2, "top_left": 0.0, "bottom": -self.h}[self.anchor]
+        return x - s, y - s, x + self.w + s, y + self.h + s
+
+
 @dataclass
 class Ellipse(Element):
     rx: float = 50.0
     ry: float | None = None
+
+    def _local_box(self) -> Extent:
+        a, b = self.rx + self.stroke_width / 2, (self.rx if self.ry is None else self.ry) + self.stroke_width / 2
+        return -a, -b, a, b
 
     def _shape(self, t: float = 0.0, prefix: str = "") -> str:
         ry = self.rx if self.ry is None else self.ry
@@ -171,6 +216,12 @@ class Path(Element):
     def length(self) -> float:
         return longest(self.d)
 
+    def _local_box(self) -> Extent | None:
+        if self.d == "M0 0":                                                   # nothing to draw
+            return None
+        boxes, w = [bounds(d) for d in (self.d, self.to) if d], self.stroke_width / 2
+        return min(b[0] for b in boxes) - w, min(b[1] for b in boxes) - w, max(b[2] for b in boxes) + w, max(b[3] for b in boxes) + w
+
     def _shape(self, t: float = 0.0, prefix: str = "") -> str:
         dash = ""
         if self.draws():
@@ -190,6 +241,11 @@ class Text(Element):
     align: str = "middle"  # start | middle | end
     letter_spacing: float = 0.0
 
+    def _local_box(self) -> Extent:
+        w = len(self.text) * (self.size * 0.85 + self.letter_spacing)          # generous: the exact measure needs the fonts
+        x = {"start": 0.0, "middle": -w / 2, "end": -w}[self.align]
+        return x, -self.size, x + w, self.size
+
     def _shape(self, t: float = 0.0, prefix: str = "") -> str:
         ls = f' letter-spacing="{_n(self.letter_spacing)}"' if self.letter_spacing else ""
         return (
@@ -208,6 +264,10 @@ class Group(Element):
         super().__post_init__()
         if self.clip is not None and (isinstance(self.clip, (Group, Text)) or self.clip.animated_props()):
             raise ValueError(f"clip of {self.id!r} must be a still Rect, Ellipse or Path; move the children or the group instead")
+
+    def _local_box(self) -> Extent | None:
+        boxes = [b for c in ([self.clip] if self.clip is not None else self.children) if (b := c._outer_box()) is not None]
+        return (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)) if boxes else None
 
     def add(self, *els: Element) -> Group:
         self.children.extend(els)

@@ -20,11 +20,22 @@ ana = Character("ana", x=540, y=1500, size=1.5, hair="bob", hair_color="#3a2230"
 ana.feel("neutral").feel("worried", at=1.2).gaze(0.8, 0.2, at=1.0).pose("explain", at=1.4).talk(1.5, 3.0)
 ana.element(seconds)
 ```
-- (x, y) is the floor between the feet; 660 px tall at size 1. Blinks and breath are included. `held=` an element in the right hand (with `offer`, `phone`).
+- (x, y) is the floor between the feet; 660 px tall at size 1. `finish=` gives the whole figure a handmade surface. Blinks and breath are included. `held=` an element in the right hand (with `offer`, `phone`).
 - hair: short bob long bun curly spiky side tail none. top: tee sweater hoodie coat suit shirt dress. extras: glasses beard moustache cap headphones freckles earrings scarf. Also `skin bottom_color eye_color accent build legs head_size sun seed`.
 - feel: neutral happy laugh sad worried angry surprised scared sceptic proud tired thinking determined; keywords adjust it (`feel("sad", mouth="wavy", look=(0, 1))`).
 - pose: rest wave point point_up explain present think hips shrug cheer stop phone offer thumb despair, or your own `((upper, fore, "hand"), (upper, fore, "hand"))` in degrees: 0 down, 90 outwards, 180 up, negative across the body.
-- `hand(id, "relaxed"|"open"|"fist"|"point"|"thumb"|"hold", color, size)` alone, for close-ups. Whole bodies in profile, sitting, walking or running: `vectorframes.people`. Things with a face: `Actor`.
+- `hand(id, "relaxed"|"open"|"fist"|"point"|"thumb"|"hold", color, size)` alone, for close-ups. Always one flat silhouette without drawn fingers. Whole bodies in profile, sitting, walking or running: `vectorframes.people`. Things with a face: `Actor`.
+
+## `vectorframes.painted`: the second style of people, painted by hand
+`leo = Painted("leo", hair="bowl", top="coat", top_color="#a8553f", bottom="wide", shoes="boots", extras=("scarf",), stance="wide")`, then `feel`, `gaze`, `pose`, `talk`, `element` as in `Character`. Big head and eyes, thin limbs, muted colours, planes of shade, ragged brush edges; 700 px tall at size 1.
+- hair: short bob long bun ponytail spiky bowl curly none. top: shirt tee sweater hoodie jacket coat dress. bottom: trousers wide shorts skirt. shoes: flats boots sneakers. stance: easy still wide. extras: glasses beret beanie headphones scarf belt backpack beard freckles. `lashes=False` for plain eyes; `held=`; `finish=` another one, or `None` for clean edges.
+- `soften(color)` brings a colour of the setting to the same paint.
+
+## `finish=`: handmade surface on a chosen element
+Any element or group accepts it; put other pieces in a `Group`: `Rect(..., finish="cutout")`, `Group("g", children=[tree("oak")], finish="gouache")`. It sticks to the object and moves with it.
+- `gouache` ragged dry brush and patches of paint · `cutout` paper cut with scissors · `chalk` grainy and dusty · `handmade` it trembles, redrawn 3 times per second.
+- `from vectorframes.finish import Finish`: `Finish("gouache", edge=5, scale=20, bristle=2, grain=0.3, wash=0.5, boil=3, seed=2)`. `edge` = px that the outline wanders; lower it when small features break.
+- Sizes are in the element's units: a figure at size 2 has a finish twice as coarse.
 
 ## `vectorframes.space`: perspective in metres
 `sp = Space(horizon=900, eye=1.6, turn=0, lens=1, light="left")`; `x, y, m = sp.at(x, z)` gives a point of the floor and px per metre: a person is `Character(x=x, y=y, size=m * 1.68 / 660)`.

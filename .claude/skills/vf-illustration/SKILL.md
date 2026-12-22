@@ -17,7 +17,7 @@ composition = illustration(sky, tree("oak", x=300, y=1100), ana.element(4), dura
 python -m vectorframes draw picture.py --of ana         # picture.svg (animated if anything moves), picture.png, picture_study.png
 ```
 `--at 2` chooses the moment of the PNG, `--still` a motionless SVG, `--transparent` no background. The animated SVG plays in any browser and inside `<img>`, without scripts. Text in an SVG uses the fonts of whoever opens it.
-Complete examples: `examples/illustrations/valley.py` (landscape) and `night_shift.py` (interior with one light).
+Complete examples: `examples/illustrations/valley.py` (landscape), `night_shift.py` (interior with one light) and `night_market.py` (painted people, handmade finish on some things).
 In a video, the same functions go in look.py, and `look` and `boards` render them.
 
 ## The order of a drawing

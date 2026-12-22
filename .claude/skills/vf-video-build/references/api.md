@@ -1,6 +1,6 @@
 # API
 
-**Elements** (`from vectorframes import ...`): all take `id, x, y, rotation, scale_x, scale_y, opacity` (number or `Anim`), `fill`, `stroke`, `stroke_width`, `blur`. They are drawn around (0, 0), which is their pivot. `.scale(v)` sets both axes.
+**Elements** (`from vectorframes import ...`): all take `id, x, y, rotation, scale_x, scale_y, opacity` (number or `Anim`), `fill`, `stroke`, `stroke_width`, `blur`, `finish="gouache"|"cutout"|"chalk"|"handmade"` (handmade surface on that element only). They are drawn around (0, 0), which is their pivot. `.scale(v)` sets both axes.
 - `Rect(id, w=, h=, r=, anchor="center"|"top_left"|"bottom")` · `Ellipse(id, rx=, ry=)`
 - `Path(id, d="M0 0L10 10", draw=1.0)`: `draw` (0–1, may be `Anim`) shows a fraction of the stroke. `to=` and `morph=` (0–1) turn it into another outline. `rule="evenodd"` leaves holes; `cap=`, `join=` for the ends and corners of strokes.
 - `Text(id, text=, size=, weight=, family=, align="start"|"middle"|"end", letter_spacing=)`: one line, vertically centred on y.

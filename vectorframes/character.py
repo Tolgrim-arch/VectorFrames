@@ -18,6 +18,7 @@ from vectorframes import colour
 from vectorframes.animation import Anim, Key, Layered, keys, loop
 from vectorframes.drawing import contact, curve, mirror, place, soft, solid, symmetric, tube
 from vectorframes.elements import Element, Ellipse, Group, Path, Rect
+from vectorframes.finish import Finish, as_finish
 
 # lid: how closed the eye is. low: how much the cheek pushes it from below. slant: + is anger, - is sorrow.
 # brow: height in px (- is up). angle: + lowers the inner end. The second value of a pair is for the eye on the right of the screen.
@@ -71,38 +72,25 @@ def _one_of(v: str, known: Sequence[str], what: str) -> str:
 
 # ----------------------------------------------------------------------------- hands
 def hand(id: str, shape: str = "relaxed", color: str = "#e9b08a", size: float = 1.0, thumb: int = -1, **kw: Any) -> Group:
-    """A hand from its wrist at (0, 0) downwards, 100 px long with size 1. thumb: -1 on the left, 1 on the right. For a close-up, size 5."""
+    """A flat silhouette of one colour, from its wrist at (0, 0) downwards, about 80 px long with size 1: no fingers, folds or nails.
+    thumb: -1 on the left, 1 on the right."""
     _one_of(shape, HANDS, "hand")
-    dark, fold = colour.shadow(color, 0.42), colour.shadow(color, 0.75)
-    finger = lambda n, pts, w, c=color: Path(f"{id}_{n}", d=tube(pts, w), fill=c)
-    palm = curve([(-15, -8), (-22, 14), (-27, 36), (-22, 53), (-3, 58), (18, 54), (25, 38), (21, 12), (15, -8)])
-    els: list[Element]
-    if shape == "open":
-        els = [finger("f4", [(19, 40), (28, 62), (33, 78)], (13, 12, 9)), finger("f3", [(9, 48), (13, 74), (15, 94)], (15, 14, 10)),
-               finger("f2", [(-4, 50), (-5, 78), (-5, 100)], (15.5, 14, 10)), finger("f1", [(-16, 46), (-21, 70), (-23, 90)], (15, 14, 10)),
-               Path(f"{id}_palm", d=palm, fill=color), finger("th", [(-14, 14), (-34, 27), (-47, 46)], (21, 17, 12)),
-               Path(f"{id}_l", d="M-14 22Q-3 29 -2 47", fill=None, stroke=dark, stroke_width=2.6)]
-    elif shape == "relaxed":
-        els = [finger("f4", [(17, 42), (22, 60), (17, 72)], (13, 12, 9), dark), finger("f3", [(9, 46), (13, 70), (7, 84)], (15, 14, 10)),
-               finger("f2", [(-2, 48), (1, 76), (-5, 90)], (15, 14, 10), colour.shadow(color, 0.2)), finger("f1", [(-13, 46), (-13, 70), (-18, 84)], (15, 14, 10)),
-               Path(f"{id}_palm", d=palm, fill=color), finger("th", [(-15, 14), (-27, 34), (-26, 54)], (20, 16, 11))]
-    elif shape == "fist":
-        els = [Path(f"{id}_palm", d=curve([(-15, -8), (-24, 14), (-28, 36), (-23, 58), (-4, 64), (18, 61), (27, 42), (22, 14), (15, -8)]), fill=color),
-               *[Path(f"{id}_k{i}", d=f"M{x} 40Q{x + 1.5} 52 {x + 1} 61", fill=None, stroke=dark, stroke_width=2.6) for i, x in enumerate((-12, 1, 13))],
-               finger("th", [(-20, 18), (-20, 36), (0, 42)], (19, 17, 13)), Path(f"{id}_l", d="M-11 48Q0 51 7 45", fill=None, stroke=fold, stroke_width=2.4)]
-    elif shape == "point":
-        els = [finger("f1", [(-13, 44), (-14, 76), (-14, 104)], (16, 14, 10)), Path(f"{id}_palm", d=curve([(-15, -8), (-23, 14), (-26, 38), (-17, 55), (0, 62), (19, 58), (26, 40), (21, 12), (15, -8)]), fill=color),
-               *[Path(f"{id}_k{i}", d=f"M{x} 42Q{x + 1.5} 52 {x + 1} 59", fill=None, stroke=dark, stroke_width=2.6) for i, x in enumerate((2, 13))],
-               finger("th", [(-17, 14), (-19, 34), (3, 40)], (19, 16, 12)), Path(f"{id}_l", d="M-9 46Q2 49 10 43", fill=None, stroke=fold, stroke_width=2.4)]
-    elif shape == "thumb":
-        els = [finger("th", [(-12, 22), (-34, 14), (-58, 8)], (24, 18, 13)), Path(f"{id}_palm", d=curve([(-15, -8), (-24, 14), (-26, 36), (-20, 58), (-2, 64), (19, 61), (27, 42), (22, 14), (15, -8)]), fill=color),
-               *[Path(f"{id}_k{i}", d=f"M-14 {y}Q4 {y + 3} 20 {y - 1}", fill=None, stroke=dark, stroke_width=2.6) for i, y in enumerate((30, 41, 52))]]
-    else:                                                                      # hold: around something that is drawn before the hand
-        els = [Path(f"{id}_palm", d=curve([(-15, -8), (-22, 14), (-25, 34), (-14, 50), (4, 54), (20, 48), (25, 32), (20, 10), (15, -8)]), fill=color),
-               *[finger(f"f{i}", [(18, 14 + 11 * i), (2, 17 + 11 * i), (-13, 16 + 11 * i)], (13, 13, 11), color if i % 2 else colour.shadow(color, 0.16)) for i in range(4)],
-               finger("th", [(-14, 8), (-30, 22), (-31, 40)], (19, 16, 12))]
-    g = Group(id, children=[Group(f"{id}_in", children=els, scale_x=-size if thumb > 0 else size, scale_y=size)], **kw)
-    return g
+    part = lambda n, d: Path(f"{id}_{n}", d=d, fill=color)
+    finger = lambda n, pts, w: part(n, tube(pts, w))
+    wrist = finger("w", [(0, -8), (0, 26)], (31, 36))
+    mitten = curve([(-17, 4), (-25, 30), (-24, 58), (-10, 80), (9, 81), (23, 62), (25, 34), (17, 4)])
+    ball = curve([(0, 8), (-23, 16), (-31, 38), (-23, 61), (0, 69), (23, 61), (31, 38), (23, 16)])
+    els = {
+        "relaxed": lambda: [wrist, part("p", mitten), finger("t", [(-13, 20), (-28, 38), (-27, 54)], (18, 17, 14))],
+        "open": lambda: [wrist, part("p", curve([(-16, 4), (-26, 28), (-28, 58), (-18, 84), (4, 91), (24, 80), (31, 54), (26, 26), (16, 4)])), finger("t", [(-12, 22), (-38, 32), (-52, 50)], (24, 21, 17))],
+        "fist": lambda: [wrist, part("p", ball)],
+        # short, fat and out of the side: a thin one in the middle would be another gesture
+        "thumb": lambda: [wrist, part("p", ball), finger("t", [(-12, 24), (-36, 17), (-52, 10)], (30, 25, 23))],
+        # an L: the finger continues the edge of the hand and the thumb opens to the other side of it
+        "point": lambda: [wrist, part("p", place(ball, 6, 2, sx=0.86, sy=0.82)), finger("f", [(-9, 30), (-13, 70), (-15, 104)], (25, 22, 18)), finger("t", [(-8, 24), (-32, 26), (-48, 34)], (22, 20, 17))],
+        "hold": lambda: [wrist, part("p", ball)],
+    }[shape]()
+    return Group(id, children=[Group(f"{id}_in", children=els, scale_x=-size if thumb > 0 else size, scale_y=size)], **kw)
 
 
 # ----------------------------------------------------------------------------- the face
@@ -156,8 +144,10 @@ class Character:
     def __init__(self, id: str, *, x: Any = 540, y: Any = 1500, size: float = 1.0, skin: str = "#eeb890", hair: str = "short", hair_color: str = "#3b2723", top: str = "sweater",
                  top_color: str = "#3f7f86", bottom_color: str = "#2d3a55", shoe_color: str = "#2a2430", shirt_color: str = "#f5efe2", eye_color: str = "#4a3426", ink: str = "#33202a",
                  extras: Sequence[str] = (), accent: str = "#d9573f", build: float = 1.0, legs: float = 1.0, head_size: float = 1.0, turn: float = 0.0, sun: float = -125,
-                 held: Element | None = None, seed: int = 1) -> None:
-        """turn: -1 to 1, the face looks to one side. sun: as in `drawing.solid`. held: an element in the hand on the right of the screen, drawn around the grip."""
+                 held: Element | None = None, finish: str | Finish | None = None, seed: int = 1) -> None:
+        """turn: -1 to 1, the face looks to one side. sun: as in `drawing.solid`. held: an element in the hand on the right of the screen, drawn around the grip.
+        finish: a handmade one, such as "gouache", over the whole figure."""
+        self.finish = as_finish(finish)
         self.id, self.x, self.y, self.size, self.skin, self.hair_color = id, x, y, size, skin, hair_color
         self.hair, self.top = _one_of(hair, HAIR, "hair"), _one_of(top, TOPS, "top")
         self.extras = tuple(_one_of(e, EXTRAS, "extra") for e in extras)
@@ -213,14 +203,12 @@ class Character:
             ks += [Key(max(ks[-1].t + 0.001, t - 0.02), ks[-1].value, "hold"), Key(max(ks[-1].t + 0.05, t + 0.16), val(f), (0.3, 1.25, 0.5, 1.0))]
         return Anim(ks) if len({k.value for k in ks}) > 1 else ks[0].value
 
-    def _face(self, duration: float) -> Group:
-        i, turn = f"{self.id}_face", self.turn
+    def _rows(self) -> list[tuple[float, dict]]:
         rows = sorted(self.feelings or [(0.0, FEELINGS["neutral"])], key=lambda r: r[0])
-        if rows[0][0] > 0:
-            rows.insert(0, (0.0, FEELINGS["neutral"]))
-        skin_dark, lash = colour.shadow(self.skin, 0.5), self.ink
-        g = Group(i, x=turn * 17)
+        return rows if rows[0][0] <= 0 else [(0.0, FEELINGS["neutral"]), *rows]
 
+    def _eyes(self, rows: list[tuple[float, dict]], duration: float) -> tuple[Anim | None, Anim, Anim]:
+        """Blinks (0 open, 1 shut) and where the eyes point."""
         rng, blinks = random.Random(self.seed * 7919), [t for t, _ in rows[1:]]
         t = 0.9 + rng.random() * 1.4
         while t < duration - 0.25:
@@ -234,7 +222,6 @@ class Character:
                 if b - 0.07 > ks[-1].t:
                     ks += [Key(b - 0.07, 0, "hold"), Key(b, 1, "in"), Key(b + 0.03, 1, "hold"), Key(b + 0.13, 0, "out")]
             shut = Anim(ks)
-
         looks = sorted(self.looks)
         gx, gy = [Key(0, 0.0)], [Key(0, 0.0)]
         for at, lx, ly in looks:
@@ -243,14 +230,35 @@ class Character:
                     ks[0].value = v
                 else:
                     ks += [Key(at, ks[-1].value, "hold"), Key(at + 0.09, v, "out")]          # eyes jump, they do not glide
+        return shut, Anim(gx), Anim(gy)
 
+    def _says(self, rows: list[tuple[float, dict]]) -> list[tuple[float, str]]:
+        """Which mouth is seen from each moment on."""
+        says = [(t, f["mouth"]) for t, f in rows]
+        for a, b in self.speech:
+            after = [m for t, m in says if t <= b][-1]
+            mid = [r for r in says if not a <= r[0] <= b]
+            r, t, seq = random.Random(self.seed + round(a * 100)), a, []
+            while t < b - 0.04:
+                seq.append((t, r.choice([k for k in ("a", "e", "o", "m", "e", "a") if not seq or k != seq[-1][1]])))
+                t += r.uniform(0.09, 0.17)
+            says = sorted([*mid, *seq, (b, after)])
+        return says
+
+    def _face(self, duration: float) -> Group:
+        i, turn = f"{self.id}_face", self.turn
+        rows = self._rows()
+        skin_dark, lash = colour.shadow(self.skin, 0.5), self.ink
+        g = Group(i, x=turn * 17)
+
+        shut, gx, gy = self._eyes(rows, duration)
         for s, side in ((-1, 0), (1, 1)):
             far = 1 - 0.22 * max(0.0, turn * s)
             rx, ry, ex = 15.5 * far, 19.0, s * 33 * (1 - 0.1 * max(0.0, turn * s)) - turn * 1.5
             e = f"{i}_e{side}"
             look = [(t, {"x": f.get("look", (0, 0))[0], "y": f.get("look", (0, 0))[1]}) for t, f in rows]
-            px = _sum(turn * 3, _sum(0, *[_scaled(a, rx * 0.44) for a in (Anim(gx), self._track(look, "x", 0))]))
-            py = _sum(1, _sum(0, *[_scaled(a, ry * 0.36) for a in (Anim(gy), self._track(look, "y", 0))]))
+            px = _sum(turn * 3, _sum(0, *[_scaled(a, rx * 0.44) for a in (gx, self._track(look, "x", 0))]))
+            py = _sum(1, _sum(0, *[_scaled(a, ry * 0.36) for a in (gy, self._track(look, "y", 0))]))
             ir = 11.6
             iris = Group(f"{e}_iris", x=px, y=py, children=[Ellipse(f"{e}_i", rx=ir * far, ry=ir * 1.12, fill=self.eye_color), Ellipse(f"{e}_pu", rx=ir * 0.58 * far, ry=ir * 0.68, fill="#17101a"),
                                                             Ellipse(f"{e}_g", x=-3.8, y=-4.6, rx=3.4, ry=3.8, fill="#ffffff"), Ellipse(f"{e}_g2", x=4.2, y=5, rx=1.7, ry=1.7, fill="#ffffff", opacity=0.7)])
@@ -276,15 +284,7 @@ class Character:
         nose = colour.shadow(self.skin, 0.5)
         g.add(Path(f"{i}_nose", x=turn * 6, y=22, d=curve([(-8, 3), (0, -2), (8, 3), (4, 8), (0, 9), (-4, 8)]), fill=nose))
 
-        says = [(t, f["mouth"]) for t, f in rows]
-        for a, b in self.speech:
-            after = [m for t, m in says if t <= b][-1]
-            mid = [r for r in says if not a <= r[0] <= b]
-            r, t, seq = random.Random(self.seed + round(a * 100)), a, []
-            while t < b - 0.04:
-                seq.append((t, r.choice([k for k in ("a", "e", "o", "m", "e", "a") if not seq or k != seq[-1][1]])))
-                t += r.uniform(0.09, 0.17)
-            says = sorted([*mid, *seq, (b, after)])
+        says = self._says(rows)
         beard = "beard" in self.extras
         for m in dict.fromkeys(n for _, n in says):
             g.add(Group(f"{i}_m_{m}", x=turn * 4, y=52, opacity=_switch(says, m), children=[_mouth(f"{i}_mm_{m}", m, 25, self.ink if not beard else "#1f1216", "#5d1f2a", 5.4)]))
@@ -383,7 +383,7 @@ class Character:
                 out += [Key(max(t, out[-1].t + 0.001), out[-1].value, "hold"), Key(max(t, out[-1].t) + 0.42, v, (0.25, 1.16, 0.45, 1.0))]
             return Anim(out)
 
-        hands = [(t + (0.16 if t > 0 else 0), f"{g[n][2]}{'_up' if abs(g[n][1]) > 100 else ''}") for t, g in ks]
+        hands = [(t + (0.16 if t > 0 else 0), f"{g[n][2]}{'_up' if abs(g[n][1]) > 60 else ''}") for t, g in ks]
         waves = [(t, g) for t, g in ks if g == GESTURES["wave"]]
         palm = Group(f"{i}_hand", y=FORE - 4, rotation=_rock([t for t, _ in waves], s, [t for t, _ in ks]) if waves and s > 0 else 0)
         for h in dict.fromkeys(x for _, x in hands):
@@ -451,7 +451,7 @@ class Character:
         up = Group(f"{i}_up", scale_y=breath, children=[*behind, *self._body("torso"), head, *arms])
         # a hand that goes to the head passes in front of it; the others hang beside the body
         body = Group(f"{i}_body", y=-leg, children=[*legs, *([] if skirt else [hips]), up])
-        g = Group(i, x=self.x, y=self.y, children=[contact(f"{i}_floor", 230 * self.build, y=1), body])
+        g = Group(i, x=self.x, y=self.y, finish=self.finish, children=[contact(f"{i}_floor", 230 * self.build, y=1), body])
         return g.scale(self.size)
 
 

@@ -4,7 +4,7 @@ Ideas studied in other projects (December 2026). They were read, not run. No cod
 
 | Source | Licence | What it inspired |
 |---|---|---|
-| VectorAI-Tools, by the author of this repository | MIT | `vf-illustration` and `character`, `space`, `nature`, `charts`, `particles`: the drawing principles of its 55 illustration skills, condensed; the code is new |
+| VectorAI-Tools, by the author of this repository | MIT | `vf-illustration` and `character`, `space`, `nature`, `charts`, `particles`: the drawing principles of its 55 illustration skills, condensed; the code is new. `finish`: its "handmade 3 fps" shader preset, remade as an SVG filter for single elements |
 | [heydamir/unslop](https://github.com/heydamir/unslop), Damir Sokolovsky | CC BY 4.0 | `polish.md`: deciding from the subject's world, order of the passes, words that decide nothing |
 | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Apache-2.0 | `polish.md`: visual ruts, contrast, shadow and spacing floors |
 | [enesozturk/dimensional-drawing](https://github.com/enesozturk/dimensional-drawing) | MIT | `dimension`, `leader`: geometry first, measures after, never an invented value |

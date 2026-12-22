@@ -13,7 +13,7 @@
 
 **Order of layers.** Hair behind, far arm, far leg, body, neck, near leg, head, features, fringe, near arm, what the hand holds, its fingers. The neck goes into the clothes; the sleeve covers the wrist; the shoe covers the ankle.
 
-**Hands.** A trapezoid palm, with the knuckles on an arc and the middle finger the longest. Fingers as long as the palm. The thumb starts low, on its own plane, and points elsewhere. Group the fingers (two together, one apart, one bent) instead of a fan. At less than 40 px a mitten with a thumb is better than five fingers.
+**Hands.** One flat silhouette in one colour: no lines between fingers, no nails, no knuckles. The author asked for it, because drawn fingers look deformed. A thumbs-up is a circle with a thumb. Open: a mitten with the thumb apart. Never a single long shape in the middle of a fist, which reads as an insult: whoever points shows index and thumb in an L. Use `hand(...)` instead of drawing one.
 A hand that holds: thumb on one side, fingers on the other, and the object between them in the layers.
 
 **Clothes.** Folds start where the cloth is held or bent (armpit, elbow, waist, knee) and die in the loose part. Three or four per garment. Hems and cuffs are curves around a cylinder.
@@ -23,5 +23,7 @@ A hand that holds: thumb on one side, fingers on the other, and the object betwe
 - Bird: an egg with a direction. The wing is arm, forearm and hand; the long feathers of the hand open. In flight the downstroke is quicker than the rise, and the tips arrive late. The legs leave from the middle of the body, not from the tail.
 - Fish and reptiles: one curve from nose to tail; the pattern follows it.
 - There is no ready animal in the engine. Build it: `curve` for body and head, `tube` for legs, neck and tail, `solid` for the light, each limb in a `Group` whose origin is the joint.
+
+**Two styles of people.** `Character`: clean, bright, geometric; for technology, explanations and humour. `Painted`: brush edges, muted colours, big eyes; for stories, culture and memory. Choose one per video and keep it: mixed, they look like two borrowed pictures. If a reference picture is given, take its language (proportion, edge, colour), never its characters.
 
 **Test.** Fill it black (`draw --of <id>`). Who is it? What do they feel? What are they doing? If the outline does not answer two of the three, change the pose.
