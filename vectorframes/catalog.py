@@ -52,14 +52,15 @@ TOOLS = (
     Tool("Vista Isométrica", ("isometric view", "vista explotada", "exploded view", "isometrico"), "vectorframes.technical.Iso", "solids seen from above that come apart, with measures and names",
          (*_KIT, "`vectorframes.technical`")),
     Tool("Pantallas y Terminal", ("screens and terminal", "terminal animada", "pantallas"), "vectorframes.technical", "phones, windows and a terminal that types", (*_KIT, "`vectorframes.technical`")),
-    Tool("Línea de Tiempo", ("linea del tiempo", "lineas de tiempo", "lineas del tiempo", "timeline", "cronologia", "cronologia animada", "chronology"), "vectorframes.Chronology",
-         "dates that arrive on the word, in five forms: camino, cinta, sendero, horizonte and épocas", ("vf-illustration", "timeline", "")),
+    Tool("Línea de Tiempo", ("linea del tiempo", "lineas de tiempo", "lineas del tiempo", "timeline", "cronologia", "cronologia animada", "chronology",
+         *(f"linea de tiempo {how} {form}" for form in ("camino", "cinta", "sendero", "horizonte", "epocas") for how in ("en", "de"))), "vectorframes.Chronology",
+         "dates that arrive on the word, in five forms: camino, cinta, sendero, horizonte and épocas", ("vf-timelines", "timeline", "")),
     Tool("Gráficos Animados", ("animated charts", "graficos", "charts"), "vectorframes.charts", "bars, lines, shares, gauges, networks with traffic and git histories, true to the numbers",
          (*_DRAW, "`vectorframes.charts`"), True),
-    Tool("Globo Terráqueo", ("globe", "earth globe", "globo 3d", "globo del mundo", "globo"), "vectorframes.Globe", "the Earth as a ball that turns: flights that go around it, countries that light up, pins, and a camera that comes closer",
-         ("vf-illustration", "maps", "")),
-    Tool("Mapa Animado", ("animated map", "world map", "mapa del mundo", "mapamundi", "mapas animados", "mapas", "mapa"), "vectorframes.WorldMap", "a map with the real countries: it flies to any place, lights up countries, draws journeys and shows data",
-         ("vf-illustration", "maps", "")),
+    Tool("Globo Terráqueo", ("globe", "earth globe", "globo 3d", "globo del mundo", "vuelo por el globo", "giro al lugar", "globo"), "vectorframes.Globe", "the Earth as a ball that turns: flights that go around it, countries that light up, pins, and a camera that comes closer (Vuelo por el Globo, Giro al Lugar)",
+         ("vf-maps", "", "")),
+    Tool("Mapa Animado", ("animated map", "world map", "mapa del mundo", "mapamundi", "mapas animados", "zoom al pais", "ruta con paradas", "travesia en barco", "mapa de datos", "mapas", "mapa"), "vectorframes.WorldMap", "a map with the real countries: it flies to any place, lights up countries, draws journeys and shows data (Zoom al País, Ruta con Paradas, Travesía en Barco, Mapa de Datos)",
+         ("vf-maps", "", "")),
     Tool("Partículas", ("particles", "confeti", "confetti"), "vectorframes.particles", "confetti, sparks, dust, shock waves, rays and snow", (*_DRAW, "`vectorframes.particles`"), True),
     Tool("Hecho a Mano", ("handmade", "acabado a mano", "gouache"), "finish=", "a painted, cut-paper, chalk or trembling surface on the element you choose", (*_DRAW, "`finish=`"), True),
     Tool("Filtro Dithering", ("dithering filter", "filtro pixelado", "filtro pixel", "filtro de dithering"), "python -m vectorframes render <slug> --dither", "the finished video in big pixels, few colours and woven tones",
@@ -77,10 +78,12 @@ TOOLS = (
 
 
 def pick(name: str) -> Tool:
-    """The tool called `name`, whatever its capitals, accents or hyphens."""
+    """The tool called `name`, whatever its capitals, accents or hyphens; or the only one that a whole request names."""
     for t in TOOLS:
         if words(name) in _calls(t):
             return t
+    if len(found := named_in(name)) == 1:
+        return pick(found[0])
     raise ValueError(f"no tool {name!r}: use {', '.join(t.name for t in TOOLS)} (python -m vectorframes tools)")
 
 

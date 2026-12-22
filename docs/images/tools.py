@@ -36,7 +36,7 @@ def main(only):
     HOME.mkdir(exist_ok=True)
     jobs = [(s.id, Composition(1080, 1080, 30, [s]), 300) for s in load(str(ROOT / "examples" / "tools.py")).scenes]
     jobs += [(f"mano-gigante-{s.id}", Composition(1080, 1920, 30, [s]), 300) for file in ("bighand.py", "bigtools.py") for s in load(str(ROOT / "examples" / file)).scenes]
-    jobs += [(f"{'globo-terraqueo' if s.id in ('flight', 'place') else 'mapa-animado'}-{s.id}", Composition(1080, 1920, 30, [s]), 240) for s in load(str(ROOT / "examples" / "world.py")).scenes]
+    jobs += [(f"{'globo-terraqueo' if s.id in ('flight', 'place') else 'mapa-animado'}-{s.id}", Composition(1080, 1920, 30, [s]), 320) for s in load(str(ROOT / "examples" / "world.py")).scenes]
     jobs += [(f"linea-de-tiempo-{s.id}", Composition(1080, 1920, 30, [s]), 240) for s in load(str(ROOT / "examples" / "chronology.py")).scenes]
     for name, comp, width in jobs:
         if not only or name in only:

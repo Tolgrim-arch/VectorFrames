@@ -22,6 +22,8 @@ SOUND = {"musica-original", "efectos-de-sonido"}
     ("Un video sobre las partículas subatómicas", []),
     ("Usa el estilo Vecinos para un video sobre la metamorfosis de las mariposas", []),
     ("Usa partículas al final", ["Partículas"]),
+    ("Utiliza Zoom al País para una animación de acercarse a México", ["Mapa Animado"]),
+    ("utiliza vuelo por el globo para ir de Lima a Madrid", ["Globo Terráqueo"]),
     ("Utiliza la goma gigante para una animación de borrar las palabras finales", ["Goma Gigante"]),
     ("Utiliza la Mano Gigante con la lupa para leer el contrato", ["Mano Gigante", "Lupa Gigante"]),
 ])
@@ -80,3 +82,9 @@ def test_the_pictures_of_the_readme_exist_and_every_visual_tool_has_a_scene():
 def test_a_figure_on_its_way_has_no_more_decimals_than_its_value():
     said = [t.text for t in _value("v", 13.5, short, 0, 1, 0, size=30).children]
     assert said[-1] == "13.5" and all(len(s.partition(".")[2]) <= 1 for s in said)
+
+
+def test_a_whole_request_leads_to_its_tool():
+    assert catalog.pick("utiliza zoom al país para mostrar México").name == "Mapa Animado"
+    with pytest.raises(ValueError, match="no tool"):
+        catalog.pick("Utiliza Zoom al País y Vuelo por el Globo")

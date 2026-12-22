@@ -25,10 +25,10 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | For | Names |
 |---|---|
 | A big gesture | [Mano Gigante](#mano-gigante) · [Lápiz Gigante · Goma Gigante · Imán Gigante · Lupa Gigante](#giant-things) |
-| Maps | [Globo Terráqueo · Mapa Animado](#globo-terráqueo-and-mapa-animado) |
+| Maps and globe | [Globo Terráqueo](#maps-and-globe): Vuelo por el Globo · Giro al Lugar<br>[Mapa Animado](#maps-and-globe): Zoom al País · Ruta con Paradas · Travesía en Barco · Mapa de Datos |
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters) |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
-| To tell what happened | [Línea de Tiempo](#línea-de-tiempo): camino · cinta · sendero · horizonte · épocas |
+| To tell what happened | [Línea de Tiempo en Camino · en Cinta · en Sendero · en Horizonte · en Épocas](#línea-de-tiempo) |
 | To explain | [Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
 | Text and shapes | [Texto en Piezas · Subtítulos Vivos · Metamorfosis](#text-and-shapes) |
 | Surface and energy | [Partículas · Hecho a Mano · Texturas de Imprenta · Filtro Dithering](#surface-and-energy) |
@@ -77,38 +77,51 @@ Four big objects that do what they are for. **The name to say is over each GIF.*
 Colours, sizes and the side they come from are yours. Source: [`examples/bigtools.py`](examples/bigtools.py). The agent finds them in the skill [`vf-giant-props`](.claude/skills/vf-giant-props/SKILL.md).
 
 ### Línea de Tiempo
-*(timeline)* Dates that arrive on the exact word, with their title, their text and their drawing. Five forms, each one with a name:
+*(timeline)* Dates that arrive on the exact word, with their title, their text and their drawing. Five animations. **The name to say is over each GIF.** Put it in this sentence:
 
-> *"Usa la Línea de Tiempo en cinta para mostrar la espera entre dos juegos"*
+> **Utiliza** [the name] **para una animación de** [what happened]
+>
+> *"Utiliza la Línea de Tiempo en Cinta para una animación de la espera entre GTA V y GTA VI"*
 
-| Camino | Cinta | Sendero | Horizonte | Épocas |
-|---|---|---|---|---|
-| <img src="docs/images/tools/linea-de-tiempo-road.gif" width="180" alt="A line goes down through five consoles; each one opens with its drawing, and at the end all are seen"> | <img src="docs/images/tools/linea-de-tiempo-tape.gif" width="180" alt="A ruler runs under a needle while the year rolls from 1997 to 2026"> | <img src="docs/images/tools/linea-de-tiempo-path.gif" width="180" alt="A car travels along a winding road from Git to Copilot"> | <img src="docs/images/tools/linea-de-tiempo-depth.gif" width="180" alt="Plates with the days of Apollo 11 come from the horizon"> | <img src="docs/images/tools/linea-de-tiempo-lanes.gif" width="180" alt="The bars of three handheld consoles grow side by side as the years go by"> |
-| It is walked: each date opens when it arrives. To tell a story. | True time under a needle. To feel a long wait. | Seen whole, with your own traveller. To sum up. | What is next comes from far away as a "?". For suspense. | Periods side by side. To compare who lived when. |
+| Línea de Tiempo en Camino | Línea de Tiempo en Cinta | Línea de Tiempo en Sendero |
+|:---:|:---:|:---:|
+| <img src="docs/images/tools/linea-de-tiempo-road.gif" width="240" alt="A line goes down through five consoles; each one opens with its drawing, and at the end all are seen"> | <img src="docs/images/tools/linea-de-tiempo-tape.gif" width="240" alt="A ruler runs under a needle while the year rolls from 1997 to 2026"> | <img src="docs/images/tools/linea-de-tiempo-path.gif" width="240" alt="A car travels along a winding road from Git to Copilot"> |
+| It is walked: each date opens when it arrives. To tell a story. | True time under a needle, with the year rolling. To feel a long wait. | Seen whole, with your own traveller. To sum up. |
+| *"Utiliza la Línea de Tiempo en Camino para contar la historia de las consolas"* | *"Utiliza la Línea de Tiempo en Cinta para mostrar los años sin un juego nuevo"* | *"Utiliza la Línea de Tiempo en Sendero para resumir la vida de GitHub"* |
+
+| Línea de Tiempo en Horizonte | Línea de Tiempo en Épocas |
+|:---:|:---:|
+| <img src="docs/images/tools/linea-de-tiempo-depth.gif" width="240" alt="Plates with the days of Apollo 11 come from the horizon"> | <img src="docs/images/tools/linea-de-tiempo-lanes.gif" width="240" alt="The bars of three handheld consoles grow side by side as the years go by"> |
+| What is next comes from far away as a "?". For suspense. | Periods side by side. To compare who lived when. |
+| *"Utiliza la Línea de Tiempo en Horizonte para contar los días del Apolo 11"* | *"Utiliza la Línea de Tiempo en Épocas para comparar las portátiles de Sony y Nintendo"* |
 
 - **What it does**: goes to any date, goes back and rewinds, stops where the voice stops, shows them all at the end and says how much time went by.
 - **What it understands**: years, months, days, hours and years before Christ. A rumour is drawn hollow and says *por confirmar*.
 - **What you choose**: colours, drawings or real pictures for each date, who travels, and whether what is next is a secret.
 
-Source of the five: [`examples/chronology.py`](examples/chronology.py). Everything it accepts: [`timeline.md`](.claude/skills/vf-illustration/references/timeline.md).
+Source of the five: [`examples/chronology.py`](examples/chronology.py). The agent finds them in the skill [`vf-timelines`](.claude/skills/vf-timelines/SKILL.md).
 
-### Globo Terráqueo and Mapa Animado
-*(globe, animated map)* The real Earth, as a ball that turns or as a flat map: 250 countries and territories and almost 5,000 cities, called by their name in Spanish or English.
+### Maps and globe
+The real Earth, as a ball that turns (**Globo Terráqueo**) or flat (**Mapa Animado**): 250 countries and territories and almost 5,000 cities, called by their name in Spanish or English. **The name to say is over each GIF.** Put it in this sentence:
 
-> *"Usa el Globo Terráqueo para mostrar el vuelo de Santiago a Tokio"* · *"Usa el Mapa Animado para acercarte a Chile y marcar Valparaíso"*
+> **Utiliza** [the name] **para una animación de** [what happens]
+>
+> *"Utiliza Zoom al País para una animación de acercarse a México"*
 
-| Globo Terráqueo: a flight | It spins and stops on a place | Mapa Animado: from a continent to a country |
-|---|---|---|
-| <img src="docs/images/tools/globo-terraqueo-flight.gif" width="200" alt="The globe turns with a plane that flies from Santiago to Tokyo"> | <img src="docs/images/tools/globo-terraqueo-place.gif" width="200" alt="The globe spins, stops on Japan and a pin falls on Kyoto"> | <img src="docs/images/tools/mapa-animado-country.gif" width="200" alt="Chile lights up in America and the camera flies to it"> |
+| Vuelo por el Globo | Giro al Lugar | Zoom al País |
+|:---:|:---:|:---:|
+| <img src="docs/images/tools/globo-terraqueo-flight.gif" width="260" alt="The globe turns with a plane that flies from Santiago to Tokyo"> | <img src="docs/images/tools/globo-terraqueo-place.gif" width="260" alt="The globe spins, stops on Japan and a pin falls on Kyoto"> | <img src="docs/images/tools/mapa-animado-country.gif" width="260" alt="Chile lights up in America and the camera flies to it"> |
+| A plane goes from one city to another, and the globe turns with it. | The globe spins fast, stops on a place and comes closer; a pin falls. | From a continent to one country, which lights up with its name. |
+| *"Utiliza Vuelo por el Globo para ir de Lima a Madrid"* | *"Utiliza Giro al Lugar para mostrar dónde nació Nintendo"* | *"Utiliza Zoom al País para llegar a Argentina"* |
 
-| A journey with stops | A voyage that goes around land | Data for each country |
-|---|---|---|
-| <img src="docs/images/tools/mapa-animado-journey.gif" width="200" alt="A train goes from Lisbon to Berlin on a paper map"> | <img src="docs/images/tools/mapa-animado-voyage.gif" width="200" alt="A ship goes from Cadiz to Santo Domingo and Veracruz"> | <img src="docs/images/tools/mapa-animado-data.gif" width="200" alt="Five countries of South America coloured by their area"> |
+| Ruta con Paradas | Travesía en Barco | Mapa de Datos |
+|:---:|:---:|:---:|
+| <img src="docs/images/tools/mapa-animado-journey.gif" width="260" alt="A train goes from Lisbon to Berlin on a paper map"> | <img src="docs/images/tools/mapa-animado-voyage.gif" width="260" alt="A ship goes from Cadiz to Santo Domingo and Veracruz"> | <img src="docs/images/tools/mapa-animado-data.gif" width="260" alt="Five countries of South America coloured by their area"> |
+| A train, a car or a plane travels through several cities, with their names. | A ship sails around the coasts and leaves its wake. | Each country takes a colour by its figure, and shows it. |
+| *"Utiliza Ruta con Paradas para la gira de Lisboa a Berlín en tren"* | *"Utiliza Travesía en Barco para el viaje de Cádiz a Veracruz"* | *"Utiliza Mapa de Datos para comparar los jugadores por país"* |
 
-- **What they do**: fly to any place, light up countries or groups ("Unión Europea", "América Latina"), drop pins, draw journeys by plane, ship, car or train, and colour countries by a figure. Labels look for their own free place.
-- **What you choose**: four palettes (`earth`, `day`, `night`, `paper`) or the colours of the video, solid, dashed or dotted lines, a window or the whole frame, and true shapes or true sizes.
-
-Source of the six: [`examples/world.py`](examples/world.py). Everything they accept: [`maps.md`](.claude/skills/vf-illustration/references/maps.md). Outlines from [Natural Earth](https://www.naturalearthdata.com), public domain.
+For anything else, say *"Usa el Globo Terráqueo para..."* or *"Usa el Mapa Animado para..."*: light up groups ("Unión Europea", "América Latina"), drop pins, follow a traveller, turn slowly.
+Colours are yours, or one of four palettes: `earth`, `day`, `night` and `paper`. Source: [`examples/world.py`](examples/world.py). The agent finds them in the skill [`vf-maps`](.claude/skills/vf-maps/SKILL.md). Outlines from [Natural Earth](https://www.naturalearthdata.com), public domain.
 
 ### Characters
 | Personajes Geométricos | Siluetas Articuladas | Mascota Expresiva |

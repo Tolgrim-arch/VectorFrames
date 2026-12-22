@@ -3,10 +3,11 @@
 import math
 import re
 from itertools import pairwise
+from pathlib import Path
 
 import pytest
 
-from vectorframes import Composition, Globe, Rect, Scene, WorldMap, compile_hyperframes, geo
+from vectorframes import Composition, Globe, Rect, Scene, WorldMap, catalog, compile_hyperframes, geo
 from vectorframes.pathmath import bounds
 from vectorframes.world import PALETTES, VEHICLES
 
@@ -182,3 +183,19 @@ def test_errors_say_what_to_do():
 
 def test_palettes_have_every_role():
     assert len({tuple(p) for p in PALETTES.values()}) == 1
+
+
+NAMES = ["Vuelo por el Globo", "Giro al Lugar", "Zoom al País", "Ruta con Paradas", "Travesía en Barco", "Mapa de Datos"]
+
+
+def test_the_recipes_of_the_skill_run_and_have_the_names_of_the_readme():
+    root = Path(__file__).parents[1]
+    skill, readme = ((root / p).read_text(encoding="utf-8") for p in (".claude/skills/vf-maps/SKILL.md", "README.md"))
+    made: dict = {}
+    exec(re.search(r"```python\n(.*?)```", skill, re.DOTALL)[1], made)           # noqa: S102 - the file that an agent copies
+    for name in NAMES:
+        assert re.search(rf"^\|.*\b{name} \|", readme, re.MULTILINE), f"{name} is not over its GIF"
+        assert name in skill.split("---")[1] and catalog.named_in(f"Utiliza {name} para el final")
+        el = made[catalog.words(name).replace(" ", "_")].element(made["D"])
+        Scene("s", made["D"], elements=[el]).check_ids()
+        assert "<path" in Composition(scenes=[Scene("s", made["D"], elements=[el])]).frame_svg(3)
