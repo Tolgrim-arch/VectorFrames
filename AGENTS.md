@@ -18,6 +18,10 @@ Then repeat: `status <slug>`, do what it says, `status <slug>`. If `python` does
 puts its pieces in look.py; `status` then tells you when to read it. For a project that exists: `python -m vectorframes styles vecinos --project <slug>`. For a picture without a video:
 `python -m vectorframes styles vecinos`, then draw with its rules. `python -m vectorframes styles` lists them all. A name that is not there: say so and show the list, do not invent it.
 
+## The user names a tool
+"Usa la Mano Gigante para llevarse la palabra" asks for one piece, by the name it has in README.md; several can be combined, with or without a style. `new --request "<their words>"` writes them in brief.md (`- Tools:`) and `status` tells you when to read each one.
+For a project that exists, or a picture without a video: `python -m vectorframes tools mano-gigante [--project <slug>]`. `python -m vectorframes tools` lists them all. What the user named has to be seen or heard in the video.
+
 ## Skills: read before each stage (mandatory)
 Do not write a deliverable from what you already know about scripts or storyboards. At the start of each stage run
 `python -m vectorframes read <skill> --project <slug>`, read it whole, and then the references it lists whose condition is true.

@@ -11,46 +11,94 @@ Built to be operated by AI coding agents; the production workflow and its skills
 [`AGENTS.md`](AGENTS.md) and [`.claude/skills/`](.claude/skills). `python -m vectorframes status` tells any agent where
 a project is and what to do next.
 
-## What is VectorFrames?
-VectorFrames is a **video studio that AI agents can run**. You ask for a video in one sentence, for example
-*"Make a vertical short in Spanish about this repository"*. An agent then does the whole production: research,
-story, script, art direction, storyboard, animation, sound design and the final MP4. It also criticises and corrects its
-own work, so you don't have to direct it. The one thing you provide is the voice: a recording made with the generator you
-already use (for example Gemini), or a local engine that you configure.
+**In this page:** [tools by name](#tools-ask-for-them-by-name) · [styles by name](#styles-ask-for-a-look-by-its-name) · [what it is](#what-is-vectorframes) · [install](#install) · [commands](#commands)
 
-### Why it exists
-VectorFrames began inside **VectorAI-Tools**, a tool for improving vector illustrations. Video work kept growing
-there until it no longer fit, so it became its own project with one goal: **short-form videos and ads good
-enough to compete on TikTok, Reels and Shorts**, made by agents and not by hand in After Effects.
+## Tools: ask for them by name
+Everything below is ready to use in a video. Say the name in your request, in Spanish or in English, and the agent recognises it, writes it in the
+brief and reads how that tool works before drawing. Capitals and accents do not matter, and several can be combined:
 
-### How a video is made
-1. **Request**: you describe the video you want and give the source (a repository, a story, a trending topic).
-2. **Research and story**: facts with their sources, then the order in which the viewer discovers them.
-3. **Script**: the narration, and what the picture, text, sound and silence will tell instead of the voice.
-4. **Voice**: you receive the text and its direction, and send back the audio whenever you can. The work goes on meanwhile.
-5. **Art direction**: a visual idea, palette and shapes of its own, proven in rendered styleframes.
-6. **Storyboard**: what is seen in every moment, drawn with the final pieces (several moments of each scene).
-7. **Animation and sound**, timed on the exact words.
-8. **Render**: the 1080×1920 MP4, measured, with a record of how it was made (`production.md`).
+> **Haz un short sobre** ... **Usa la Mano Gigante para llevarse la palabra "gratis" y los Gráficos Animados para los precios.**
+> *(Make a short about ... Use the Mano Gigante to take the word "gratis" away and the Gráficos Animados for the prices.)*
 
-Between stages there are four reviews (script, look, storyboard, final). The agent answers specific questions with evidence, lists
-defects, corrects them and reviews again. If you want to approve something yourself, say so: `new --ask script,storyboard`
-(assisted) or `--mode supervised`.
+A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-by-its-name) is the look of all of it. Each phrase in *italics* below is a request that works as it is.
 
-### What makes it different
-- **The voice drives the edit.** Cuts, captions, reveals and sound effects land on the exact word being said.
-- **It judges its own work.** A review has to quote the real text or name the real image; a defect forces a correction and
-  another round; running out of budget is recorded as unresolved, never as approved. See [`docs/SKILLS.md`](docs/SKILLS.md).
-- **The storyboard runs.** It says what is seen in each scene, and also sets the cuts, camera, transitions and text. A scene that
-  nobody could draw from its description is rejected.
-- **Its own sound engine.** Effects are synthesized on the spot from 49 presets, so there are no sample
-  libraries or licences to deal with, and no two repeats sound identical. They are matched in loudness and adapted to phone speakers.
-- **Its own music.** Original scores in seven moods, composed in code. They change exactly where the story does, stop when it needs
-  silence, and step back under the voice.
-- **Deterministic and offline.** The same project always renders the same video. Nothing is downloaded at
-  render time, and no cloud AI API is needed.
-- **Agent-first.** Every step is a command or a Python file, documented in skills that teach the agent the
-  craft: research, storytelling, scriptwriting, art direction, storyboarding, motion, sound and criticism.
+| For | Names |
+|---|---|
+| A big gesture | [Mano Gigante](#mano-gigante) |
+| Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters) |
+| Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
+| To explain | [Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
+| Text and shapes | [Texto en Piezas · Subtítulos Vivos · Metamorfosis](#text-and-shapes) |
+| Surface and energy | [Partículas · Hecho a Mano · Texturas de Imprenta](#surface-and-energy) |
+| Real things | [Imágenes Reales · Logo Vectorial](#real-things) |
+| Sound | [Música Original · Efectos de Sonido](#sound) |
+
+### Mano Gigante
+*(giant hand)* A big flat hand, jointed in every finger, that comes from outside the frame and takes people, words and cards between its index and thumb.
+
+> *"Usa la Mano Gigante para levantar al personaje y dejarlo en otro sitio"*
+
+| Moves a person | Swaps a word | Brings a card | Taps, flicks and approves |
+|---|---|---|---|
+| <img src="docs/images/tools/mano-gigante-person.gif" width="200" alt="A giant hand lifts a frightened woman and drops her on another block"> | <img src="docs/images/tools/mano-gigante-words.gif" width="200" alt="One hand takes a word away and another brings a different one"> | <img src="docs/images/tools/mano-gigante-cards.gif" width="200" alt="A gloved hand brings a card by its corner"> | <img src="docs/images/tools/mano-gigante-flick.gif" width="200" alt="A finger presses a button, sends a word flying and gives a thumbs-up"> |
+
+- **What it does**: grab, bring, move, release, throw, tap, flick, point and leave, each on the exact word. What it holds swings with its own weight.
+- **What you choose**: colour of the skin, sleeve and cuff (or a cartoon glove), size, the side it comes from, and a flat or handmade surface.
+- **Ten poses**, or your own angles for each joint:
+
+![The ten poses of the hand](docs/images/tools/mano-gigante-poses.jpg)
+
+Source of the four: [`examples/bighand.py`](examples/bighand.py). Everything it accepts: [`giant-hand.md`](.claude/skills/vf-illustration/references/giant-hand.md).
+
+### Characters
+| Personajes Geométricos | Siluetas Articuladas | Mascota Expresiva |
+|---|---|---|
+| <img src="docs/images/tools/personajes-geometricos.gif" width="260" alt="A woman with curly hair talks to a man with glasses"> | <img src="docs/images/tools/siluetas-articuladas.gif" width="260" alt="Two dark silhouettes in front of a yellow sun"> | <img src="docs/images/tools/mascota-expresiva.gif" width="260" alt="A red blob jumps and laughs"> |
+| Clean, bright people with a face: 30 expressions and 15 gestures. They look, talk and react. | Faceless figures in profile that walk, sit, type, push or point. | Any thing with a face: a blob, a logo or a box that jumps, trembles and feels. |
+| *"Usa los Personajes Geométricos para que Ana descubra el error"* | *"Usa las Siluetas Articuladas para mostrar el despido"* | *"Convierte el logo en una Mascota Expresiva"* |
+
+### Places
+| Escenario en Perspectiva | Naturaleza Viva | Paisaje Píxel |
+|---|---|---|
+| <img src="docs/images/tools/escenario-en-perspectiva.gif" width="260" alt="A room in perspective with a window, a table and a person"> | <img src="docs/images/tools/naturaleza-viva.gif" width="260" alt="A tree, a pine and a lake between hills"> | <img src="docs/images/tools/paisaje-pixel.gif" width="260" alt="A pixel-art city at sunset"> |
+| Rooms, streets and buildings measured in metres, seen by a camera. | Trees, hills, clouds, grass and water that sway. | Pixel-art backgrounds with depth: mountains, city, forest, sea, space and cave. |
+| *"Dibuja la oficina con el Escenario en Perspectiva"* | *"Que empiece en un valle con la Naturaleza Viva"* | *"Pon de fondo un Paisaje Píxel de ciudad"* |
+
+### To explain
+| Gráficos Animados | Pantallas y Terminal | Vista Isométrica |
+|---|---|---|
+| <img src="docs/images/tools/graficos-animados.gif" width="260" alt="Bars grow for four programming languages"> | <img src="docs/images/tools/pantallas-y-terminal.gif" width="260" alt="A terminal types git push and a phone rises"> | <img src="docs/images/tools/vista-isometrica.gif" width="260" alt="A chip rises from a board and is named"> |
+| Bars, lines, shares, gauges, networks with traffic and git histories, true to the numbers. | Phones, windows and a terminal that types. | Solids seen from above that come apart, with measures and names. |
+| *"Usa los Gráficos Animados para comparar los lenguajes"* | *"Muestra el comando en Pantallas y Terminal"* | *"Desarma la consola en Vista Isométrica"* |
+
+### Text and shapes
+| Texto en Piezas | Subtítulos Vivos | Metamorfosis |
+|---|---|---|
+| <img src="docs/images/tools/texto-en-piezas.gif" width="260" alt="A title falls into place and a figure rolls"> | <img src="docs/images/tools/subtitulos-vivos.gif" width="260" alt="Captions appear word by word"> | <img src="docs/images/tools/metamorfosis.gif" width="260" alt="A star turns into a heart"> |
+| Letters, words or lines that move on their own, typing, and figures that roll. | Captions word by word on the voice, with emphasis. Three presets: `bold_pop`, `clean` and `neon`. | One shape turns into another without a cut. |
+| *"Anima el título con Texto en Piezas"* | *"Ponle Subtítulos Vivos con las cifras en amarillo"* | *"Usa la Metamorfosis para pasar de la estrella al corazón"* |
+
+### Surface and energy
+| Partículas | Hecho a Mano | Texturas de Imprenta |
+|---|---|---|
+| <img src="docs/images/tools/particulas.gif" width="260" alt="Confetti and rays behind a 100 %"> | <img src="docs/images/tools/hecho-a-mano.gif" width="260" alt="The same tree and house, in clean vector and painted by hand"> | <img src="docs/images/tools/texturas-de-imprenta.gif" width="260" alt="Halftone dots, hatching and two inks out of register"> |
+| Confetti, sparks, dust, shock waves, rays and snow. | Gouache, cut paper, chalk or a trembling line, only on the elements you choose. | Halftone, hatching, grain and misregistered ink. |
+| *"Usa Partículas cuando llegue al 100 %"* | *"Usa el acabado Hecho a Mano solo en el árbol"* | *"Dale al fondo Texturas de Imprenta"* |
+
+### Real things
+| Imágenes Reales | Logo Vectorial |
+|---|---|
+| <img src="docs/images/tools/imagenes-reales.gif" width="260" alt="A picture of a potion and a pixel-art slime"> | <img src="docs/images/tools/logo-vectorial.gif" width="260" alt="The parts of a logo come together"> |
+| Screenshots, photographs and sprites inside the video. | A real SVG logo whose parts move, change colour or come apart. |
+| *"Usa Imágenes Reales del juego que te adjunto"* | *"Entra con el Logo Vectorial del repositorio"* |
+
+### Sound
+| Tool | What it does | How to ask |
+|---|---|---|
+| **Música Original** | A score composed for the video in seven moods. It rises and stops with the story, and steps back under the voice. | *"Usa Música Original, tensa al principio"* |
+| **Efectos de Sonido** | 49 synthesized effects, each on the exact word. | *"Usa Efectos de Sonido solo en los golpes"* |
+
+`python -m vectorframes tools` lists the names, and `tools mano-gigante` explains one. The pictures come from [`examples/tools.py`](examples/tools.py), one scene for each tool.
 
 ## Styles: ask for a look by its name
 A video has its own art direction by default. When you already know the look you want, say its name and any agent finds it in [`styles/`](styles):
@@ -129,6 +177,47 @@ What it is and what each video decides: [`styles/vector-irasutoya/STYLE.md`](sty
 
 `python -m vectorframes styles` lists the styles. A new one is a folder in `styles/` with `STYLE.md`, `look.py` and its images.
 
+## What is VectorFrames?
+VectorFrames is a **video studio that AI agents can run**. You ask for a video in one sentence, for example
+*"Make a vertical short in Spanish about this repository"*. An agent then does the whole production: research,
+story, script, art direction, storyboard, animation, sound design and the final MP4. It also criticises and corrects its
+own work, so you don't have to direct it. The one thing you provide is the voice: a recording made with the generator you
+already use (for example Gemini), or a local engine that you configure.
+
+### Why it exists
+VectorFrames began inside **VectorAI-Tools**, a tool for improving vector illustrations. Video work kept growing
+there until it no longer fit, so it became its own project with one goal: **short-form videos and ads good
+enough to compete on TikTok, Reels and Shorts**, made by agents and not by hand in After Effects.
+
+### How a video is made
+1. **Request**: you describe the video you want and give the source (a repository, a story, a trending topic).
+2. **Research and story**: facts with their sources, then the order in which the viewer discovers them.
+3. **Script**: the narration, and what the picture, text, sound and silence will tell instead of the voice.
+4. **Voice**: you receive the text and its direction, and send back the audio whenever you can. The work goes on meanwhile.
+5. **Art direction**: a visual idea, palette and shapes of its own, proven in rendered styleframes.
+6. **Storyboard**: what is seen in every moment, drawn with the final pieces (several moments of each scene).
+7. **Animation and sound**, timed on the exact words.
+8. **Render**: the 1080×1920 MP4, measured, with a record of how it was made (`production.md`).
+
+Between stages there are four reviews (script, look, storyboard, final). The agent answers specific questions with evidence, lists
+defects, corrects them and reviews again. If you want to approve something yourself, say so: `new --ask script,storyboard`
+(assisted) or `--mode supervised`.
+
+### What makes it different
+- **The voice drives the edit.** Cuts, captions, reveals and sound effects land on the exact word being said.
+- **It judges its own work.** A review has to quote the real text or name the real image; a defect forces a correction and
+  another round; running out of budget is recorded as unresolved, never as approved. See [`docs/SKILLS.md`](docs/SKILLS.md).
+- **The storyboard runs.** It says what is seen in each scene, and also sets the cuts, camera, transitions and text. A scene that
+  nobody could draw from its description is rejected.
+- **Its own sound engine.** Effects are synthesized on the spot from 49 presets, so there are no sample
+  libraries or licences to deal with, and no two repeats sound identical. They are matched in loudness and adapted to phone speakers.
+- **Its own music.** Original scores in seven moods, composed in code. They change exactly where the story does, stop when it needs
+  silence, and step back under the voice.
+- **Deterministic and offline.** The same project always renders the same video. Nothing is downloaded at
+  render time, and no cloud AI API is needed.
+- **Agent-first.** Every step is a command or a Python file, documented in skills that teach the agent the
+  craft: research, storytelling, scriptwriting, art direction, storyboarding, motion, sound and criticism.
+
 ## Principles
 - **Python is the single source of truth.** Every animated property is evaluated in Python and baked per frame
   (on the global frame grid). The browser runtime only applies values. No GSAP, no CDN, so the preview and the
@@ -141,7 +230,7 @@ What it is and what each video decides: [`styles/vector-irasutoya/STYLE.md`](sty
 | Area | What you get |
 |---|---|
 | Vector elements | `Rect`, `Ellipse`, `Path`, `Text`, `Group` (nesting, clipping); gradients, blur, strokes that draw themselves; `pixel_art`, `iso_box`, `camera`, `flash` |
-| Illustration | characters with faces, hands, 30 expressions and 15 gestures; organic outlines with planes of light; perspective rooms, streets and buildings; trees, hills, water; charts, graphs and git histories; particles; a second, painted style of people; 12 eyes, 9 brows, 10 noses, 7 mouths, 6 skulls and 8 bodies to combine, and a warning when two people look alike; handmade finishes (gouache, cut paper, chalk, trembling) on the elements you choose; palettes and shadows computed in OKLab |
+| Illustration | a giant jointed hand that handles what is on screen; characters with faces, hands, 30 expressions and 15 gestures; organic outlines with planes of light; perspective rooms, streets and buildings; trees, hills, water; charts, graphs and git histories; particles; a second, painted style of people; 12 eyes, 9 brows, 10 noses, 7 mouths, 6 skulls and 8 bodies to combine, and a warning when two people look alike; handmade finishes (gouache, cut paper, chalk, trembling) on the elements you choose; palettes and shadows computed in OKLab |
 | SVG in and out | real logos and drawings become movable elements; any composition is saved as a still or animated SVG (no scripts) |
 | Animation (After Effects style) | keyframes with cubic-bezier eases (`snappy`, `punch`, `smooth`, `anticipate`, `back_out`, ...), `wiggle`, `loop` (cycle/pingpong), `pop_in`, `stagger`, `along` a path |
 | Composition | scenes with local time, global overlays (captions, logos), audio track, HyperFrames compiler |
@@ -182,6 +271,7 @@ python -m vectorframes intake my-video            # check the delivered voice-ov
 python -m vectorframes look my-video              # styleframes of look.py -> review/look.png
 python -m vectorframes boards my-video            # visual storyboard -> review/boards_*.png
 python -m vectorframes styles                     # named looks; `styles vecinos` prints one, `new --style vecinos` starts with it
+python -m vectorframes tools                      # named tools; `tools mano-gigante` explains one, `--project my-video` adds it to the brief
 python -m vectorframes gif picture.py               # an animated GIF of an illustration, or of a part of a video (--from, --to)
 python -m vectorframes draw picture.py --of ana    # an illustration on its own: .svg (animated if it moves), .png and a sheet to judge it
 python -m vectorframes hooks my-video                     # candidate openings: what is heard by second 3, when the topic is named
@@ -204,6 +294,8 @@ defines `composition` (output in `./build`). `-o` changes the output folder.
 
 ## Examples
 - `examples/spot_demo.py` — 6 s brand spot (shapes, bezier pops, staggered text, wiggle).
+- `examples/tools.py` — every named tool, one scene each.
+- `examples/bighand.py` — the Mano Gigante moves a person, swaps a word, brings a card, taps and flicks.
 - `examples/illustrations/` — a landscape, a night interior and a painted market, animated, saved as SVG with `draw`.
 - `examples/people.py` — every pose and head of the jointed people, somebody walking, and seated people from above.
 - `examples/kit.py` — the ready pieces in one second each: pixel-art landscapes, isometric exploded view, dimension lines, phone, terminal, split text, morphing, textures.

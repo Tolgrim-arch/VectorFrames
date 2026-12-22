@@ -1,0 +1,45 @@
+"""The pictures of README.md: one GIF per named tool, the poses of the Mano Gigante and four things it does. Run it after changing a tool:
+python docs/images/tools.py [slug ...]"""
+
+import io
+import sys
+from pathlib import Path as File
+
+from PIL import Image
+
+from vectorframes import BigHand, Composition, Group, Rect, Scene, Text, preview
+from vectorframes.bighand import POSES
+from vectorframes.cli import load
+
+HOME, ROOT = File(__file__).parent / "tools", File(__file__).parents[2]
+SAYS = {"relaxed": "relajada", "open": "abierta", "reach": "va a tomar", "pinch": "pinza", "spread": "va a agarrar", "grip": "agarre", "point": "señala", "fist": "puño", "thumb": "pulgar arriba", "cocked": "va a golpear"}
+
+
+def poses():
+    """The ten poses, with the name that the code uses and what it means."""
+    cells = []
+    for k, name in enumerate(POSES):
+        side = name == "thumb"
+        hand = BigHand(f"h{k}", arm="right" if side else "top", size=0.62, cuff="#f3ece0" if k % 2 else None).pose({"like": name, "on": "hand"}, -1).move(0, 0, at=0, dur=0.1, arc=0)
+        # each hand is cut to its cell, or the arm of the second row would cross the first
+        cells.append(Group(f"c{k}", x=215 + k % 5 * 430, y=290 + k // 5 * 640, clip=Rect(f"r{k}", y=20, w=426, h=620), children=[
+            hand.element(1), Text(f"n{k}", text=name, size=36, y=262, fill="#22304a", weight=800), Text(f"e{k}", text=SAYS[name], size=30, y=304, fill="#5b6472", weight=500)]))
+    comp = Composition(2150, 1270, 30, [Scene("poses", 1, background="#f4efe6", elements=cells)])
+    im = Image.open(io.BytesIO(preview.frame_png(comp, 0.9))).convert("RGB")
+    im.resize((1300, round(1300 * im.height / im.width)), Image.LANCZOS).save(HOME / "mano-gigante-poses.jpg", quality=88, optimize=True)
+
+
+def main(only):
+    HOME.mkdir(exist_ok=True)
+    jobs = [(s.id, Composition(1080, 1080, 30, [s]), 300) for s in load(str(ROOT / "examples" / "tools.py")).scenes]
+    jobs += [(f"mano-gigante-{s.id}", Composition(1080, 1920, 30, [s]), 240) for s in load(str(ROOT / "examples" / "bighand.py")).scenes]
+    for name, comp, width in jobs:
+        if not only or name in only:
+            out, _ = preview.render_gif(comp, HOME / f"{name}.gif", width=width, fps=12.5, colors=96)
+            print(f"{out.name}: {out.stat().st_size // 1024} KB")
+    if not only or "poses" in only:
+        poses()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

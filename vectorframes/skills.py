@@ -94,8 +94,8 @@ def read(name: str, ref: str | None = None, project: str | Path | None = None) -
 
 
 def missing_reads(project: str | Path, names: list[str]) -> list[str]:
-    """Commands still to run: the skills and their ALWAYS references that this production has not consulted, and its style if it has one."""
-    from vectorframes import styles
+    """Commands still to run: the skills and their ALWAYS references that this production has not consulted, its style and the tools that the user named."""
+    from vectorframes import catalog, styles
 
     seen, skills, out = {r["doc"] for r in load_log(project)["reads"]}, registry()["skills"], []
     for n in names:
@@ -103,7 +103,7 @@ def missing_reads(project: str | Path, names: list[str]) -> list[str]:
             out.append(f"python -m vectorframes read {n} --project {project}")
         out += [f"python -m vectorframes read {n} {Path(k).stem} --project {project}"
                 for k, r in skills[n]["references"].items() if r.get("always") and f"{n}/{Path(k).stem}" not in seen]
-    return [*styles.missing(project, names), *out]
+    return [*styles.missing(project, names), *catalog.missing(project, names), *out]
 
 
 # ----------------------------------------------------------------------------- integrity

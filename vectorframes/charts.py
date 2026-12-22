@@ -37,7 +37,10 @@ def _show(at: float | None, delay: float) -> Any:
 
 
 def _value(id: str, v: float, form: Form, at: float | None, dur: float, delay: float, **kw: Any) -> Element:
-    return Text(id, text=form(v), **kw) if at is None else counter(id, 0, v, at + delay, dur, form=form, **kw)
+    if at is None:
+        return Text(id, text=form(v), **kw)
+    places = len(f"{v:.6f}".rstrip("0").split(".")[1])                         # on its way to 13.5 it says 9.2, not 9.2374
+    return counter(id, 0, v, at + delay, dur, form=lambda x: form(v if x == v else round(x, places)), **kw)
 
 
 def _need(data: Mapping[str, float], what: str) -> None:

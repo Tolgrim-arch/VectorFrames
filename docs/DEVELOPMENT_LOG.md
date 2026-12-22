@@ -135,6 +135,8 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     A path can only morph between two shapes, so the body is a chain of flat discs and wedges of one colour, which bends freely and shows no joints. Walk, trot, gallop and hop differ in when each foot lands and how long it stays; a test measures that planted feet do not slide.
 23. **Birds and animals of the farm in vector-irasutoya** (the user asked for pigeons, crows, gulls, eagles, sparrows, falcons, cows, pigs, chickens, ducks, geese and horses): cows, pigs and horses are rows of `Pet` with hoofs; `NOT_FOR` says what a species does not do.
     `Bird` in `irasuto_birds.py` shares `Beast` with `Pet`. An open wing is two flat pieces, each projected by a 2 x 2 matrix written as turn, scales, turn, because a `Group` has no shear. The water cuts a bird with a still clip: when it leaves the water, the clip goes 4000 units below.
+24. **The giant hand and tools with a name** (the user asked for a jointed flat hand, and for a README where the tools are seen and called by name): `BigHand` draws one outline per frame (`Outline`) and holds the thing it touches, so contact never slips.
+    `catalog.py` names 20 tools. A request that names one leaves it in brief.md and `status` asks to read it. A name that can also be a topic ("partículas") needs "usa" before it. A test joins the catalogue, `examples/tools.py` and README.md; `docs/images/tools.py` draws the pictures.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

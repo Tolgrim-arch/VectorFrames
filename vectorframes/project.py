@@ -25,7 +25,7 @@ import shutil
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from vectorframes import styles
+from vectorframes import catalog, styles
 from vectorframes.composition import Audio, Composition
 
 # Templates name the decisions and say where they are taught. They never contain a filled example to imitate.
@@ -35,6 +35,7 @@ TEMPLATES: dict[str, str] = {
 - Created: {created}
 - Request: {request}
 - Style: {style}
+- Tools: {tools}
 - Language: {language}
 - Platform: TikTok / Reels / YouTube Shorts (9:16, 1080x1920, 30 fps)
 - Length: up to 60 s
@@ -48,6 +49,7 @@ TEMPLATES: dict[str, str] = {
 - Review minutes: 45
 
 <!-- Style: own (designed for this video) or the name of one in styles/.
+Tools: the pieces that the user asked for by name (`python -m vectorframes tools` lists them), or none. You may use others; these have to be seen or heard.
 Deliver: video, or where to stop because the user asked only for that part: script, storyboard (written), boards (drawn).
 Mode: autonomous (nobody approves; the agent reviews and corrects its own work), assisted (the user approves
 only the gates listed in "Ask approval at": script, plan (the written storyboard), look, storyboard, final) or supervised (every gate).
@@ -202,7 +204,7 @@ def new_project(root: str | Path, name: str, *, request: str = "", language: str
 
     created = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
     for fn, tpl in TEMPLATES.items():
-        (d / fn).write_text(tpl.format(name=name, request=request or "-", language=language, created=created, mode=mode, ask=ask, deliver=deliver, style=style or "own"), encoding="utf-8")
+        (d / fn).write_text(tpl.format(name=name, request=request or "-", language=language, created=created, mode=mode, ask=ask, deliver=deliver, style=style or "own", tools=", ".join(catalog.named_in(request)) or "none"), encoding="utf-8")
     if style:
         styles.start(d, style)
     return d

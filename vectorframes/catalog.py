@@ -1,0 +1,136 @@
+"""Named tools: the pieces of VectorFrames that the user asks for by name ("usa la Mano Gigante para llevarse la palabra").
+
+Styles decide the look of a whole video (`vectorframes.styles`); a tool is one thing inside it, and several can be combined.
+A new tool: one row here, one scene in examples/tools.py and one entry in README.md (tested).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+from vectorframes import skills
+from vectorframes.styles import USED_BY, words
+
+_CUE = r"\b(?:usa(?:r|ndo|ndola|ndolo)?|use|using|utiliza(?:r|ndo)?|aplica(?:r|ndo)?|herramientas?|tools?)\b"
+_STOP = r"\b(?:para|sobre|about|to)\b"
+
+
+@dataclass(frozen=True)
+class Tool:
+    name: str                          # what the user says
+    aliases: tuple[str, ...]
+    code: str                          # what the agent imports
+    what: str
+    doc: tuple[str, str, str]          # skill, reference ("" = the skill itself), start of its heading ("" = the whole document)
+    common: bool = False               # its name can also be the topic of a video: it needs "usa" or "herramienta" before it
+
+    @property
+    def slug(self) -> str:
+        return words(self.name).replace(" ", "-")
+
+
+_DRAW, _KIT, _API = ("vf-illustration", "toolkit"), ("vf-video-build", "kit"), ("vf-video-build", "api")
+TOOLS = (
+    Tool("Mano Gigante", ("giant hand", "gran mano", "mano grande", "bighand"), "vectorframes.bighand.BigHand",
+         "a big jointed hand that takes, brings, drops, throws, taps and flicks people, words and cards", ("vf-illustration", "giant-hand", "")),
+    Tool("Personajes Geométricos", ("geometric characters", "personajes limpios"), "vectorframes.character.Character",
+         "clean, bright people with a face: 30 expressions, 15 gestures, they look and talk", (*_DRAW, "`vectorframes.character`")),
+    Tool("Siluetas Articuladas", ("jointed silhouettes", "siluetas de perfil"), "vectorframes.people.person",
+         "faceless figures in profile that walk, sit, type, push or point", (*_KIT, "`vectorframes.people`")),
+    Tool("Mascota Expresiva", ("expressive mascot", "actor"), "vectorframes.Actor", "any thing with a face: a blob, a logo or a box that jumps, trembles and feels", (*_API, "")),
+    Tool("Escenario en Perspectiva", ("perspective stage", "perspectiva"), "vectorframes.space.Space", "rooms, streets and buildings measured in metres", (*_DRAW, "`vectorframes.space`")),
+    Tool("Naturaleza Viva", ("living nature", "naturaleza"), "vectorframes.nature", "trees, hills, clouds, grass and water that sway", (*_DRAW, "`vectorframes.nature`")),
+    Tool("Paisaje Píxel", ("pixel landscape", "pixelscape", "paisaje pixel art"), "vectorframes.pixelscape.pixelscape", "pixel-art backgrounds with parallax: mountains, city, forest, sea, space, cave",
+         (*_KIT, "`vectorframes.pixelscape`")),
+    Tool("Vista Isométrica", ("isometric view", "vista explotada", "exploded view", "isometrico"), "vectorframes.technical.Iso", "solids seen from above that come apart, with measures and names",
+         (*_KIT, "`vectorframes.technical`")),
+    Tool("Pantallas y Terminal", ("screens and terminal", "terminal animada", "pantallas"), "vectorframes.technical", "phones, windows and a terminal that types", (*_KIT, "`vectorframes.technical`")),
+    Tool("Gráficos Animados", ("animated charts", "graficos", "charts"), "vectorframes.charts", "bars, lines, shares, gauges, networks with traffic and git histories, true to the numbers",
+         (*_DRAW, "`vectorframes.charts`"), True),
+    Tool("Partículas", ("particles", "confeti", "confetti"), "vectorframes.particles", "confetti, sparks, dust, shock waves, rays and snow", (*_DRAW, "`vectorframes.particles`"), True),
+    Tool("Hecho a Mano", ("handmade", "acabado a mano", "gouache"), "finish=", "a painted, cut-paper, chalk or trembling surface on the element you choose", (*_DRAW, "`finish=`"), True),
+    Tool("Texturas de Imprenta", ("print textures", "texturas"), "vectorframes.textures", "halftone, hatching, grain and misregistered ink", (*_KIT, "`vectorframes.textures`")),
+    Tool("Texto en Piezas", ("text in pieces", "texto animado", "split text", "contador animado"), "vectorframes.motion.SplitText", "letters, words or lines that move on their own, typing, and figures that roll",
+         (*_KIT, "`vectorframes.motion`")),
+    Tool("Metamorfosis", ("morphing", "morph"), "Path(d=, to=, morph=)", "one shape turns into another", (*_KIT, "Morphing"), True),
+    Tool("Subtítulos Vivos", ("live captions", "subtitulos animados", "kinetic captions"), "CAPTIONS in look.py", "captions word by word on the voice, with emphasis: `bold_pop`, `clean`, `neon`", (*_API, "")),
+    Tool("Imágenes Reales", ("real pictures", "real images"), "vectorframes.Picture, vectorframes.sprite", "screenshots, photographs and sprites inside the video", (*_API, ""), True),
+    Tool("Logo Vectorial", ("vector logo", "logo svg"), "vectorframes.svgfile.load_svg", "a real SVG logo whose parts move, change colour or come apart", (*_DRAW, "`vectorframes.svgfile`")),
+    Tool("Música Original", ("original music",), "python -m vectorframes music", "a score composed for the video in seven moods, which rises and stops with the story", ("vf-music", "", ""), True),
+    Tool("Efectos de Sonido", ("sound effects", "sfx"), "vectorframes.sound", "49 synthesized effects placed on the exact word", ("vf-sound-design", "", ""), True),
+)
+
+
+def pick(name: str) -> Tool:
+    """The tool called `name`, whatever its capitals, accents or hyphens."""
+    for t in TOOLS:
+        if words(name) in _calls(t):
+            return t
+    raise ValueError(f"no tool {name!r}: use {', '.join(t.name for t in TOOLS)} (python -m vectorframes tools)")
+
+
+def _calls(t: Tool) -> list[str]:
+    return [words(n) for n in (t.name, *t.aliases)]
+
+
+def named_in(request: str) -> list[str]:
+    """The tools that a request asks for. An unmistakable name is enough; one word, or a name that may be the topic, needs "usa" or "herramienta" before it."""
+    said, asked = [], []
+    for part in re.split(r"[.;:!?\n]+", request):
+        said.append(words(part))
+        asked += [re.split(_STOP, x)[0] for x in re.split(_CUE, said[-1])[1:]]
+    has = lambda where, call: any(re.search(rf"\b{re.escape(call)}\b", x) for x in where)
+    return [t.name for t in TOOLS if any(has(asked, c) or (not t.common and " " in c and has(said, c)) for c in _calls(t))]
+
+
+def of(project: str | Path) -> list[Tool]:
+    """The tools of a production: the `- Tools:` line of its brief.md."""
+    from vectorframes.gates import setting
+
+    return [pick(n) for n in setting(project, "Tools").split(",") if words(n) not in ("", "none")]
+
+
+def command(t: Tool, project: str | Path | None = None) -> str:
+    return f"python -m vectorframes tools {t.slug}" + (f" --project {project}" if project else "")
+
+
+def read(name: str, project: str | Path | None = None) -> str:
+    """How to use a tool, ready to print. With a project it is written in brief.md and recorded."""
+    t = pick(name)
+    skill, ref, heading = t.doc
+    _, path = skills.locate(skill, ref or None)
+    text = skills.body(path.read_text(encoding="utf-8"))
+    if heading:
+        parts = [p for p in re.split(r"^(?=## )", text, flags=re.MULTILINE) if p.startswith(f"## {heading}")]
+        if not parts:
+            raise ValueError(f"{path} has no section {heading!r}: correct the row of {t.name!r} in vectorframes/catalog.py")
+        text = parts[0].strip()
+    if project is not None:
+        now = of(project)
+        if t not in now:
+            _write_brief(Path(project) / "brief.md", [*now, t])
+        skills.record_read(project, f"tool/{t.slug}", path)
+    return f"# {t.name}: {t.what}\nIn code: {t.code}. Seen in: python -m vectorframes preview examples/tools.py\n\n{text}\n\n[end of {t.name}, from {path}]"
+
+
+def _write_brief(brief: Path, tools: list[Tool]) -> None:
+    md, line = brief.read_text(encoding="utf-8"), f"- Tools: {', '.join(t.name for t in tools)}"
+    new, n = re.subn(r"^- Tools:.*$", line, md, count=1, flags=re.MULTILINE)
+    if not n:                                                                  # a brief from before the tools had names
+        new = re.sub(r"^(- (?:Style|Request):.*)$(?!\n- Style:)", lambda m: f"{m[1]}\n{line}", md, count=1, flags=re.MULTILINE)
+    brief.write_text(new, encoding="utf-8")
+
+
+def missing(project: str | Path, stage_skills: list[str]) -> list[str]:
+    """The commands that explain the tools the user named, for a stage that draws, while they have not been read."""
+    if not set(stage_skills) & set(USED_BY):
+        return []
+    seen = {r["doc"] for r in skills.load_log(project)["reads"]}
+    return [command(t, project) for t in of(project) if f"tool/{t.slug}" not in seen]
+
+
+def listing() -> str:
+    wide = max(len(t.name) for t in TOOLS)
+    return "\n".join(f"{t.name:<{wide}}  {t.what}" for t in TOOLS)

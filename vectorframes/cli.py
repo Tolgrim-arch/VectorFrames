@@ -474,6 +474,9 @@ def _main(argv: list[str] | None = None) -> int:
     sy = sub.add_parser("styles", help="named looks that the user can ask for: list them, or print one to draw with it")
     sy.add_argument("name", nargs="?")
     sy.add_argument("--project", help="use it in this project: written in brief.md, its look.py put in place, and recorded")
+    tl = sub.add_parser("tools", help="the pieces that the user can ask for by name (Mano Gigante, Partículas...): list them, or print how to use one")
+    tl.add_argument("name", nargs="*")
+    tl.add_argument("--project", help="use it in this project: written in brief.md, and recorded")
     it = sub.add_parser("intake", help="check a delivered voice-over and write word timings next to script.md")
     it.add_argument("project")
     it.add_argument("--audio", help="audio file, or a .zip/.rar/.7z with one inside (default: the file in <project>/audio/)")
@@ -576,6 +579,14 @@ def _main(argv: list[str] | None = None) -> int:
             print("\n".join(f"{n}: {h.get('description', '')}" for n, h in styles.names().items()))
             print("\nRead one before drawing: python -m vectorframes styles <name> [--project <slug>]\nStart a video with it: python -m vectorframes new <slug> --style <name> --request \"...\"")
         return 0
+    if a.cmd == "tools":
+        from vectorframes import catalog
+
+        if a.name:
+            print(catalog.read(" ".join(a.name), resolve_project(a.project) if a.project else None))
+        else:
+            print(f"{catalog.listing()}\n\nHow to use one: python -m vectorframes tools <name> [--project <slug>]. The look of a whole video: python -m vectorframes styles")
+        return 0
     if a.cmd == "read":
         from vectorframes.skills import read
 
@@ -615,13 +626,15 @@ def _main(argv: list[str] | None = None) -> int:
             print(pj.voice_request(proj))
         return 0
     if a.cmd == "new":
-        from vectorframes import styles
+        from vectorframes import catalog, styles
         from vectorframes.project import new_project
 
         d = new_project(a.root, a.name, request=a.request, language=a.language, mode=a.mode, ask=a.ask, deliver=a.deliver, style=a.style)
         print(d)
         if style := styles.of(d):
             print(f"Style: {style} (its pieces are in look.py)")
+        if tools := catalog.of(d):
+            print(f"Tools: {', '.join(t.name for t in tools)}")
         print(f"Next: python -m vectorframes status {d}", file=sys.stderr)
         return 0
     if a.cmd == "intake":
