@@ -74,6 +74,16 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
    - tried with real agents on one brief, old against new: `evaluations/results.md`.
    This replaces the enforced parts of milestones 6 and 7.
 
+11. **Sound measured, music added** (the user asked to check effects and music; there was no music at all):
+    - at gain 1 the loudest 100 ms of the 49 presets spanned 24.5 dB, and 29.4 dB above 300 Hz, about what a phone speaker plays: `thud`, `landing` and `footstep` lost
+      18-19 dB there, `whoosh` 13. Mixed effects now share one loudness and keep within 9 dB of it on a phone (`sound.polish`). The presets still match the
+      original engine;
+    - the export used ffmpeg's `loudnorm`, which rides the level and lifts silences; now one constant gain and a limiter;
+    - the narration is brought to -16 LUFS before mixing;
+    - `music.py`: seven moods composed from a seed, with parts tied to the story, that step back under the voice;
+    - `examples/pixelai` keeps its approved mix with `polish=False`.
+    No agent can listen: whether it sounds good is for the user.
+
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.
 - Animations should improve with a more polished storyboard system.

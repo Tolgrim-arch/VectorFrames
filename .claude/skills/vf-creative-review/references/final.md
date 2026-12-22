@@ -9,6 +9,7 @@ Open every `review/scene_*.png` in order. For each important movement also open 
 - [continuity] Between which scenes does something jump, change size or light, or disappear without a reason?
 - [faithful] What was lost or watered down between the storyboard and these frames?
 - [sound] For each sound cue, which visible event or intention justifies it? Which one would nobody miss?
+- [music] What does the music do in each part, which story change does each of its changes mark, and what would be lost without it?
 - [silence] When is there only voice, and when nothing?
 - [redundant] When do voice, picture, caption and text say the same thing at the same time?
 - [captions] Do captions cover, compete with or distract from something important?

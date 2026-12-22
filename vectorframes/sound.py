@@ -7,12 +7,17 @@ Techniques used by motion designers, all deterministic:
 * **Ladders** — consecutive rewards (checks, pops, items) climb a major scale: the classic "dopamine" build.
 * **Space** — cues are panned from the on-screen position of what they accompany; a stereo ambience bed
   fills the background; sidechain ducking keeps the voice in front.
-* **Master** — soft limiter on the mix; final loudness to -14 LUFS (TikTok/Reels/Shorts) when encoded.
+* **Comparable effects** — every effect is matched to the same loudness, so `gain` means the same for all of them (1 is as strong as
+  a stressed syllable), and deep ones get harmonics, or lose rumble, so that a phone speaker can play them.
+* **Music** — an optional `music.Score` that steps back while the narrator speaks and comes forward in the gaps.
+* **Master** — soft limiter on the mix; one constant gain to -14 LUFS (TikTok/Reels/Shorts), so planned silences stay silent.
 """
 
 from __future__ import annotations
 
+import json
 import math
+import re
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -20,8 +25,10 @@ from typing import Any
 
 from vectorframes import sfx
 from vectorframes.audio import _ffmpeg
+from vectorframes.music import Score, loudness
 
 SR = 48000
+EFFECT_LUFS, VOICE_LUFS = -12.0, -16.0  # loudest 100 ms of an effect at gain 1; the narration as a whole
 MAJOR = (0, 2, 4, 5, 7, 9, 11, 12, 14, 16)
 
 
@@ -45,15 +52,97 @@ class Ambience:
     seed: int = 7
 
 
+def _low(x: list[float], hz: float, kind: str = "lowpass") -> list[float]:
+    a, b = sfx.Biquad(), sfx.Biquad()
+    a.configure(kind, hz, 0.54, SR)
+    b.configure(kind, hz, 1.31, SR)
+    return [b.process(a.process(v)) for v in x]
+
+
+def polish(L: list[float], R: list[float], *, tonal: bool = True) -> tuple[list[float], list[float]]:
+    """An effect ready to be mixed: heard on a phone, without a cut tail, and at the common loudness.
+
+    `tonal`: its low part is a tone, so harmonics (which the ear reads as the missing fundamental) make sense. Noise is only rebalanced.
+    """
+    n = len(L)
+    if n < 480 or not any(L) and not any(R):
+        return L, R
+    lows = _low(L, 180), _low(R, 180)
+    share = sum(v * v for x in lows for v in x) / (sum(v * v for x in (L, R) for v in x) + 1e-12)
+    if share > 0.5:
+        out = []
+        for x, low in zip((L, R), lows, strict=True):
+            high = _low(x, 180, "highpass")
+            if tonal:
+                peak = max(map(abs, low)) or 1.0
+                driven = _low(_low([math.tanh(5 * v / peak) * peak for v in low], 240, "highpass"), 2600)
+                out.append([a * 0.5 + b + c * 1.4 for a, b, c in zip(low, high, driven, strict=True)])
+            else:
+                out.append([a * 0.1 + b for a, b in zip(low, high, strict=True)])
+        L, R = out
+    else:
+        L, R = list(L), list(R)
+    env = [abs(a) + abs(b) for a, b in zip(L, R, strict=True)]
+    top = max(env)
+    loudest = env.index(top)
+    if n > 0.1 * SR and loudest < 0.75 * n and max(env[-int(0.015 * SR):-int(0.004 * SR)]) > top * 0.03:
+        fade = min(int(0.09 * SR), n // 4)
+        for i in range(fade):
+            g = 0.5 - 0.5 * math.cos(math.pi * i / fade)
+            L[n - 1 - i] *= g
+            R[n - 1 - i] *= g
+    peak = max(max(map(abs, L)), max(map(abs, R)))
+    # short clicks have no room to reach the target: at most 4 dB of limiting
+    g = min(10 ** ((EFFECT_LUFS - loudness(L, R, 0.1)) / 20), 0.95 / peak * 1.58)
+    L, R = [v * g for v in L], [v * g for v in R]
+    sfx._limit(L, R, 0.95)
+    return L, R
+
+
+def _tonal(doc: dict) -> bool:
+    """True when the low part is a tone. False for wind and the like, whose main layer is noise."""
+    layers = [ly for ly in doc["layers"] if not ly.get("muted")]
+    main = max(layers, key=lambda ly: ly["volume"] * ly["params"]["output"]["volume"])["params"]
+    sings = any(o["enabled"] and o["gain"] > 0.05 for o in main["oscillators"])
+    return sings or not main["noise"]["enabled"]
+
+
+def _measure(path: Path, chain: str) -> tuple[float, float]:
+    """(integrated LUFS, true peak) after an ffmpeg filter chain."""
+    r = subprocess.run([_ffmpeg(), "-hide_banner", "-nostats", "-i", str(path), "-af", f"{chain},loudnorm=print_format=json", "-f", "null", "-"],
+                       capture_output=True, text=True, check=True).stderr
+    data = json.loads(re.findall(r"\{[^{}]*\}", r)[-1])
+    return float(data["input_i"]), float(data["input_tp"])
+
+
+def _constant_gain(wav: Path, target: float) -> str:
+    """One gain for the whole mix plus a limiter. ffmpeg's loudnorm would ride the level: it raises the silences and flattens the hits."""
+    gain = target - _measure(wav, "anull")[0]
+    if not math.isfinite(gain) or gain > 40:
+        return "anull"  # silence
+    chain = ""
+    for _ in range(3):
+        chain = f"volume={gain:.2f}dB,aresample=192000,alimiter=limit=-2dB:attack=4:release=60:level=disabled,aresample={SR}"
+        got, _peak = _measure(wav, chain)
+        if abs(got - target) < 0.3:
+            break
+        gain += target - got
+    return chain
+
+
 class SoundDesign:
     def __init__(self, duration: float, *, narration: str | Path | None = None, narration_gain: float = 1.0,
-                 ambience: Ambience | None = None, duck_db: float = -7.0, words: list | None = None) -> None:
+                 ambience: Ambience | None = None, duck_db: float = -7.0, words: list | None = None,
+                 music: Score | None = None, music_db: float = 0.0, polish: bool = True) -> None:
         self.duration = duration
         self.narration = narration
         self.narration_gain = narration_gain
         self.ambience = ambience
         self.duck_db = duck_db
         self.words = words or []
+        self.music = music          # plays at about -20 LUFS alone and 9 dB lower under the voice; music_db moves both
+        self.music_db = music_db
+        self.polish = polish        # False: raw effects and voice at their own levels
         self.cues: list[Cue] = []
         self._rr: dict[str, int] = {}
 
@@ -107,6 +196,10 @@ class SoundDesign:
         a.frombytes(raw)
         g = self.narration_gain
         m = min(n, len(a))
+        if self.polish and m:
+            level = loudness(a[:m], a[:m])
+            if level > -50:
+                g *= 10 ** (max(-12.0, min(18.0, VOICE_LUFS - level)) / 20)
         for i in range(m):
             L[i] = R[i] = a[i] * g
         # envelope follower (10 ms attack, 250 ms release) -> 0..1 "voice active"
@@ -153,6 +246,21 @@ class SoundDesign:
             R[i] = (lp_r * 0.5 + air[(i + 4801) % n] * 0.05 * bright) * g
         return L, R
 
+    def _music(self, n: int, voice: list[float]) -> tuple[list[float], list[float]]:
+        """The score, 9 dB lower while somebody speaks. It returns slowly, so it does not pump between words."""
+        L, R = self.music.render(self.duration)
+        base, under = 10 ** (self.music_db / 20), 10 ** (-9 / 20)
+        down, up = math.exp(-1 / (0.06 * SR)), math.exp(-1 / (0.45 * SR))
+        hold, wait, g = int(0.35 * SR), 0, 1.0
+        for i in range(n):
+            wait = hold if voice[i] > 0.25 else max(0, wait - 1)
+            goal = under if wait else 1.0
+            c = down if goal < g else up
+            g = goal + (g - goal) * c
+            L[i] *= g * base
+            R[i] *= g * base
+        return L, R
+
     @staticmethod
     def _anchor(L: list[float], R: list[float], align: str) -> int:
         if align == "end":
@@ -178,12 +286,17 @@ class SoundDesign:
         duck_lin = 10 ** (self.duck_db / 20)
         L = [vl[i] + al[i] * (1 - (1 - duck_lin) * venv[i]) for i in range(n)]
         R = [vr[i] + ar[i] * (1 - (1 - duck_lin) * venv[i]) for i in range(n)]
+        if self.music:
+            for out, m in zip((L, R), self._music(n, venv), strict=True):
+                for i in range(n):
+                    out[i] += m[i]
         cache: dict[str, tuple[list[float], list[float]]] = {}
         for c in sorted(self.cues, key=lambda c: c.t):
             key = repr((c.sound if isinstance(c.sound, str) else id(c.sound), sorted(c.tweaks.items())))
             if key not in cache:
                 doc = sfx.preset(c.sound, **c.tweaks) if isinstance(c.sound, str) else c.sound
-                cache[key] = sfx.render(doc, SR)
+                done = sfx.render(doc, SR)
+                cache[key] = polish(*done, tonal=_tonal(doc)) if self.polish else done
             sl, sr = cache[key]
             start = round(c.t * SR) - self._anchor(sl, sr, c.align)
             ang = (c.pan + 1) * math.pi / 4
@@ -207,7 +320,7 @@ class SoundDesign:
             return path
         cmd = [_ffmpeg(), "-v", "error", "-y", "-i", str(wav)]
         if loudness is not None:
-            cmd += ["-af", f"loudnorm=I={loudness}:TP=-1.0:LRA=11", "-ar", str(SR)]
+            cmd += ["-af", _constant_gain(wav, loudness), "-ar", str(SR)]
         ext = path.suffix.lower()
         cmd += {"m4a": ["-c:a", "aac", "-b:a", "192k"], "mp3": ["-c:a", "libmp3lame", "-q:a", "2"]}.get(ext[1:], []) + [str(path)]
         subprocess.run(cmd, check=True)

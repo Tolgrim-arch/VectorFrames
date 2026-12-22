@@ -44,7 +44,9 @@ defects, corrects them and reviews again. If you want to approve something yours
 - **The storyboard runs.** It says what is seen in each scene, and also sets the cuts, camera, transitions and text. A scene that
   nobody could draw from its description is rejected.
 - **Its own sound engine.** Effects are synthesized on the spot from 49 presets, so there are no sample
-  libraries or licences to deal with, and no two repeats sound identical.
+  libraries or licences to deal with, and no two repeats sound identical. They are matched in loudness and adapted to phone speakers.
+- **Its own music.** Original scores in seven moods, composed in code. They change exactly where the story does, stop when it needs
+  silence, and step back under the voice.
 - **Deterministic and offline.** The same project always renders the same video. Nothing is downloaded at
   render time, and no cloud AI API is needed.
 - **Agent-first.** Every step is a command or a Python file, documented in skills that teach the agent the
@@ -68,7 +70,8 @@ defects, corrects them and reviews again. If you want to approve something yours
 | Word timing | one timestamp per word, spelled as the script: Whisper (local model) or an offline forced aligner |
 | Kinetic captions | emphasis from the script, 1–3 word pages, hero words, karaoke; presets `bold_pop`, `clean`, `neon` |
 | Procedural SFX | Python port of the SFX Studio DSP engine with its 49 presets, sample-exact with the original |
-| Sound design | peak-aligned whooshes, risers ending on reveals, rising reward ladders, round-robin variation, panning, ambience, voice ducking |
+| Sound design | peak-aligned whooshes, risers ending on reveals, rising reward ladders, round-robin variation, panning, ambience, matched loudness, voice ducking |
+| Music | `Score(mood, parts)`: harmony, bass, pulse, melody and rhythm from a seed; four intensities per part |
 | Workflow | `doctor` and `status` guides, `new` scaffold, `read` skills, `look`/`boards`/`review` images, `critique` review rounds, `voice`, `intake`, `lint`, `render` |
 | Layout checks | text out of frame, under the platform's interface, too small, colliding or low in contrast |
 
@@ -106,6 +109,7 @@ python -m vectorframes lint my-video              # npx hyperframes lint
 python -m vectorframes render my-video            # projects/my-video/build/video.mp4, checked with ffprobe
 python -m vectorframes convert voice.wav voice.m4a --normalize [--start S --duration D]
 python -m vectorframes transcribe voice.m4a --script script.txt -o words.json --srt words.srt
+python -m vectorframes music list | music render drive -o build/sample.wav   # original procedural music, seven moods
 python -m vectorframes sfx list | sfx render cinematic-hit --pitch -2 --seed 5 -o hit.wav
 python -m vectorframes models install | list | verify
 ```

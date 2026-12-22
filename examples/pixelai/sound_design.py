@@ -15,7 +15,7 @@ spot = runpy.run_path(str(HERE / "spot.py"))
 T, cuts, comp = spot["T"], spot["cuts"], spot["composition"]
 
 sd = SoundDesign(comp.duration, narration=HERE / "narration.m4a", words=spot["words"],
-                 ambience=Ambience(root_hz=55, level=0.05, brightness=0.3), duck_db=-6)
+                 ambience=Ambience(root_hz=55, level=0.05, brightness=0.3), duck_db=-6, polish=False)  # the approved mix: raw effect levels, before they were matched
 
 # 1 · hook: broken pixel art
 sd.add(0.0, "glitch", gain=0.8)

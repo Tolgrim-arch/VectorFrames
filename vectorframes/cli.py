@@ -195,6 +195,10 @@ def _measured(proj: Path, gate: str) -> list[str]:
         design = runpy.run_path(str(proj / "sound_design.py"))["design"]
         names = sorted({c.sound if isinstance(c.sound, str) else "custom" for c in design.cues})
         out.append(f"mix: {lufs} LUFS, true peak {peak} dBTP; {len(design.cues)} sound cue(s) in {comp.duration:.1f} s: {', '.join(names) or 'none'}")
+        if design.music:
+            out.append(f"music: {design.music.name}, " + ", ".join(f"{p.start:.1f}-{p.end:.1f} s intensity {p.intensity} at {p.bpm:.0f} bpm" for p in design.music.parts(design.duration)))
+        else:
+            out.append("music: none")
         out.append("nobody has listened to this mix: levels and timing are measured, taste is not")
     return out
 
@@ -291,6 +295,15 @@ def _main(argv: list[str] | None = None) -> int:
     sx.add_argument("--seed", type=int)
     sx.add_argument("--pitch", type=float, default=0.0)
     sx.add_argument("--length", type=float, default=1.0)
+    mu = sub.add_parser("music", help="original procedural music: list the moods, or render a sample")
+    mu.add_argument("action", choices=["list", "render"])
+    mu.add_argument("mood", nargs="?")
+    mu.add_argument("-o", "--out")
+    mu.add_argument("--duration", type=float, default=16.0)
+    mu.add_argument("--parts", default="0:1,4:2,10:3", help="start:intensity of each part (0 silence .. 3 full)")
+    mu.add_argument("--bpm", type=float, default=0.0)
+    mu.add_argument("--transpose", type=int, default=0)
+    mu.add_argument("--seed", type=int, default=1)
     nw = sub.add_parser("new", help="scaffold a video project (brief, script, storyboard, video.py, sound_design.py)")
     nw.add_argument("name")
     nw.add_argument("--request", default="")
@@ -450,6 +463,22 @@ def _main(argv: list[str] | None = None) -> int:
             stamp(script.parent, "scenes")
         if comp.placeholders:
             print(f"warning: these scenes are still placeholders: {', '.join(comp.placeholders)}", file=sys.stderr)
+        return 0
+    if a.cmd == "music":
+        from vectorframes import music, sfx
+
+        if a.action == "list":
+            for name, m in music.MOODS.items():
+                print(f"{name:12s} {m.bpm:4.0f} bpm  {m.use}")
+            return 0
+        if not a.mood:
+            raise ValueError("music render needs a mood: see `python -m vectorframes music list`")
+        try:
+            parts = [(float(t), int(k)) for t, k in (x.split(":") for x in a.parts.split(","))]
+        except ValueError:
+            raise ValueError(f"--parts {a.parts!r}: write start:intensity pairs, as in 0:1,8:0,9.5:3") from None
+        score = music.Score(a.mood, parts, bpm=a.bpm, transpose=a.transpose, seed=a.seed)
+        print(sfx.write_wav(a.out or f"{a.mood}.wav", *score.render(a.duration)))
         return 0
     if a.cmd == "sfx":
         from vectorframes import sfx

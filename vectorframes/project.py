@@ -166,6 +166,7 @@ board = video["board"]
 voice = find_voice(HERE)
 
 # Holds the storyboard's Sound cues and nothing else. Every addition needs a reason that can be written next to it.
+# Music, if this story wants it: music=Score("<mood>", parts=[(0, 1), (<turn>, 0), (<payoff>, 3)]) from vectorframes.music.
 design = board.sound_design(narration=voice)
 
 if __name__ == "__main__":
