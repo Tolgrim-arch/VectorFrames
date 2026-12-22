@@ -42,6 +42,7 @@ Read the tool list always; the rest when the drawing has it.
 - `references/moving.md`: animating a drawing so that it lives.
 - `references/giant-hand.md`: a giant hand that enters and pinches, brings, drops, taps or flicks people, words and cards.
 - `references/giant-tools.md`: a giant pencil that writes, an eraser that rubs out, a magnet and a magnifying glass, alone or in that hand.
+- `references/timeline.md`: a line of time in five forms: walked, in true time, a winding road, from the horizon, periods side by side.
 
 ## Judge it: open `_study.png`
 - **Grey**: does the subject separate from what is behind it? If not, change values, not hues.

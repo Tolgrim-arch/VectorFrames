@@ -139,6 +139,8 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     `catalog.py` names 20 tools. A request that names one leaves it in brief.md and `status` asks to read it. A name that can also be a topic ("partículas") needs "usa" before it. A test joins the catalogue, `examples/tools.py` and README.md; `docs/images/tools.py` draws the pictures.
 25. **Giant things for the hand** (the user asked for an eraser, a pencil, a magnet and a magnifying glass, useful, in the hand or alone): `bigtools.py`. The tool has the orders and the hand follows it (`BigHand.use`), so the same scene works with or without a hand.
     `Group` gained `mask=` and `hole=`, which may move: that is how the eraser removes something over any background. `handwriting.py` has an alphabet of one line, because set letters have no path that a pencil can follow.
+26. **The line of time** (the user asked for a tool that presents timelines): `chronology.py` reads the dates and directs (`play`, `go`, `whole`), `chronology_forms.py` draws five forms. Everything depends on one state, "from which order to which, and how far", so any form can rewind or be seen whole.
+    Dates are days on one count, with their precision: it never says more than is known, and years before Christ work. Only `tape` and `lanes` measure time; the others are in order and can write the time that went by. The odometer hides its waiting digits from the layout check with ids that begin with deco.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

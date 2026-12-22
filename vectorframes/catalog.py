@@ -52,6 +52,8 @@ TOOLS = (
     Tool("Vista Isométrica", ("isometric view", "vista explotada", "exploded view", "isometrico"), "vectorframes.technical.Iso", "solids seen from above that come apart, with measures and names",
          (*_KIT, "`vectorframes.technical`")),
     Tool("Pantallas y Terminal", ("screens and terminal", "terminal animada", "pantallas"), "vectorframes.technical", "phones, windows and a terminal that types", (*_KIT, "`vectorframes.technical`")),
+    Tool("Línea de Tiempo", ("linea del tiempo", "lineas de tiempo", "lineas del tiempo", "timeline", "cronologia", "cronologia animada", "chronology"), "vectorframes.Chronology",
+         "dates that arrive on the word, in five forms: camino, cinta, sendero, horizonte and épocas", ("vf-illustration", "timeline", "")),
     Tool("Gráficos Animados", ("animated charts", "graficos", "charts"), "vectorframes.charts", "bars, lines, shares, gauges, networks with traffic and git histories, true to the numbers",
          (*_DRAW, "`vectorframes.charts`"), True),
     Tool("Partículas", ("particles", "confeti", "confetti"), "vectorframes.particles", "confetti, sparks, dust, shock waves, rays and snow", (*_DRAW, "`vectorframes.particles`"), True),

@@ -1,6 +1,6 @@
 # Kit: people, timelines, split text, solids, devices, pixel art, textures
 
-Characters with a face, perspective, trees, charts, particles, light on shapes and real SVG logos are in `vf-illustration/references/toolkit.md`. The giant hand that grabs people, words and cards: `vf-illustration/references/giant-hand.md`; the giant pencil, eraser, magnet and magnifying glass: `giant-tools.md`.
+Characters with a face, perspective, trees, charts, particles, light on shapes and real SVG logos are in `vf-illustration/references/toolkit.md`. The giant hand that grabs people, words and cards: `vf-illustration/references/giant-hand.md`; the giant pencil, eraser, magnet and magnifying glass: `giant-tools.md`. Dates, histories and periods, a line of time: `vf-illustration/references/timeline.md`.
 
 All of these return normal elements or `Anim`s: they can be moved, clipped, grouped and used in look.py. See them together: `python -m vectorframes preview examples/kit.py --count 16`.
 

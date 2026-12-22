@@ -4,6 +4,7 @@ from vectorframes.actor import Actor
 from vectorframes.animation import Anim, Key, Layered, along, keys, loop, pop_in, stagger, wiggle
 from vectorframes.bighand import BigHand
 from vectorframes.bigtools import BigEraser, BigLens, BigMagnet, BigPencil
+from vectorframes.chronology import Chronology, Event
 from vectorframes.composition import Audio, Composition, Scene, compile_hyperframes
 from vectorframes.easing import EASINGS, cubic_bezier
 from vectorframes.elements import Ellipse, Gradient, Group, Outline, Path, Rect, Text
@@ -21,8 +22,10 @@ __all__ = [
            "BigLens",
            "BigMagnet",
            "BigPencil",
+           "Chronology",
            "Composition",
            "Ellipse",
+           "Event",
            "Gradient",
            "Group",
            "Key",
