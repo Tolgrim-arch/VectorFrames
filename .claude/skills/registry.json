@@ -209,8 +209,11 @@
     "references/moving.md": {
      "when": "the drawing moves"
     },
-    "references/giant-hand.md": {
-     "when": "a giant hand handles something on screen: takes, brings, drops, presses or flicks a person, a word or a card"
+    "references/maps.md": {
+     "when": "there is a map, a globe, a country, a city or a journey"
+    },
+    "references/timeline.md": {
+     "when": "there are dates, a history, a sequence of facts or periods to compare: a line of time"
     }
    },
    "deliverables": [
@@ -227,6 +230,33 @@
      "the silhouette is recognised",
      "one light, and nothing floats",
      "it is understood at 120 px"
+    ]
+   }
+  },
+  "vf-giant-props": {
+   "stage": "look",
+   "use_when": "the user names the giant hand, pencil, eraser, magnet or magnifying glass, or something is grabbed, written by hand, underlined, rubbed out, attracted or enlarged",
+   "depends": [],
+   "references": {
+    "references/hand.md": {
+     "when": "the giant hand appears, with or without a thing in it"
+    },
+    "references/tools.md": {
+     "when": "the giant pencil, eraser, magnet or magnifying glass appears, alone or in the hand"
+    }
+   },
+   "deliverables": [
+    "a scene of video.py",
+    "or a .gif or .svg on its own"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "no element is drawn twice"
+    ],
+    "judged": [
+     "what matters is read before and after the gesture",
+     "the gesture happens where the story turns"
     ]
    }
   },

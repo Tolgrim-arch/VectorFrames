@@ -14,7 +14,9 @@ from vectorframes.cli import load
 HOME, ROOT = File(__file__).parent / "tools", File(__file__).parents[2]
 SAYS = {"relaxed": "relajada", "open": "abierta", "reach": "va a tomar", "pinch": "pinza", "spread": "va a agarrar", "grip": "agarre", "point": "señala", "fist": "puño", "thumb": "pulgar arriba", "cocked": "va a golpear"}
 
-COVER = {"mano-gigante-person": 1.6, "mano-gigante-cards": 1.4, "mano-gigante-flick": 0.8}     # the moment seen before the file moves; else at 60 %
+COVER = {"mano-gigante-person": 1.6, "mano-gigante-cards": 1.4, "mano-gigante-flick": 0.8, "mano-gigante-pencil": 3.9, "mano-gigante-eraser": 1.9, "mano-gigante-magnet": 2.9, "mano-gigante-lens": 3.4,
+         "globo-terraqueo-flight": 1.6, "globo-terraqueo-place": 3.3, "mapa-animado-country": 3.0, "mapa-animado-journey": 3.9, "mapa-animado-data": 3.0, "mapa-animado-voyage": 3.8,
+         "linea-de-tiempo-road": 4.9, "linea-de-tiempo-tape": 7.2, "linea-de-tiempo-path": 5.2, "linea-de-tiempo-depth": 2.8, "linea-de-tiempo-lanes": 4.6}     # the moment seen before the file moves; else at 60 %
 
 def poses():
     """The ten poses, with the name that the code uses and what it means."""
@@ -33,7 +35,9 @@ def poses():
 def main(only):
     HOME.mkdir(exist_ok=True)
     jobs = [(s.id, Composition(1080, 1080, 30, [s]), 300) for s in load(str(ROOT / "examples" / "tools.py")).scenes]
-    jobs += [(f"mano-gigante-{s.id}", Composition(1080, 1920, 30, [s]), 240) for s in load(str(ROOT / "examples" / "bighand.py")).scenes]
+    jobs += [(f"mano-gigante-{s.id}", Composition(1080, 1920, 30, [s]), 300) for file in ("bighand.py", "bigtools.py") for s in load(str(ROOT / "examples" / file)).scenes]
+    jobs += [(f"{'globo-terraqueo' if s.id in ('flight', 'place') else 'mapa-animado'}-{s.id}", Composition(1080, 1920, 30, [s]), 240) for s in load(str(ROOT / "examples" / "world.py")).scenes]
+    jobs += [(f"linea-de-tiempo-{s.id}", Composition(1080, 1920, 30, [s]), 240) for s in load(str(ROOT / "examples" / "chronology.py")).scenes]
     for name, comp, width in jobs:
         if not only or name in only:
             out, _ = preview.render_gif(comp, HOME / f"{name}.gif", width=width, fps=12.5, colors=96, cover=COVER.get(name, 0.6 * comp.duration))

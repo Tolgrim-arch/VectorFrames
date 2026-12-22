@@ -5,7 +5,7 @@
 - `Path(id, d="M0 0L10 10", draw=1.0)`: `draw` (0–1, may be `Anim`) shows a fraction of the stroke. `to=` and `morph=` (0–1) turn it into another outline. `rule="evenodd"` leaves holes; `cap=`, `join=` for the ends and corners of strokes.
 - `Text(id, text=, size=, weight=, family=, align="start"|"middle"|"end", letter_spacing=)`: one line, vertically centred on y.
 - `Picture(id, src=HERE / "assets" / "app.png", w=900, crop=(x, y, w, h), pixelated=False)`: a real screenshot, photograph or result (PNG, JPEG, WebP), embedded. It has an extent, so it goes in a clip or a `screen=`. `sprite(id, file_or_rows, px=30, recolour={"#36d0c7": "#f0566a"})`: pixel art at its real size (30 x 20) as vector cells.
-- `Group(id, children=[...], clip=None)`: children inherit its transform; `clip` is a still Rect, Ellipse or Path in the group's coordinates.
+- `Group(id, children=[...], clip=None)`: children inherit its transform; `clip` is a still Rect, Ellipse or Path in the group's coordinates. `mask=el` shows them only where `el` is and `hole=el` removes them there; `el` may move or draw itself.
 - `Gradient(("#a", "#b"), angle=90)` / `Gradient(((0, "#a", 1), (1, "#a", 0)), radial=True, center=(0.5, 0.5))` for `fill` or `stroke`. Stops: colour, or (position, colour, opacity).
 
 **Animation**

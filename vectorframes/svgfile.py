@@ -435,7 +435,9 @@ class _Writer:
             head = Group.to_svg(_Hollow(e), 0.0, prefix)
             inner = "".join(self.element(c, prefix, start, dur) for c in e.children)
             head = self.boil(e, head, ts, whole)
-            return head.replace(">", ">" + move, 1).replace("<!--children-->", inner, 1)
+            head = head.replace(">", ">" + move, 1).replace("<!--children-->", inner, 1)
+            cut = e.mask or e.hole
+            return head if cut is None else head.replace("<!--mask-->", self.element(cut, prefix, start, dur), 1)
         assert out is not None
         own = ""
         if isinstance(e, Path) and isinstance(e.draw, Anim):
@@ -488,14 +490,15 @@ class _Hollow(Group):
     def __init__(self, g: Group) -> None:
         self.__dict__.update(g.__dict__)
         self.children = [_Mark()]
+        self.mask, self.hole = g.mask and _Mark("mask"), g.hole and _Mark("mask")
 
 
 class _Mark(Element):
-    def __init__(self) -> None:
-        self.id = "x"
+    def __init__(self, name: str = "children") -> None:
+        self.id = name
 
     def to_svg(self, t: float, prefix: str = "") -> str:
-        return "<!--children-->"
+        return f"<!--{self.id}-->"
 
 
 def svg_text(comp: Composition, at: float | None = None, *, transparent: bool = False, repeat: bool = True, fps: int = 30) -> str:

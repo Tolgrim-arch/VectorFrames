@@ -24,9 +24,11 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 
 | For | Names |
 |---|---|
-| A big gesture | [Mano Gigante](#mano-gigante) |
+| A big gesture | [Mano Gigante](#mano-gigante) · [Lápiz Gigante · Goma Gigante · Imán Gigante · Lupa Gigante](#giant-things) |
+| Maps | [Globo Terráqueo · Mapa Animado](#globo-terráqueo-and-mapa-animado) |
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters) |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
+| To tell what happened | [Línea de Tiempo](#línea-de-tiempo): camino · cinta · sendero · horizonte · épocas |
 | To explain | [Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
 | Text and shapes | [Texto en Piezas · Subtítulos Vivos · Metamorfosis](#text-and-shapes) |
 | Surface and energy | [Partículas · Hecho a Mano · Texturas de Imprenta](#surface-and-energy) |
@@ -48,7 +50,65 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 
 ![The ten poses of the hand](docs/images/tools/mano-gigante-poses.jpg)
 
-Source of the four: [`examples/bighand.py`](examples/bighand.py). Everything it accepts: [`giant-hand.md`](.claude/skills/vf-illustration/references/giant-hand.md).
+Source of the four: [`examples/bighand.py`](examples/bighand.py). Everything it accepts: [`hand.md`](.claude/skills/vf-giant-props/references/hand.md).
+
+### Giant things
+Four big objects that do what they are for. **The name to say is over each GIF.** Put it in this sentence:
+
+> **Utiliza** [the name] **para una animación de** [what happens]
+>
+> *"Utiliza la Goma Gigante para una animación de borrar las palabras finales"*
+
+**On their own**
+
+| Lápiz Gigante | Goma Gigante | Imán Gigante | Lupa Gigante |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/tools/lapiz-gigante.gif" width="210" alt="A pencil draws an arrow and scribbles until a tree appears"> | <img src="docs/images/tools/goma-gigante.gif" width="210" alt="An eraser removes the label BETA"> | <img src="docs/images/tools/iman-gigante.gif" width="210" alt="A magnet lifts the letters of LIKES and drops them"> | <img src="docs/images/tools/lupa-gigante.gif" width="210" alt="A magnifying glass finds a bug in the code"> |
+| Writes by hand, draws, underlines, circles, crosses out, and makes any drawing appear as it scribbles. | Really removes a drawing, a word or part of a line, over any background, with crumbs. | Attracts words, coins or people, carries them, drops them or throws them away. | Enlarges what is under the glass, and shows what was hidden. |
+| *"Utiliza el Lápiz Gigante para escribir la palabra gratis"* | *"Utiliza la Goma Gigante para borrar las palabras finales"* | *"Utiliza el Imán Gigante para llevarse las monedas"* | *"Utiliza la Lupa Gigante para enseñar la letra pequeña"* |
+
+**In the hand**
+
+| Mano Gigante con el Lápiz Gigante | Mano Gigante con la Goma Gigante | Mano Gigante con el Imán Gigante | Mano Gigante con la Lupa Gigante |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/tools/mano-gigante-pencil.gif" width="210" alt="The hand writes GRATIS with a pencil, underlines it and adds the small print"> | <img src="docs/images/tools/mano-gigante-eraser.gif" width="210" alt="The hand rubs out the words para siempre and crumbs fall"> | <img src="docs/images/tools/mano-gigante-magnet.gif" width="210" alt="The hand holds a magnet that takes the coins of a player, and then the player"> | <img src="docs/images/tools/mano-gigante-lens.gif" width="210" alt="The hand passes a magnifying glass over a contract and finds: vendemos tus datos"> |
+| *"Utiliza la Mano Gigante con el Lápiz Gigante para subrayar el precio"* | *"Utiliza la Mano Gigante con la Goma Gigante para borrar la mentira"* | *"Utiliza la Mano Gigante con el Imán Gigante para quitarle el dinero al jugador"* | *"Utiliza la Mano Gigante con la Lupa Gigante para leer el contrato"* |
+
+Colours, sizes and the side they come from are yours. Source: [`examples/bigtools.py`](examples/bigtools.py). The agent finds them in the skill [`vf-giant-props`](.claude/skills/vf-giant-props/SKILL.md).
+
+### Línea de Tiempo
+*(timeline)* Dates that arrive on the exact word, with their title, their text and their drawing. Five forms, each one with a name:
+
+> *"Usa la Línea de Tiempo en cinta para mostrar la espera entre dos juegos"*
+
+| Camino | Cinta | Sendero | Horizonte | Épocas |
+|---|---|---|---|---|
+| <img src="docs/images/tools/linea-de-tiempo-road.gif" width="180" alt="A line goes down through five consoles; each one opens with its drawing, and at the end all are seen"> | <img src="docs/images/tools/linea-de-tiempo-tape.gif" width="180" alt="A ruler runs under a needle while the year rolls from 1997 to 2026"> | <img src="docs/images/tools/linea-de-tiempo-path.gif" width="180" alt="A car travels along a winding road from Git to Copilot"> | <img src="docs/images/tools/linea-de-tiempo-depth.gif" width="180" alt="Plates with the days of Apollo 11 come from the horizon"> | <img src="docs/images/tools/linea-de-tiempo-lanes.gif" width="180" alt="The bars of three handheld consoles grow side by side as the years go by"> |
+| It is walked: each date opens when it arrives. To tell a story. | True time under a needle. To feel a long wait. | Seen whole, with your own traveller. To sum up. | What is next comes from far away as a "?". For suspense. | Periods side by side. To compare who lived when. |
+
+- **What it does**: goes to any date, goes back and rewinds, stops where the voice stops, shows them all at the end and says how much time went by.
+- **What it understands**: years, months, days, hours and years before Christ. A rumour is drawn hollow and says *por confirmar*.
+- **What you choose**: colours, drawings or real pictures for each date, who travels, and whether what is next is a secret.
+
+Source of the five: [`examples/chronology.py`](examples/chronology.py). Everything it accepts: [`timeline.md`](.claude/skills/vf-illustration/references/timeline.md).
+
+### Globo Terráqueo and Mapa Animado
+*(globe, animated map)* The real Earth, as a ball that turns or as a flat map: 250 countries and territories and almost 5,000 cities, called by their name in Spanish or English.
+
+> *"Usa el Globo Terráqueo para mostrar el vuelo de Santiago a Tokio"* · *"Usa el Mapa Animado para acercarte a Chile y marcar Valparaíso"*
+
+| Globo Terráqueo: a flight | It spins and stops on a place | Mapa Animado: from a continent to a country |
+|---|---|---|
+| <img src="docs/images/tools/globo-terraqueo-flight.gif" width="200" alt="The globe turns with a plane that flies from Santiago to Tokyo"> | <img src="docs/images/tools/globo-terraqueo-place.gif" width="200" alt="The globe spins, stops on Japan and a pin falls on Kyoto"> | <img src="docs/images/tools/mapa-animado-country.gif" width="200" alt="Chile lights up in America and the camera flies to it"> |
+
+| A journey with stops | A voyage that goes around land | Data for each country |
+|---|---|---|
+| <img src="docs/images/tools/mapa-animado-journey.gif" width="200" alt="A train goes from Lisbon to Berlin on a paper map"> | <img src="docs/images/tools/mapa-animado-voyage.gif" width="200" alt="A ship goes from Cadiz to Santo Domingo and Veracruz"> | <img src="docs/images/tools/mapa-animado-data.gif" width="200" alt="Five countries of South America coloured by their area"> |
+
+- **What they do**: fly to any place, light up countries or groups ("Unión Europea", "América Latina"), drop pins, draw journeys by plane, ship, car or train, and colour countries by a figure. Labels look for their own free place.
+- **What you choose**: four palettes (`earth`, `day`, `night`, `paper`) or the colours of the video, solid, dashed or dotted lines, a window or the whole frame, and true shapes or true sizes.
+
+Source of the six: [`examples/world.py`](examples/world.py). Everything they accept: [`maps.md`](.claude/skills/vf-illustration/references/maps.md). Outlines from [Natural Earth](https://www.naturalearthdata.com), public domain.
 
 ### Characters
 | Personajes Geométricos | Siluetas Articuladas | Mascota Expresiva |
@@ -296,6 +356,8 @@ defines `composition` (output in `./build`). `-o` changes the output folder.
 - `examples/spot_demo.py` — 6 s brand spot (shapes, bezier pops, staggered text, wiggle).
 - `examples/tools.py` — every named tool, one scene each.
 - `examples/bighand.py` — the Mano Gigante moves a person, swaps a word, brings a card, taps and flicks.
+- `examples/world.py` — the Globo Terráqueo and the Mapa Animado: a flight, a country, a journey, a place, data and a voyage.
+- `examples/chronology.py` — the Línea de Tiempo in its five forms.
 - `examples/illustrations/` — a landscape, a night interior and a painted market, animated, saved as SVG with `draw`.
 - `examples/people.py` — every pose and head of the jointed people, somebody walking, and seated people from above.
 - `examples/kit.py` — the ready pieces in one second each: pixel-art landscapes, isometric exploded view, dimension lines, phone, terminal, split text, morphing, textures.
