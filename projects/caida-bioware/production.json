@@ -232,5 +232,14 @@
   }
  ],
  "approvals": [],
- "events": []
+ "events": [
+  {
+   "at": "2026-12-22T02:38:24",
+   "what": "rendered, quality draft"
+  },
+  {
+   "at": "2026-12-22T02:40:43",
+   "what": "rendered, quality standard"
+  }
+ ]
 }
