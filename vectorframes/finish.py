@@ -45,7 +45,8 @@ class Finish:
     def svg(self, id: str, t: float, box: tuple[float, float, float, float] | None = None) -> str:
         """box: x, y, w, h in the units of the element, for shapes with no height or width of their own (lines)."""
         v, s = self.v, self.seed_at(t)
-        area = 'filterUnits="userSpaceOnUse" x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}"'.format(*box) if box else 'x="-20%" y="-20%" width="140%" height="140%"'
+        # sizes that are never whole pixels: with those, resvg (every preview) rounds the two maps differently and shears the drawing
+        area = 'filterUnits="userSpaceOnUse" x="{:.1f}" y="{:.1f}" width="{:.1f}37" height="{:.1f}37"'.format(*box) if box else 'x="-20%" y="-20%" width="140%" height="140%"'
         noise = lambda k, fx, fy, n: f'<feTurbulence type="fractalNoise" baseFrequency="{fx:.4f} {fy:.4f}" numOctaves="{n}" seed="{s + 50 * k}" result="n{k}"/>'
         f = 1 / v["scale"]
         # noise stays near its middle: the factor turns `edge` into real pixels of wander

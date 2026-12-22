@@ -122,6 +122,8 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
 16. **Corrections to the faces and 17 expressions** (the user reviewed the pieces one by one): `joined` and `ringed` smaller; lashes under the eye; flat eyelids without a line of their own, inside a contour that always stays, which ended the double lid; painted lips only for women; pupils in `bar`, `soft`, `split` and white ones; lips thin at the corners; `wide` nose turned over; six kinds of blush; eyes that become arcs, crosses or spirals, skin that turns red or green, and signs around the head.
 17. **Styles with a name** (the user approved the painted people and wants to ask for them in one sentence): `styles/<name>/` with `STYLE.md`, `look.py` and images; `new` recognises
     "usa el estilo Vecinos" in the request, `styles <name> --project` applies it to a video that exists, and the stages that draw do not go on until it has been read.
+18. **Silhouettes of the Vecinos** (the user found the women without a figure and the short sleeves like armour): `Body.curve` puts bust, waist, hips, thighs and calves in the outline, and every garment follows that
+    profile; arms pass behind the bust; short sleeves are as wide as the arm. On the way, resvg sheared some painted pieces in previews when a filter region measured whole pixels: fixed in `finish.py`.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

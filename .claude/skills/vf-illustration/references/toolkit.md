@@ -34,7 +34,7 @@ ana.element(seconds)
 
 ## `vectorframes.faces`: who each person is, in both styles
 `Painted("rosa", body="woman_big", face=Face(eyes="almond", iris="#6b3f2a", lashes="upper", lid="#a0584a", brows="arched", nose="button", mouth="full", lips="#a83c3c", skull="wide"))`
-- body: `man_` or `woman_` + slim, average, strong (man) or curvy (woman), big; `"man"` or `"woman"` picks one; or your own `Body(shoulder, chest, waist, hip, arm=, leg=, neck=, ...)`.
+- body: `man_` or `woman_` + slim, average, strong (man) or curvy (woman), big; `"man"` or `"woman"` picks one; or your own `Body(shoulder, chest, waist, hip, arm=, leg=, neck=, bust=, curve=, ...)`; `curve` 0 straight, 1 hourglass with round legs (adults only).
 - eyes: round small oval joined (two globes that touch) almond sharp cat droopy half angular ringed (contour all around) dot. `eye_size` 0.8 to 1.2, `spacing` px.
 - iris_style: ring soft split bar slit flat, soft_white and split_white (white pupil, adorable), pupil (no iris), blank. Colours: `iris iris_ring pupil white`.
 - lashes: none flick upper lower both wing long; `lash_color`; `liner` 0 to 2 = thickness of the contour; `lid` = colour of the eyelid (without it, the skin darker and warmer), `"none"`: nothing above the open eye.

@@ -10,12 +10,18 @@ What the user means by "use the style Vecinos". They approved it piece by piece,
 
 ## What never changes
 - **People tell it.** `Painted` people (`person()` in look.py) with a big head and thin limbs. Feelings are read in the face from far away: 30 of them, by name.
-- **Nobody looks like anybody else.** Another body, skull, eyes, nose, mouth and hair for each one, before another colour of shirt. Say `body` and `face=Face(...)` once in look.py and reuse them.
+- **Nobody looks like anybody else.** Another body, skull, eyes, nose, mouth and hair for each one, before another colour of shirt. The outline alone has to tell them apart. Say `body` and `face=Face(...)` once in look.py and reuse them.
 - **Gouache on what lives**: the people, and what they touch or what matters (`paint()`). Ragged brush edge, planes of shade, no outlines around bodies.
 - **The world is clean and paler**: flat shapes with one plane of shade, hazed towards the air, without texture. That difference is what makes the people come forward.
 - **Colours of a warm evening**: muted earth, brick, mustard, teal, on cream air. No pure black or white, no neon. One saturated colour per scene, for what the eye must reach.
 - **One light**, from above left. A contact shadow under whoever stands.
 - **Hands are one flat silhouette**, without drawn fingers.
+
+## The bodies, as the user corrected them
+- A woman is told by her outline, never by lines drawn on the chest: the curve of the bust, a straight waist, the curve of the hips. Clothes follow it and end at the waist, so the hips are seen.
+- Her legs are round: thigh, knee, calf. `woman_curvy` is an hourglass with thick legs; `woman_big` has much wider hips and legs, and a marked bust. A man has straighter sides and legs.
+- Short sleeves are short and as wide as the arm.
+- These are adults in everyday clothes and ordinary poses. For a child or a schoolgirl use a straight `Body(..., bust=0, curve=0)`, smaller.
 
 ## The face, as the user corrected it
 The pieces do this by themselves. Do the same if you draw one by hand.

@@ -132,3 +132,35 @@ def test_every_feeling_is_drawn_and_has_one_eye_at_a_time():
         ok(p.element(2))
         eye = _of(p, "_face_e1")
         assert sum(e.prop("opacity", 1.5) for e in eye.children) == 1, name
+
+
+def _width(p, end, y0, y1):
+    """Widest reach of a piece to the right between two heights."""
+    from vectorframes.drawing import bounds as box
+
+    return box(_of(p, end).d), [(a, b) for a, b in _points(_of(p, end).d) if y0 <= b <= y1]
+
+
+def _points(d):
+    import re
+
+    n = [float(v) for v in re.findall(r"-?[\d.]+", d)]
+    return list(zip(n[::2], n[1::2], strict=False))
+
+
+def test_a_woman_is_told_by_her_outline():
+    """Bust, waist and hips are in the silhouette of the clothes, not lines drawn on them; a big woman is much wider at the hips than at the waist."""
+    for name in (n for n in BODIES if n.startswith("woman")):
+        b = BODIES[name]
+        assert b.curve > 0 and b.hip > 1.6 * b.waist and b.chest > 1.2 * b.waist
+        torso = _width(Painted("p", body=name, top="dress"), "_torso_f", 0, 0)[0]
+        assert torso[2] - torso[0] > 1.9 * b.hip
+        reach = lambda lo, hi, name=name: max(x for x, _ in _width(Painted("p", body=name, top="dress"), "_torso_f", lo, hi)[1])
+        assert reach(-112, -100) > reach(-66, -58) < reach(40, 60)
+    assert BODIES["woman_big"].hip > 1.4 * BODIES["man_big"].hip
+
+
+def test_a_short_sleeve_is_as_wide_as_the_arm():
+    for name, b in BODIES.items():
+        x0, _, x1, y1 = bounds(_of(Painted("p", body=name, top="tee"), "_arm0_u_f").d)
+        assert x1 - x0 < 28 * b.arm + 12 and y1 < 50, name

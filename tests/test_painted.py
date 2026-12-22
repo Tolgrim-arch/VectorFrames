@@ -95,3 +95,18 @@ def test_the_preview_moves_edges_as_much_as_a_browser():
 
 def test_the_first_style_accepts_a_finish():
     assert "feDisplacementMap" in illustration(Character("a", finish="handmade").element(2), duration=2).frame_svg(1)
+
+
+def test_a_finish_of_whole_pixels_is_not_sheared():
+    """resvg pushed each row a pixel further when the region of the filter was as wide as whole pixels: legs in diagonal stripes in the previews."""
+    import io
+
+    from PIL import Image
+
+    from vectorframes.preview import svg_png
+
+    for x in (50.04, 50.29, 50.32, 50.79):
+        f = Finish("gouache").svg("f", 0, (-11, -21, 124, 364))
+        svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="380"><defs>{f}</defs><g transform="translate({x} 30)"><g filter="url(#f)"><rect x="10" y="10" width="81" height="300" fill="#800"/></g></g></svg>'
+        inside = Image.open(io.BytesIO(svg_png(svg))).convert("RGBA").split()[3].crop((75, 60, 125, 320))
+        assert inside.getextrema()[0] > 200, x

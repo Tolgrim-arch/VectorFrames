@@ -156,7 +156,7 @@ class Face:
 # ----------------------------------------------------------------------------- bodies
 @dataclass(frozen=True)
 class Body:
-    """Half widths in px of a figure about 700 px tall. arm, leg, neck: thickness, 1 is ordinary. bust, belly: 0 to 1."""
+    """Half widths in px of a figure about 700 px tall. arm, leg, neck: thickness, 1 is ordinary. bust, belly: 0 to 1. With `curve`, hip is the widest part, where the thighs begin."""
 
     shoulder: float
     chest: float
@@ -169,6 +169,7 @@ class Body:
     bust: float = 0.0
     belly: float = 0.0
     open: float = 0.0                  # degrees that the arms hang away from the body
+    curve: float = 0.0                 # 0 straight sides and legs; 1 an hourglass: bust, waist and hips in the outline, round thighs and calves
 
 
 BODIES: dict[str, Body] = {
@@ -176,10 +177,10 @@ BODIES: dict[str, Body] = {
     "man_average": Body(65, 59, 50, 46, 1.1, 1.05, 1.25),
     "man_strong": Body(92, 84, 58, 53, 2.1, 1.55, 2.5, 1.02, open=11),
     "man_big": Body(82, 94, 112, 92, 1.95, 1.95, 2.6, 0.9, belly=1.0, open=14),
-    "woman_slim": Body(47, 42, 33, 43, 0.75, 0.84, 0.85, 1.06, bust=0.3),
-    "woman_average": Body(53, 51, 39, 55, 0.92, 1.12, 0.95, bust=0.6),
-    "woman_curvy": Body(57, 68, 42, 80, 1.1, 1.85, 1.05, bust=1.0, open=5),
-    "woman_big": Body(68, 84, 86, 98, 1.7, 2.0, 1.9, 0.92, bust=0.85, belly=0.6, open=11),
+    "woman_slim": Body(46, 42, 29, 49, 0.75, 0.84, 0.85, 1.06, bust=0.4, open=2, curve=0.5),
+    "woman_average": Body(52, 50, 34, 66, 0.9, 1.1, 0.95, bust=0.65, open=5, curve=0.75),
+    "woman_curvy": Body(57, 64, 38, 92, 1.05, 1.7, 1.05, bust=1.0, open=11, curve=1.0),
+    "woman_big": Body(68, 88, 72, 134, 1.6, 2.6, 1.7, 0.94, bust=1.0, belly=0.3, open=17, curve=1.0),
 }
 
 

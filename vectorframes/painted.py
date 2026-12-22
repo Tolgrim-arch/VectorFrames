@@ -10,7 +10,9 @@ Use one of the two styles in a video, not both. Quiet palettes suit this one: `s
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from bisect import bisect_right
+from collections.abc import Callable, Sequence
+from itertools import pairwise
 from typing import Any
 
 from vectorframes import colour
@@ -29,6 +31,21 @@ STANCES = ("easy", "still", "wide")
 EXTRA2 = ("glasses", "beret", "beanie", "headphones", "scarf", "belt", "backpack", "beard", "freckles", "mole", "earrings", "bow", "headband")
 WAISTBAND = {"shirt": -3, "sweater": 11, "hoodie": 17, "tee": 14, "jacket": 14}    # what is worn below starts inside the hem of the top
 ARM, FOREARM, HIPS = 100, 92, 178                                              # HIPS: from the waist line of the legs up to the shoulders
+
+
+def _through(knots: Sequence[tuple[float, float]]) -> Callable[[float], float]:
+    """A smooth line through (y, value) that never goes past its knots (monotone cubic): the profile of a body."""
+    ys, vs = [k[0] for k in knots], [k[1] for k in knots]
+    d = [(vs[n + 1] - vs[n]) / (ys[n + 1] - ys[n]) for n in range(len(ys) - 1)]
+    m = [d[0], *[0.0 if a * b <= 0 else 2 * a * b / (a + b) for a, b in pairwise(d)], d[-1]]
+
+    def value(y: float) -> float:
+        n = min(max(bisect_right(ys, y) - 1, 0), len(d) - 1)
+        h = ys[n + 1] - ys[n]
+        u = min(max((y - ys[n]) / h, 0.0), 1.0)
+        return vs[n] + h * u * (m[n] * (1 - u) ** 2 - m[n + 1] * u * (1 - u)) + (vs[n + 1] - vs[n]) * u * u * (3 - 2 * u)
+
+    return value
 
 
 def soften(color: str, amount: float = 0.35) -> str:
@@ -50,6 +67,11 @@ class Painted(Character):
         return {"hair": HAIRS, "top": TOPS2, "extra": EXTRA2}
 
     # -- helpers ----------------------------------------------------------------
+    def _profile(self) -> Callable[[float], float]:
+        """Half width of a body with `curve` at each height: bust, straight waist and hips. Every garment follows it."""
+        m = self.body
+        return _through([(-150, m.chest * 0.86), (-136, m.chest * 0.87), (-106, m.chest + 13 * m.bust), (-82, m.waist + (m.chest - m.waist) * 0.36), (-64, m.waist), (-46, m.waist + 1), (-18, m.waist + (m.hip - m.waist) * 0.5), (14, m.waist + (m.hip - m.waist) * 0.86), (54, m.hip)])
+
     def _brush(self, k: int, fine: float = 1.0) -> Finish | None:
         """The same paint with another stroke for each part; `fine` below 1 keeps small things readable."""
         f = self.finish
@@ -191,12 +213,28 @@ class Painted(Character):
                 pts += [(m.hip + room + flare - k * 0.5, low + k * 0.5, q)] if not m.belly else [(max(m.hip, waist) + room, -14), (m.hip + room + flare, low, q)]
             return [(s * x, *r) for x, *r in pts]
 
+        if m.curve:
+            body, slack = self._profile(), {"sweater": 0.35, "hoodie": 0.5, "coat": 0.12, "jacket": 0.12}.get(self.top, 0.0)
+            low = {"shirt": -28, "tee": -24, "sweater": 4, "hoodie": 12, "jacket": 2}.get(self.top, low)      # it ends at the waist, so the hips are seen
+
+            def outline(s: int) -> list[tuple]:
+                k = 0 if s < 0 else 1.5
+                wide = lambda y: body(y) + room + slack * max(0.0, min(m.chest, m.hip) * 0.9 - body(y))
+                last = [low] if low < 60 else [48, low]
+                ys = [y for y in (-136, -106, -82, -62, -44, -18, 14) if y < last[0] - 8]
+                end = wide(low) if low < 60 else m.hip + room + flare * 0.4
+                bust = 9 * m.bust if self._crossed[(s + 1) // 2] else 0           # an arm that crosses in front covers it: no tip behind the arm
+                return [(s * x, *r) for x, *r in [(nw, h - 6, q), (m.shoulder + room * 0.5, h + 14, q), *[(wide(y) + k - (bust if y == -106 else 0), y) for y in ys], *[(wide(y), y) for y in last[:-1]], (end, low - k, q)]]
+
         d = curve([*outline(-1), *reversed(outline(1))])
         inside: list[Element] = [self._p("t_side", curve([(m.shoulder * 0.46, h + 40, q), (220, h, q), (220, low + 20, q), (m.hip * 0.6, low + 20, q), (m.waist * 0.46, -40)]), dark)]
-        if m.bust:                                                             # a fold under the chest, nothing more
+        if m.bust and m.curve:                                                 # the outline tells it; inside, only the shade that it leaves on the cloth
+            x, y = body(-106) - 5, -86
+            inside.append(self._p("t_bust", curve([(-x, y - 12, q), (-x * 0.5, y + 1), (0, y - 5), (x * 0.5, y + 1), (x, y - 12, q), (x * 0.62, y + 9), (0, y + 5 + 5 * m.bust), (-x * 0.62, y + 9)]), colour.shadow(c, 0.24)))
+        elif m.bust:
             x, y = m.chest * 0.86, -100 + 6 * m.bust
             inside.append(self._p("t_bust", "".join(tube([(s * x * 0.92, y - 13), (s * x * 0.5, y), (s * x * 0.12, y - 7)], (1, 4.5, 1)) for s in (-1, 1)), line, opacity=0.25 + 0.4 * m.bust))
-        if m.belly and self.top in ("tee", "shirt", "sweater"):
+        if m.belly and not m.curve and self.top in ("tee", "shirt", "sweater"):
             inside.append(self._p("t_belly", tube([(-m.waist * 0.6, -20), (-m.waist * 0.1, -8), (m.waist * 0.4, -16)], (1, 4, 1)), line, opacity=0.4))
         stroke = lambda name, pts, width=4.5: self._p(name, tube(pts, (width, width, width * 0.6)), line)
         over: list[Element] = []
@@ -222,7 +260,7 @@ class Painted(Character):
         else:
             over = [self._p("scoop", curve(fit([(-24, h - 10, q), (0, h + 20), (24, h - 10, q)])), neck)]
         if self.top == "dress":
-            inside += [stroke("t_f1", [(-14, -40), (-26, 30), (-44, 116)]), stroke("t_f2", [(12, -40), (20, 30), (34, 116)]), self._p("t_belt", soft([(-130, -66), (130, -64), (130, -50), (-130, -52)], 2), self.accent)]
+            inside += [stroke("t_f1", [(-14, -40), (-26, 30), (-44, 116)]), stroke("t_f2", [(12, -40), (20, 30), (34, 116)]), self._p("t_belt", soft([(-160, -62), (160, -60), (160, -46), (-160, -48)], 2), self.accent)]
         nk = self._cut("neck", soft([(-13 * m.neck, h - 60), (13 * m.neck, h - 60), (14 * m.neck + 4, h + 26), (0, h + 40), (-14 * m.neck - 4, h + 26)], 5), neck, Rect(f"{self.id}_nsh", y=h - 24, w=90, h=34, fill=colour.shadow(self.skin, 0.46)))
         out: list[Element] = []
         if self.top in ("shirt", "coat"):
@@ -232,7 +270,11 @@ class Painted(Character):
         else:
             out = [self._cut("torso", d, c, *inside), *(over[:1] if self.top != "hoodie" else []), nk, *(over if self.top == "hoodie" else [])]
         if "belt" in self.extras and self.top != "coat":
-            out += [self._p("belt", soft([(-m.hip - room, -6), (m.hip + room, -4), (m.hip + room, 12), (-m.hip - room, 10)], 2), self.accent), self._p("buckle", "M-8 -9H12V14H-8ZM-2 -2H6V8H-2Z", colour.light(self.accent, 0.6), rule="evenodd")]
+            if m.curve:                                                        # at the waist
+                w = body(-36) + room + 1
+                out.append(Group(f"{self.id}_waist", y=-36, children=[self._p("belt", soft([(-w, -8), (w, -7), (w + 3, 7), (-w - 3, 6)], 2), self.accent), self._p("buckle", "M-8 -9H12V9H-8ZM-2 -3H6V3H-2Z", colour.light(self.accent, 0.6), rule="evenodd")]))
+            else:
+                out += [self._p("belt", soft([(-m.hip - room, -6), (m.hip + room, -4), (m.hip + room, 12), (-m.hip - room, 10)], 2), self.accent), self._p("buckle", "M-8 -9H12V14H-8ZM-2 -2H6V8H-2Z", colour.light(self.accent, 0.6), rule="evenodd")]
         if "scarf" in self.extras:
             a = self.accent
             out += [self._p("sc2", soft([(8, h + 6), (40, h + 4), (46, h + 98), (32, h + 92), (24, h + 102), (12, h + 94)], 3), colour.shadow(a, 0.4)), self._p("sc1", soft(fit([(-46, h - 16), (-10, h - 28), (44, h - 20), (50, h + 8), (6, h + 24), (-44, h + 14)]), 12), a)]
@@ -241,6 +283,19 @@ class Painted(Character):
             strap = lambda s: soft([(px * r, *rest) for px, *rest in [(s * 30, h - 2), (s * 44, h + 4), (s * 42, h + 96), (s * 54, h + 120), (s * 44, h + 124), (s * 31, h + 98)]], 3)
             out += [self._p("st1", strap(-1), self.accent), self._p("st2", strap(1), colour.shadow(self.accent, 0.4))]
         return out
+
+    def _curves(self, s: int, foot: float, k: float) -> tuple[Callable[[float], float], Callable[[float], float], float]:
+        """The two sides of a leg with `curve`, by height, and the middle of its knee: hip, thigh, knee, calf, ankle."""
+        m = self.body
+        thick, top = 8 + 9 * m.leg + 1.6 * m.leg ** 2, m.hip / 2
+        knee = s * (top + (abs(foot) - top) * 0.5) if foot * s > 0 else foot * 0.5
+        calf, ankle = knee + (foot - knee) * 0.45, 8 + 2.8 * m.leg
+        gap = 9 * (1 - m.curve)                                                # air between slim thighs
+        side = self._profile()
+        waist = [(y, s * side(y)) for y in (-46, -18, 14)]
+        outer = _through([*waist, (54, s * m.hip), (90, s * m.hip * 0.97), (0.4 * k, s * m.hip * 0.97 * 0.6 + (knee + s * thick) * 0.4), (0.53 * k, knee + s * thick), (0.67 * k, calf + s * thick * 1.12), (k - 16, foot + s * ankle)])
+        inner = _through([(-46, -s * 2), (48, -s * 2 + s * gap * 0.3), (90 + 12 * m.curve * m.leg, s * (1 + gap)), (0.53 * k, knee - s * thick * 0.86), (0.66 * k, calf - s * thick * 0.8), (k - 16, foot - s * ankle)])
+        return outer, inner, knee
 
     def _leg(self, s: int, foot: float, turnout: float) -> Group:
         b, q, c, k = self.body.leg, "corner", self.bottom_color, 330 * self.legs
@@ -251,17 +306,32 @@ class Painted(Character):
         mid, x = (hip + foot) / 2 + s * 2, foot
         limb = lambda wide, knee, end, top=y0: curve([(hip - s * wide * 0.62, top, q), (mid - s * knee * 0.5, k * 0.46), (x - s * end * 0.5, k - 16, q), (x + s * end * 0.5, k - 16, q), (mid + s * knee * 0.58, k * 0.42), (hip + s * wide * 0.62, top, q)])
         els: list[Element] = []
-        shade = lambda color, name: self._p(name, curve([(x + s * 4 - 9, k, q), (mid + 6, k * 0.46), (hip + 4, 0, q), (hip + 200, 0, q), (x + 200, k, q)]), colour.shadow(color, 0.32))
+        if self.body.curve:
+            outer, inner, mid = self._curves(s, foot, k)
+
+            def limb(wide, knee, end, top=y0):
+                ys = [y for y in (48, 84, 0.36 * k, 0.45 * k, 0.53 * k, 0.61 * k, 0.69 * k, 0.8 * k) if y > top]
+                return curve([(inner(top), top, q), *[(inner(y), y) for y in ys], (inner(k - 16), k - 16, q), (outer(k - 16), k - 16, q), *[(outer(y), y) for y in reversed(ys)], (outer(top), top, q)])
+        rise = [(hip + 4, 0, q)] if not self.body.curve else [(-5, 52, q)] if s < 0 else [(self.body.hip * 0.6, 70), (self.body.hip * 0.62, 0, q)]
+        shade = lambda color, name: self._p(name, curve([(x + s * 4 - 9, k, q), (mid + 6, k * 0.5 if self.body.curve else k * 0.46), *rise, (hip + 200, 0, q), (x + 200, k, q)]), colour.shadow(color, 0.32))
         if bare:
             els.append(self._cut(f"skin{s + 1}", limb(42 * b, 32 * b, 12 + 6 * b), self.skin, shade(self.skin, f"sks{s + 1}"), Rect(f"{i}_hem", y=112 if kind == "shorts" else 118 if dress else 158, w=400, h=22 if kind == "shorts" else 40, fill=colour.shadow(self.skin, 0.5))))
         if kind == "trousers":
             els.append(self._cut(f"cloth{s + 1}", limb(46 * b, 34 * b, 18 + 8 * b), c, shade(c, f"cls{s + 1}")))
         elif kind == "wide":
             y = k * 0.86
-            d = curve([(hip - s * 26 * b, y0, q), (mid - s * 24 * b, k * 0.5), (x - s * 30 * b, y, q), (x + s * 38 * b, y - 5, q), (mid + s * 30 * b, k * 0.42), (hip + s * 28 * b, y0, q)])
+            if self.body.curve:                                                # close to the thigh, open from the knee
+                w = 30 + 12 * b
+                d = curve([(inner(y0), y0, q), (inner(48), 48), (inner(90), 90), (inner(0.42 * k), 0.42 * k), (x - s * w, y, q), (x + s * (w + 9), y - 5, q), (outer(0.46 * k) + s * 5, 0.46 * k), (outer(0.36 * k) + s * 2, 0.36 * k), (outer(84), 84), (outer(48), 48), (outer(y0), y0, q)])
+            else:
+                d = curve([(hip - s * 26 * b, y0, q), (mid - s * 24 * b, k * 0.5), (x - s * 30 * b, y, q), (x + s * 38 * b, y - 5, q), (mid + s * 30 * b, k * 0.42), (hip + s * 28 * b, y0, q)])
             els += [self._p(f"ankle{s + 1}", tube([(x, y - 10), (x, k - 12)], (19, 16), "flat"), colour.shadow(self.skin, 0.3)), self._cut(f"cloth{s + 1}", d, c, shade(c, f"cls{s + 1}"))]
         elif kind == "shorts":
-            els.append(self._cut(f"cloth{s + 1}", curve([(hip - s * 27 * b, y0, q), (mid - s * 25 * b, 104, q), (mid + s * 33 * b, 100, q), (hip + s * 28 * b, y0, q)]), c, shade(c, f"cls{s + 1}")))
+            if self.body.curve:
+                d = curve([(inner(y0), y0, q), (inner(48), 48), (inner(100) - s * 2, 106, q), (outer(100) + s * 5, 100, q), (outer(78) + s * 2, 78), (outer(48), 48), (outer(y0), y0, q)])
+            else:
+                d = curve([(hip - s * 27 * b, y0, q), (mid - s * 25 * b, 104, q), (mid + s * 33 * b, 100, q), (hip + s * 28 * b, y0, q)])
+            els.append(self._cut(f"cloth{s + 1}", d, c, shade(c, f"cls{s + 1}")))
         sc, dk, y = self.shoe_color, colour.shadow(self.shoe_color, 0.5), k
         if self.shoes == "flats":
             foot_d = curve([(-9, -20, q), (8, -20, q), (15, -8), (44, 7), (47, 13, q), (14, 9), (-9, 2, q)])
@@ -277,6 +347,8 @@ class Painted(Character):
     def _arm(self, s: int, ks: list[tuple[float, tuple]]) -> Group:
         n, q = (0 if s < 0 else 1), "corner"
         i, c, b = f"{self.id}_arm{n}", self.top_color, self.body.arm
+        if self._rear[n]:
+            c = colour.shadow(c, 0.18)                                         # the chest separates from the sleeve
         long = self.top not in ("tee", "dress", "shirt")
         loose = self.top in ("sweater", "hoodie", "coat")
 
@@ -306,12 +378,17 @@ class Painted(Character):
         fore = Group(f"{i}_fore", y=ARM, rotation=turn(1), children=[palm, self._cut(f"arm{n}_f", cloth, c, self._p(f"arm{n}_fs", soft([(3, -30), (60, -30), (60, end + 20), (4, end + 20)], 2), dark)) if long else self._cut(f"arm{n}_f", bone, self.skin)])
         if long:
             upper = self._cut(f"arm{n}_u", curve([(-17 * b, -8), (2, -20), (19 * b, -8), (18 * b, 50), (14 * b, ARM + 8), (0, ARM + 14), (-15 * b, ARM + 6), (-18 * b, 44)]), c, self._p(f"arm{n}_us", soft([(5, -40), (60, -40), (60, ARM + 30), (3, ARM + 30)], 2), dark))
-        else:                                                                  # a stiff short sleeve that opens like a bell
-            sleeve = curve([(-16 * b, -10), (2, -20), (19 * b, -8), (13 + 18 * b, 60, q), (-12 - 18 * b, 66, q)])
-            upper = Group(f"{i}_sl", children=[self._p(f"arm{n}_sk", curve([(-13 * b, 0), (12 * b, 0), (13 * b, 60), (11 * b, ARM + 4), (0, ARM + 3 + 8 * b), (-12 * b, ARM + 4), (-14 * b, 56)]), self.skin), self._p(f"arm{n}_sh", soft([(-13.4 * b, 50), (13 * b, 50), (12.6 * b, 78), (-13.4 * b, 70)], 2), colour.shadow(self.skin, 0.42)),
-                                               self._cut(f"arm{n}_u", sleeve, c, self._p(f"arm{n}_us", soft([(6, -40), (60, -40), (60, 90), (12, 90)], 2), dark))])
+        else:                                                                  # as wide as the arm, and short
+            hem = 29 if self.body.curve else 42                               # above the bust, so its outline is seen against the arm
+            sleeve = curve([(-14 * b - 2, -8), (1, -17), (14 * b + 3, -8), (14 * b + 3, 16), (13 * b + 3, hem, q), (-14 * b - 3, hem + 3, q), (-14 * b - 3, 16)])
+            upper = Group(f"{i}_sl", children=[self._p(f"arm{n}_sk", curve([(-13 * b, 0), (12 * b, 0), (13 * b, 60), (11 * b, ARM + 4), (0, ARM + 3 + 8 * b), (-12 * b, ARM + 4), (-14 * b, 56)]), self.skin), self._p(f"arm{n}_sh", soft([(-13.4 * b, hem - 8), (13 * b, hem - 8), (12.6 * b, hem + 12), (-13.4 * b, hem + 8)], 2), colour.shadow(self.skin, 0.42)),
+                                               self._cut(f"arm{n}_u", sleeve, c, self._p(f"arm{n}_us", soft([(5 * b, -40), (60, -40), (60, 90), (4 * b, 90)], 2), dark))])
         folded = any(g[n][1] < -90 for _, g in ks)
         return Group(i, x=s * (self.body.shoulder - 13 * b + 3), y=-HIPS + 24, rotation=turn(0), children=[upper, fore] if folded else [fore, upper], finish=self._brush(20 + s))
+
+    def _behind(self, n: int, ks: list[tuple[float, tuple]]) -> bool:
+        """Beside a body with `curve` an arm passes behind the bust, or it would hide the outline; one that comes back to it (hands on hips, folded) stays in front."""
+        return self.body.curve > 0 and all(g[n][1] >= -20 for _, g in ks)
 
     def element(self, duration: float) -> Group:
         """The finished figure, in local time of the scene."""
@@ -323,6 +400,9 @@ class Painted(Character):
         m = self.body
         more = max(0.0, m.hip - 28 * m.leg - 18) + 16 * max(0.0, m.leg - 1.05)    # thick legs need their feet further apart
         left, right = left - more, right + more * 0.7
+        if m.curve:                                                            # wide above and narrow below
+            stand = 13 + 0.17 * m.hip
+            left, right = {"easy": (-stand - 2, stand + 16), "still": (-stand, stand), "wide": (-stand - 32, stand + 32)}[self.stance]
         rows = self._rows()
         tilt = _sum(-lean * 0.8, self._track(rows, "tilt", 0.0), loop((0, 0.0), (1.8, 1.1, "sine_in_out"), (3.6, 0.0, "sine_in_out")))
         head, behind = self._head2(duration, tilt)
@@ -330,11 +410,23 @@ class Painted(Character):
         up = Group(f"{i}_up", x=shift, rotation=lean, scale_y=breath)
         if "backpack" in self.extras:
             up.add(Group(f"{i}_bagg", finish=self._brush(5), children=[self._p("bag", soft([(-72, -HIPS + 40), (66, -HIPS + 34), (92, -40), (80, 14), (-78, 10)], 18), colour.shadow(self.accent, 0.6))]))
-        up.add(*([behind] if behind else []), Group(f"{i}_chest", children=self._torso(), finish=self._brush(6)), head, self._arm(-1, ks), self._arm(1, ks))
+        self._rear = [self._behind(n, ks) for n in (0, 1)]
+        self._crossed = [any(g[n][1] < -60 for _, g in ks) for n in (0, 1)]
+        chest, arms = Group(f"{i}_chest", children=self._torso(), finish=self._brush(6)), [self._arm(-1, ks), self._arm(1, ks)]
+        rear = [a for n, a in enumerate(arms) if self._rear[n]]
+        up.add(*([behind] if behind else []), *rear, chest, head, *[a for a in arms if a not in rear])
         els: list[Element] = [self._leg(1, right, 14 if self.stance == "easy" else 6), self._leg(-1, left, 6)]
         if self.bottom == "skirt" and self.top != "dress":
             b, c, q, y0 = m.hip, self.bottom_color, "corner", WAISTBAND.get(self.top, -10)
-            els.append(Group(f"{i}_skirt", finish=self._brush(7), children=[self._cut("skirt_c", curve([(-b + 1, y0, q), (-b - 9, 50), (-b - 20, 160, q), (b + 17, 166, q), (b + 8, 50), (b - 1, y0, q)]), c, self._p("skirt_s", curve([(16, -20, q), (28, 70), (30, 180, q), (120, 180, q), (120, -20, q)]), colour.shadow(c, 0.32)))]))
+            line = [(-b + 1, y0, q), (-b - 9, 50), (-b - 20, 160, q), (b + 17, 166, q), (b + 8, 50), (b - 1, y0, q)]
+            if m.curve:
+                side = self._profile()
+                line = [(-side(-46), -46, q), (-side(-18) - 1, -18), (-side(14) - 2, 14), (-b - 3, 52), (-b - 2, 100), (4 - b, 160, q), (b - 5, 165, q), (b + 2, 100), (b + 3, 52), (side(14) + 2, 14), (side(-18) + 1, -18), (side(-46), -46, q)]
+            els.append(Group(f"{i}_skirt", finish=self._brush(7), children=[self._cut("skirt_c", curve(line), c, self._p("skirt_s", curve([(16, -20, q), (28, 70), (30, 180, q), (120, 180, q), (120, -20, q)]), colour.shadow(c, 0.32)))]))
+        elif self.top not in ("dress", "coat") and m.curve:
+            side, c = self._profile(), self.bottom_color
+            half = lambda s: [(s * side(y), y, *r) for y, *r in ((-46, "corner"), (-18,), (14,), (48, "corner"))]
+            els.append(Group(f"{i}_hips", finish=self._brush(7), children=[self._cut("hip", curve([*half(-1), (-m.hip * 0.5, 66), (0, 54), (m.hip * 0.5, 66), *reversed(half(1))]), c, self._p("hip_s", curve([(m.waist * 0.5, -60, "corner"), (m.hip * 0.6, 10), (m.hip * 0.6, 90, "corner"), (240, 90, "corner"), (240, -60, "corner")]), colour.shadow(c, 0.32)))]))
         elif self.top not in ("dress", "coat"):
             els.append(self._p("hip", soft([(1 - m.hip, WAISTBAND[self.top] - 3), (m.hip - 1, WAISTBAND[self.top] - 3), (m.hip + 1, 28), (0, 42), (-m.hip - 1, 28)], 8), self.bottom_color))
         floor = contact(f"{i}_floor", 150 + abs(right - left) * 0.7, x=(left + right) / 2, y=2, opacity=0.24)
