@@ -361,6 +361,9 @@
     "references/script.md": {
      "when": "you review the script gate (critique copies its questions into the review)"
     },
+    "references/plan.md": {
+     "when": "you review the plan gate, the written storyboard (critique copies its questions into the review)"
+    },
     "references/look.md": {
      "when": "you review the look gate (critique copies its questions into the review)"
     },
@@ -407,6 +410,28 @@
     "research.md",
     "story.md",
     "script.md"
+   ],
+   "images": false
+  },
+  "plan": {
+   "protocol": "vf-creative-review/references/plan.md",
+   "skills": [
+    "vf-art-direction",
+    "vf-storyboarding"
+   ],
+   "inputs": [
+    "art.md",
+    "storyboard.md",
+    "script.md"
+   ],
+   "locks": [
+    "storyboard.md#prose"
+   ],
+   "quotes": [
+    "art.md",
+    "storyboard.md",
+    "script.md",
+    "research.md"
    ],
    "images": false
   },

@@ -44,9 +44,9 @@ TEMPLATES: dict[str, str] = {
 - Review rounds: 3
 - Review minutes: 45
 
-<!-- Deliver: video, or where to stop because the user asked only for that part: script, storyboard.
+<!-- Deliver: video, or where to stop because the user asked only for that part: script, storyboard (written), boards (drawn).
 Mode: autonomous (nobody approves; the agent reviews and corrects its own work), assisted (the user approves
-only the gates listed in "Ask approval at": script, look, storyboard, final) or supervised (every gate).
+only the gates listed in "Ask approval at": script, plan (the written storyboard), look, storyboard, final) or supervised (every gate).
 Change it only if the user asks. Review rounds and minutes are per gate. -->
 """,
     "research.md": """# Research: {name}

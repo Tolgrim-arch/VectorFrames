@@ -39,10 +39,17 @@ words must be said during that scene. An absent field is a decision; a filled on
 
 Write the prose first. Then derive from it the camera, the text and the sound. If you catch yourself choosing a transition before knowing what is on both sides of it, stop.
 
-## 4. Draw it
-The deliverable is not the text. For each scene write its function in `video.py` with the pieces of look.py: composition and key poses (entry, development, exit), without polishing movement. This is the first pass of the final video, so nothing is thrown away.
+## 4. Review it on paper, before drawing anything
+The storyboard is always written first, whole, and reviewed. Changing a sentence costs a minute; changing a drawn scene costs an hour, and what is already drawn gets defended.
 ```
 python -m vectorframes check <slug>
+python -m vectorframes critique <slug> plan     # the written storyboard: art.md and storyboard.md
+```
+Correct and repeat until the gate passes. `look` and `boards` refuse to draw before that. Then send the written storyboard to the user; go on unless they asked to see it first.
+
+## 5. Draw it
+Once the text has passed, for each scene write its function in `video.py` with the pieces of look.py: composition and key poses (entry, development, exit), without polishing movement. This is the first pass of the final video, so nothing is thrown away.
+```
 python -m vectorframes boards <slug>     # review/boards_N.png: 3 to 5 moments of each scene beside its narration
 ```
 Open the images. In order:

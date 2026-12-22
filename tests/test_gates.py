@@ -229,7 +229,12 @@ def test_autonomous_production_reaches_the_voice_without_the_user(proj, capsys):
     assert status(proj).stage.startswith("review of script")
     fill(gates.critique(proj, "script"))
     st = status(proj)
-    assert st.stage == "styleframes" and "voice-over" in st.waiting
+    assert st.stage.startswith("review of plan") and "voice-over" in st.waiting
+    for draw in ("look", "boards"):  # nothing is drawn before the written storyboard is reviewed
+        assert main([draw, "sky"]) == 2 and "written storyboard" in capsys.readouterr().err
+    fill(gates.critique(proj, "plan"), quotes=[b.get(k)[:60].rsplit(" ", 1)[0] for b in animatic(proj)[0].beats for k in ("picture", "happens", "says")])
+    assert gates.gate(proj, "plan").passed, gates.gate(proj, "plan").problems
+    assert status(proj).stage == "styleframes"
     (proj / "review").mkdir()
     stamp(proj, "look")
     fill(gates.critique(proj, "look"), quotes=["An old astronomical plate that turns out to be a window", "One plain, one tree and one sun", "Hard silhouettes with no outline",

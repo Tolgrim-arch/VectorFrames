@@ -25,13 +25,13 @@ review of a stage does not open until its skills have been read.
 | Before writing about anything | `vf-research` | research.md |
 | After research, before any narration | `vf-storytelling` | story.md |
 | To write the narration | `vf-scriptwriting` | script.md |
-| Before drawing anything | `vf-art-direction` | art.md, look.py, styleframes |
-| To decide and draw what is seen | `vf-storyboarding` | storyboard.md, boards |
+| Before drawing anything | `vf-art-direction` | art.md (written); later look.py, styleframes |
+| To decide what is seen, **always written and reviewed before drawing** | `vf-storyboarding` | storyboard.md; later boards |
 | Whenever you write look.py or video.py | `vf-video-build` | scenes, MP4 |
 | To animate | `vf-motion-design` | video.py |
 | To add, change or remove music | `vf-music` | `## Music` in storyboard.md |
 | To design the sound | `vf-sound-design` | sound_design.py, mix.m4a |
-| At each of the four gates | `vf-creative-review` | reviews/ |
+| At each of the five gates | `vf-creative-review` | reviews/ |
 
 `python -m vectorframes skills` prints this from the registry (`.claude/skills/registry.json`).
 

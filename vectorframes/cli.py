@@ -130,7 +130,7 @@ def _check(a: argparse.Namespace) -> int:
     proj = resolve_project(a.project)
     errors = 0
     script_only = gates.deliverable(proj) == "script"
-    stages = (("research", "research.md"), ("story", "story.md"), ("script", "script.md"), ("look", "art.md"))
+    stages = (("research", "research.md"), ("story", "story.md"), ("script", "script.md"), ("art" if gates.gate(proj, "plan").state == "none" else "look", "art.md"))
     for stage, file in stages[:3] if script_only else stages:
         found = story.check_stage(proj, stage, wpm=a.wpm)
         bad = sum(f.level == "error" for f in found)
@@ -161,6 +161,7 @@ def _check(a: argparse.Namespace) -> int:
 
 def _images(a: argparse.Namespace) -> int:
     """look, boards and animatic: the images that a review opens."""
+    from vectorframes import gates
     from vectorframes import project as pj
     from vectorframes.layout import check_layout
 
@@ -174,6 +175,7 @@ def _images(a: argparse.Namespace) -> int:
 
             print(render_mp4(comp, proj / "build" / "animatic.mp4", scale=0.4))
         return 0
+    gates.require_plan(proj)
     if a.cmd == "look":
         path, comp = pj.look_sheet(pj.project_look(proj), proj / "review" / "look.png")
         paths = [path]
@@ -302,11 +304,11 @@ def _critique(a: argparse.Namespace) -> int:
             g = gates.gate(proj, name)
             print(f"{name}: {g.state}")
         return 0
-    stages = {"script": ("research", "story", "script"), "look": ("look",)}.get(a.gate, ())
+    stages = {"script": ("research", "story", "script"), "plan": ("art",), "look": ("look",)}.get(a.gate, ())
     errs = [str(f) for s in stages for f in story.check_stage(proj, s) if f.level == "error"]
     if errs:
         raise RuntimeError("correct the structural errors before reviewing:\n- " + "\n- ".join(errs))
-    if a.gate in ("storyboard", "final"):
+    if a.gate in ("plan", "storyboard", "final"):
         from vectorframes.project import animatic
 
         found = story.check_storyboard(animatic(proj)[0])
@@ -405,7 +407,7 @@ def _main(argv: list[str] | None = None) -> int:
     nw.add_argument("--language", default="es")
     nw.add_argument("--root", default="projects")
     nw.add_argument("--mode", default="", choices=["", "autonomous", "assisted", "supervised"], help="default: autonomous (the user approves nothing)")
-    nw.add_argument("--deliver", default="video", choices=["video", "script", "storyboard"], help="where to stop when the user asked only for a part")
+    nw.add_argument("--deliver", default="video", choices=["video", "script", "storyboard", "boards"], help="where to stop: storyboard is the written one, boards the drawn one")
     nw.add_argument("--ask", default="", help="gates the user wants to approve, e.g. script,storyboard (implies assisted)")
     it = sub.add_parser("intake", help="check a delivered voice-over and write word timings next to script.md")
     it.add_argument("project")
@@ -425,7 +427,7 @@ def _main(argv: list[str] | None = None) -> int:
     lk.add_argument("project")
     bd = sub.add_parser("boards", help="visual storyboard: several moments of every scene next to its narration")
     bd.add_argument("project")
-    cr = sub.add_parser("critique", help="open the next review round of a gate: script, look, storyboard or final")
+    cr = sub.add_parser("critique", help="open the next review round of a gate: script, plan (written storyboard), look, storyboard or final")
     cr.add_argument("project")
     cr.add_argument("gate", nargs="?")
     cr.add_argument("--over-budget", action="store_true", help="one more round after the review budget is used (recorded)")

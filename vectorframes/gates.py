@@ -23,7 +23,7 @@ from vectorframes import skills
 from vectorframes.text import normalize
 
 MODES = ("autonomous", "assisted", "supervised")
-DELIVERABLES = ("video", "script", "storyboard")
+DELIVERABLES = ("video", "script", "storyboard", "boards")  # storyboard: written and reviewed; boards: also drawn
 STATUS = ("open", "fixed", "rejected", "unresolved")
 
 
@@ -284,6 +284,14 @@ def gate(project: str | Path, name: str) -> Gate:
     if asks_user(project, name) and not any(a["gate"] == name and a["locks"] == r.locks for a in skills.load_log(project)["approvals"]):
         return Gate(name, "approval", todo=f'show the result to the user and wait; then: python -m vectorframes approve {project} {name} "<their words>"')
     return Gate(name, "passed", known=known)
+
+
+def require_plan(project: str | Path) -> None:
+    """The storyboard is written and reviewed before anything is drawn: correcting words is cheap, redrawing is not."""
+    g = gate(project, "plan")
+    if not g.passed:
+        raise RuntimeError(f"nothing is drawn before the written storyboard has passed its review (state: {g.state}). Write art.md and storyboard.md, then: "
+                           f"{g.todo}")
 
 
 def critique(project: str | Path, name: str, *, measured: list[str] | None = None, over_budget: bool = False) -> Path:

@@ -448,7 +448,7 @@ def max_seconds(project: str | Path) -> float:
 
 
 def check_stage(project: str | Path, stage: str, *, wpm: float = 160) -> list[Finding]:
-    """Findings of one written deliverable: research | story | script | look."""
+    """Findings of one written deliverable: research | story | script | art (art.md alone, before drawing) | look."""
     d = Path(project)
     read = lambda n: (d / n).read_text(encoding="utf-8") if (d / n).is_file() else ""
     if stage == "research":
@@ -458,7 +458,7 @@ def check_stage(project: str | Path, stage: str, *, wpm: float = 160) -> list[Fi
     if stage == "script":
         return check_script(read("script.md"), wpm=wpm, max_seconds=max_seconds(d), research_md=read("research.md"),
                             request=field_of(read("brief.md"), "Request")) + check_repeats(d)
-    return check_art(read("art.md"), read("look.py"))
+    return check_art(read("art.md"), "" if stage == "art" else read("look.py"))
 
 
 __all__ = ["Finding", "check_art", "check_repeats", "check_research", "check_script", "check_stage", "check_story", "check_storyboard", "report"]

@@ -17,7 +17,7 @@ from vectorframes import cli, gates
 from vectorframes.align import estimate_words, save_words
 from vectorframes.cli import main
 from vectorframes.guide import Check, status
-from vectorframes.project import find_voice, narration_text, new_project, project_language, stamp, voice_files
+from vectorframes.project import animatic, find_voice, narration_text, new_project, project_language, stamp, voice_files
 from vectorframes.tools import find
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -164,11 +164,13 @@ def test_status_walks_every_stage(proj, capsys):
     tone(proj / "audio" / "voice.wav")
     assert "vectorframes intake" in status(proj).todo
     record(proj)
+    assert status(proj).stage.startswith("review of plan")
+    fill(gates.critique(proj, "plan"), quotes=[b.get(k)[:60].rsplit(" ", 1)[0] for b in animatic(proj)[0].beats for k in ("picture", "happens", "says")])
     assert status(proj).stage == "styleframes"
     stamp(proj, "look")
     assert status(proj).stage == "review of look: not reviewed yet"
     real = gates.gate
-    passed = {"script", "look"}
+    passed = {"script", "plan", "look"}
     gates.gate = lambda d, name: gates.Gate(name, "passed") if name in passed else real(d, name)
     try:
         undraw(proj)
@@ -193,7 +195,7 @@ def test_status_walks_every_stage(proj, capsys):
         assert status(proj).stage == "delivery"
         f = proj / "storyboard.md"
         f.write_text(f.read_text(encoding="utf-8").replace("- Says: The whole sky", "- Note: The whole sky"), encoding="utf-8")
-        assert status(proj).stage == "storyboard"
+        assert status(proj).stage == "storyboard, written"
         f = proj / "script.md"
         f.write_text(f.read_text(encoding="utf-8").replace("te falta.", "te falta hoy."), encoding="utf-8")
         assert status(proj).stage == "intake" and status(proj).problems

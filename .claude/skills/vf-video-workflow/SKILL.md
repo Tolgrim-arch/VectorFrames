@@ -14,7 +14,8 @@ is your job, not the user's.
 python -m vectorframes new <slug> --request "<their words>" --language es
 python -m vectorframes status <slug>        # after every step: the stage, what to read, what is wrong, the next command
 ```
-If they asked only for a script or a storyboard, add `--deliver script` (or `storyboard`): `status` then ends there.
+If they asked only for a script or a storyboard, add `--deliver script` (or `storyboard`, the written one; `boards`, the drawn one): `status` then ends there.
+**Nothing is drawn before the written storyboard has passed its own review.** `look` and `boards` refuse, whatever the hurry.
 `status` reads the files and decides whether the production can move on. Do what `Next:` says until it says delivery.
 
 | Stage | Skill | Deliverable |
@@ -24,9 +25,12 @@ If they asked only for a script or a storyboard, add `--deliver script` (or `sto
 | Script | `vf-scriptwriting` | script.md |
 | **Gate: script** | `vf-creative-review` | reviews/script-N.md |
 | Voice | (see below) | audio/, words.json |
-| Art direction | `vf-art-direction` | art.md, look.py, review/look.png |
+| Art direction, **written** | `vf-art-direction` | art.md |
+| Storyboard, **written** | `vf-storyboarding` | storyboard.md |
+| **Gate: plan** | `vf-creative-review` | reviews/plan-N.md, and the storyboard sent to the user |
+| Styleframes | `vf-art-direction` | look.py, review/look.png |
 | **Gate: look** | `vf-creative-review` | reviews/look-N.md |
-| Storyboard | `vf-storyboarding`, `vf-video-build` | storyboard.md, first pass of video.py, review/boards_*.png |
+| Storyboard, drawn | `vf-storyboarding`, `vf-video-build` | first pass of video.py, review/boards_*.png |
 | **Gate: storyboard** | `vf-creative-review` | reviews/storyboard-N.md |
 | Movement | `vf-motion-design` | video.py |
 | Music | `vf-music` | `## Music` and `Music:` in storyboard.md |

@@ -21,6 +21,10 @@ Decide how this video's world looks and why it could not look otherwise. Then dr
 Dark background with neon accents. Extra-bold type in capitals. Rounded cards. Decorative gradients. Floating particles. Everything centred. Generic icons (gear, rocket, light bulb, shield). A character with eyes for
 every concept. A title at the top with an object below it, scene after scene. Each one can be right; none is right by default. If two of them appear in your art.md, write why in `Refused defaults`, or change them.
 
+## First on paper
+Write art.md, then go to `vf-storyboarding` and write the storyboard. Both are reviewed together (`critique <slug> plan`) before the first drawing: an idea that does not hold
+the whole film in words will not hold it in pictures. Come back here for the styleframes when that gate has passed.
+
 ## Styleframes: prove it
 In `look.py` write the palette, the type and the *reusable pieces* as functions, and `STYLEFRAMES` with 2 to 4 frames that show the range: the opening image, the densest moment, the quietest one or the ending. They are finished
 pictures, not tests of a corner. Then:

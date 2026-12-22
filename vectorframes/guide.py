@@ -193,15 +193,10 @@ def status(project: str | Path) -> Status:
         st.done.append("edge-tts test voice timed (never the final one)")
         need_voice = st.waiting = f"the final voice-over. `{cmd} voice {d}` prints the message to send once"
 
-    errs = [str(f) for f in story.check_stage(d, "look") if f.level == "error"]
+    # On paper first: idea and storyboard are written and reviewed before anything is drawn.
+    errs = [str(f) for f in story.check_stage(d, "art") if f.level == "error"]
     if errs:
-        return stop("art direction", f"write {d / 'art.md'} and {d / 'look.py'}, then: {cmd} look {d} and open the image", "vf-art-direction", errs)
-    if not is_fresh(d, "look") and not gates.gate(d, "look").passed:
-        return stop("styleframes", f"{cmd} look {d}, then open {d / 'review' / 'look.png'}", "vf-art-direction")
-    st.done.append("art direction with styleframes")
-    if blocked := gate("look"):
-        return blocked
-
+        return stop("art direction, written", f"write {d / 'art.md'} (no drawing yet), then: {cmd} check {d}", "vf-art-direction", errs)
     md = (d / "storyboard.md").read_text(encoding="utf-8") if (d / "storyboard.md").is_file() else ""
     errs = [] if parse(md) else ["no scenes yet"]
     if not errs:
@@ -210,8 +205,21 @@ def status(project: str | Path) -> Status:
         except StoryboardError as exc:
             errs = [str(exc)]
     if errs:
-        return stop("storyboard", f"write {d / 'storyboard.md'}, then: {cmd} check {d}", "vf-storyboarding", errs)
+        return stop("storyboard, written", f"write {d / 'storyboard.md'} (no drawing yet), then: {cmd} check {d}", "vf-storyboarding", errs)
     st.done.append("storyboard written")
+    if blocked := gate("plan"):
+        return blocked
+    if only == "storyboard":
+        return stop("delivery", f"send {d / 'storyboard.md'} to the user, with any known defect. {go_on}")
+
+    errs = [str(f) for f in story.check_stage(d, "look") if f.level == "error"]
+    if errs:
+        return stop("art direction, drawn", f"write {d / 'look.py'} with the colours of art.md, then: {cmd} look {d} and open the image", "vf-art-direction", errs)
+    if not is_fresh(d, "look") and not gates.gate(d, "look").passed:
+        return stop("styleframes", f"{cmd} look {d}, then open {d / 'review' / 'look.png'}", "vf-art-direction")
+    st.done.append("art direction with styleframes")
+    if blocked := gate("look"):
+        return blocked
     from vectorframes.cli import load
 
     comp = load(str(d / "video.py"))
@@ -223,7 +231,7 @@ def status(project: str | Path) -> Status:
     st.done.append("every scene is drawn")
     if blocked := gate("storyboard"):
         return blocked
-    if only == "storyboard":
+    if only == "boards":
         return stop("delivery", f"send {d / 'review'}/boards_*.png and {d / 'storyboard.md'} to the user, with any known defect. {go_on}")
     if skills.missing_reads(d, ["vf-motion-design"]):
         return stop("movement", f"animate the scenes in {d / 'video.py'}, checking ranges with: {cmd} preview {d} --from 2 --to 3", "vf-motion-design")
