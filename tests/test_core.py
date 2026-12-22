@@ -140,3 +140,27 @@ def test_layout_reports_what_a_phone_would_not_show():
     for code in ("text-cut", "text-under-ui", "text-small", "text-overlap", "contrast"):
         assert code in found, code
     assert "'texture'" not in found
+
+
+def test_layout_accepts_text_that_waits_outside_the_frame():
+    """It used to crash cropping an area outside the image. Only text that never enters is a mistake."""
+    from vectorframes.layout import check_layout
+
+    comp = Composition(scenes=[Scene("s", 1.0, background="#202020", elements=[
+        Text("enters", text="enters", x=540, y=keys((0.4, -900), (0.41, 900)), size=80, fill="#ffffff"),
+        Text("never", text="never", x=540, y=-900, size=80, fill="#ffffff")])])
+    found = "\n".join(check_layout(comp))
+    assert "'never' is outside the frame" in found and "enters" not in found
+
+
+def test_layout_ignores_the_contrast_of_hidden_or_flickering_text():
+    from vectorframes.layout import check_layout
+
+    dark = {"fill": "#303030", "x": 540, "size": 90}
+    comp = Composition(scenes=[Scene("s", 1.0, background="#202020", elements=[
+        Text("pale", text="pale", y=400, **dark),
+        Text("hidden", text="hidden", y=900, **dark), Rect("shutter", x=540, y=900, w=900, h=300, fill="#101010"),
+        Rect("lamp", x=540, y=1300, w=900, h=200, fill="#ffffff", opacity=keys((0, 1), (0.8, 1), (0.81, 0))),
+        Text("lit", text="lit", y=1300, **dark)])])
+    found = "\n".join(check_layout(comp))
+    assert "'pale'" in found and "'hidden'" not in found and "'lit'" not in found

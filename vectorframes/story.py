@@ -190,6 +190,10 @@ def check_script(script_md: str, *, wpm: float = 160, max_seconds: float = 60, r
         out += [Finding("error", "unsourced-number", f"{n} is not in research.md: add its source or remove it") for n in sorted(spoken - _numbers(research_md))]
     if _count(section(script_md, "Voice direction")) < 25:
         out.append(Finding("error", "undecided", "who speaks, to whom, and where and how the delivery changes (it goes to the narrator with the text)", "## Voice direction"))
+    said = " ".join(re.findall(r"\w+", text.lower()))
+    for q in re.findall(r'[«“"]([^«»“”"]+)[»”"]', section(script_md, "Voice direction")):
+        if _count(q) > 1 and " ".join(re.findall(r"\w+", q.lower())) not in said:
+            out.append(Finding("warn", "stale-direction", f"quotes {q!r}, which is not in the narration: the narrator would look for it", "## Voice direction"))
     if len(items(section(script_md, "Channels"))) < 2:
         out.append(Finding("error", "undecided", "which information the picture, on-screen text, sound or silence carries instead of the voice", "## Channels"))
     cta = section(script_md, "Call to action")
@@ -249,10 +253,12 @@ _JARGON = {
 }
 
 
-def check_storyboard(board) -> list[Finding]:
+def check_storyboard(board, *, max_seconds: float = 0) -> list[Finding]:
     """Checks on a resolved `Storyboard` (real or estimated word times)."""
     out: list[Finding] = []
     bs = board.beats
+    if max_seconds and bs[-1].end > max_seconds + 0.5:
+        out.append(Finding("warn", "length", f"the video lasts {bs[-1].end:.0f} s with its pauses and ending; brief.md allows {max_seconds:.0f} s"))
     for i, b in enumerate(bs):
         w, d = f"scene {b.n} ({b.id})", b.end - b.start
         for name, (least, what) in _PROSE.items():

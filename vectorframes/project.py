@@ -52,7 +52,7 @@ Change it only if the user asks. Review rounds and minutes are per gate. -->
 <!-- Skill: vf-research -->
 
 ## Facts
-<!-- One per line: - claim | source (link or file) | date checked -->
+<!-- One per line: - claim | source (link or file, repeated on every line; for a calculation, its inputs) | date checked -->
 
 ## Disputed or unknown
 
@@ -495,24 +495,31 @@ def look_sheet(look, out: str | Path, *, width: int = 420) -> tuple[Path, Compos
     return p, comp
 
 
-def board_sheets(board, comp: Composition, out_dir: str | Path, *, width: int = 300, per_page: int = 3) -> list[Path]:
-    """The visual storyboard: entry, middle and exit of every scene next to what is said and what the picture must tell."""
+def board_sheets(board, comp: Composition, out_dir: str | Path, *, width: int = 270, per_page: int = 3) -> list[Path]:
+    """The visual storyboard: entry, exit and one to three moments between them, next to what is said and what the picture must tell."""
     from PIL import Image, ImageDraw
 
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("boards_*.png"):
         old.unlink()
+
+    def moments(b) -> list[float]:
+        first, last = b.start + min(0.12, (b.end - b.start) * 0.1), b.end - min(0.05, (b.end - b.start) * 0.1)
+        n = 3 + (b.end - b.start > 6) + (b.end - b.start > 9)
+        return [first + (last - first) * k / (n - 1) for k in range(n)]
+
     h, text_w, paths = round(width * comp.height / comp.width), 480, []
     for page in range(0, len(board.beats), per_page):
         rows = board.beats[page:page + per_page]
-        sheet = Image.new("RGB", (3 * (width + 8) + text_w + 24, len(rows) * (h + 16) + 8), "#f2f2f2")
+        cols = max(len(moments(b)) for b in rows)
+        sheet = Image.new("RGB", (cols * (width + 8) + text_w + 24, len(rows) * (h + 16) + 8), "#f2f2f2")
         d = ImageDraw.Draw(sheet)
         for r, b in enumerate(rows):
-            y, dur = 8 + r * (h + 16), b.end - b.start
-            for k, t in enumerate((b.start + min(0.12, dur * 0.1), b.start + dur / 2, b.end - min(0.05, dur * 0.1))):
+            y = 8 + r * (h + 16)
+            for k, t in enumerate(moments(b)):
                 sheet.paste(_frame(comp, t, width), (8 + k * (width + 8), y))
-            x, said = 3 * (width + 8) + 20, " ".join(w.text for w in board.words if b.start - 0.1 <= w.start < b.end - 0.1)
+            x, said = cols * (width + 8) + 20, " ".join(w.text for w in board.words if b.start - 0.1 <= w.start < b.end - 0.1)
             d.text((x, y), f"{b.n}. {b.id}  {b.start:.1f}-{b.end:.1f} s", fill="#000000", font=_font(24, 700))
             yy = y + 40
             for label, text in (("VOICE", said or "(silence)"), ("SAYS", b.get("says")), ("OUT", b.transition)):

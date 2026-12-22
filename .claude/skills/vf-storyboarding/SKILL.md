@@ -18,6 +18,10 @@ Then receive the obligations: `Channels` in script.md says what picture, text, s
 A scene lasts while one picture develops. It ends when the viewer needs to see from another place, another thing or another time. Several sentences can live in one developing picture; that is usually better than a new image for each one. Long takes that transform
 hold attention better than many cuts between still compositions.
 
+That is a reason to develop pictures, not to slow down. Go through each scene in steps of about three seconds and say what new thing is *seen* in each one: something enters, breaks, is
+revealed, changes scale or meaning. A step with nothing, unless it is a pause you want, is where the viewer leaves: shorten the scene, move the event earlier or cut to another size. In `Happens`, tie each event to its word.
+The idea that carries the video must be noticed by someone who has not been told: if it depends on a missing shadow or a small label, exaggerate it or show it happening.
+
 ## 3. Write each scene
 ```
 ### Scene 2 - permiso · "Hoy lo metes"
@@ -38,13 +42,13 @@ Write the prose first. Then derive from it the camera, the text and the sound. I
 The deliverable is not the text. For each scene write its function in `video.py` with the pieces of look.py: composition and key poses (entry, development, exit), without polishing movement. This is the first pass of the final video, so nothing is thrown away.
 ```
 python -m vectorframes check <slug>
-python -m vectorframes boards <slug>     # review/boards_N.png: entry, middle and exit of each scene beside its narration
+python -m vectorframes boards <slug>     # review/boards_N.png: 3 to 5 moments of each scene beside its narration
 ```
 Open the images. In order:
 - **Cover the text column.** Is the story there? Where does it get lost?
 - **Look at the exit of each scene next to the entry of the following one**: does the eye land where the next thing begins? Is the change clear or does it look like a mistake?
 - **Look at all the pages as one strip**: does scale vary? Is there a quiet moment? Do several frames share the same skeleton?
-- **Entry, middle and exit of one scene are nearly the same**: then nothing happens in it, whatever `Happens` says.
+- **All the moments of one scene are nearly the same**: then nothing happens in it, whatever `Happens` says.
 Correct the drawings or the storyboard, and render again. Then the gate.
 
 ## Freedom the engine gives

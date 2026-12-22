@@ -40,7 +40,14 @@ already knew. If the payoff only confirms the opening, move the best discovery t
 The user wants videos that are immersive, striking and hard to leave, and that move people to act. That energy comes from:
 - **Starting inside.** The first image and sentence are already the interesting thing, not the announcement of it.
 - **Speed of discovery.** Something new is understood every few seconds. That is density of ideas, not of cuts.
-- **Stakes the viewer has.** Their money, their games, their work, a thing they do every day.
+- **Consequence before reasoning.** Someone has already lost, won or broken something when the explanation starts. An ingenious argument only interests
+  a person who already cares, so make them care first, in the first sentence or two.
+- **The case that is felt, not only the clever one.** Between a brilliant legal detail and somebody whose work disappeared yesterday, open with
+  that person and let the detail be the turn. A case nobody has heard of has to earn its place by what happens in it.
+- **Stakes the viewer has.** Their money, their games, their work, a thing they do every day. If the first moment when it is about them
+  comes after a third of the video, move it.
+- **A temperature.** The narrator is angry, amused or amazed, and it rises. Being accurate and fair does not require being cold: state the
+  fact exactly, and let its consequence hurt.
 - **Prediction.** The viewer guesses, and reality answers. Being surprised fairly is the strongest reward there is.
 - **Contrast.** Intensity is only felt next to quiet.
 - **An ending that opens something**: an action, a decision, a thing to look at differently. See "Call to action" in `vf-scriptwriting`.
@@ -52,6 +59,7 @@ The user wants videos that are immersive, striking and hard to leave, and that m
   y aun así el cielo es azul" is true and stranger.
 - Something causes something else only because one sentence follows another.
 - It opens a question it does not answer, or answers one nobody asked.
+- It is clever and nobody in it wins or loses anything until the second half.
 - You could swap the topic and keep the structure untouched.
 - A thing has been given eyes and feelings because the video seemed cold. Personify only when acting shows something the thing
   itself cannot.

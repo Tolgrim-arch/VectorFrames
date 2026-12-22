@@ -131,7 +131,7 @@ def _check(a: argparse.Namespace) -> int:
     except StoryboardError as exc:
         print(exc, file=sys.stderr)
         return 1
-    found = story.check_storyboard(board)
+    found = story.check_storyboard(board, max_seconds=story.max_seconds(proj))
     errors += sum(f.level == "error" for f in found)
     print("storyboard.md" + ("" if (proj / "words.json").is_file() else "  (word times are estimated: the voice is not recorded yet)"))
     print(story.report(board, found))
@@ -314,7 +314,7 @@ def _main(argv: list[str] | None = None) -> int:
     an.add_argument("--video", action="store_true", help="also write a small MP4 (build/, ignored by git)")
     lk = sub.add_parser("look", help="render the styleframes of look.py to review/look.png")
     lk.add_argument("project")
-    bd = sub.add_parser("boards", help="visual storyboard: entry, middle and exit of every scene next to its narration")
+    bd = sub.add_parser("boards", help="visual storyboard: several moments of every scene next to its narration")
     bd.add_argument("project")
     cr = sub.add_parser("critique", help="open the next review round of a gate: script, look, storyboard or final")
     cr.add_argument("project")

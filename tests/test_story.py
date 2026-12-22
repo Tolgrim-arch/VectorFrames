@@ -173,3 +173,10 @@ def test_projects_are_compared(good, capsys):
     assert main(["check", str(good)]) == 0
     out = capsys.readouterr().out
     assert "other was also carried by 'discovery'" in out and "opens with the same words" in out
+
+
+def test_stale_quotes_and_length_are_reported():
+    good = read("sky-good", "script.md")
+    old = good.replace("## Voice direction\n", "## Voice direction\nSlow on «una frase que ya no existe».\n")
+    assert "stale-direction" in codes(check_script(old)) and "stale-direction" not in codes(check_script(good))
+    assert "length" in codes(check_storyboard(board(), max_seconds=20)) and "length" not in codes(check_storyboard(board(), max_seconds=60))

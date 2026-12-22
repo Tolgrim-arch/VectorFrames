@@ -13,6 +13,7 @@ you only know what everybody knows, you can only write what everybody writes.
   that mentions it. Every figure said or shown in the video must be here (the tool compares them).
 - **Disputed or unknown**: what sources disagree on, what is only alleged, what you could not confirm.
 - **Oddest true thing**: the detail you would tell a friend. If you have none, you have not finished.
+  Note too **what it did to someone**: who lost, won or laughed, and what they can no longer do. The oddest fact is often an argument; people stop for a consequence.
 
 ## How to look
 1. **Go to the origin.** The repository itself, the patch notes, the court filing, the company's statement, the paper. News

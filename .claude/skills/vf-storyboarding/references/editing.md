@@ -11,6 +11,9 @@
 
 **Rhythm is variation.** Write the durations in a row (`check` prints them). If they are all similar, the video ticks like a clock. Group fast ones and then stop. The longest moment usually belongs to the most important thing, or to the silence after it. Intensity rises towards the payoff only if something came down before.
 
+**Pressure.** Mark for each scene whether it pulls more or less than the previous one. For a video that should grip, the pull rises in waves: hit, develop, breathe, hit harder. An elegant sequence in which every
+scene has the same calm is monotonous too.
+
 **The opening.** The first frame is already a complete, strange or clear image: no fade from black, title or logo. It is also the thumbnail. It can hold still for a second if it is a good picture; it does not need three cuts to prove it is alive.
 
 **Cutting against the voice.** A cut exactly on a sentence start, always, sounds mechanical. Let the picture arrive before (the voice explains it), or late (the voice asks for it). `Offset` moves the scene's start.

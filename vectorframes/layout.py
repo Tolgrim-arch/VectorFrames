@@ -84,6 +84,9 @@ def check_frame(comp: Composition, t: float, image=None) -> list[tuple[str, str,
     for b in boxes:
         name = f"{b.text[:28]!r}"
         cy = (b.y0 + b.y1) / 2 / h
+        if b.x1 <= 0 or b.x0 >= w or b.y1 <= 0 or b.y0 >= h:  # waiting off stage: a mistake only if it never comes in
+            out.append(("text-off", b.id, f"{name} is outside the frame"))
+            continue
         if b.x0 < 0 or b.x1 > w or b.y0 < 0 or b.y1 > h:
             out.append(("text-cut", b.id, f"{name} leaves the frame"))
         elif cy < 0.08 or cy > 0.84 or (cy > 0.45 and b.x1 > w * 0.93) or b.x0 < w * 0.03:
@@ -104,6 +107,7 @@ def check_frame(comp: Composition, t: float, image=None) -> list[tuple[str, str,
                     ratio = contrast(ink, behind)
                     if ratio < 3:
                         out.append(("contrast", b.id, f"{name} has contrast {ratio:.1f}:1 with its background (3:1 is the minimum for large text)"))
+    boxes = [b for b in boxes if b.x1 > 0 and b.x0 < w and b.y1 > 0 and b.y0 < h]
     for a in range(len(boxes)):
         for c in boxes[a + 1:]:
             b = boxes[a]
@@ -116,11 +120,40 @@ def check_frame(comp: Composition, t: float, image=None) -> list[tuple[str, str,
     return out
 
 
+def _covered(comp: Composition, scene, eid: str, t: float, image) -> bool:
+    """True when the frame is the same without this text: something in front hides it, so its contrast says nothing."""
+    import io
+
+    from PIL import Image
+
+    from vectorframes.preview import frame_png
+
+    def find(els):
+        for e in els:
+            if e.id == eid and isinstance(e, Text):
+                return e
+            if isinstance(e, Group) and (r := find(e.children)):
+                return r
+        return None
+
+    el = find(scene.elements) or find(comp.overlays)
+    if el is None:
+        return False
+    text, el.text = el.text, ""
+    try:
+        return Image.open(io.BytesIO(frame_png(comp, t, scale=0.25))).convert("RGB").tobytes() == image.tobytes()
+    finally:
+        el.text = text
+
+
 def check_layout(comp: Composition, *, per_scene: int = 5, pixels: bool = True) -> list[str]:
     """Every problem once, with the first time it appears. `pixels` adds contrast (needs the preview extra)."""
     import io
 
     seen: dict[tuple[str, str], str] = {}
+    pale: dict[str, int] = {}  # samples with bad contrast; one of several is a fade, a flicker or something passing over
+    shown: dict[str, int] = {}
+    entered: set[str] = set()
     for sc, (a, b) in zip(comp.scenes, comp.windows(), strict=True):
         for k in range(per_scene):
             t, image = a + (b - a) * (k + 0.5) / per_scene, None
@@ -130,6 +163,19 @@ def check_layout(comp: Composition, *, per_scene: int = 5, pixels: bool = True) 
                 from vectorframes.preview import frame_png
 
                 image = Image.open(io.BytesIO(frame_png(comp, t, scale=0.25))).convert("RGB")
+            for x in {x.id for x in text_boxes(sc.elements, t - a) + text_boxes(comp.overlays, t)}:
+                shown[x] = shown.get(x, 0) + 1
             for code, eid, msg in check_frame(comp, t, image):
+                if code == "contrast":
+                    if _covered(comp, sc, eid, t, image):
+                        shown[eid] -= 1
+                        continue
+                    pale[eid] = pale.get(eid, 0) + 1
                 seen.setdefault((code, eid), f"{code} · scene {sc.id}, {t:.1f} s: {msg}")
-    return list(seen.values())
+        if any(code == "text-off" for code, _ in seen):  # positions are cheap: look closely before saying that it never enters
+            for k in range(61):
+                t = a + (b - a) * min(k / 60, 0.999)
+                boxes = text_boxes(sc.elements, t - a) + text_boxes(comp.overlays, t)
+                entered |= {x.id for x in boxes if x.x1 > 0 and x.x0 < comp.width and x.y1 > 0 and x.y0 < comp.height}
+    return [msg for (code, eid), msg in seen.items()
+            if not (code == "text-off" and eid in entered) and not (code == "contrast" and pale[eid] * 2 <= shown[eid] and shown[eid] > 1)]

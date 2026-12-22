@@ -11,6 +11,8 @@ The first sentence and the first image are one thing. The viewer should be insid
 
 Test: cover the topic's name. If the opening could start another video, it is not an opening, it is noise. Then check the promise: does the ending pay exactly this?
 Weak: "¿Sabías que tu juego puede desaparecer?" (asks permission to begin). Strong: "Este disco funcionaba ayer."
+Also weak: "El tres de marzo, un programador publica una versión nueva" (true, specific and cold: a calendar entry; what is strange arrives at second 8). Strong: "Borró once líneas de código, y medio internet
+dejó de funcionar." The specific fact is a treasure only once the listener has a reason to want it.
 
 ## Transitions
 A transition is the reason why the next sentence exists. If you need "por otro lado" or "además", the order is wrong. The best ones are the listener's own objection:
@@ -29,6 +31,7 @@ The action must be the natural next move of someone who has just understood this
 - Send it to a specific person: "Mándaselo a quien todavía compra en digital."
 - Follow, with a true reason: what comes next and why it matters to this viewer.
 
+Said so that it can be done today, by this person, in one gesture. A question to think about ("what will be left on my shelf?") is an ending, not an action; it can go next to one.
 One, short, in the same voice as the rest. If it changes tone it sounds like an advert. It can be said before the last line, so that the story, not the request, closes the video. It can also be
 only on screen.
 Never ask for a word, emoji, like or tag, and never lock content behind a comment: platforms demote it, and the tool rejects it.

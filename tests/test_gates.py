@@ -138,6 +138,18 @@ def test_blank_ticked_and_invented_reviews_do_not_pass(proj):
     assert any("evidence must quote" in x for x in gates.gate(proj, "script").problems)
 
 
+def test_a_quote_still_counts_after_its_defect_is_corrected(tmp_path, monkeypatch):
+    """The evidence of a defect is the text that the correction removes."""
+    monkeypatch.chdir(tmp_path)
+    d = new_project(Path("projects"), "snap", request="x")
+    consult(d)
+    bad = "esta frase defectuosa desaparece al corregir"
+    (d / "script.md").write_text(f"## Narration\n{bad}\n", encoding="utf-8")
+    fill(gates.critique(d, "script"), DEFECT.format("open"), quotes=[bad])
+    (d / "script.md").write_text("## Narration\notra cosa distinta\n", encoding="utf-8")
+    assert not any("must quote" in x for x in gates.gate(d, "script").problems)
+
+
 def test_defects_force_a_correction_and_another_round(proj):
     consult(proj)
     fill(gates.critique(proj, "script"), DEFECT.format("fixed"))

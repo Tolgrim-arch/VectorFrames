@@ -26,12 +26,22 @@ and nothing said that the picture tells better.
 - **A point of view.** The narrator finds this funny, unfair or beautiful. It is noticed in what they choose to mention.
 - **Exactness.** The right word even when the vague one sounds bigger.
 
+## Energy: read it as someone about to scroll
+- **Second 3.** Write what the listener knows after three seconds (about eight words). If it is only who, where or when, the opening has not begun. Dates, long names and
+  who said what go on screen, or later.
+- **Heard once.** Say each explaining sentence once to someone who does not know the topic. If it has a negation inside a condition, or two people whose claims must be kept apart,
+  split it or let the picture carry half.
+- **Impact words last.** "Trabajó en ese parche once meses. Lo borró un becario." The sentence ends where it hurts or makes one laugh.
+- **Somewhere in the middle it gets worse** (or funnier, or bigger). If the intensity of the middle is the same as at the start, the viewer has already felt everything.
+- **Not telegrams either.** Energy comes from what is being told and from contrast, not from chopping it into four-word lines.
+
 ## What gives away an automatic text
 Lines that fit any topic ("esto lo cambia todo"). "It's not X, it's Y" as a reflex. Three-part lists by default. A rhetorical question every two sentences. Grand abstract endings. Adjectives doing the
 work of facts. Every sentence of the same length. The tool flags stock phrases; you must notice the rest. `references/spanish.md` and `references/english.md` list the ones of each language.
 
 ## Heuristics, not laws
-- 2.3 to 2.8 words per second is a natural pace. Forty seconds is about a hundred words. Shorter is better when nothing is lost. The real limit is in brief.md.
+- 2.3 to 2.8 words per second is a natural pace. Forty seconds is about a hundred words. The length in brief.md is a ceiling, not a target: most ideas are told in 30 to 45 seconds,
+  and a script cut down until it just fits is usually still too long.
 - Under a minute, one voice with one attitude. Change it only for an effect.
 - There is no fixed place for the hook, the turn or the product, and no quota of questions.
 

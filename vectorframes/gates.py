@@ -168,10 +168,20 @@ def _evidence(text: str, corpus: str, images: list[str]) -> bool:
     return any(name in text for name in images) and len(re.findall(r"\w+", text)) >= 6
 
 
+def _quotable(d: Path, spec: dict) -> str:
+    return "\n".join((d / f).read_text(encoding="utf-8") for f in spec["quotes"] if (d / f).is_file())
+
+
+def _snapshot(review: Path) -> Path:
+    return review.with_suffix(".reviewed.txt")
+
+
 def problems(project: str | Path, gate: str, r: Review) -> list[str]:
     """What makes this round incomplete or not credible."""
     d, spec = Path(project), skills.registry()["gates"][gate]
-    corpus = _flat("\n".join((d / f).read_text(encoding="utf-8") for f in spec["quotes"] if (d / f).is_file()))
+    # Correcting a defect removes the sentence that showed it: what was reviewed is kept next to the round and still counts.
+    seen_then = _snapshot(r.path)
+    corpus = _flat(_quotable(d, spec) + "\n" + (seen_then.read_text(encoding="utf-8") if seen_then.is_file() else ""))
     images = [p.name for p in (d / "review").glob("*.png")] if spec["images"] else []
     need = "quote the deliverable" + (" or name an image in review/ and say what is seen in it" if spec["images"] else "")
     out = []
@@ -302,6 +312,7 @@ def critique(project: str | Path, name: str, *, measured: list[str] | None = Non
     out = d / "reviews" / f"{name}-{n}.md"
     out.parent.mkdir(exist_ok=True)
     out.write_text("\n".join(lines), encoding="utf-8")
+    _snapshot(out).write_text(_quotable(d, spec), encoding="utf-8")
     return out
 
 

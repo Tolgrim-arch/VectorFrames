@@ -29,7 +29,7 @@ enough to compete on TikTok, Reels and Shorts**, made by agents and not by hand 
 3. **Script**: the narration, and what the picture, text, sound and silence will tell instead of the voice.
 4. **Voice**: you receive the text and its direction, and send back the audio whenever you can. The work goes on meanwhile.
 5. **Art direction**: a visual idea, palette and shapes of its own, proven in rendered styleframes.
-6. **Storyboard**: what is seen in every moment, drawn with the final pieces (entry, middle and exit of each scene).
+6. **Storyboard**: what is seen in every moment, drawn with the final pieces (several moments of each scene).
 7. **Animation and sound**, timed on the exact words.
 8. **Render**: the 1080×1920 MP4, measured, with a record of how it was made (`production.md`).
 
