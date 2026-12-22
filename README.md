@@ -25,6 +25,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | For | Names |
 |---|---|
 | A big gesture | [Mano Gigante](#mano-gigante) · [Lápiz Gigante · Goma Gigante · Imán Gigante · Lupa Gigante](#giant-things) |
+| Maps | [Globo Terráqueo · Mapa Animado](#globo-terráqueo-and-mapa-animado) |
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters) |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
 | To explain | [Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
@@ -61,6 +62,24 @@ Four big objects that do what they are for. The Mano Gigante can hold them, or t
 | How to ask | *"Usa el Lápiz Gigante para escribir la palabra gratis"* | *"Usa la Mano Gigante con la Goma Gigante para borrar la mentira"* | *"Usa el Imán Gigante para llevarse las monedas"* | *"Usa la Lupa Gigante para enseñar la letra pequeña"* |
 
 Colours, sizes and the side they come from are yours. Source: [`examples/bigtools.py`](examples/bigtools.py). Everything they accept: [`giant-tools.md`](.claude/skills/vf-illustration/references/giant-tools.md).
+
+### Globo Terráqueo and Mapa Animado
+*(globe, animated map)* The real Earth, as a ball that turns or as a flat map: 250 countries and territories and almost 5,000 cities, called by their name in Spanish or English.
+
+> *"Usa el Globo Terráqueo para mostrar el vuelo de Santiago a Tokio"* · *"Usa el Mapa Animado para acercarte a Chile y marcar Valparaíso"*
+
+| Globo Terráqueo: a flight | It spins and stops on a place | Mapa Animado: from a continent to a country |
+|---|---|---|
+| <img src="docs/images/tools/globo-terraqueo-flight.gif" width="200" alt="The globe turns with a plane that flies from Santiago to Tokyo"> | <img src="docs/images/tools/globo-terraqueo-place.gif" width="200" alt="The globe spins, stops on Japan and a pin falls on Kyoto"> | <img src="docs/images/tools/mapa-animado-country.gif" width="200" alt="Chile lights up in America and the camera flies to it"> |
+
+| A journey with stops | A voyage that goes around land | Data for each country |
+|---|---|---|
+| <img src="docs/images/tools/mapa-animado-journey.gif" width="200" alt="A train goes from Lisbon to Berlin on a paper map"> | <img src="docs/images/tools/mapa-animado-voyage.gif" width="200" alt="A ship goes from Cadiz to Santo Domingo and Veracruz"> | <img src="docs/images/tools/mapa-animado-data.gif" width="200" alt="Five countries of South America coloured by their area"> |
+
+- **What they do**: fly to any place, light up countries or groups ("Unión Europea", "América Latina"), drop pins, draw journeys by plane, ship, car or train, and colour countries by a figure. Labels look for their own free place.
+- **What you choose**: four palettes (`earth`, `day`, `night`, `paper`) or the colours of the video, solid, dashed or dotted lines, a window or the whole frame, and true shapes or true sizes.
+
+Source of the six: [`examples/world.py`](examples/world.py). Everything they accept: [`maps.md`](.claude/skills/vf-illustration/references/maps.md). Outlines from [Natural Earth](https://www.naturalearthdata.com), public domain.
 
 ### Characters
 | Personajes Geométricos | Siluetas Articuladas | Mascota Expresiva |
@@ -308,6 +327,7 @@ defines `composition` (output in `./build`). `-o` changes the output folder.
 - `examples/spot_demo.py` — 6 s brand spot (shapes, bezier pops, staggered text, wiggle).
 - `examples/tools.py` — every named tool, one scene each.
 - `examples/bighand.py` — the Mano Gigante moves a person, swaps a word, brings a card, taps and flicks.
+- `examples/world.py` — the Globo Terráqueo and the Mapa Animado: a flight, a country, a journey, a place, data and a voyage.
 - `examples/illustrations/` — a landscape, a night interior and a painted market, animated, saved as SVG with `draw`.
 - `examples/people.py` — every pose and head of the jointed people, somebody walking, and seated people from above.
 - `examples/kit.py` — the ready pieces in one second each: pixel-art landscapes, isometric exploded view, dimension lines, phone, terminal, split text, morphing, textures.

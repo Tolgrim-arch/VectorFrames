@@ -13,12 +13,14 @@ from vectorframes import (
     BigPencil,
     Composition,
     Ellipse,
+    Globe,
     Group,
     Path,
     Picture,
     Rect,
     Scene,
     Text,
+    WorldMap,
     keys,
     loop,
     sprite,
@@ -125,5 +127,11 @@ logo = load_svg("logo", "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10
 for part, t in zip(logo.parts, spread(4, 0.2, 0.5), strict=True):
     part.scale(keys((t, 0), (t + 0.45, 1, "spring")))
 show("logo-vectorial", logo)
+
+globe = Globe("globe", y=540, r=400, view="Madrid", tilt=-10, frame=(W, W)).route(["Madrid", "Nueva York"], at=0.2, dur=1.8, follow=True, size=1.4)
+show("globo-terraqueo", globe.element(D), background="#101b33")
+
+atlas = WorldMap("atlas", y=540, h=W, view=(-118, -40, -30, 34), scale=1.3).country(["Brasil", "México", "Perú"], at=0.2, step=0.15).route(["Ciudad de México", "Lima", "Río de Janeiro"], at=0.6, dur=1.8, labels=["CDMX", "Lima", "Río"], style="dashed")
+show("mapa-animado", atlas.element(D))
 
 composition = Composition(W, W, 30, scenes)

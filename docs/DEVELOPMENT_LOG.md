@@ -139,6 +139,9 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     `catalog.py` names 20 tools. A request that names one leaves it in brief.md and `status` asks to read it. A name that can also be a topic ("partículas") needs "usa" before it. A test joins the catalogue, `examples/tools.py` and README.md; `docs/images/tools.py` draws the pictures.
 25. **Giant things for the hand** (the user asked for an eraser, a pencil, a magnet and a magnifying glass, useful, in the hand or alone): `bigtools.py`. The tool has the orders and the hand follows it (`BigHand.use`), so the same scene works with or without a hand.
     `Group` gained `mask=` and `hole=`, which may move: that is how the eraser removes something over any background. `handwriting.py` has an alphabet of one line, because set letters have no path that a pencil can follow.
+26. **Maps and a globe** (the user asked for tools to show countries, journeys and ways between two points of the Earth): `geo.py` has the data by name and `world.py` draws it as `WorldMap` and `Globe`, with the same orders.
+    `world.dat` stores each border once, and each point with the zoom from which it matters, so one file serves the whole planet and a small country. Outlines are drawn in the coordinates of the screen at every frame, because a scaled group would also scale its lines.
+    On the ball, what is behind goes along the edge, country by country; it works because no country is wider than a quarter of the Earth. While the camera runs, less detail is stored. Labels choose their side by what they would cover.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

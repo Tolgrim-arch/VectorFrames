@@ -9,6 +9,7 @@ from vectorframes.easing import EASINGS, cubic_bezier
 from vectorframes.elements import Ellipse, Gradient, Group, Outline, Path, Rect, Text
 from vectorframes.images import Picture, sprite
 from vectorframes.storyboard import Storyboard
+from vectorframes.world import Globe, WorldMap
 
 __version__ = "0.1.0"
 __all__ = [
@@ -23,6 +24,7 @@ __all__ = [
            "BigPencil",
            "Composition",
            "Ellipse",
+           "Globe",
            "Gradient",
            "Group",
            "Key",
@@ -34,6 +36,7 @@ __all__ = [
            "Scene",
            "Storyboard",
            "Text",
+           "WorldMap",
            "along",
            "compile_hyperframes",
            "cubic_bezier",
