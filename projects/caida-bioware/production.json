@@ -1,0 +1,96 @@
+{
+ "reads": [
+  {
+   "doc": "vf-video-workflow",
+   "version": "69f26b1f3dd4",
+   "at": "2026-12-22T01:26:18"
+  },
+  {
+   "doc": "vf-research",
+   "version": "39245d708c72",
+   "at": "2026-12-22T01:26:18"
+  },
+  {
+   "doc": "vf-research/disputes",
+   "version": "d4308117241e",
+   "at": "2026-12-22T01:27:40"
+  },
+  {
+   "doc": "vf-storytelling",
+   "version": "effaed3dedbe",
+   "at": "2026-12-22T01:29:59"
+  },
+  {
+   "doc": "vf-scriptwriting",
+   "version": "0db05783b1ae",
+   "at": "2026-12-22T01:29:59"
+  },
+  {
+   "doc": "vf-storytelling/shapes",
+   "version": "32830c62a647",
+   "at": "2026-12-22T01:30:08"
+  },
+  {
+   "doc": "vf-storytelling/topics",
+   "version": "7017296b75b4",
+   "at": "2026-12-22T01:30:08"
+  },
+  {
+   "doc": "vf-storytelling/curiosity",
+   "version": "191901e13672",
+   "at": "2026-12-22T01:30:08"
+  },
+  {
+   "doc": "vf-storytelling/contrasts",
+   "version": "b9490a9d3962",
+   "at": "2026-12-22T01:30:08"
+  },
+  {
+   "doc": "vf-scriptwriting/openings-endings",
+   "version": "d033b9d5aefc",
+   "at": "2026-12-22T01:30:08"
+  },
+  {
+   "doc": "vf-scriptwriting/channels",
+   "version": "438f7ec72aee",
+   "at": "2026-12-22T01:30:08"
+  },
+  {
+   "doc": "vf-scriptwriting/voice-direction",
+   "version": "14d86b7f69dd",
+   "at": "2026-12-22T01:30:09"
+  },
+  {
+   "doc": "vf-scriptwriting/spanish",
+   "version": "4c00b41586f5",
+   "at": "2026-12-22T01:30:09"
+  },
+  {
+   "doc": "vf-scriptwriting/hooks",
+   "version": "422c633dcfef",
+   "at": "2026-12-22T01:30:09"
+  },
+  {
+   "doc": "vf-scriptwriting/masters",
+   "version": "4a64e30324f2",
+   "at": "2026-12-22T01:30:09"
+  },
+  {
+   "doc": "vf-creative-review",
+   "version": "7245cf0bb091",
+   "at": "2026-12-22T01:32:11"
+  },
+  {
+   "doc": "vf-creative-review/script",
+   "version": "0938d080cfdc",
+   "at": "2026-12-22T01:32:11"
+  },
+  {
+   "doc": "vf-creative-review/generic",
+   "version": "5706b15bad26",
+   "at": "2026-12-22T01:32:11"
+  }
+ ],
+ "approvals": [],
+ "events": []
+}

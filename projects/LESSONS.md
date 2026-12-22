@@ -9,3 +9,7 @@ In the December 2026 evaluation the script named its topic at second 20; its own
 ## L002 · script · 2026-12-22 · Make the call to action answer the same subject as the video
 - Seen in: evaluations/controversy
 In the same evaluation a video about owning games ended asking for two-step verification, which answers theft and not ownership.
+
+## L003 · script · 2026-12-22 · If the last line gives a word a new meaning, make the voice say that meaning just before it
+- Seen in: caida-bioware
+the turn of the BioWare script (the magic was the people) existed only in story.md; its author did not notice and the independent reviewer did

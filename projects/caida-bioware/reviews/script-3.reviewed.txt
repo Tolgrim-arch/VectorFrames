@@ -1,0 +1,131 @@
+# Research: caida-bioware
+
+<!-- Skill: vf-research -->
+
+## Facts
+<!-- One per line: - claim | source (link or file, repeated on every line; for a calculation, its inputs) | date checked -->
+- El 21 de octubre de 2026 EA y BioWare anunciaron que BioWare cierra y que termina el desarrollo temprano del próximo Mass Effect | https://www.ea.com/news/bioware-update | 2026-12-22
+- Quedaban unos 50 empleados en BioWare; EA recortó unos 400 puestos en total, cerca del 3 % (Bloomberg, citado por Dexerto) | https://www.dexerto.com/gaming/ea-shuts-down-bioware-and-cancels-next-mass-effect-game-amid-400-layoffs-3420855/ | 2026-12-22
+- Razón que dio EA: concentrar gente e inversión "where we see the greatest opportunities for players and long-term growth" | https://www.dexerto.com/gaming/ea-shuts-down-bioware-and-cancels-next-mass-effect-game-amid-400-layoffs-3420855/ | 2026-12-22
+- A comienzos de 2025 BioWare pasó de más de 200 empleados a menos de 100 (Bloomberg, citado por Tech Insider y Wikipedia) | https://tech-insider.org/bioware-closure-three-statements-mass-effect-future-2026/ | 2026-12-22
+- En 2025 EA despidió a una parte del equipo de Edmonton y trasladó de forma permanente a muchos otros a otras divisiones | https://www.thestar.com.my/tech/tech-news/2025/06/13/inside-the-dragon-age-debacle-that-gutted-eas-bioware-studio | 2026-12-22
+- "BioWare magic": la creencia interna de que, por muy mal que fuera la producción, todo encajaba en los últimos meses; pasó en la trilogía Mass Effect, en Dragon Age: Origins y en Inquisition | https://kotaku.com/how-biowares-anthem-went-wrong-1833731964 | 2026-12-22
+- Anthem estuvo casi 7 años en desarrollo y no entró en producción hasta los últimos 18 meses | https://kotaku.com/how-biowares-anthem-went-wrong-1833731964 | 2026-12-22
+- Unos 5 años de Anthem pasaron antes de la producción (cálculo: casi 7 años menos 18 meses) | https://kotaku.com/how-biowares-anthem-went-wrong-1833731964 | 2026-12-22
+- Un exdesarrollador anónimo contó que a menudo buscaba una sala privada de la oficina, cerraba la puerta y lloraba; otros tuvieron bajas médicas por estrés | https://kotaku.com/how-biowares-anthem-went-wrong-1833731964 | 2026-12-22
+- Anthem salió en 2019 y dejó de poder jugarse el 12 de enero de 2026, cuando EA apagó los servidores | https://www.techradar.com/gaming/all-those-moments-will-be-lost-in-time-like-tears-in-rain-players-bid-farewell-to-anthem-as-ea-officially-shuts-down-the-games-servers-for-good | 2026-12-22
+- Mark Darrah, productor ejecutivo de Dragon Age: "EA said 'make this a live service.' We said 'we don't know how to do that. We should basically start the project over.'" | https://www.gamesradar.com/games/dragon-age/ea-said-make-this-a-live-service-dragon-age-veteran-says-the-fourth-games-multiplayer-pivot-was-a-rationalization-to-move-devs-onto-anthem-and-i-wish-that-pivot-had-never-occurred | 2026-12-22
+- El giro a juego en línea se comunicó al equipo en octubre de 2017; en diciembre de 2020 se anunció la vuelta a un solo jugador (unos 3 años) | https://www.thestar.com.my/tech/tech-news/2025/06/13/inside-the-dragon-age-debacle-that-gutted-eas-bioware-studio | 2026-12-22
+- Dragon Age: The Veilguard llegó a 1,5 millones de jugadores, un 50 % por debajo de lo que esperaba EA | https://www.thestar.com.my/tech/tech-news/2025/06/13/inside-the-dragon-age-debacle-that-gutted-eas-bioware-studio | 2026-12-22
+- Andrew Wilson, director de EA, 4 o 5 de febrero de 2025: para salir del público fiel, los juegos deben responder a jugadores "who increasingly seek shared-world features and deeper engagement" | https://kotaku.com/dragon-age-veilguard-mass-effect-5-bioware-live-service-1851756169 | 2026-12-22
+- BioWare nació en 1995 en el sótano de uno de sus médicos fundadores, y los fundadores no cobraron sueldo durante 5 años | https://gameinformer.com/feature/2026/10/21/doctors-dragons | 2026-12-22
+- El primer producto fue un simulador de pacientes de gastroenterología | https://gameinformer.com/feature/2026/10/21/doctors-dragons | 2026-12-22
+
+## Disputed or unknown
+- Los testimonios sobre Anthem son anónimos (19 entrevistas de Kotaku); EA y BioWare no quisieron comentar para ese reportaje. En pantalla debe leerse la fuente.
+- Lo de llorar en una sala lo cuenta UNA persona: no decir "lloraban" en plural. Sale en el reportaje sobre Anthem, que también habla de bajas por estrés en Andromeda; no consta que ocurriera en la trilogía Mass Effect.
+- Wilson no dijo literalmente que a The Veilguard le faltara multijugador: esa lectura es de la prensa. El guion cita solo lo que quiere el público según él.
+- "EA pidió un juego en línea" es la versión de Darrah. El mismo Darrah cree que el giro sirvió en gran parte para justificar que su gente pasara a Anthem. Para el reportaje de Bloomberg, EA no quiso comentar.
+- La mitad se refiere a jugadores, no a ventas.
+- EA no ha dicho que BioWare cierre por Anthem ni por The Veilguard. El guion pone los hechos en orden y no afirma ese motivo.
+- No todos fueron despedidos: muchos pasaron a otros equipos de EA.
+- Wikipedia (14 de diciembre) aún decía "pending closure"; un solo artículo sitúa el último día el 20 de noviembre, sin fuente. No decir una fecha de cierre efectivo.
+- No abiertos: Bloomberg y Variety (bloquean la lectura automática); sus cifras vienen de medios que los citan.
+- El precio de compra por EA en 2007 cambia según la fuente (775 u 860 millones de dólares): no usarlo.
+
+## Oddest true thing
+El estudio tenía un nombre cariñoso para su peor costumbre: "la magia de BioWare", confiar en que un juego roto se arreglaría en los últimos meses.
+Lo que le hizo a alguien: una persona se encerraba a llorar en una sala de la oficina. De más de doscientos que eran, quedaban unos cincuenta el día del cierre.
+
+# Story: caida-bioware
+
+<!-- Skill: vf-storytelling. Decide in this order; the script comes later. -->
+
+- Carried by: irony; a word ("magia") that means one thing at the start and another at the end
+- Protagonist: none
+
+## Viewer now
+Jugó Mass Effect o Dragon Age hace años, o vio a alguien jugarlos. Oyó que BioWare cerró. Si le preguntas, responde «EA la mató» o «dejaron de hacer buenos juegos», y no sabe contar cómo.
+
+## Viewer after
+Puede contar la caída en dos decisiones, una de dentro (confiar en el milagro final) y otra de EA (pedirle lo que no sabía hacer). Y mira los créditos de un juego como la lista de quienes lo salvaron.
+
+## Why it is interesting
+El estudio le puso un nombre bonito a su peor defecto. Funcionó varias veces, y por eso no parecía un defecto. Lo que llamaban magia era el esfuerzo de personas, y a esas personas se las fue quitando.
+
+## Options
+- El entierro: empezar por el cierre de octubre y volver atrás en orden. Es lo que ya hizo todo el mundo, y suena a noticia de hace dos meses.
+- La magia: empezar por alguien que llora en una sala mientras el estudio espera un milagro; explicar la palabra; verla fallar; terminar descubriendo qué era de verdad.
+- Los médicos: empezar por el simulador de gastroenterología y acabar en el cierre. Es simpático, pero cuenta el ascenso, y pidieron la caída.
+
+## Chosen
+La magia. Tiene una consecuencia humana en la primera frase, una palabra que cambia de sentido y una acción final que sale de ese cambio. Reparte la responsabilidad entre el estudio y EA, como las fuentes. Sacrifica el origen de los médicos, la compra de 2007, Andromeda y la venta de EA.
+
+## Progression
+- En BioWare alguien lloraba a escondidas, y el estudio esperaba un milagro: ¿cómo se llega a eso?
+- El milagro tenía nombre, porque antes había salido bien.
+- Como había salido bien, lo repitieron con Anthem, y falló.
+- Con el estudio ya tocado, EA pide un juego que ellos dicen no saber hacer; se pierden tres años y se vuelve atrás.
+- El resultado se queda a la mitad, y la lectura del jefe de EA apunta justo a lo que se había quitado.
+- El equipo se vacía hasta el cierre.
+- Ningún juego se arregló solo: lo arreglaba gente como la que lloraba, y sus nombres están en una pantalla que todos se saltan.
+
+## Promise and payoff
+Promesa: por qué el estudio de Mass Effect terminó esperando un milagro. Pago: el milagro existía y era la gente; cuando ya no quedó gente, no quedó milagro. La primera frase, oída otra vez, cambia: la gente como la que lloraba en la sala era la magia.
+
+# Script: caida-bioware
+
+<!-- Skill: vf-scriptwriting. Only the text under "Narration" is recorded. -->
+
+## Openings
+<!-- Several candidates before choosing: - format: the line as it would be said. Compare them with: python -m vectorframes hooks <project> -->
+- the consequence first: En BioWare, alguien se encerraba en una sala a llorar. Y el plan era esperar un milagro.
+- the loss: El próximo Mass Effect ya no existe. Y el estudio que lo hacía, tampoco.
+- the impossible fact: BioWare le puso un nombre bonito a lo que la estaba hundiendo.
+- the accused: EA le pidió a BioWare un juego que BioWare dijo que no sabía hacer.
+- the scale jump: Eran más de doscientos. El día que cerraron BioWare quedaban cincuenta.
+- the underdog: Unos médicos hicieron un simulador de estómagos, y de ahí salió Mass Effect.
+
+## Narration
+En BioWare, alguien se encerraba en una sala a llorar. Y el plan era esperar un milagro.
+
+El estudio de Mass Effect lo llamaba magia: un juego podía ir mal durante años, y al final se arreglaba solo.
+
+Les había funcionado. Pero Anthem pasó unos cinco años sin empezar la producción, y la magia no apareció. [pausa]
+
+Mientras, EA les pidió un Dragon Age en línea. «No sabemos hacer eso», contestaron, según su productor. A los tres años volvió a ser para un solo jugador.
+
+Tuvo la mitad de los jugadores esperados. Y el jefe de EA dijo que la gente busca mundos compartidos. [pausa] O sea, en línea. Lo que le habían quitado.
+
+Tras despidos y traslados quedaban unos cincuenta. En octubre, EA cerró BioWare y canceló el próximo Mass Effect.
+
+Ningún juego se arreglaba solo: lo arreglaba gente como la de esa sala. Busca los créditos de tu Mass Effect favorito: ahí está la magia, con nombre y apellido.
+
+## Voice direction
+Alguien que creció con estos juegos y se lo cuenta de noche a un amigo que también los jugó.
+No está gritando contra nadie: le duele, y a ratos le parece tan absurdo que se le escapa media risa.
+Español latinoamericano neutro, conversacional, unas 160 palabras por minuto.
+Cambios: la primera frase, baja y sin dramatizar; «un milagro», incrédulo. La explicación de la magia, con cariño, como quien recuerda una manía de familia; «se arreglaba solo», con ironía ligera. «y la magia no apareció», seco, y silencio real. «No sabemos hacer eso», sencillo, sin imitar a nadie. La frase del jefe de EA, completamente en serio; después de la pausa, «lo que le habían quitado», despacio. El cierre, sin emoción, como quien lee un aviso. En «como la de esa sala» baja, más cerca: es la primera frase que vuelve. «Busca los créditos», cálido y práctico. «Con nombre y apellido», lento, y parar ahí.
+Evitar: tono de locutor, de denuncia o de homenaje solemne; subir el final de cada frase; sonar a anuncio en «Busca los créditos».
+Pronunciación: BioWare, «báiougüer»; Mass Effect, «mas ifékt»; Anthem, «ánzem»; Dragon Age, «dragon éich»; EA, «i-éi».
+Formato: WAV o MP3 de buena calidad, solo voz, sin música. No leer lo que está entre corchetes.
+
+## Channels
+<!-- What the voice does not say because something else carries it: - picture: ... - text: ... - sound: ... - silence: ... -->
+- picture: una oficina de noche con más de doscientas ventanitas encendidas, una por persona; se van apagando durante todo el video sin que la voz lo comente
+- picture: la ventana de la sala donde alguien llora es la primera que vemos y la última que se apaga
+- picture: la sala del principio vuelve en «como la de esa sala», ahora con otras ventanas encendidas alrededor
+- picture: al final las ventanas vuelven a encenderse como líneas de créditos que suben
+- text: «BioWare, 1995 - 2026» en el primer plano, para que el tema se sepa sin sonido
+- text: «Kotaku, 2019, reportaje sobre Anthem, testimonio anónimo» pequeño, debajo de la sala
+- text: «casi 7 años de desarrollo, 18 meses de producción», mientras la voz da la diferencia
+- text: «Anthem: servidores apagados el 12 de enero de 2026», cuando la magia no aparece
+- text: «Lo cuenta Mark Darrah, productor de Dragon Age», bajo «No sabemos hacer eso»; y los años 2017 y 2020 en la ida y la vuelta
+- text: el título The Veilguard y «1,5 millones de jugadores», que la voz no dice
+- text: las palabras literales de Andrew Wilson, febrero de 2025, mientras la voz las resume
+- text: «EA: concentrar la inversión donde ve más oportunidades», la razón oficial, en el cierre
+- silence: después de «no apareció», con el juego apagado
+- silence: después de «mundos compartidos», para que el espectador llegue antes que la voz
+
+## Call to action
+Buscar hoy los créditos de tu Mass Effect favorito: se hace en un minuto, dentro del juego o en un video, y es lo que uno quiere hacer al entender que la magia era gente. Responde al tema del video y deja la última palabra a la historia, no a la petición. No se eligió la petición para salvar Mass Effect porque habla de la marca, y este final habla de las personas.

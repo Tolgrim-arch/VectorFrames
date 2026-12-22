@@ -189,7 +189,8 @@ def check_script(script_md: str, *, wpm: float = 160, max_seconds: float = 60, r
     if late is not None and late > 10:
         out.append(Finding("warn", "late-subject", f"nothing from the request is named until second {late:.0f}: does a viewer at second 5 know what this is about?"))
     if dur > max_seconds:
-        out.append(Finding("error", "length", f"about {dur:.0f} s at {wpm:.0f} wpm; brief.md allows {max_seconds:.0f} s"))
+        over = max(1, round((dur - max_seconds) / dur * len(timed) + 0.5))
+        out.append(Finding("error", "length", f"about {dur:.0f} s at {wpm:.0f} wpm; brief.md allows {max_seconds:.0f} s: cut at least {over} words, or move a fact to the screen"))
     if _SLOW_OPEN.search(sents[0]):
         out.append(Finding("warn", "slow-open", "opens with a greeting or announcement instead of the topic", sents[0]))
     out += [Finding("warn", "stock-phrase", f"{m.group(0)!r} fits any video: say what is true only of this topic", s)

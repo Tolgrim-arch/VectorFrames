@@ -181,4 +181,5 @@ def test_stale_quotes_and_length_are_reported():
     assert "stale-direction" in codes(check_script(old)) and "stale-direction" not in codes(check_script(good))
     spoken = good.replace("## Voice direction\n", "## Voice direction\nPronunciación: Dragon Age, «dragon éich».\n")
     assert "stale-direction" not in codes(check_script(spoken))
+    assert any("cut at least" in f.message for f in check_script(good, max_seconds=10))
     assert "length" in codes(check_storyboard(board(), max_seconds=20)) and "length" not in codes(check_storyboard(board(), max_seconds=60))
