@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -225,6 +226,42 @@ def timed_audio(project: str | Path) -> str:
     """Name of the recording that `intake` measured, or ""."""
     f = Path(project) / "intake.json"
     return re.split(r"[/\\]", json.loads(f.read_text(encoding="utf-8"))["audio"])[-1] if f.is_file() else ""
+
+
+def unpack_voice(archive: str | Path, folder: str | Path) -> Path:
+    """The one recording inside a .zip, .rar or .7z: users often send the voice compressed."""
+    import subprocess
+    import zipfile
+
+    archive, folder = Path(archive), Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    tool = next((t for t in ("bsdtar", "7z", "unrar") if shutil.which(t)), "")
+    zipped = zipfile.is_zipfile(archive)
+    if zipped:
+        with zipfile.ZipFile(archive) as z:
+            names = z.namelist()
+    elif tool == "bsdtar":
+        names = subprocess.run(["bsdtar", "-tf", str(archive)], capture_output=True, text=True, check=True).stdout.splitlines()
+    elif tool:
+        listing = ["7z", "l", "-ba", "-slt", str(archive)] if tool == "7z" else ["unrar", "lb", str(archive)]
+        names = [x.removeprefix("Path = ") for x in subprocess.run(listing, capture_output=True, text=True, check=True).stdout.splitlines()
+                 if tool == "unrar" or x.startswith("Path = ")]
+    else:
+        raise RuntimeError(f"nothing here opens {archive.name}: install bsdtar (Debian or Ubuntu: apt-get install -y libarchive-tools), or ask the user for the WAV or MP3")
+    sounds = [n for n in names if Path(n).suffix.lower() in _AUDIO and not Path(n).name.startswith(".")]
+    if len(sounds) != 1:
+        raise RuntimeError(f"{archive.name} has {len(sounds)} recordings ({', '.join(sounds) or 'none'}): extract the right one and pass it with --audio")
+    if zipped:
+        with zipfile.ZipFile(archive) as z:
+            data = z.read(sounds[0])
+    else:
+        data = subprocess.run({"bsdtar": ["bsdtar", "-xOf", str(archive), sounds[0]], "7z": ["7z", "e", "-so", str(archive), sounds[0]],
+                               "unrar": ["unrar", "p", "-inul", str(archive), sounds[0]]}[tool], capture_output=True, check=True).stdout
+    out = folder / Path(sounds[0]).name  # only the file name: a path inside the archive cannot write elsewhere
+    if out.exists() and out.read_bytes() != data:
+        raise FileExistsError(f"{out} is a different recording: rename one of them")
+    out.write_bytes(data)
+    return out
 
 
 def find_voice(project: str | Path) -> Path:

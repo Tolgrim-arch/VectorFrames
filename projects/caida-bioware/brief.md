@@ -8,7 +8,7 @@
 - Source material:
 - Audience: gente que jugó Mass Effect o Dragon Age, o que oyó que BioWare cerró
 - What we want them to do afterwards: buscar los créditos de su Mass Effect favorito
-- Deliver: script
+- Deliver: video
 - Mode: autonomous
 - Ask approval at: 
 - Review rounds: 3

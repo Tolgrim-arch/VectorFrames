@@ -135,6 +135,24 @@ def test_render_needs_reviews_voice_and_artwork(proj, monkeypatch, capsys):
     assert "rendered, quality standard" in (proj / "production.md").read_text(encoding="utf-8")
 
 
+def test_a_voice_sent_compressed_is_unpacked(proj, tmp_path):
+    import zipfile
+
+    from vectorframes.project import unpack_voice
+
+    wav = tone(tmp_path / "voz.wav")
+    with zipfile.ZipFile(tmp_path / "voz.zip", "w") as z:
+        z.write(wav, "../../carpeta/voz.wav")
+        z.writestr("leeme.txt", "hola")
+    out = unpack_voice(tmp_path / "voz.zip", proj / "audio")
+    assert out == proj / "audio" / "voz.wav" and out.read_bytes() == wav.read_bytes()
+    with zipfile.ZipFile(tmp_path / "dos.zip", "w") as z:
+        z.writestr("a.wav", b"1")
+        z.writestr("b.wav", b"2")
+    with pytest.raises(RuntimeError, match="2 recordings"):
+        unpack_voice(tmp_path / "dos.zip", proj / "audio")
+
+
 def test_failed_render_leaves_no_old_video(proj, monkeypatch):
     record(proj)
     (proj / "build").mkdir()

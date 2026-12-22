@@ -130,7 +130,7 @@ def _check(a: argparse.Namespace) -> int:
     proj = resolve_project(a.project)
     errors = 0
     script_only = gates.deliverable(proj) == "script"
-    stages = (("research", "research.md"), ("story", "story.md"), ("script", "script.md"), ("art" if gates.gate(proj, "plan").state == "none" else "look", "art.md"))
+    stages = (("research", "research.md"), ("story", "story.md"), ("script", "script.md"), ("look" if gates.gate(proj, "plan").passed else "art", "art.md"))
     for stage, file in stages[:3] if script_only else stages:
         found = story.check_stage(proj, stage, wpm=a.wpm)
         bad = sum(f.level == "error" for f in found)
@@ -411,7 +411,7 @@ def _main(argv: list[str] | None = None) -> int:
     nw.add_argument("--ask", default="", help="gates the user wants to approve, e.g. script,storyboard (implies assisted)")
     it = sub.add_parser("intake", help="check a delivered voice-over and write word timings next to script.md")
     it.add_argument("project")
-    it.add_argument("--audio", help="audio file (default: the file in <project>/audio/)")
+    it.add_argument("--audio", help="audio file, or a .zip/.rar/.7z with one inside (default: the file in <project>/audio/)")
     it.add_argument("--backend", default="auto", choices=["auto", "faster-whisper", "vosk", "align"])
     rv = sub.add_parser("review", help="per-scene PNG sheets (movement and continuity) for the final review")
     rv.add_argument("script", help="project (folder or name) or a Python file that defines `composition`")
@@ -544,13 +544,15 @@ def _main(argv: list[str] | None = None) -> int:
         print(f"Next: python -m vectorframes status {d}", file=sys.stderr)
         return 0
     if a.cmd == "intake":
-        from vectorframes.project import find_voice, intake, project_language, voice_files
+        from vectorframes.project import find_voice, intake, project_language, unpack_voice, voice_files
 
         proj = resolve_project(a.project)
         if a.audio:
             audio = Path(a.audio)
             if not audio.is_file():
                 raise FileNotFoundError(f"audio file not found: {audio}")
+            if audio.suffix.lower() in (".zip", ".rar", ".7z"):
+                audio = unpack_voice(audio, proj / "audio")
             if audio.resolve().parent != (proj / "audio").resolve():  # video.py and sound_design.py look for it there
                 kept = proj / "audio" / audio.name
                 if kept.exists() and kept.read_bytes() != audio.read_bytes():

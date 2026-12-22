@@ -1,0 +1,269 @@
+# Art direction: caida-bioware
+
+<!-- Skill: vf-art-direction. look.py says the same in code. -->
+
+## Idea
+Un edificio de oficinas de noche, visto de frente: 12 columnas por 17 filas, 204 ventanas, y detrás de cada luz encendida hay una persona. Los juegos que hace BioWare son dibujos que forman esas ventanas al encenderse juntas, como una pantalla de 12 por 17 puntos.
+De lejos parece magia, porque el dibujo aparece solo. De cerca, cada punto es alguien que enciende una lámpara. El tema pide esta imagen porque el video trata de confundir a la gente con magia: el mismo edificio enseña las dos lecturas, según la distancia.
+La segunda pieza es una silla. Una silla es un jugador: una sola silla es un juego para uno; muchas sillas atadas con un cable son un juego en línea.
+
+## Palette
+- #0E1A22 noche: el cielo y todo lo que está vacío o apagado
+- #1C2F3A edificio: muros, muebles y siluetas apagadas; el tono medio que separa la fachada del cielo
+- #F4B942 lámpara: solo la luz que enciende una persona; ninguna otra cosa puede ser de este color
+- #E9E1CF papel: textos con datos, nieve y cita; información, no emoción
+- #C8452F orden: lo que llega de EA, que es el gancho, el cable y la fecha del cierre; aparece en cuatro escenas y nunca en los personajes
+
+## Type
+Inter Display en peso 600 para los datos, de 64 a 150 px, con interlineado cerrado y alineada a la izquierda en el margen de 90 px. Inter en peso 500 para las fuentes, a 40 px. Nada más: dos niveles.
+Los datos se escriben sobre algo del mundo (el muro, la nieve, una etiqueta colgada), nunca en una tarjeta. Subtítulos en Inter 600 a 60 px, color papel sobre banda del color noche, en y 1500.
+
+## Shapes and light
+Siluetas planas de recorte de papel, con bordes rectos y esquinas vivas. Sin contornos y sin degradados, salvo la mancha de luz que una lámpara deja en el suelo. Las personas son siluetas de color edificio sobre luz de lámpara: cabeza, hombros y brazos, sin cara, sin ropa reconocible y sin género marcado.
+Cada ventana es un rectángulo vertical de 62 por 78 px con un travesaño. Hay cinco variantes: persiana a media altura, planta, monitor, silla y vacía. Una luz siempre viene de dentro de una habitación. El cielo no tiene estrellas ni luna: arriba no hay ayuda.
+
+## Composition
+La fachada ocupa de borde a borde, con el tejado en y 330 y la acera fuera de cuadro. El alféizar y el tejado son las dos horizontales que se repiten. La ventana de quien llora está en la columna 4, fila 9, siempre la misma, algo a la izquierda del centro.
+El tamaño alterna: una ventana sola llena la pantalla, luego el edificio entero, luego el tejado de cerca, luego una habitación, luego una mano, luego un patio visto desde arriba. Nunca tres escenas seguidas a la misma distancia.
+La franja entre y 1420 y 1600 queda tranquila para los subtítulos; las figuras importantes van por encima de y 1380.
+
+## Motion character
+Las luces no se funden: se encienden o se apagan en seco, como un interruptor, con un retraso irregular entre vecinas. Lo que llega de EA cuelga y pesa: baja recto, frena, y oscila una vez. Las personas se mueven poco y despacio. El edificio no se mueve nunca; lo que cambia es la distancia a la que lo miramos.
+
+## Motif
+La ventana de la columna 4, fila 9. Primero es alguien llorando a escondidas. Después es un punto más de un dibujo que parece mágico. Luego es la última luz del edificio. Al final es la persona que enciende la lámpara, y después una línea de los créditos.
+
+## Refused defaults
+- Fondo oscuro con neón: es de noche porque hace falta que una luz signifique una persona. No hay resplandores ni bordes brillantes, y hay un solo color de luz.
+- Logos, armaduras, naves o dragones copiados de los juegos: los dibujos de las ventanas son propios y tan toscos como obligan 204 puntos.
+- El villano con corbata o la cara de un directivo: de EA solo se ve lo que hace, un gancho de grúa, y lo que dijo, entre comillas y con fecha.
+- Mandos, calaveras, lápidas y gráficos que caen: el final se cuenta apagando luces.
+- Nombres inventados en los créditos: las líneas son dos trazos de luz, uno corto y uno largo, porque un nombre real sería de alguien y uno falso sería mentira.
+
+# Storyboard: caida-bioware
+
+<!-- Skill: vf-storyboarding. The four prose fields are required; the format is in vectorframes/storyboard.py.
+Scene heading: ### Scene N - name · "words it starts on" -->
+
+## The film in pictures
+De noche, en una ventana, alguien cierra la puerta y llora. Nos alejamos: es una de las 204 ventanas de un edificio, y en el tejado hay gente sentada mirando un cielo vacío, a la espera. Las ventanas parpadean en desorden durante años y, de pronto, forman una nave perfecta. Los del tejado aplauden al cielo. Vuelve a pasar con otro dibujo, y luego con otro.
+La vez siguiente nieva cinco inviernos sobre los del tejado y no se forma nada. En una habitación, un juego espera con una sola silla. Un gancho rojo mete doce sillas atadas con un cable; nadie logra enchufarlas; el gancho se las lleva. Hay sitio para mucha gente y vienen la mitad. Un micrófono dice que la gente quiere sillas juntas, y detrás siguen colgadas las que quitaron.
+Las luces del edificio se van: unas se apagan, otras se mudan. Quedan cincuenta, luego una, luego ninguna. Entonces volvemos a la noche en que apareció la nave, pero desde dentro: en cada ventana hay una persona que enciende su lámpara, y una de ellas es la que lloraba. La nave se deshace en líneas de créditos que suben, y una línea se queda.
+
+## Music
+- Mood: melancholy
+
+## Scenes
+
+### Scene 1 - puerta · "En BioWare"
+- Picture: Una sola ventana llena la pantalla, vista desde la calle; el marco oscuro se sale por los cuatro lados. Dentro, luz de lámpara a ras de suelo. Al fondo a la derecha, una puerta alta entreabierta deja entrar una raya vertical de claridad del pasillo.
+  Una persona, silueta oscura en el tercio inferior izquierdo, está de espaldas a la pared, con las rodillas contra el pecho. El ojo va a la raya de la puerta y baja a la persona.
+- Happens: En «encerraba» la mano, que aún sostenía el pomo con el brazo estirado, empuja la puerta y la raya se estrecha hasta desaparecer. En «llorar» la persona hunde la frente en las rodillas y los hombros suben y bajan dos veces.
+- Says: Quien llora no quiere que lo oigan los que están al otro lado de la puerta: hay más gente ahí, y no lo sabe.
+- Text: "Testimonio anónimo. Kotaku, 2019" on "sala" (top)
+- Music: 0
+- Sonido previsto: el pestillo de la puerta, muy cerca. Nada más.
+
+### Scene 2 - tejado · "Y el plan"
+- Picture: El edificio entero de frente, de borde a borde, con sus 204 ventanas encendidas. En la columna 4, fila 9, la misma silueta con la frente en las rodillas, ahora diminuta. En el borde del tejado, siete siluetas sentadas en fila con las piernas colgando y la cabeza hacia arriba.
+  Encima, un tercio de pantalla de cielo liso, sin una estrella. Sobre la entrada, en el muro, «BioWare 1995 – 2026».
+- Happens: El marco de la ventana anterior se encoge de golpe hasta ser una más, y el resto del edificio aparece alrededor porque nos alejamos. En «milagro» una de las siete mira el reloj, y otra le señala el cielo para que siga esperando.
+- Says: Uno llora y, a la vez, los de arriba esperan sentados que el arreglo caiga del cielo; están en el mismo edificio y no se ven.
+- Carries: La ventana de quien llora sigue encendida y visible, primero enorme y ahora mínima.
+- Camera: pull-out
+- Text: "BioWare 1995 – 2026" on "plan" (bottom)
+- Music: 1
+
+### Scene 3 - desorden · "El estudio"
+- Picture: La misma fachada, algo más cerca, y el tejado con sus siete siluetas arriba. Unas noventa ventanas encendidas forman trozos sueltos de un dibujo: un ala girada a la izquierda, una punta abajo, filas desplazadas. No se reconoce nada.
+- Happens: Desde «magia» no hay calma: los trozos saltan de sitio a tirones, dos filas se cruzan y un ala se apaga. Detrás del edificio el cielo aclara y oscurece tres veces, porque pasan los años. En «al final» todas se apagan un instante; en «arreglaba solo» se encienden a la vez en su lugar y aparece una nave de proa afilada, simétrica, que llena la fachada.
+  Los siete del tejado se ponen de pie y aplauden mirando al cielo, no hacia abajo.
+- Says: Desde la calle el arreglo no tiene autor, y los del tejado le dan las gracias a quien no fue.
+- Carries: Mismo edificio y mismas siete siluetas; la ventana de quien llora es ahora el ojo de la nave.
+- Music: 2 on "arreglaba"
+
+### Scene 4 - otra-vez · "Les había funcionado"
+- Picture: Solo el tejado y las tres filas de ventanas de arriba, de cerca. Las siete siluetas están recostadas, con las manos en la nuca y los pies cruzados. Bajo sus zapatos se ve la parte alta de un dibujo de ventanas: la cresta y los cuernos de un dragón.
+- Happens: La cresta del dragón se enciende completa a la primera y, en «funcionado», una de las siete ni se incorpora: aplaude dos veces, acostada, con los ojos en el cielo.
+- Says: Se han acostumbrado, y ya ni miran lo que tienen debajo de los pies.
+- Carries: Las siete siluetas y la fachada encendida bajo ellas.
+
+### Scene 5 - nieve · "Pero Anthem"
+- Picture: El mismo borde del tejado, desde la misma distancia. Las siete vuelven a estar sentadas mirando arriba. En la nieve del borde, escrito como con el dedo, «Anthem». Debajo, las ventanas están encendidas en puntos sueltos que no forman nada.
+- Happens: Cae nieve, cubre los hombros y se derrite, cinco veces, una por año, cada vez más rápido; con cada invierno un muñeco de nieve más queda sentado entre ellos. En «producción» las siete cabezas bajan, una tras otra, para mirar por fin la fachada. En «no apareció» los puntos sueltos se apagan.
+  En el silencio solo queda encendida la ventana de quien llora.
+- Says: Los años pasaron sentados, y cuando miraron hacia abajo ya no había dibujo que arreglar.
+- Carries: Tejado y siluetas en su sitio exacto; cambia el tiempo.
+- Text: "Casi 7 años. Producción: los últimos 18 meses" on "cinco" (top)
+- Music: 1; 0 on "no apareció"
+
+### Scene 6 - sillas · "Mientras"
+- Offset: -0.3
+- Picture: Una habitación del edificio vista en corte, como una casa de muñecas: suelo de madera a dos tercios de altura, pared lisa. A la derecha, un televisor grande con un dragón tosco de puntos. Frente a él, a la izquierda, una sola silla, vacía, con la luz de la lámpara encima. Hay mucho aire alrededor.
+- Happens: En «EA» entra por arriba un gancho rojo de grúa. De él cuelga un racimo de doce sillas atadas entre sí con un cable rojo. En «línea» lo suelta: las doce caen en montón, llenan la habitación, y la silla sola sale empujada hacia el rincón, casi fuera de cuadro.
+- Says: En línea quiere decir sentar a doce donde el juego estaba hecho para uno; se ve lo que se pierde, que es el sitio.
+- Carries: La luz de lámpara y el dragón de ventanas de la escena 4, ahora en la pantalla del televisor.
+- Text: "2017" on "pidió" (top)
+- Music: 2
+
+### Scene 7 - enchufe · "No sabemos"
+- Picture: Muy de cerca, dos manos oscuras que casi tocan los bordes de la pantalla. La izquierda sostiene la clavija del cable rojo, grande, con cinco patas. La derecha sujeta contra la pared una toma con un solo agujero redondo.
+- Happens: En «sabemos» la clavija se acerca y choca. La mano la gira y prueba otra vez, en «hacer», y choca de nuevo. En «contestaron» las manos se quedan quietas y la clavija baja. En «productor» el cable da un tirón desde fuera de cuadro.
+- Says: Lo han intentado de verdad: no encaja por cómo está hecho el estudio, no por falta de ganas; y alguien sigue tirando del cable.
+- Carries: El cable rojo que ataba las sillas, ahora en primer término.
+- Text: "Lo cuenta Mark Darrah, productor de Dragon Age" on "contestaron" (top)
+- Music: 1
+
+### Scene 8 - marcas · "A los tres años"
+- Picture: La misma habitación en corte y desde el mismo lugar que la escena 6, con las doce sillas en montón. El dragón del televisor tiene ahora huecos y filas corridas.
+- Happens: El gancho rojo sube con las doce sillas a la vez y se las lleva por arriba, en «volvió». El suelo queda lleno de arañazos. La silla sola cae de pie en su sitio de antes, en «un solo jugador», y cojea: le falta un trozo de pata.
+- Says: Volver atrás no devuelve lo de antes: el suelo, la silla y el dragón llegan gastados.
+- Carries: Misma habitación, a la inversa; el gancho hace el camino contrario.
+- Text: "2020" on "años" (top)
+
+### Scene 9 - la-mitad · "Tuvo la mitad"
+- Picture: Un patio oscuro visto desde arriba. Hay cuarenta sillas iguales, separadas entre sí, en ocho filas de cinco que llegan a los bordes; cada una tiene su propio círculo de luz apagado en el suelo. Visto así, cada silla es un cuadrado con respaldo.
+- Happens: Entran personas desde abajo, cabezas y hombros vistos desde arriba, y cada una enciende el círculo de su silla al sentarse, de abajo hacia arriba. En «mitad» se llenan veinte y no entra nadie más. Las otras veinte se quedan a oscuras.
+- Says: El hueco se mide de un vistazo: medio patio preparado para gente que no vino.
+- Carries: La silla sola de la escena anterior, repetida; ninguna lleva cable.
+- Text: "The Veilguard: 1,5 millones de jugadores" on "mitad" (top)
+- Music: 1
+
+### Scene 10 - microfono · "Y el jefe"
+- Offset: -0.2
+- Picture: Un micrófono de conferencia, enorme, sale de la esquina inferior derecha y llega a media pantalla. A la izquierda, sobre la pared vacía, la cita. Detrás, al fondo, muy oscuro y medio tapado por el micrófono, algo cuelga del techo.
+- Happens: La cita se escribe entera en «gente busca» y se queda quieta. En el silencio después de «compartidos» el micrófono baja y sale de cuadro, y lo del fondo gana luz: es el racimo de doce sillas, todavía colgado del gancho rojo. En «quitado» el racimo gira despacio y se ve la silla de delante, vacía.
+- Says: El espectador reconoce las sillas antes de que la voz lo diga: lo que se pide por el micrófono está colgado detrás de él.
+- Carries: El racimo y el gancho que salieron por arriba en la escena 8.
+- Text: "«…buscan cada vez más funciones de mundo compartido» Andrew Wilson, EA, febrero de 2025" on "gente" (top)
+- Music: 0 on "compartidos"; 2 on "quitado"
+
+### Scene 11 - mudanza · "Tras despidos"
+- Picture: La fachada entera, otra vez de frente y de borde a borde, con las 204 ventanas encendidas y sin dibujo. El tejado está vacío: ya no hay nadie sentado. En la columna 4, fila 9, una persona de pie, de frente, con una mano en el cristal.
+- Happens: En «despidos» se apagan en seco grupos de vecinas, por toda la fachada. En «traslados» otras no se apagan: su cuadrado de luz se despega, cruza el muro hacia la derecha y sale de cuadro en fila. En «cincuenta» todo se detiene y quedan cincuenta encendidas, dispersas.
+- Says: Irse y mudarse dejan el mismo agujero en el edificio, y los que quedan ya no alcanzan para formar un dibujo.
+- Carries: El edificio de las escenas 2 y 3; quien lloraba ahora está de pie y mira cómo se vacía.
+- Text: "Eran más de 200" on "despidos" (top)
+- Music: 1
+
+### Scene 12 - octubre · "En octubre"
+- Picture: Más cerca de la fachada, ocho columnas por once filas, con veinte ventanas encendidas y la persona de pie en la suya, a la izquierda del centro. En las ventanas apagadas se adivina, en un tono apenas más claro, el contorno a medio hacer de otra nave.
+- Happens: En «cerró» las luces se apagan de arriba abajo, fila por fila. Queda la de la persona. En «canceló» se borra el contorno de la nave, de la proa a la cola. En «Mass Effect» la persona baja la mano del cristal y apaga su lámpara: la pantalla queda en los dos tonos de la noche.
+- Says: El siguiente juego ya estaba empezado en esas ventanas, y la última luz no se funde: la apaga alguien.
+- Carries: Las cincuenta luces que quedaban y la persona de pie.
+- Text: "21 de octubre de 2026" on "octubre" (top)
+- Music: 0 on "canceló"
+
+### Scene 13 - lamparas · "Ningún juego"
+- Picture: Negro. Luego, muy de cerca, seis ventanas enormes en dos columnas y tres filas que se salen por los bordes. En cada una se adivina, oscuro sobre oscuro, alguien sentado o de pie junto a una lámpara. La del centro a la izquierda es la habitación del principio, con su puerta, y la persona en el suelo con las rodillas en el pecho.
+- Happens: En «se arreglaba solo» no pasa nada: seis siluetas a oscuras. En «lo arreglaba gente» una mano tira de la cadena de su lámpara y se enciende la primera; luego otra, y otra, cada una con un gesto distinto. La última es quien lloraba: se seca la cara con la manga, se levanta y enciende la suya, en «sala».
+  En ese instante nos alejamos de golpe, y las seis luces son el ojo de la nave de la escena 3, completa en la fachada.
+- Says: Es la misma noche del milagro, vista desde dentro: cada punto del dibujo era la mano de alguien, también la de quien lloraba.
+- Carries: La habitación de la escena 1 y la nave de la escena 3 resultan ser la misma imagen a dos distancias.
+- Offset: -0.3
+- Music: 1; 3 on "gente"
+
+### Scene 14 - creditos · "Busca los"
+- Picture: La fachada con la nave encendida, de borde a borde y con el tejado vacío, sobre el cielo liso.
+- Happens: En «créditos» cada ventana encendida se estira y se parte en dos trazos de luz, uno corto y uno largo, y la nave se convierte en renglones centrados que suben despacio, como el final de un juego. En «ahí está» los muros ya no se ven: solo renglones.
+  En «nombre» todos salen por arriba menos uno, el de la columna 4, fila 9, que se detiene en el centro; en «y apellido» se enciende su segundo trazo. Queda solo hasta el final.
+- Says: Cada luz era un nombre y un apellido; el renglón que se queda es el de la persona del principio.
+- Carries: Las mismas luces de la nave, ahora puestas en renglones.
+- Transition out: cut
+- Hold: 2.0
+
+# Script: caida-bioware
+
+<!-- Skill: vf-scriptwriting. Only the text under "Narration" is recorded. -->
+
+## Openings
+<!-- Several candidates before choosing: - format: the line as it would be said. Compare them with: python -m vectorframes hooks <project> -->
+- the consequence first: En BioWare, alguien se encerraba en una sala a llorar. Y el plan era esperar un milagro.
+- the loss: El próximo Mass Effect ya no existe. Y el estudio que lo hacía, tampoco.
+- the impossible fact: BioWare le puso un nombre bonito a lo que la estaba hundiendo.
+- the accused: EA le pidió a BioWare un juego que BioWare dijo que no sabía hacer.
+- the scale jump: Eran más de doscientos. El día que cerraron BioWare quedaban cincuenta.
+- the underdog: Unos médicos hicieron un simulador de estómagos, y de ahí salió Mass Effect.
+
+## Narration
+En BioWare, alguien se encerraba en una sala a llorar. Y el plan era esperar un milagro.
+
+El estudio de Mass Effect lo llamaba magia: un juego podía ir mal durante años, y al final se arreglaba solo.
+
+Les había funcionado. Pero Anthem pasó unos cinco años sin empezar la producción, y la magia no apareció. [pausa]
+
+Mientras, EA les pidió un Dragon Age en línea. «No sabemos hacer eso», contestaron, según su productor. A los tres años volvió a ser para un solo jugador.
+
+Tuvo la mitad de los jugadores esperados. Y el jefe de EA dijo que la gente busca mundos compartidos. [pausa] O sea, en línea. Lo que le habían quitado.
+
+Tras despidos y traslados quedaban unos cincuenta. En octubre, EA cerró BioWare y canceló el próximo Mass Effect.
+
+Ningún juego se arreglaba solo: lo arreglaba gente como la de esa sala. Busca los créditos de tu Mass Effect favorito: ahí está la magia, con nombre y apellido.
+
+## Voice direction
+Alguien que creció con estos juegos y se lo cuenta de noche a un amigo que también los jugó.
+No está gritando contra nadie: le duele, y a ratos le parece tan absurdo que se le escapa media risa.
+Español latinoamericano neutro, conversacional, unas 160 palabras por minuto.
+Cambios: la primera frase, baja y sin dramatizar; «un milagro», incrédulo. La explicación de la magia, con cariño, como quien recuerda una manía de familia; «se arreglaba solo», con ironía ligera. «y la magia no apareció», seco, y silencio real. «No sabemos hacer eso», sencillo, sin imitar a nadie. La frase del jefe de EA, completamente en serio; después de la pausa, «lo que le habían quitado», despacio. El cierre, sin emoción, como quien lee un aviso. En «como la de esa sala» baja, más cerca: es la primera frase que vuelve. «Busca los créditos», cálido y práctico. «Con nombre y apellido», lento, y parar ahí.
+Evitar: tono de locutor, de denuncia o de homenaje solemne; subir el final de cada frase; sonar a anuncio en «Busca los créditos».
+Pronunciación: BioWare, «báiougüer»; Mass Effect, «mas ifékt»; Anthem, «ánzem»; Dragon Age, «dragon éich»; EA, «i-éi».
+Formato: WAV o MP3 de buena calidad, solo voz, sin música. No leer lo que está entre corchetes.
+
+## Channels
+<!-- What the voice does not say because something else carries it: - picture: ... - text: ... - sound: ... - silence: ... -->
+- picture: una oficina de noche con más de doscientas ventanitas encendidas, una por persona; se van apagando durante todo el video sin que la voz lo comente
+- picture: la ventana de la sala donde alguien llora es la primera que vemos y la última que se apaga
+- picture: la sala del principio vuelve en «como la de esa sala», ahora con otras ventanas encendidas alrededor
+- picture: al final las ventanas vuelven a encenderse como líneas de créditos que suben
+- text: «BioWare, 1995 - 2026» en el primer plano, para que el tema se sepa sin sonido
+- text: «Kotaku, 2019, reportaje sobre Anthem, testimonio anónimo» pequeño, debajo de la sala
+- text: «casi 7 años de desarrollo, 18 meses de producción», mientras la voz da la diferencia
+- text: «Anthem: servidores apagados el 12 de enero de 2026», cuando la magia no aparece
+- text: «Lo cuenta Mark Darrah, productor de Dragon Age», bajo «No sabemos hacer eso»; y los años 2017 y 2020 en la ida y la vuelta
+- text: el título The Veilguard y «1,5 millones de jugadores», que la voz no dice
+- text: las palabras literales de Andrew Wilson, febrero de 2025, mientras la voz las resume
+- text: «EA: concentrar la inversión donde ve más oportunidades», la razón oficial, en el cierre
+- silence: después de «no apareció», con el juego apagado
+- silence: después de «mundos compartidos», para que el espectador llegue antes que la voz
+
+## Call to action
+Buscar hoy los créditos de tu Mass Effect favorito: se hace en un minuto, dentro del juego o en un video, y es lo que uno quiere hacer al entender que la magia era gente. Responde al tema del video y deja la última palabra a la historia, no a la petición. No se eligió la petición para salvar Mass Effect porque habla de la marca, y este final habla de las personas.
+
+# Research: caida-bioware
+
+<!-- Skill: vf-research -->
+
+## Facts
+<!-- One per line: - claim | source (link or file, repeated on every line; for a calculation, its inputs) | date checked -->
+- El 21 de octubre de 2026 EA y BioWare anunciaron que BioWare cierra y que termina el desarrollo temprano del próximo Mass Effect | https://www.ea.com/news/bioware-update | 2026-12-22
+- Quedaban unos 50 empleados en BioWare; EA recortó unos 400 puestos en total, cerca del 3 % (Bloomberg, citado por Dexerto) | https://www.dexerto.com/gaming/ea-shuts-down-bioware-and-cancels-next-mass-effect-game-amid-400-layoffs-3420855/ | 2026-12-22
+- Razón que dio EA: concentrar gente e inversión "where we see the greatest opportunities for players and long-term growth" | https://www.dexerto.com/gaming/ea-shuts-down-bioware-and-cancels-next-mass-effect-game-amid-400-layoffs-3420855/ | 2026-12-22
+- A comienzos de 2025 BioWare pasó de más de 200 empleados a menos de 100 (Bloomberg, citado por Tech Insider y Wikipedia) | https://tech-insider.org/bioware-closure-three-statements-mass-effect-future-2026/ | 2026-12-22
+- En 2025 EA despidió a una parte del equipo de Edmonton y trasladó de forma permanente a muchos otros a otras divisiones | https://www.thestar.com.my/tech/tech-news/2025/06/13/inside-the-dragon-age-debacle-that-gutted-eas-bioware-studio | 2026-12-22
+- "BioWare magic": la creencia interna de que, por muy mal que fuera la producción, todo encajaba en los últimos meses; pasó en la trilogía Mass Effect, en Dragon Age: Origins y en Inquisition | https://kotaku.com/how-biowares-anthem-went-wrong-1833731964 | 2026-12-22
+- Anthem estuvo casi 7 años en desarrollo y no entró en producción hasta los últimos 18 meses | https://kotaku.com/how-biowares-anthem-went-wrong-1833731964 | 2026-12-22
+- Unos 5 años de Anthem pasaron antes de la producción (cálculo: casi 7 años menos 18 meses) | https://kotaku.com/how-biowares-anthem-went-wrong-1833731964 | 2026-12-22
+- Un exdesarrollador anónimo contó que a menudo buscaba una sala privada de la oficina, cerraba la puerta y lloraba; otros tuvieron bajas médicas por estrés | https://kotaku.com/how-biowares-anthem-went-wrong-1833731964 | 2026-12-22
+- Anthem salió en 2019 y dejó de poder jugarse el 12 de enero de 2026, cuando EA apagó los servidores | https://www.techradar.com/gaming/all-those-moments-will-be-lost-in-time-like-tears-in-rain-players-bid-farewell-to-anthem-as-ea-officially-shuts-down-the-games-servers-for-good | 2026-12-22
+- Mark Darrah, productor ejecutivo de Dragon Age: "EA said 'make this a live service.' We said 'we don't know how to do that. We should basically start the project over.'" | https://www.gamesradar.com/games/dragon-age/ea-said-make-this-a-live-service-dragon-age-veteran-says-the-fourth-games-multiplayer-pivot-was-a-rationalization-to-move-devs-onto-anthem-and-i-wish-that-pivot-had-never-occurred | 2026-12-22
+- El giro a juego en línea se comunicó al equipo en octubre de 2017; en diciembre de 2020 se anunció la vuelta a un solo jugador (unos 3 años) | https://www.thestar.com.my/tech/tech-news/2025/06/13/inside-the-dragon-age-debacle-that-gutted-eas-bioware-studio | 2026-12-22
+- Dragon Age: The Veilguard llegó a 1,5 millones de jugadores, un 50 % por debajo de lo que esperaba EA | https://www.thestar.com.my/tech/tech-news/2025/06/13/inside-the-dragon-age-debacle-that-gutted-eas-bioware-studio | 2026-12-22
+- Andrew Wilson, director de EA, 4 o 5 de febrero de 2025: para salir del público fiel, los juegos deben responder a jugadores "who increasingly seek shared-world features and deeper engagement" | https://kotaku.com/dragon-age-veilguard-mass-effect-5-bioware-live-service-1851756169 | 2026-12-22
+- BioWare nació en 1995 en el sótano de uno de sus médicos fundadores, y los fundadores no cobraron sueldo durante 5 años | https://gameinformer.com/feature/2026/10/21/doctors-dragons | 2026-12-22
+- El primer producto fue un simulador de pacientes de gastroenterología | https://gameinformer.com/feature/2026/10/21/doctors-dragons | 2026-12-22
+
+## Disputed or unknown
+- Los testimonios sobre Anthem son anónimos (19 entrevistas de Kotaku); EA y BioWare no quisieron comentar para ese reportaje. En pantalla debe leerse la fuente.
+- Lo de llorar en una sala lo cuenta UNA persona: no decir "lloraban" en plural. Sale en el reportaje sobre Anthem, que también habla de bajas por estrés en Andromeda; no consta que ocurriera en la trilogía Mass Effect.
+- Wilson no dijo literalmente que a The Veilguard le faltara multijugador: esa lectura es de la prensa. El guion cita solo lo que quiere el público según él.
+- "EA pidió un juego en línea" es la versión de Darrah. El mismo Darrah cree que el giro sirvió en gran parte para justificar que su gente pasara a Anthem. Para el reportaje de Bloomberg, EA no quiso comentar.
+- La mitad se refiere a jugadores, no a ventas.
+- EA no ha dicho que BioWare cierre por Anthem ni por The Veilguard. El guion pone los hechos en orden y no afirma ese motivo.
+- No todos fueron despedidos: muchos pasaron a otros equipos de EA.
+- Wikipedia (14 de diciembre) aún decía "pending closure"; un solo artículo sitúa el último día el 20 de noviembre, sin fuente. No decir una fecha de cierre efectivo.
+- No abiertos: Bloomberg y Variety (bloquean la lectura automática); sus cifras vienen de medios que los citan.
+- El precio de compra por EA en 2007 cambia según la fuente (775 u 860 millones de dólares): no usarlo.
+
+## Oddest true thing
+El estudio tenía un nombre cariñoso para su peor costumbre: "la magia de BioWare", confiar en que un juego roto se arreglaría en los últimos meses.
+Lo que le hizo a alguien: una persona se encerraba a llorar en una sala de la oficina. De más de doscientos que eran, quedaban unos cincuenta el día del cierre.

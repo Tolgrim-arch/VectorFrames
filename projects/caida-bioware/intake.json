@@ -1,0 +1,23 @@
+{
+ "audio": "projects/caida-bioware/audio/bioware.wav",
+ "duration": 50.77,
+ "sample_rate": 24000,
+ "channels": 1,
+ "loudness_lufs": -15.4,
+ "true_peak_db": -0.5,
+ "head_silence": 0.0076875,
+ "tail_silence": 0.04925,
+ "method": "asr+script",
+ "words": 159,
+ "missing": [
+  "anthem",
+  "cincuenta"
+ ],
+ "extra": [
+  "50",
+  "anzen"
+ ],
+ "warnings": [
+  "the recording differs from the script: captions follow the script spelling; review words.json"
+ ]
+}
