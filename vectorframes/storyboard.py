@@ -28,8 +28,15 @@ The rest are optional and drive the engine. Leave out the ones the scene does no
     - Text: "0 GOTAS" on "nada" (top)     top | center | bottom
     - Transition out: match               cut match flash whip-* slide-* zoom-in zoom-out
     - Sound: explosion on "trueno" (peak) any SFX preset; without `on` it lands on the cut into this scene
+    - Music: 0 on "licencia"; 3 on "Por eso"   0 silence .. 3 full; stays until the next one. Without `on`, from the scene's start
     - Background: #101418
     - Hold: 2.0                           last scene only: seconds after the last word
+
+Music is asked for once, in its own section, and `Music:` in the scenes writes its curve (none written: 1, then 2):
+
+    ## Music
+    - Mood: tension          `vectorframes music list`; or  none: why this video is better without it
+    - Seed: 4                another melody. Optional, like Transpose (semitones), Bpm, Volume (dB) and Ending (resolve | cut)
 
 An indented line continues the field above it. Any other field is a note.
 """
@@ -83,6 +90,7 @@ class Beat:
     acting: list[Cue] = field(default_factory=list)
     text: list[Cue] = field(default_factory=list)
     sound: list[Cue] = field(default_factory=list)
+    music: list[Cue] = field(default_factory=list)
 
     def get(self, name: str, default: str = "") -> str:
         return self.fields.get(name, default)
@@ -156,8 +164,19 @@ def parse(markdown: str) -> list[Beat]:
     beats = [b for b in beats if b.n >= 0]
     for b in beats:
         b.camera, b.acting = _cues(b.get("camera")), _cues(b.get("acting"))
-        b.text, b.sound = _cues(b.get("text")), _cues(b.get("sound"))
+        b.text, b.sound, b.music = _cues(b.get("text")), _cues(b.get("sound")), _cues(b.get("music"))
     return beats
+
+
+def parse_music(markdown: str) -> dict[str, str]:
+    """The fields of `## Music`; {} when the storyboard does not decide."""
+    text = re.sub(r"<!--.*?-->", "", markdown, flags=re.DOTALL)
+    m = re.search(r"^##\s*Music\s*$(.*?)(?=^##\s|\Z)", text, flags=re.MULTILINE | re.DOTALL | re.IGNORECASE)
+    rows = [f for line in (m[1] if m else "").splitlines() if (f := _FIELD.match(line))]
+    out = {f[1].strip().lower(): f[2].strip() for f in rows if f[2].strip()}
+    if m and not out and (plain := m[1].strip().lstrip("-* ")):
+        out["mood"] = plain.splitlines()[0]  # "none: why", or only the name of the mood
+    return out
 
 
 class Shot:
@@ -183,8 +202,10 @@ class Shot:
 
 
 class Storyboard:
-    def __init__(self, beats: list[Beat], words: list[Word], *, tail: float = 0.8, lead_actor: str | None = None) -> None:
+    def __init__(self, beats: list[Beat], words: list[Word], *, tail: float = 0.8, lead_actor: str | None = None,
+                 music: dict[str, str] | None = None) -> None:
         self.beats, self.words = beats, words
+        self.music = music or {}
         self.lead = lead_actor
         self.draw: dict[str, Callable[[Shot], Any]] = {}
         hold = re.match(r"[\d.]+", beats[-1].get("hold")) if beats else None
@@ -193,7 +214,8 @@ class Storyboard:
 
     @classmethod
     def load(cls, path: str | Path, words: list[Word], **kw: Any) -> Storyboard:
-        return cls(parse(Path(path).read_text(encoding="utf-8")), words, **kw)
+        md = Path(path).read_text(encoding="utf-8")
+        return cls(parse(md), words, **{"music": parse_music(md), **kw})
 
     # -- timing and validation --------------------------------------------------
     def _resolve(self) -> None:
@@ -232,7 +254,8 @@ class Storyboard:
 
                 known = {p["id"] for p in sfx.presets()}
                 errs += [f"{where}: unknown sound {c.what!r} (see `vectorframes sfx list`)" for c in b.sound if c.what not in known]
-            for c in b.camera + b.acting + b.text + b.sound:
+            errs += [f"{where}: music {c.what!r} is not an intensity: use 0 (silence), 1, 2 or 3" for c in b.music if c.what not in ("0", "1", "2", "3")]
+            for c in b.camera + b.acting + b.text + b.sound + b.music:
                 c.t = b.start
                 if c.word:
                     try:
@@ -241,6 +264,11 @@ class Storyboard:
                         c.t = float("inf")
                     if c.t >= b.end:
                         errs.append(f"{where}: {c.word!r} is not said during this scene ({b.start:.2f}–{b.end:.2f} s)")
+        if self.music and not errs:
+            try:
+                self.score()
+            except ValueError as exc:
+                errs.append(f"## Music: {exc}")
         if errs:
             raise StoryboardError("storyboard problems:\n- " + "\n- ".join(errs))
 
@@ -379,10 +407,40 @@ class Storyboard:
             comp.overlay(*caption_elements(self.words, captions, until=comp.duration, **{"y": 1530, **(caption_options or {})}))
         return comp
 
+    def score(self):
+        """The `Score` that `## Music` and the scenes' `Music:` describe, or None."""
+        from vectorframes.music import Score
+
+        f = self.music
+        mood = re.split(r"[\s,;:.(]", f.get("mood", "none").strip().lower(), maxsplit=1)[0]
+        if mood in ("", "none", "no", "ninguna"):
+            return None
+
+        def number(name: str) -> float:
+            if not (raw := f.get(name, "")):
+                return 0.0
+            if not (m := re.match(r"[+-]?\d+(?:\.\d+)?", raw)):
+                raise ValueError(f"{name.capitalize()} {raw!r} is not a number")
+            return float(m.group())
+
+        parts = {round(c.t, 3): int(c.what) for b in self.beats for c in b.music}
+        if not parts:
+            parts = {0.0: 1, **{b.start: 2 for b in self.beats[1:2]}}
+        elif min(parts) > 0:
+            parts[0.0] = 0                                             # it enters when the storyboard says so
+        rows = sorted(parts.items())
+        curve = [(t, k) for i, (t, k) in enumerate(rows) if not i or rows[i - 1][1] != k]
+        ending = re.split(r"\W", f.get("ending", "resolve").lower(), maxsplit=1)[0]
+        return Score(mood, curve, bpm=number("bpm"), transpose=int(number("transpose")), seed=int(number("seed")) or 1, ending=ending)
+
     def sound_design(self, *, narration: str | Path | None = None, ambience: Any = None, **kw: Any):
-        """SoundDesign with the storyboard's `Sound:` cues placed. Nothing is added on its own: silence is a decision too."""
+        """SoundDesign with the storyboard's `Sound:` cues and its music (`music=None` leaves it out). Nothing else is added on its own: silence is a decision too."""
         from vectorframes.sound import SoundDesign
 
+        if "music" not in kw:
+            kw["music"] = self.score()
+            if m := re.match(r"[+-]?\d+(?:\.\d+)?", self.music.get("volume", "")):
+                kw.setdefault("music_db", float(m.group()))
         sd = SoundDesign(self.duration, narration=narration, words=self.words, ambience=ambience, **kw)
         for b in self.beats:
             for c in b.sound:

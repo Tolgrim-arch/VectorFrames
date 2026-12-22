@@ -66,7 +66,7 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
      certifi, so the proxy and `SSL_CERT_FILE` are passed explicitly.
 10. **Autonomous production** (user feedback: scripts and storyboards were filled-in forms, and every video needed a human director):
    - audit and reasons in `docs/SKILLS.md`: the checks themselves demanded the form, and the engine drew the generic character;
-   - ten skills with references, a registry, and `read`, which delivers and records them in any agent;
+   - skills with references, a registry, and `read`, which delivers and records them in any agent;
    - review rounds (`critique`) instead of human approvals; `autonomous`, `assisted` and `supervised` modes;
    - `story.md`, `art.md`, `look.py` and drawn storyboards (`look`, `boards`); measured layout checks;
    - engine: gradients, blur, clips, strokes that draw themselves, movement along a path; no automatic sound, ambience or stand-in character;
@@ -82,6 +82,8 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     - the narration is brought to -16 LUFS before mixing;
     - `music.py`: seven moods composed from a seed, with parts tied to the story, that step back under the voice;
     - `examples/pixelai` keeps its approved mix with `polish=False`.
+    - music is asked for in storyboard.md (`## Music`, `Music:` in the scenes), with `music set/check/preview` and its own skill, `vf-music`; `status`
+      does not go past the animation without a decision;
     No agent can listen: whether it sounds good is for the user.
 
 ## User feedback

@@ -134,6 +134,9 @@ Scene heading: ### Scene N - name · "words it starts on" -->
 ## The film in pictures
 <!-- What someone would understand watching this without sound, start to end. -->
 
+## Music
+<!-- Skill: vf-music, once the scenes are animated. "- Mood: <mood>", or "none: why this video is better without it". -->
+
 ## Scenes
 """,
     "video.py": '''"""Composition of {name}. storyboard.md drives timing, camera, transitions and text; look.py holds the pieces."""
@@ -166,7 +169,7 @@ board = video["board"]
 voice = find_voice(HERE)
 
 # Holds the storyboard's Sound cues and nothing else. Every addition needs a reason that can be written next to it.
-# Music, if this story wants it: music=Score("<mood>", parts=[(0, 1), (<turn>, 0), (<payoff>, 3)]) from vectorframes.music.
+# The music comes from the storyboard too (## Music, and Music: in the scenes). Skill: vf-music.
 design = board.sound_design(narration=voice)
 
 if __name__ == "__main__":

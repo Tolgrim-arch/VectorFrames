@@ -177,6 +177,10 @@ def test_status_walks_every_stage(proj, capsys):
         stamp(proj, "boards")
         assert status(proj).stage.startswith("review of storyboard")
         passed.add("storyboard")
+        music = (proj / "storyboard.md").read_text(encoding="utf-8")
+        (proj / "storyboard.md").write_text(music.replace("- Mood: wonder", ""), encoding="utf-8")
+        assert status(proj).stage == "music" and "music set" in status(proj).todo
+        (proj / "storyboard.md").write_text(music, encoding="utf-8")
         assert status(proj).stage == "sound"
         (proj / "mix.m4a").touch()
         assert status(proj).stage == "scene images"

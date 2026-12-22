@@ -274,11 +274,39 @@
     ]
    }
   },
+  "vf-music": {
+   "stage": "music",
+   "use_when": "once the scenes are animated, before the sound; also to change or remove the music of a video",
+   "depends": [
+    "vf-motion-design"
+   ],
+   "references": {
+    "references/moods.md": {
+     "always": true
+    },
+    "references/api.md": {
+     "when": "the storyboard's fields are not enough, or the music engine itself has to grow"
+    }
+   },
+   "deliverables": [
+    "storyboard.md"
+   ],
+   "accepted_when": {
+    "verified": [
+     "the decision is written",
+     "its changes land on the chosen words"
+    ],
+    "judged": [
+     "each change follows a change of the story",
+     "it stops where silence is stronger"
+    ]
+   }
+  },
   "vf-sound-design": {
    "stage": "sound",
    "use_when": "once the scenes are animated and the voice is timed",
    "depends": [
-    "vf-motion-design"
+    "vf-music"
    ],
    "references": {
     "references/palette.md": {
@@ -286,9 +314,6 @@
     },
     "references/mix.md": {
      "when": "you layer, place or balance sounds"
-    },
-    "references/music.md": {
-     "when": "you decide whether the video has music, and when you write it"
     }
    },
    "deliverables": [
@@ -408,7 +433,8 @@
    "protocol": "vf-creative-review/references/final.md",
    "skills": [
     "vf-motion-design",
-    "vf-sound-design"
+    "vf-sound-design",
+    "vf-music"
    ],
    "inputs": [
     "storyboard.md",

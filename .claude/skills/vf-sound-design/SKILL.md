@@ -14,7 +14,7 @@ Sound says what the picture cannot: weight, material, distance, danger, relief. 
 4. **Which events deserve sound?** Go through `Happens`. Usually those with contact, change of state or consequence. A cut is not an event. Something appearing is not an event either, unless it arrives from somewhere.
 5. Write next to each cue, in the code, why it exists. If the reason is "so that it's not empty", delete it.
 
-6. **Is there music?** For a video that should grip, usually yes; decide what it does in each part and where it stops (`references/music.md`).
+6. **What is the music doing there?** It is already decided in the storyboard (`vf-music`) and `board.sound_design` places it. Use its silences: an effect inside one needs almost no volume.
 
 ## Not by default
 Whoosh on a cut, pop on an appearance, riser before a revelation, sparkle on something good, rising scale on lists, ambience or the same music under everything. They are the sounds of a template. The storyboard no longer adds any on its own. The user likes sound that rewards and pulls you in, so do use

@@ -28,6 +28,7 @@ python -m vectorframes status <slug>        # after every step: the stage, what 
 | Storyboard | `vf-storyboarding`, `vf-video-build` | storyboard.md, first pass of video.py, review/boards_*.png |
 | **Gate: storyboard** | `vf-creative-review` | reviews/storyboard-N.md |
 | Movement | `vf-motion-design` | video.py |
+| Music | `vf-music` | `## Music` and `Music:` in storyboard.md |
 | Sound | `vf-sound-design` | sound_design.py, mix.m4a |
 | **Gate: final** | `vf-creative-review` | reviews/final-N.md |
 | Render | `vf-video-build` | build/video.mp4, production.md |

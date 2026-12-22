@@ -304,6 +304,78 @@ def report(board, findings: list[Finding]) -> str:
     return "\n".join([*lines, "", *(map(str, findings) if findings else ["no findings"])])
 
 
+# ----------------------------------------------------------------------------- music
+def music_undecided(project: str | Path) -> str:
+    """What is missing in the music decision of storyboard.md, or ""."""
+    from vectorframes.storyboard import parse_music
+
+    f = Path(project) / "storyboard.md"
+    mood = parse_music(f.read_text(encoding="utf-8")).get("mood", "") if f.is_file() else ""
+    if not mood:
+        return "storyboard.md does not decide the music: write a mood under '## Music', or 'none: why this video is better without it'"
+    if re.match(r"(?:none|no|ninguna)\b", mood, flags=re.IGNORECASE) and _count(mood) < 5:
+        return "'## Music' says none: say why this video is better without it"
+    return ""
+
+
+def set_music(project: str | Path, mood: str, *, seed: int = 0, transpose: int = 0, bpm: float = 0) -> None:
+    """Write (or replace) `## Music` in storyboard.md."""
+    from vectorframes.music import MOODS
+
+    f = Path(project) / "storyboard.md"
+    if not f.is_file():
+        raise FileNotFoundError(f"{f} does not exist yet")
+    if mood not in MOODS and not re.match(r"none\W+\w+", mood):
+        raise ValueError(f"unknown mood {mood!r}: use one of {', '.join(MOODS)}, or \"none: why\"")
+    rows = [f"- Mood: {mood}", *(f"- {k}: {v:g}" for k, v in (("Seed", seed), ("Transpose", transpose), ("Bpm", bpm)) if v)]
+    block, md = "## Music\n" + "\n".join(rows) + "\n\n", f.read_text(encoding="utf-8")
+    new, n = re.subn(r"^##[ \t]*Music[ \t]*$.*?(?=^##[ \t]|\Z)", lambda _: block, md, count=1, flags=re.MULTILINE | re.DOTALL | re.IGNORECASE)
+    if not n:  # before the scenes, or at the end
+        at = m.start() if (m := re.search(r"^##[ \t]*Scenes|^###[ \t]*Scene", md, flags=re.MULTILINE | re.IGNORECASE)) else len(md)
+        new = md[:at] + ("" if md[:at].endswith("\n") else "\n") + block + md[at:]
+    f.write_text(new.rstrip("\n") + "\n", encoding="utf-8")
+
+
+def music_report(project: str | Path):
+    """(text, Score or None, Storyboard): the curve next to the scenes and the words, and what is worth a second look."""
+    from vectorframes.project import animatic
+    from vectorframes.storyboard import parse_music
+
+    d = Path(project)
+    board = animatic(d)[0]
+    if why := music_undecided(d):
+        return f"{why}\nMoods: python -m vectorframes music list", None, board
+    score = board.score()
+    if score is None:
+        return f"no music: {board.music['mood']}", None, board
+    parts, notes = score.parts(board.duration), []
+    lines = [f"{score.name}, seed {score.seed}" + ("" if (d / "words.json").is_file() else "  (times are estimated: the voice is not recorded yet)"),
+             f"{'time':<16}{'music':<20}{'scene':<18}starts on"]
+    for p in parts:
+        b = next(b for b in reversed(board.beats) if b.start <= p.start + 0.05)
+        word = next((w.text for w in board.words if w.start >= p.start - 0.05), "(after the voice)")
+        lines.append(f"{p.start:5.1f}-{p.end:<10.1f}{('silence', '1 harmony', '2 pulse', '3 full')[p.intensity]:<20}{b.n} {b.id[:14]:<16}{word}")
+        if p.intensity and p.end - p.start < 2:
+            notes.append(f"the part at {p.start:.1f} s lasts {p.end - p.start:.1f} s: too short to be heard as a change")
+        if p.intensity and p.end - p.start >= 2 and abs(p.bpm / score.bpm - 1) > 0.12:
+            notes.append(f"the part at {p.start:.1f} s has to play at {p.bpm:.0f} bpm instead of {score.bpm:.0f} to fit: try Bpm: {p.bpm:.0f}")
+        talk = sum(max(0.0, min(w.end, p.end) - max(w.start, p.start)) for w in board.words) / (p.end - p.start)
+        if p.intensity == 3 and p.end - p.start > 6 and talk > 0.7:
+            notes.append(f"the melody (3) at {p.start:.1f} s plays under constant speech: 2, or Volume: -3, leaves the words clearer")
+    if not any(b.music for b in board.beats):
+        notes.append("this is the default curve: write `Music:` in the scenes where the story changes")
+    elif len({p.intensity for p in parts}) == 1:
+        notes.append("the same intensity all the time: what in the story should it follow?")
+    if not any(p.intensity == 0 for p in parts):
+        notes.append("it never stops: is there a moment that would be stronger in silence?")
+    for other in previous_projects(d):
+        g = other / "storyboard.md"
+        old = parse_music(g.read_text(encoding="utf-8")) if g.is_file() else {}
+        if old.get("mood", "").lower().startswith(score.name) and (old.get("seed") or "1") == str(score.seed):
+            notes.append(f"{other.name} uses the same mood and seed: change Seed")
+    return "\n".join([*lines, "", *(f"- {n}" for n in notes or ["nothing to point out"])]), score, board
+
+
 # ----------------------------------------------------------------------------- the whole project
 def previous_projects(project: str | Path) -> list[Path]:
     """Sibling projects, newest first (by the `- Created:` line that `vectorframes new` writes in brief.md)."""

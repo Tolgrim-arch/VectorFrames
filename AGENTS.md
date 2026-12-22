@@ -29,6 +29,7 @@ review of a stage does not open until its skills have been read.
 | To decide and draw what is seen | `vf-storyboarding` | storyboard.md, boards |
 | Whenever you write look.py or video.py | `vf-video-build` | scenes, MP4 |
 | To animate | `vf-motion-design` | video.py |
+| To add, change or remove music | `vf-music` | `## Music` in storyboard.md |
 | To design the sound | `vf-sound-design` | sound_design.py, mix.m4a |
 | At each of the four gates | `vf-creative-review` | reviews/ |
 
@@ -40,6 +41,14 @@ The default mode is `autonomous`: nobody approves scripts, storyboards or scenes
 the voice, and work continues while it arrives. brief.md changes to `assisted` or `supervised` only if the user asks.
 Never use a paid or online voice service for a final video; a local engine is used only if the user configured it.
 `voice <slug> --test` (edge-tts, online) exists for tests and benchmarks: timing a script, trying boards or animation, draft renders.
+
+## Music in three commands
+The tool composes original music offline: never look for tracks or services.
+```bash
+python -m vectorframes music list
+python -m vectorframes music set <slug> <mood>     # then `- Music: 0 on "word"` (0 silence .. 3 full) in the scenes where the story changes
+python -m vectorframes music check <slug>
+```
 
 ## Engineering rules
 - **A friction is a bug.** If a command, check or skill misleads you or limits a video, fix it here with a test before going on.

@@ -217,6 +217,10 @@ def status(project: str | Path) -> Status:
         return blocked
     if skills.missing_reads(d, ["vf-motion-design"]):
         return stop("movement", f"animate the scenes in {d / 'video.py'}, checking ranges with: {cmd} preview {d} --from 2 --to 3", "vf-motion-design")
+    if skills.missing_reads(d, ["vf-music"]) or story.music_undecided(d):
+        return stop("music", f"{cmd} music set {d} <mood>, write its curve with `Music:` in the scenes, then: {cmd} music check {d}", "vf-music",
+                    [w] if (w := story.music_undecided(d)) else [])
+    st.done.append("music decided")
     if need_voice:
         st.waiting = ""
         return stop("voice-over", f"{cmd} voice {d}, send that message if it was not sent, and wait for the recording: it is the only thing missing to time and mix. "

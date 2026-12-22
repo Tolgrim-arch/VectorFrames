@@ -1,0 +1,51 @@
+---
+name: vf-music
+description: Use whenever a VectorFrames video needs music, or the user asks to add, change, lower or remove it. Choosing a mood, writing where the music rises, falls and stops with the story, and checking it. The music is original, composed by the tool itself in code, free of licences and offline; nothing to download. Writes the Music section of storyboard.md.
+---
+
+# Music
+
+VectorFrames composes its own accompaniment. Do not look for tracks, samples or services. You decide the mood and the curve; the tool writes harmony, bass, pulse and melody, lands every change on the exact word, and lowers
+the music under the voice.
+
+## The whole procedure
+```bash
+python -m vectorframes music list                          # the moods and what each is for
+python -m vectorframes music set <slug> tension --seed 4   # writes "## Music" in storyboard.md (run it again to change it)
+python -m vectorframes music check <slug>                  # the curve beside scenes and words, and what to look at again
+```
+Between `set` and `check`, write the curve in the scenes that change it:
+```
+- Music: 2                              from the start of this scene
+- Music: 0 on "licencia"; 3 on "Por eso"    at those words
+```
+0 silence, 1 harmony and bass, 2 adds the pulse, 3 adds melody and full rhythm. A value stays until the next one. That is all: `sound_design.py` already picks it up, and `python projects/<slug>/sound_design.py`
+mixes it. It works before the voice exists (estimated times) and adjusts itself when the recording arrives.
+
+## Decide it from the story
+1. **What should be felt that is not said?** Choose the mood from that, not from the topic: a video about games does not need `arcade`. The music may agree with the story or contradict it (a playful tune under an absurd policy is irony).
+2. **Where does the story change?** Read `Progression` in story.md. Two or three changes in forty seconds, each on the word that causes it. A change of music with no change in the story is noise.
+3. **Where does it stop?** Cutting to 0 on the hardest fact is the strongest thing music can do. Half a second to two seconds, or a whole scene. Come back with another intensity.
+4. **Where is the 3?** In the payoff, or where there is little voice: its melody competes with words. If it starts at 3, it can only go down.
+5. **How does it end?** `Ending: resolve` closes with a chord that rings. `Ending: cut` stops dry: for an open question, or a video that loops.
+
+Usually a video that should grip has music. A bare voice can be stronger for something grave: then write `none: <why>`.
+
+## Weak and strong
+Weak: `Mood: drive`, 2 from start to end. A carpet: after five seconds nobody hears it, and nothing in the story is bigger than anything else.
+Strong: `Mood: tension`. 1 while the player tells it calmly; 2 on "avisó a Microsoft"; 0 on "se la cerró a él"; two seconds with only the voice; 2 with the explanation; 3 on the call to act.
+
+## If something is not right
+| | Do |
+|---|---|
+| It covers the voice | `Volume: -3` under `## Music`; 2 instead of 3 |
+| It is hardly noticed | `Volume: 3`; more contrast between parts before more volume |
+| The melody does not suit | another `Seed` |
+| Too dark or too bright | `Transpose: 2` or `-2`, or another mood |
+| Too slow or too fast | `Bpm:` within 10 % of the mood's |
+| The user wants to hear it now | `music preview <slug>` writes build/music_preview.mp3, with the voice if there is one |
+| The user asks to remove it | `music set <slug> "none: the user prefers it without music"` |
+
+You cannot listen. You can say where it changes, its loudness and what you intended; never that it sounds good. If the user says what they feel is wrong, translate it with this table.
+
+Then `vf-sound-design`: effects are chosen knowing the music, and share its silences.

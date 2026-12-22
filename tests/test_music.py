@@ -1,13 +1,21 @@
 """Composed music and the polish of the effects: what can be measured. Nobody can assert here that it sounds good."""
 
 import math
+import re
+import shutil
+from pathlib import Path
 
 import pytest
 
 from vectorframes import sfx
 from vectorframes.cli import main
 from vectorframes.music import MOODS, SR, Score, loudness
+from vectorframes.project import animatic
 from vectorframes.sound import EFFECT_LUFS, SoundDesign, _tonal, polish
+from vectorframes.story import music_report, music_undecided
+from vectorframes.storyboard import StoryboardError, parse_music
+
+CASES = Path(__file__).resolve().parent.parent / "evaluations" / "cases"
 
 CURVE = [(0, 1), (3.1, 2), (7.3, 0), (8.45, 3)]
 
@@ -78,3 +86,56 @@ def test_music_steps_back_for_the_voice(tmp_path):
     free, ducked = sd.music.render(8)[0], sd._music(8 * SR, env)[0]
     gain = lambda a, b: 20 * math.log10(level(ducked, a, b) / level(free, a, b))
     assert gain(0.5, 1.9) == pytest.approx(0, abs=0.2) and gain(3, 4.5) == pytest.approx(-9, abs=0.5) and gain(7, 7.9) > -1.5
+
+
+# ---------------------------------------------------------------- from the storyboard, without writing code
+@pytest.fixture
+def proj(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    return Path(shutil.copytree(CASES / "sky-good", "projects/sky"))
+
+
+def test_the_storyboard_writes_the_music(proj):
+    board = animatic(proj)[0]
+    score = board.score()
+    assert score.name == "wonder" and score.seed == 2 and score.cues[0] == (0.0, 0) and score.cues[-1][1] == 0
+    starts = [b.start for b in board.beats]
+    assert [t for t, _ in score.cues[1:4]] == pytest.approx([starts[1], starts[3], starts[4]], abs=0.001)
+    assert board.sound_design().music.cues == score.cues and board.sound_design(music=None).music is None
+
+
+def test_music_set_and_check_need_nothing_else(proj, capsys):
+    md = proj / "storyboard.md"
+    before = md.read_text(encoding="utf-8")
+    assert main(["music", "set", "sky", "tension", "--seed", "4"]) == 0
+    text = md.read_text(encoding="utf-8")
+    assert text.count("## Music") == 1 and "- Mood: tension\n- Seed: 4\n" in text and text.split("## Scenes")[1] == before.split("## Scenes")[1]
+    assert "silence" in capsys.readouterr().out
+    md.write_text(before.replace("## Music\n- Mood: wonder\n- Seed: 2\n\n", ""), encoding="utf-8")
+    assert main(["music", "sky"]) == 0 and "does not decide the music" in capsys.readouterr().out
+    assert main(["music", "sky", "drive"]) == 0 and "drive, seed 1" in capsys.readouterr().out  # the short form
+    assert parse_music(md.read_text(encoding="utf-8")) == {"mood": "drive"}
+    assert main(["music", "set", "sky", "none: a bare voice suits a farewell"]) == 0 and "no music" in capsys.readouterr().out
+    assert animatic(proj)[0].score() is None and music_undecided(proj) == ""
+
+
+@pytest.mark.parametrize("argv,hint", [
+    (["music", "set", "sky", "epic"], "use one of tension"), (["music", "set", "sky"], "say which mood"), (["music", "check"], "needs a project"),
+    (["music", "render"], "music list"), (["music", "check", "nope"], "projects here: sky")])
+def test_music_mistakes_say_what_to_do(proj, capsys, argv, hint):
+    assert main(argv) == 2 and hint in capsys.readouterr().err
+
+
+def test_wrong_music_in_the_storyboard_is_a_storyboard_error(proj):
+    md = proj / "storyboard.md"
+    text = md.read_text(encoding="utf-8")
+    for bad, hint in ((text.replace("- Music: 3", "- Music: loud"), "not an intensity"), (text.replace("wonder", "epic"), "unknown mood"),
+                      (text.replace("Seed: 2", "Seed: two"), "not a number"), (text.replace('0 on "te falta"', '0 on "aire"'), None)):
+        md.write_text(bad, encoding="utf-8")
+        if hint:
+            with pytest.raises(StoryboardError, match=hint):
+                animatic(proj)
+        else:
+            assert animatic(proj)[0].score().cues[-1][1] == 0
+    md.write_text(re.sub(r"- Music: .*\n", "", text), encoding="utf-8")
+    assert [k for _, k in animatic(proj)[0].score().cues] == [1, 2] and "default curve" in music_report(proj)[0]
