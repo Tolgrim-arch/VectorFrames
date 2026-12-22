@@ -1,0 +1,1375 @@
+{
+ "method": "align",
+ "words": [
+  {
+   "text": "A",
+   "start": 0.03,
+   "end": 0.06,
+   "sentence": 0,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "este",
+   "start": 0.06,
+   "end": 0.43,
+   "sentence": 0,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "slime",
+   "start": 0.43,
+   "end": 0.83,
+   "sentence": 0,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "le",
+   "start": 0.83,
+   "end": 0.89,
+   "sentence": 0,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "cuentas",
+   "start": 0.89,
+   "end": 1.23,
+   "sentence": 0,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "diez",
+   "start": 1.23,
+   "end": 1.47,
+   "sentence": 0,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "colores",
+   "start": 1.47,
+   "end": 2.0,
+   "sentence": 0,
+   "pause_after": 1.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "Tiene",
+   "start": 2.86,
+   "end": 3.27,
+   "sentence": 1,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "más",
+   "start": 3.27,
+   "end": 3.36,
+   "sentence": 1,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "de",
+   "start": 3.36,
+   "end": 3.46,
+   "sentence": 1,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "diez",
+   "start": 3.46,
+   "end": 3.71,
+   "sentence": 1,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "mil",
+   "start": 3.71,
+   "end": 3.92,
+   "sentence": 1,
+   "pause_after": 1.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "Lo",
+   "start": 4.78,
+   "end": 4.84,
+   "sentence": 2,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "hizo",
+   "start": 4.84,
+   "end": 5.24,
+   "sentence": 2,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "una",
+   "start": 5.24,
+   "end": 5.59,
+   "sentence": 2,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "IA",
+   "start": 5.59,
+   "end": 5.75,
+   "sentence": 2,
+   "pause_after": 0.5,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "y",
+   "start": 6.0,
+   "end": 6.09,
+   "sentence": 2,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "parece",
+   "start": 6.09,
+   "end": 6.43,
+   "sentence": 2,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "pixel",
+   "start": 6.43,
+   "end": 6.94,
+   "sentence": 2,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "art",
+   "start": 6.94,
+   "end": 7.03,
+   "sentence": 2,
+   "pause_after": 0.5,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "hasta",
+   "start": 7.3,
+   "end": 7.52,
+   "sentence": 2,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "que",
+   "start": 7.52,
+   "end": 7.61,
+   "sentence": 2,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "lo",
+   "start": 7.61,
+   "end": 7.67,
+   "sentence": 2,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "quieres",
+   "start": 7.67,
+   "end": 7.83,
+   "sentence": 2,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "en",
+   "start": 7.83,
+   "end": 7.92,
+   "sentence": 2,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "rojo",
+   "start": 7.92,
+   "end": 8.5,
+   "sentence": 2,
+   "pause_after": 0.5,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "cambias",
+   "start": 8.76,
+   "end": 9.08,
+   "sentence": 2,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "el",
+   "start": 9.08,
+   "end": 9.2,
+   "sentence": 2,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "turquesa",
+   "start": 9.2,
+   "end": 9.67,
+   "sentence": 2,
+   "pause_after": 0.5,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "y",
+   "start": 9.86,
+   "end": 9.97,
+   "sentence": 2,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "le",
+   "start": 9.97,
+   "end": 10.07,
+   "sentence": 2,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "sale",
+   "start": 10.07,
+   "end": 10.37,
+   "sentence": 2,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "sarpullido",
+   "start": 10.37,
+   "end": 10.97,
+   "sentence": 2,
+   "pause_after": 1.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "Porque",
+   "start": 11.83,
+   "end": 12.03,
+   "sentence": 3,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "ese",
+   "start": 12.03,
+   "end": 12.35,
+   "sentence": 3,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "turquesa",
+   "start": 12.35,
+   "end": 12.77,
+   "sentence": 3,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "son",
+   "start": 12.77,
+   "end": 12.98,
+   "sentence": 3,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "cientos",
+   "start": 12.98,
+   "end": 13.47,
+   "sentence": 3,
+   "pause_after": 0.5,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "casi",
+   "start": 13.78,
+   "end": 14.18,
+   "sentence": 3,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "iguales",
+   "start": 14.18,
+   "end": 14.56,
+   "sentence": 3,
+   "pause_after": 1.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "Y",
+   "start": 15.42,
+   "end": 15.54,
+   "sentence": 4,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "cada",
+   "start": 15.54,
+   "end": 15.79,
+   "sentence": 4,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "cuadrito",
+   "start": 15.79,
+   "end": 16.24,
+   "sentence": 4,
+   "pause_after": 0.5,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "que",
+   "start": 16.58,
+   "end": 16.65,
+   "sentence": 4,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "debería",
+   "start": 16.65,
+   "end": 17.07,
+   "sentence": 4,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "ser",
+   "start": 17.07,
+   "end": 17.23,
+   "sentence": 4,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "un",
+   "start": 17.23,
+   "end": 17.4,
+   "sentence": 4,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "píxel",
+   "start": 17.4,
+   "end": 17.79,
+   "sentence": 4,
+   "pause_after": 0.5,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "gasta",
+   "start": 18.04,
+   "end": 18.62,
+   "sentence": 4,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "más",
+   "start": 18.62,
+   "end": 18.71,
+   "sentence": 4,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "de",
+   "start": 18.71,
+   "end": 18.8,
+   "sentence": 4,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "cuatrocientos",
+   "start": 18.8,
+   "end": 19.59,
+   "sentence": 4,
+   "pause_after": 1.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "La",
+   "start": 20.44,
+   "end": 20.5,
+   "sentence": 5,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "IA",
+   "start": 20.5,
+   "end": 20.86,
+   "sentence": 5,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "te",
+   "start": 20.86,
+   "end": 20.98,
+   "sentence": 5,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "dio",
+   "start": 20.98,
+   "end": 21.04,
+   "sentence": 5,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "un",
+   "start": 21.04,
+   "end": 21.27,
+   "sentence": 5,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "retrato",
+   "start": 21.27,
+   "end": 21.67,
+   "sentence": 5,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "del",
+   "start": 21.67,
+   "end": 21.84,
+   "sentence": 5,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "pixel",
+   "start": 21.84,
+   "end": 22.32,
+   "sentence": 5,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "art",
+   "start": 22.32,
+   "end": 22.52,
+   "sentence": 5,
+   "pause_after": 1.5,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "Pero",
+   "start": 23.28,
+   "end": 23.41,
+   "sentence": 6,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "los",
+   "start": 23.41,
+   "end": 23.54,
+   "sentence": 6,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "bordes",
+   "start": 23.54,
+   "end": 23.89,
+   "sentence": 6,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "se",
+   "start": 23.89,
+   "end": 24.07,
+   "sentence": 6,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "repiten",
+   "start": 24.07,
+   "end": 24.42,
+   "sentence": 6,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "siempre",
+   "start": 24.42,
+   "end": 24.77,
+   "sentence": 6,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "a",
+   "start": 24.77,
+   "end": 24.87,
+   "sentence": 6,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "la",
+   "start": 24.87,
+   "end": 24.93,
+   "sentence": 6,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "misma",
+   "start": 24.93,
+   "end": 25.27,
+   "sentence": 6,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "distancia",
+   "start": 25.27,
+   "end": 25.8,
+   "sentence": 6,
+   "pause_after": 1.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "PixelRestore",
+   "start": 26.66,
+   "end": 27.56,
+   "sentence": 7,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "mide",
+   "start": 27.56,
+   "end": 27.74,
+   "sentence": 7,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "ese",
+   "start": 27.74,
+   "end": 27.9,
+   "sentence": 7,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "ritmo",
+   "start": 27.9,
+   "end": 28.23,
+   "sentence": 7,
+   "pause_after": 0.5,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "y",
+   "start": 28.52,
+   "end": 28.58,
+   "sentence": 7,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "encuentra",
+   "start": 28.58,
+   "end": 29.01,
+   "sentence": 7,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "la",
+   "start": 29.01,
+   "end": 29.14,
+   "sentence": 7,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "cuadrícula",
+   "start": 29.14,
+   "end": 29.56,
+   "sentence": 7,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "escondida",
+   "start": 29.56,
+   "end": 30.15,
+   "sentence": 7,
+   "pause_after": 0.5,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "treinta",
+   "start": 30.44,
+   "end": 30.73,
+   "sentence": 7,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "por",
+   "start": 30.73,
+   "end": 30.9,
+   "sentence": 7,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "veinte",
+   "start": 30.9,
+   "end": 31.23,
+   "sentence": 7,
+   "pause_after": 1.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "Luego",
+   "start": 32.1,
+   "end": 32.51,
+   "sentence": 8,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "deja",
+   "start": 32.51,
+   "end": 32.63,
+   "sentence": 8,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "un",
+   "start": 32.63,
+   "end": 32.79,
+   "sentence": 8,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "solo",
+   "start": 32.79,
+   "end": 33.49,
+   "sentence": 8,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "color",
+   "start": 33.49,
+   "end": 33.66,
+   "sentence": 8,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "en",
+   "start": 33.66,
+   "end": 33.76,
+   "sentence": 8,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "cada",
+   "start": 33.76,
+   "end": 33.94,
+   "sentence": 8,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "cuadro",
+   "start": 33.94,
+   "end": 34.09,
+   "sentence": 8,
+   "pause_after": 1.5,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "Diez",
+   "start": 34.86,
+   "end": 35.2,
+   "sentence": 9,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "colores",
+   "start": 35.2,
+   "end": 35.76,
+   "sentence": 9,
+   "pause_after": 1.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "Ahora",
+   "start": 36.64,
+   "end": 36.87,
+   "sentence": 10,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "cambias",
+   "start": 36.87,
+   "end": 37.39,
+   "sentence": 10,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "siete",
+   "start": 37.39,
+   "end": 37.7,
+   "sentence": 10,
+   "pause_after": 0.5,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "y",
+   "start": 37.97,
+   "end": 38.0,
+   "sentence": 10,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "es",
+   "start": 38.0,
+   "end": 38.27,
+   "sentence": 10,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "de",
+   "start": 38.27,
+   "end": 38.36,
+   "sentence": 10,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "fresa",
+   "start": 38.36,
+   "end": 38.73,
+   "sentence": 10,
+   "pause_after": 1.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "Se",
+   "start": 39.58,
+   "end": 39.71,
+   "sentence": 11,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "abre",
+   "start": 39.71,
+   "end": 40.0,
+   "sentence": 11,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "en",
+   "start": 40.0,
+   "end": 40.33,
+   "sentence": 11,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "el",
+   "start": 40.33,
+   "end": 40.4,
+   "sentence": 11,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "navegador",
+   "start": 40.4,
+   "end": 40.7,
+   "sentence": 11,
+   "pause_after": 0.5,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "es",
+   "start": 40.97,
+   "end": 41.1,
+   "sentence": 11,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "gratis",
+   "start": 41.1,
+   "end": 41.5,
+   "sentence": 11,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "para",
+   "start": 41.5,
+   "end": 41.65,
+   "sentence": 11,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "uso",
+   "start": 41.65,
+   "end": 41.95,
+   "sentence": 11,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "personal",
+   "start": 41.95,
+   "end": 42.42,
+   "sentence": 11,
+   "pause_after": 0.5,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "y",
+   "start": 42.66,
+   "end": 42.73,
+   "sentence": 11,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "si",
+   "start": 42.73,
+   "end": 42.92,
+   "sentence": 11,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "no",
+   "start": 42.92,
+   "end": 42.98,
+   "sentence": 11,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "acierta",
+   "start": 42.98,
+   "end": 43.39,
+   "sentence": 11,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "con",
+   "start": 43.39,
+   "end": 43.58,
+   "sentence": 11,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "la",
+   "start": 43.58,
+   "end": 43.64,
+   "sentence": 11,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "cuadrícula",
+   "start": 43.64,
+   "end": 44.17,
+   "sentence": 11,
+   "pause_after": 0.5,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "la",
+   "start": 44.31,
+   "end": 44.48,
+   "sentence": 11,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "corriges",
+   "start": 44.48,
+   "end": 45.0,
+   "sentence": 11,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "tú",
+   "start": 45.0,
+   "end": 45.15,
+   "sentence": 11,
+   "pause_after": 1.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "Busca",
+   "start": 45.95,
+   "end": 46.27,
+   "sentence": 12,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "PixelRestore",
+   "start": 46.27,
+   "end": 46.89,
+   "sentence": 12,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "en",
+   "start": 46.89,
+   "end": 46.95,
+   "sentence": 12,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "GitHub",
+   "start": 46.95,
+   "end": 47.35,
+   "sentence": 12,
+   "pause_after": 0.5,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "suéltale",
+   "start": 47.68,
+   "end": 48.1,
+   "sentence": 12,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "el",
+   "start": 48.1,
+   "end": 48.3,
+   "sentence": 12,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "sprite",
+   "start": 48.3,
+   "end": 48.65,
+   "sentence": 12,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "que",
+   "start": 48.65,
+   "end": 48.78,
+   "sentence": 12,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "te",
+   "start": 48.78,
+   "end": 48.87,
+   "sentence": 12,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "dio",
+   "start": 48.87,
+   "end": 49.17,
+   "sentence": 12,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "la",
+   "start": 49.17,
+   "end": 49.23,
+   "sentence": 12,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "IA",
+   "start": 49.23,
+   "end": 49.42,
+   "sentence": 12,
+   "pause_after": 0.5,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "y",
+   "start": 49.67,
+   "end": 49.9,
+   "sentence": 12,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "mira",
+   "start": 49.9,
+   "end": 50.05,
+   "sentence": 12,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "cuántos",
+   "start": 50.05,
+   "end": 50.42,
+   "sentence": 12,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "colores",
+   "start": 50.42,
+   "end": 50.81,
+   "sentence": 12,
+   "pause_after": 0.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  },
+  {
+   "text": "tenía",
+   "start": 50.81,
+   "end": 51.18,
+   "sentence": 12,
+   "pause_after": 1.0,
+   "question": false,
+   "exclaim": false,
+   "source": "align"
+  }
+ ]
+}

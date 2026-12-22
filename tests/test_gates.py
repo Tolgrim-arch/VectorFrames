@@ -245,6 +245,11 @@ def test_autonomous_production_reaches_the_voice_without_the_user(proj, capsys):
     stamp(proj, "boards")
     fill(gates.critique(proj, "storyboard"), quotes=[b.get(k)[:60].rsplit(" ", 1)[0] for b in animatic(proj)[0].beats for k in ("picture", "happens", "says")])
     assert gates.gate(proj, "storyboard").passed, gates.gate(proj, "storyboard").problems
+    f = proj / "storyboard.md"
+    text = f.read_text(encoding="utf-8")
+    f.write_text(text.replace("The sun is huge", "The sun is tiny"), encoding="utf-8")   # what the drawings correct is judged on the drawings
+    assert gates.gate(proj, "plan").passed and gates.gate(proj, "storyboard").state == "stale"
+    f.write_text(text, encoding="utf-8")
     st = status(proj)
     assert st.stage == "voice-over" and "only thing missing" in st.todo
     assert main(["voice", "sky"]) == 0

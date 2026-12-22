@@ -1,0 +1,17 @@
+{
+ "audio": "projects/pixelrestore/audio/voice-edge-tts.mp3",
+ "duration": 51.312,
+ "sample_rate": 24000,
+ "channels": 1,
+ "loudness_lufs": -19.0,
+ "true_peak_db": -3.5,
+ "head_silence": 0.039,
+ "tail_silence": 0.0931875,
+ "method": "align",
+ "words": 137,
+ "missing": [],
+ "extra": [],
+ "warnings": [
+  "timings from offline alignment (no speech recognizer installed): deviations from the script are not detected"
+ ]
+}

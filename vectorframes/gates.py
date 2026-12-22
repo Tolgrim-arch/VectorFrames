@@ -259,6 +259,13 @@ class Gate:
         return self.state == "passed"
 
 
+def _taken_over(project: str | Path, name: str) -> bool:
+    """A later gate that covers the same files has begun, so their changes are its business: a correction that it orders does not reopen this one."""
+    reg, whole = skills.registry()["gates"], lambda g: {f.removesuffix("#prose") for f in reg[g]["locks"]}
+    later = list(reg)[list(reg).index(name) + 1:]
+    return any(whole(name) <= whole(g) and reviews(project, g) for g in later)
+
+
 def gate(project: str | Path, name: str) -> Gate:
     spec, stages = skills.registry()["gates"][name], skills.registry()["stages"]
     cmd = f"python -m vectorframes critique {project} {name}"
@@ -276,7 +283,7 @@ def gate(project: str | Path, name: str) -> Gate:
             return Gate(name, "open", found, origin, f"the review budget is used, which is not an approval. Fix them and run `{cmd} --over-budget`, "
                         f"or write in {r.path} 'unresolved, ships: why' or 'unresolved, blocks: why'")
         return Gate(name, "open", found, origin, f"correct the files, starting at the {origin} stage, then: {cmd}")
-    if digest(project, spec["locks"]) != r.locks:
+    if digest(project, spec["locks"]) != r.locks and not _taken_over(project, name):
         return Gate(name, "stale", [f"changed after round {r.round} (any of: {', '.join(spec['locks'])})"], todo=cmd)
     known = [f"{x.title}: {x.reason}" for x in r.defects if x.status == "unresolved"]
     if any(x.blocks for x in r.defects):

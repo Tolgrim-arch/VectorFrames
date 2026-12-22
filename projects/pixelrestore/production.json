@@ -1,0 +1,229 @@
+{
+ "reads": [
+  {
+   "doc": "vf-research",
+   "version": "39245d708c72",
+   "at": "2026-12-22T19:36:29"
+  },
+  {
+   "doc": "vf-storytelling",
+   "version": "effaed3dedbe",
+   "at": "2026-12-22T19:36:29"
+  },
+  {
+   "doc": "vf-storytelling/shapes",
+   "version": "32830c62a647",
+   "at": "2026-12-22T19:36:35"
+  },
+  {
+   "doc": "vf-storytelling/topics",
+   "version": "7017296b75b4",
+   "at": "2026-12-22T19:36:35"
+  },
+  {
+   "doc": "vf-storytelling/contrasts",
+   "version": "b9490a9d3962",
+   "at": "2026-12-22T19:36:35"
+  },
+  {
+   "doc": "vf-storytelling/emotion-humour-persuasion",
+   "version": "342ba5c631d0",
+   "at": "2026-12-22T19:37:50"
+  },
+  {
+   "doc": "vf-scriptwriting",
+   "version": "0db05783b1ae",
+   "at": "2026-12-22T19:37:50"
+  },
+  {
+   "doc": "vf-scriptwriting/openings-endings",
+   "version": "d033b9d5aefc",
+   "at": "2026-12-22T19:38:10"
+  },
+  {
+   "doc": "vf-scriptwriting/channels",
+   "version": "438f7ec72aee",
+   "at": "2026-12-22T19:38:10"
+  },
+  {
+   "doc": "vf-scriptwriting/voice-direction",
+   "version": "14d86b7f69dd",
+   "at": "2026-12-22T19:38:10"
+  },
+  {
+   "doc": "vf-scriptwriting/spanish",
+   "version": "4c00b41586f5",
+   "at": "2026-12-22T19:38:10"
+  },
+  {
+   "doc": "vf-scriptwriting/hooks",
+   "version": "422c633dcfef",
+   "at": "2026-12-22T19:38:11"
+  },
+  {
+   "doc": "vf-scriptwriting/masters",
+   "version": "4a64e30324f2",
+   "at": "2026-12-22T19:38:11"
+  },
+  {
+   "doc": "vf-creative-review",
+   "version": "7245cf0bb091",
+   "at": "2026-12-22T19:38:52"
+  },
+  {
+   "doc": "vf-creative-review/generic",
+   "version": "5706b15bad26",
+   "at": "2026-12-22T19:39:28"
+  },
+  {
+   "doc": "vf-art-direction",
+   "version": "5a307bb455e8",
+   "at": "2026-12-22T19:40:30"
+  },
+  {
+   "doc": "style/vector-irasutoya",
+   "version": "e21a00f043e3",
+   "at": "2026-12-22T19:40:30"
+  },
+  {
+   "doc": "vf-storyboarding",
+   "version": "97bb39d268c7",
+   "at": "2026-12-22T19:40:30"
+  },
+  {
+   "doc": "vf-art-direction/vector-craft",
+   "version": "4b7511b581e0",
+   "at": "2026-12-22T19:40:35"
+  },
+  {
+   "doc": "vf-art-direction/concept",
+   "version": "e8d461dff91d",
+   "at": "2026-12-22T19:40:35"
+  },
+  {
+   "doc": "vf-art-direction/polish",
+   "version": "8fe142923868",
+   "at": "2026-12-22T19:40:35"
+  },
+  {
+   "doc": "vf-storyboarding/picture-and-voice",
+   "version": "259982b60771",
+   "at": "2026-12-22T19:40:36"
+  },
+  {
+   "doc": "vf-storyboarding/contrasts",
+   "version": "cd57c0e8c7c9",
+   "at": "2026-12-22T19:40:36"
+  },
+  {
+   "doc": "vf-storyboarding/explaining-with-pictures",
+   "version": "e9e62597d7d6",
+   "at": "2026-12-22T19:40:36"
+  },
+  {
+   "doc": "vf-storyboarding/staging-and-camera",
+   "version": "2ef8e535112a",
+   "at": "2026-12-22T19:40:36"
+  },
+  {
+   "doc": "vf-storyboarding/editing",
+   "version": "bc466aa3f07a",
+   "at": "2026-12-22T19:40:36"
+  },
+  {
+   "doc": "vf-video-build",
+   "version": "8c916e4473f0",
+   "at": "2026-12-22T19:40:52"
+  },
+  {
+   "doc": "vf-illustration",
+   "version": "7aa7bda6de19",
+   "at": "2026-12-22T19:40:52"
+  },
+  {
+   "doc": "vf-creative-review/plan",
+   "version": "423b472ba72b",
+   "at": "2026-12-22T19:41:27"
+  },
+  {
+   "doc": "vf-video-build/api",
+   "version": "f882c2912195",
+   "at": "2026-12-22T19:41:27"
+  },
+  {
+   "doc": "vf-video-build/kit",
+   "version": "0e3fcf6ed225",
+   "at": "2026-12-22T19:45:16"
+  },
+  {
+   "doc": "vf-illustration/toolkit",
+   "version": "6fcbb6b2bfa6",
+   "at": "2026-12-22T19:45:16"
+  },
+  {
+   "doc": "vf-illustration/figures",
+   "version": "76e802c54dd3",
+   "at": "2026-12-22T19:45:17"
+  },
+  {
+   "doc": "vf-music",
+   "version": "73096e52e59a",
+   "at": "2026-12-22T19:53:20"
+  },
+  {
+   "doc": "vf-music/moods",
+   "version": "e86f78ace96c",
+   "at": "2026-12-22T19:53:20"
+  },
+  {
+   "doc": "vf-motion-design",
+   "version": "2468ec6371ca",
+   "at": "2026-12-22T19:53:20"
+  },
+  {
+   "doc": "vf-sound-design",
+   "version": "56d34ea0e44e",
+   "at": "2026-12-22T19:53:20"
+  },
+  {
+   "doc": "vf-motion-design/timing",
+   "version": "9805b2980605",
+   "at": "2026-12-22T19:53:28"
+  },
+  {
+   "doc": "vf-motion-design/choreography",
+   "version": "4017153fb73c",
+   "at": "2026-12-22T19:53:28"
+  },
+  {
+   "doc": "vf-motion-design/moves",
+   "version": "1dabf6ad83fc",
+   "at": "2026-12-22T19:53:28"
+  },
+  {
+   "doc": "vf-sound-design/palette",
+   "version": "7a95534b8e02",
+   "at": "2026-12-22T19:53:28"
+  },
+  {
+   "doc": "vf-sound-design/mix",
+   "version": "827ecb860c89",
+   "at": "2026-12-22T19:53:28"
+  }
+ ],
+ "approvals": [],
+ "events": [
+  {
+   "at": "2026-12-22T19:44:08",
+   "what": "test voice made with edge-tts"
+  },
+  {
+   "at": "2026-12-22T19:44:48",
+   "what": "test voice made with edge-tts"
+  },
+  {
+   "at": "2026-12-22T19:56:45",
+   "what": "rendered, quality draft"
+  }
+ ]
+}

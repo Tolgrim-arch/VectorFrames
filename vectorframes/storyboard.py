@@ -396,11 +396,12 @@ class Storyboard:
             out += [Shape(name, d=hole, x=fx, y=fy, scale_x=s, scale_y=s, fill=tint, rule="evenodd", opacity=shown), Rect(f"{name}_full", x=w / 2, y=h / 2, w=w + 4, h=h + 4, fill=tint, opacity=on)]
         return out
 
-    def _texts(self, b: Beat, style: dict[str, Any]) -> list[Element]:
+    def _texts(self, b: Beat, style: dict[str, Any], own_y: Any = None) -> list[Element]:
         """On-screen text. `style` (look.TEXT_STYLE, and `s.text_style` for one scene): size, weight, family, color, y (centre of the
         first line), x, align, tilt, plate (None = no plate), enter ("fade" | "cut" | "pop"), width (longer text is set in several
         lines, never shrunk), leading, note (the words where a second, smaller level begins: a signature, a source), note_size,
-        note_weight, delay (seconds after its word), until (local time at which it is removed). x and y may be an `Anim`: a text on a thing that moves."""
+        note_weight, delay (seconds after its word), until (local time at which it is removed). x and y may be an `Anim`: a text on a thing that moves.
+        `own_y` is the y that this scene asked for: it wins over the place of "(bottom)" and "(center)"."""
         out: list[Element] = []
         enter = style.get("enter", "fade")
         for i, c in enumerate(b.text):
@@ -421,7 +422,7 @@ class Storyboard:
                 on.append(Key(max(t1, on[-1].t + 0.01), 0, "hold"))
             x = style.get("x", 540)
             align = style.get("align", "middle")
-            g = Group(f"vf_text{i}", x=x, y={"bottom": 1290, "center": 860}.get(c.note, style.get("y", 340)), opacity=Anim(on) if len(on) > 1 else 1.0,
+            g = Group(f"vf_text{i}", x=x, y=own_y if own_y is not None else {"bottom": 1290, "center": 860}.get(c.note, style.get("y", 340)), opacity=Anim(on) if len(on) > 1 else 1.0,
                       rotation=style.get("tilt", 0))
             y, before = 0.0, 0.0
             for k, (line, px, wt, wd) in enumerate(rows):
@@ -459,7 +460,7 @@ class Storyboard:
             drawn = (self.draw.get(b.id) or self._placeholder)(shot)
             els = [drawn] if isinstance(drawn, Element) else list(drawn)
             sc = Scene(b.id, round(b.end - b.start, 4), background=b.get("background", background).split(" ")[0])
-            sc.add(self._camera(b, els, width, height), *self._texts(b, {**(text_style or {}), **shot.text_style}))
+            sc.add(self._camera(b, els, width, height), *self._texts(b, {**(text_style or {}), **shot.text_style}, shot.text_style.get("y")))
             if k and self.beats[k - 1].transition == "flash":
                 sc.add(flash("vf_flash", width, height, 0.0))
             sc.add(*self._curtains(k, width, height))

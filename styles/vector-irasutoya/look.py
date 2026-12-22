@@ -62,7 +62,7 @@ PALETTE = {"pink": "#e8808a", "sky": "#6fa8d6", "leaf": "#7fb77e", "sun": "#f0b9
 INK = PALETTE["ink"]
 
 CAPTIONS = "clean"
-CAPTION_OPTIONS = {"y": 1640, "size": 66, "weight": 800, "family": FONT, "color": INK, "active": "#d9405a", "plate": "#ffffff", "plate_opacity": 0.94}
+CAPTION_OPTIONS = {"y": 1590, "size": 66, "weight": 800, "family": FONT, "color": INK, "active": "#d9405a", "plate": "#ffffff", "plate_opacity": 0.94}
 TEXT_STYLE = {"size": 92, "weight": 800, "color": INK, "y": 330, "family": FONT}
 
 

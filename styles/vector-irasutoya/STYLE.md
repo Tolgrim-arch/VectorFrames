@@ -55,7 +55,7 @@ The drawing is sincere. It shows a very specific, even absurd or sad situation w
 
 ## Staging in 1080 x 1920
 - Two people standing: size 1.4 to 1.5, feet at `FLOOR`, x near 330 and 760. One alone: size 1.8 to 2. Someone who tells or suffers: size 2.6, behind a `desk()` or cut at the waist. An arm that points or presents to a side needs 220 px of air at size 1.
-- Title above y 420, captions at y 1640. Leave white around things: a crowded page stops being this style.
+- Title above y 420, captions at y 1590. Leave white around things: a crowded page stops being this style.
 - Draw behind a desk: the person first, then `desk()`, then `laptop(back=True)`.
 
 ## How it moves

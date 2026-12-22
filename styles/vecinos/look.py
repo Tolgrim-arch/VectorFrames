@@ -13,7 +13,7 @@ AIR, INK = PALETTE["air"], PALETTE["ink"]
 WALLS = ("#7f94a0", "#8fa58f", "#c9806a", "#d9b06a")
 
 CAPTIONS = "clean"
-CAPTION_OPTIONS = {"y": 1640, "size": 66, "weight": 800, "color": INK, "active": INK, "plate": AIR, "plate_opacity": 0.94}
+CAPTION_OPTIONS = {"y": 1590, "size": 66, "weight": 800, "color": INK, "active": INK, "plate": AIR, "plate_opacity": 0.94}
 TEXT_STYLE = {"size": 92, "weight": 800, "color": INK, "y": 330}
 
 

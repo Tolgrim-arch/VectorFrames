@@ -167,6 +167,9 @@ def check_layout(comp: Composition, *, per_scene: int = 5, pixels: bool = True) 
             for x in {x.id for x in text_boxes(sc.elements, t - a) + text_boxes(comp.overlays, t)}:
                 shown[x] = shown.get(x, 0) + 1
             for code, eid, msg in check_frame(comp, t, image):
+                if code == "text-under-ui" and eid.startswith("cap"):          # it is one decision, not one problem for each word
+                    seen.setdefault((code, "captions"), f"{code} · captions, from {t:.1f} s: they sit where the platform draws its interface: change `y` or `size` in CAPTION_OPTIONS of look.py ({msg})")
+                    continue
                 if code == "contrast" and _covered(comp, sc, eid, t, image):
                     shown[eid] -= 1
                     continue

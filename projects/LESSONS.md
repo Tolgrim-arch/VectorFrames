@@ -17,3 +17,7 @@ the turn of the BioWare script (the magic was the people) existed only in story.
 ## L004 · storyboard · 2026-12-22 · Show each new figure alone, large and small, before drawing it in the scenes
 - Seen in: caida-bioware
 seated people, a hood, chairs from above and a ship of tape were only found unreadable when the 14 scenes were drawn; each cost a review round
+
+## L005 · research · 2026-12-22 · When the video is about a program, run it and show its real output, its failure included
+- Seen in: pixelrestore
+In pixelrestore the rash, the cure and the wrong grid are real results: they gave the jokes, the numbers and the only honest limit of the pitch

@@ -40,3 +40,18 @@ def test_a_scene_sets_its_own_text_and_a_second_level():
     assert [(r.text, r.size) for r in rows] == [("Cita", 80), ("Ana, 2025", 40)]
     with pytest.raises(StoryboardError, match="is not in its text"):
         _texts("Cita", note="Ana")
+
+
+def test_the_y_of_a_scene_wins_over_the_place_in_the_storyboard():
+    def y(place, **style):
+        board = Storyboard(parse(f'### Scene 1 - a\n- Picture: x\n- Text: "hola" on "uno" ({place})\n'), WORDS)
+
+        @board.scene("a")
+        def a(s):
+            s.text_style.update(style)
+            return [Rect("bg", w=10, h=10)]
+
+        return next(e.y for e in board.build(captions=None, text_style={"y": 300}).scenes[0].elements if e.id == "vf_text0")
+
+    assert (y("top"), y("center"), y("bottom")) == (300, 860, 1290)
+    assert [y(p, y=1450) for p in ("top", "center", "bottom")] == [1450] * 3

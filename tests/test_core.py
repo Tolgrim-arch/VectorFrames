@@ -143,6 +143,23 @@ def test_layout_reports_what_a_phone_would_not_show():
     assert "'texture'" not in found
 
 
+def test_misplaced_captions_are_one_problem_and_the_styles_place_them_well():
+    pytest.importorskip("resvg_py")
+    pytest.importorskip("PIL")
+    from vectorframes.align import Word
+    from vectorframes.captions import caption_elements
+    from vectorframes.layout import check_layout
+
+    words = [Word(w, 0.3 * i, 0.3 * i + 0.28) for i, w in enumerate(["uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho"])]
+
+    def problems(y):
+        return check_layout(Composition(scenes=[Scene("s", 2.4)], overlays=caption_elements(words, "clean", y=y, until=2.4)), pixels=False)
+
+    assert len(problems(1800)) == 1 and "CAPTION_OPTIONS" in problems(1800)[0]
+    for look in (Path(__file__).parent.parent / "styles").glob("*/look.py"):
+        assert problems(runpy.run_path(str(look))["CAPTION_OPTIONS"]["y"]) == [], look
+
+
 def test_layout_accepts_text_that_waits_outside_the_frame():
     """It used to crash cropping an area outside the image. Only text that never enters is a mistake."""
     pytest.importorskip("resvg_py")

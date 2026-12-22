@@ -1,6 +1,7 @@
 """ffmpeg/ffprobe lookup, the pinned ffprobe download and the edge-tts test voice."""
 
 import io
+import subprocess
 import sys
 import tarfile
 from argparse import Namespace
@@ -77,12 +78,27 @@ def proj(tmp_path, monkeypatch):
 def test_voice_speaks_only_the_narration(proj, monkeypatch):
     seen = []
     monkeypatch.setattr(tts, "_save", lambda text, voice, rate, out: seen.append((text, voice, rate)) or out.write_bytes(b"mp3"))
+    monkeypatch.setattr(tts, "_join", lambda parts, out: out.write_bytes(b"mp3"))
     (proj / "words.json").write_text("{}", encoding="utf-8")
     assert main(["voice", "bread", "--test", "--rate=-10%"]) == 0
-    assert seen == [("Hola. Esto es pan.", "es-MX-DaliaNeural", "-10%")]
+    assert seen == [("Hola.", "es-MX-DaliaNeural", "-10%"), ("Esto es pan.", "es-MX-DaliaNeural", "-10%")]
     assert not (proj / "words.json").exists()
     assert [p.name for p in (proj / "audio").glob("*.mp3")] == [tts.FILE]
     assert main(["voice", "bread", "--test"]) == 0  # it may replace its own file
+
+
+def test_the_pauses_of_the_script_are_silences_of_the_test_voice(tmp_path):
+    md = "## Narration\nUno [ríe] dos. [pausa]\n\nTres. [pausa breve] Cuatro. [pausa]\n\n## Voice direction\nNada."
+    assert tts.spoken_parts(md) == [("Uno dos.", 0.7), ("Tres.", 0.35), ("Cuatro.", 0.7)]
+    ffmpeg = tools.require("ffmpeg")
+    parts = []
+    for n in range(2):  # half a second of voice between two silences, as the service delivers it
+        f = tmp_path / f"{n}.mp3"
+        subprocess.run([ffmpeg, "-v", "error", "-f", "lavfi", "-i", "sine=300:d=0.5", "-af", "adelay=200,apad=pad_dur=0.9", str(f)], check=True)
+        parts.append((f, 0.7 * (1 - n)))
+    tts._join(parts, tmp_path / "out.mp3")
+    probe = subprocess.run([tools.require("ffprobe"), "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(tmp_path / "out.mp3")], capture_output=True, text=True, check=True)
+    assert float(probe.stdout) == pytest.approx(1.85, abs=0.2)
 
 
 def test_voice_never_replaces_a_recording(proj, monkeypatch, capsys):
