@@ -49,14 +49,22 @@ def _npx(args: list[str], cwd: Path) -> int:
     return subprocess.call([shutil.which("npx"), "-y", HYPERFRAMES, *args], cwd=cwd, env={**quiet, **paths, **os.environ})
 
 
+def projects() -> list[Path]:
+    from vectorframes import beats
+
+    return sorted({p.parent for p in Path("projects").glob("*/script.md")} | set(beats.all_projects()))
+
+
 def resolve_project(arg: str) -> Path:
     """A project folder, or the name of one under projects/."""
+    from vectorframes import beats
+
     for d in (Path(arg), Path("projects") / arg):
-        if (d / "script.md").is_file():
+        if (d / "script.md").is_file() or beats.is_pulse(d):
             return d
-    known = sorted(p.parent.name for p in Path("projects").glob("*/script.md"))
+    known = [d.name for d in projects()]
     have = f"projects here: {', '.join(known)}" if known else "there are no projects under ./projects"
-    raise FileNotFoundError(f"no project at {arg!r} (a folder with script.md); {have}. Create one: python -m vectorframes new <name>")
+    raise FileNotFoundError(f"no project at {arg!r} (a folder with script.md, or with beats.md); {have}. Create one: python -m vectorframes new <name>")
 
 
 def _lessons(a: argparse.Namespace) -> int:
@@ -344,7 +352,7 @@ def _critique(a: argparse.Namespace) -> int:
 
     proj = resolve_project(a.project)
     if not a.gate:
-        for name in skills.registry()["gates"]:
+        for name in gates.names():
             g = gates.gate(proj, name)
             print(f"{name}: {g.state}")
         return 0
@@ -399,12 +407,23 @@ def _main(argv: list[str] | None = None) -> int:
             p.add_argument("--from", dest="t0", type=float, help="start of the range in seconds: consecutive frames show how something moves")
             p.add_argument("--to", dest="t1", type=float)
             p.add_argument("--at", type=float, nargs="+", metavar="S", help="these seconds and no others: --at 0.8 27.5 39")
+            p.add_argument("--beats", type=float, nargs="+", metavar="B", help="in a pulse project: these beats, as in --beats 0 8 8.5")
             p.add_argument("--width", type=int, help="width of each frame in px (default 240; with --at, as large as fits)")
         if name == "render":
             p.add_argument("--quality", default="standard")
             p.add_argument("--skip-story-check", action="store_true", help="render even if checks or reviews are not passed (recorded in production.md)")
             p.add_argument("--allow-placeholders", action="store_true", help="render scenes that have no artwork yet")
             p.add_argument("--verbose", action="store_true", help="show HyperFrames' frame-by-frame progress")
+            p.add_argument("--dither", type=int, nargs="?", const=32, metavar="COLOURS", help="finish the MP4 with the dithered pixel look, in this many colours (default 32)")
+    di = sub.add_parser("dither", help="the dithered pixel look over an MP4 or an image that already exists")
+    di.add_argument("src")
+    di.add_argument("-o", "--out", help="default: next to it, with _dither in its name")
+    di.add_argument("--colors", type=int, default=32)
+    di.add_argument("--pixel", type=int, default=3, help="side of each big pixel, in pixels of the original")
+    di.add_argument("--palette", nargs="+", metavar="#RRGGBB", help="your own colours instead of the ones chosen from the picture")
+    rh = sub.add_parser("rhythm", help="how tightly picture and sound are tied in any MP4: tempo, distance to the beat, hits seen and heard together, loop")
+    rh.add_argument("video")
+    rh.add_argument("--sheet", nargs="?", const="", metavar="PNG", help="also an image with one frame for each beat")
     gi = sub.add_parser("gif", help="an animated GIF that repeats, of an illustration file or of a part of a video")
     gi.add_argument("script")
     gi.add_argument("-o", "--out")
@@ -529,6 +548,26 @@ def _main(argv: list[str] | None = None) -> int:
     ss = sub.add_parser("status", help="where a project is in the pipeline and the exact next step (no name: all projects)")
     ss.add_argument("project", nargs="?")
     a = ap.parse_args(argv)
+    if a.cmd == "dither":
+        from vectorframes import dither
+
+        print(dither.convert(a.src, a.out, colors=a.colors, pixel=a.pixel, palette=a.palette))
+        return 0
+    if a.cmd == "rhythm":
+        from vectorframes import rhythm
+
+        r = rhythm.measure(a.video)
+        print(r.report())
+        if a.sheet is not None:
+            print(rhythm.sheet(a.video, a.sheet or Path(a.video).with_name(f"{Path(a.video).stem}_beats.png"), r))
+        return 0
+    if name := {"music": getattr(a, "name", None) or getattr(a, "action", None)}.get(a.cmd, getattr(a, "project", None) or getattr(a, "script", None)):
+        from vectorframes import beats
+
+        if a.cmd in (*beats.COMMANDS, *beats.NO_VOICE) and (script := beats.find(name)):
+            if a.cmd in beats.NO_VOICE:
+                raise RuntimeError(beats.refuse(a.cmd, script.parent))
+            return beats.run(a, script)
     if a.cmd == "gif":
         return _gif(a)
     if a.cmd == "draw":
@@ -548,7 +587,7 @@ def _main(argv: list[str] | None = None) -> int:
     if a.cmd == "status":
         from vectorframes.guide import status
 
-        found = [resolve_project(a.project)] if a.project else sorted(p.parent for p in Path("projects").glob("*/script.md"))
+        found = [resolve_project(a.project)] if a.project else projects()
         print("\n\n".join(str(status(p)) for p in found) or
               "No projects yet.\nNext: python -m vectorframes new <name> --request \"<what the user asked for>\" --language es\n"
               "Read: python -m vectorframes read vf-video-workflow")
@@ -727,12 +766,12 @@ def _main(argv: list[str] | None = None) -> int:
     proj = script.parent
     is_project = (proj / "brief.md").is_file()
     if a.cmd == "render" and is_project and not a.skip_story_check and a.quality != "draft":
-        from vectorframes import gates, skills
+        from vectorframes import gates
 
         if main(["check", str(proj)]):
             print("render stopped: fix the errors above (or --skip-story-check)", file=sys.stderr)
             return 1
-        waiting = [f"{n}: {g.state}" for n in skills.registry()["gates"] if not (g := gates.gate(proj, n)).passed]
+        waiting = [f"{n}: {g.state}" for n in gates.names() if not (g := gates.gate(proj, n)).passed]
         if waiting:
             print("render stopped, reviews not passed: " + "; ".join(waiting) + f"\nNext: python -m vectorframes status {proj}   (a silent draft: --quality draft)", file=sys.stderr)
             return 1
@@ -766,6 +805,10 @@ def _main(argv: list[str] | None = None) -> int:
         if bad := verify_video(out / "video.mp4", comp):
             print("the MP4 does not match the composition: " + "; ".join(bad), file=sys.stderr)
             return 1
+        if a.dither:
+            from vectorframes import dither
+
+            print(dither.convert(out / "video.mp4", out / "video_dither.mp4", colors=a.dither))
         if is_project:
             from vectorframes import gates, skills
 

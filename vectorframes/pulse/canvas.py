@@ -1,0 +1,392 @@
+"""The dithered pixel canvas: solids, flat shapes, light and text in a few colours per surface. Needs numpy and Pillow.
+
+It is small (360x640) and shown three times larger with hard edges. Each surface has a ramp of 3 to 6 colours. Light chooses the step, and only where
+two steps meet a Bayer pattern mixes them: flat areas stay clean and curves get the texture of old pixel art. That, a one-pixel dark outline
+between parts and soft light added on top is the look; a filter over a finished video gives only noise.
+"""
+
+from __future__ import annotations
+
+import functools
+import math
+
+import numpy as np
+
+from vectorframes.pulse.solid import Camera, Mesh
+
+W, H, SCALE = 360, 640, 3
+_B2 = np.array([[0, 2], [3, 1]])
+_B4 = np.block([[4 * _B2, 4 * _B2 + 2], [4 * _B2 + 3, 4 * _B2 + 1]])
+BAYER = {4: (_B4 + 0.5) / 16, 2: (_B2 + 0.5) / 4}
+
+
+@functools.lru_cache(maxsize=2048)
+def rgb(hex_: str) -> tuple[int, int, int]:
+    h = hex_.lstrip("#")
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+@functools.lru_cache(maxsize=512)
+def _ramp(colours: tuple[str, ...]) -> np.ndarray:
+    return np.array([rgb(c) for c in colours], np.float32)
+
+
+def bayer(w: int, h: int, size: int = 4) -> np.ndarray:
+    b = BAYER[size]
+    return np.tile(b, (h // size + 1, w // size + 1))[:h, :w].astype(np.float32)
+
+
+def choose(value: np.ndarray, steps: int, threshold: np.ndarray, mix: float) -> np.ndarray:
+    """Step of the ramp for a light of 0..1. mix: how wide the dithered band between two steps is (0 none, 1 everywhere)."""
+    return np.clip(np.floor(value * steps + (threshold - 0.5) * mix), 0, steps - 1).astype(np.int32)
+
+
+class Canvas:
+    """One frame. Draw from back to front: `sky`, `solids`, shapes, `glow`, `text`; the HUD goes last."""
+
+    def __init__(self, w: int = W, h: int = H, *, line: str = "#120d24", mix: float = 0.5) -> None:
+        self.w, self.h, self.line, self.mix = w, h, line, mix
+        self.px = np.zeros((h, w, 3), np.float32)
+        self.bayer = bayer(w, h)
+        self.texts: list[tuple[str, tuple[float, float, float, float]]] = []       # what was written and where, for the checks
+
+    # ------------------------------------------------------------------------- backgrounds
+    def fill(self, colour: str) -> Canvas:
+        self.px[:] = rgb(colour)
+        return self
+
+    def sky(self, ramp: tuple[str, ...], *, centre: tuple[float, float] | None = None, radius: float = 400, mix: float = 0.45, bend: float = 1.0) -> Canvas:
+        """A background in bands: from top to bottom, or around `centre` (the first colour is the one in the middle)."""
+        y, x = np.mgrid[0:self.h, 0:self.w].astype(np.float32)
+        v = np.hypot(x - centre[0], y - centre[1]) / radius if centre else y / self.h
+        self.px[:] = _ramp(tuple(ramp))[choose(np.clip(v, 0, 0.9999) ** bend, len(ramp), self.bayer, mix)]
+        return self
+
+    # ------------------------------------------------------------------------- solids
+    def solids(self, mesh: Mesh, cam: Camera, *, light: tuple[float, float, float] = (-0.45, 0.75, 0.6), outline: bool = True, inside: str = "") -> Canvas:
+        """Draw a mesh seen by a camera. Paints with `ghost` are drawn last, as a clear shell with a bright edge.
+
+        inside: colour of the line between two parts ("" = the outline of the canvas).
+        """
+        ghost = np.array([p.ghost > 0 for p in mesh.paint])[mesh.m] if len(mesh.f) else np.zeros(0, bool)
+        view = cam._view()
+        lit = np.array(light, float)
+        lit /= np.linalg.norm(lit)
+        see = cam.see(mesh.v)
+        depth = np.full((self.h, self.w), -1e9, np.float32)
+        if (~ghost).any():
+            hit, depth, face, nx, shade = self._raster(mesh, ~ghost, see, view, lit)
+            if hit.any():
+                self._paint(mesh, hit, depth, face, nx, shade, outline, inside)
+        if ghost.any():
+            hit, d2, face, nx, shade = self._raster(mesh, ghost, see, view, lit, behind=depth)
+            if hit.any():
+                self._shell(mesh, hit, face, nx, shade)
+        return self
+
+    def _raster(self, mesh: Mesh, which, see, view, lit, behind=None):
+        """Nearest face of each pixel. All triangles at once: each one tests the pixels of its own box."""
+        h, w = self.h, self.w
+        f = mesh.f[which]
+        ids = np.nonzero(which)[0]
+        p = see[f]
+        x, y, z = p[..., 0], p[..., 1], p[..., 2]
+        area = (x[:, 1] - x[:, 0]) * (y[:, 2] - y[:, 0]) - (y[:, 1] - y[:, 0]) * (x[:, 2] - x[:, 0])
+        x0, x1 = np.clip(np.ceil(x.min(1) - 0.5), 0, w), np.clip(np.floor(x.max(1) - 0.5) + 1, 0, w)
+        y0, y1 = np.clip(np.ceil(y.min(1) - 0.5), 0, h), np.clip(np.floor(y.max(1) - 0.5) + 1, 0, h)
+        ok = (area < -1e-9) & (x1 > x0) & (y1 > y0)                            # y grows downwards: what faces us turns clockwise here
+        hit, depth, face = np.zeros((h, w), bool), np.full((h, w), -1e9, np.float32), np.zeros((h, w), np.int32)
+        nz, shade = np.zeros((h, w), np.float32), np.zeros((h, w), np.float32)
+        if not ok.any():
+            return hit, depth, face, nz, shade
+        x, y, z, area, ids = x[ok], y[ok], z[ok], area[ok], ids[ok]
+        bx, by, bw, bh = x0[ok].astype(np.int64), y0[ok].astype(np.int64), (x1 - x0)[ok].astype(np.int64), (y1 - y0)[ok].astype(np.int64)
+        # b1 and b2 are linear in x and y. In each row, the three "not negative" conditions leave a span: only the pixels of that span are visited
+        g1x, g1y = (y[:, 2] - y[:, 0]) / area, -(x[:, 2] - x[:, 0]) / area
+        g2x, g2y = -(y[:, 1] - y[:, 0]) / area, (x[:, 1] - x[:, 0]) / area
+        r = np.repeat(np.arange(len(bh)), bh)
+        row = by[r] + np.arange(len(r)) - np.repeat(np.cumsum(bh) - bh, bh)
+        dy = row + 0.5 - y[r, 0]
+        lo, hi = bx[r].astype(float), (bx + bw)[r] - 1.0                          # first and last column of the row
+        for gx, at0 in ((g1x[r], dy * g1y[r]), (g2x[r], dy * g2y[r]), (-(g1x + g2x)[r], 1 - dy * (g1y + g2y)[r])):
+            with np.errstate(divide="ignore", invalid="ignore"):
+                edge = x[r, 0] - 0.5 - (at0 + 1e-6) / gx
+            lo = np.where(gx > 0, np.maximum(lo, np.ceil(edge)), lo)
+            hi = np.where(gx < 0, np.minimum(hi, np.floor(edge)), np.where((gx == 0) & (at0 < -1e-6), -1, hi))
+        n = np.maximum(hi - lo + 1, 0).astype(np.int64)
+        t, py = np.repeat(r, n), np.repeat(row, n)
+        px = np.repeat(lo.astype(np.int64), n) + np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)
+        dx, dy = px + 0.5 - x[t, 0], np.repeat(dy, n)
+        b1, b2 = dx * g1x[t] + dy * g1y[t], dx * g2x[t] + dy * g2y[t]
+        b0 = 1 - b1 - b2
+        d = b0 * z[t, 0] + b1 * z[t, 1] + b2 * z[t, 2]
+        flat = py * w + px
+        if behind is not None:
+            seen = d > behind.ravel()[flat]
+            t, b0, b1, b2, d, flat = t[seen], b0[seen], b1[seen], b2[seen], d[seen], flat[seen]
+        order = np.argsort(d, kind="stable")                                     # the last one written wins: the nearest
+        win = np.full(h * w, -1, np.int64)
+        win[flat[order]] = order
+        at = np.nonzero(win >= 0)[0]
+        s = win[at]
+        hit.ravel()[at], depth.ravel()[at], face.ravel()[at] = True, d[s], ids[t[s]]
+        q = mesh.n[ids[t[s]]]
+        n = q[:, 0] * b0[s, None] + q[:, 1] * b1[s, None] + q[:, 2] * b2[s, None]
+        n = n @ view.T
+        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+        nz.ravel()[at] = n[:, 2]
+        self._n = np.zeros((h, w, 3), np.float32)
+        self._n.reshape(-1, 3)[at] = n
+        lam = n @ lit
+        half = lit + np.array([0, 0, 1.0])
+        half /= np.linalg.norm(half)
+        self._spec = np.zeros((h, w), np.float32)
+        self._spec.ravel()[at] = np.maximum(n @ half, 0) ** 14
+        self._sheen = np.zeros((h, w), np.float32)                               # bands of a polished metal, which reflects a horizon
+        self._sheen.ravel()[at] = 0.5 + 0.5 * np.sin(n[:, 1] * 5.2 + n[:, 0] * 2.1 + 0.6)
+        shade.ravel()[at] = 0.5 + 0.5 * lam
+        return hit, depth, face, nz, shade
+
+    def _paint(self, mesh, hit, depth, face, nz, shade, outline, inside) -> None:
+        mat, part = mesh.m[face], mesh.g[face]
+        out, low = self.px, np.zeros_like(self.px)                                # low: the same pixel two steps darker, for creases
+        for i, p in enumerate(mesh.paint):
+            where = hit & (mat == i)
+            if not where.any():
+                continue
+            r = _ramp(p.ramp)
+            v = 0.04 + shade[where] ** 1.5 * (0.80 - 0.30 * p.shine) + p.shine * (0.24 * self._sheen[where] + 0.50 * self._spec[where]) + 0.16 * (1 - p.shine) * self._spec[where]
+            v = v * (1 - p.flat) + 0.55 * p.flat
+            v = np.clip(v * (1 - p.glow) + p.glow, 0, 0.9999)
+            k = choose(v, len(r), self.bayer[where], self.mix)
+            out[where], low[where] = r[k], r[np.maximum(k - 2, 0)] * (0.75 if len(r) < 3 else 1)
+        if not outline:
+            return
+        dark = np.array(rgb(self.line), np.float32)
+        mid = np.array(rgb(inside), np.float32) if inside else dark
+        edge_out, edge_in, crease = np.zeros_like(hit), np.zeros_like(hit), np.zeros_like(hit)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            q = lambda a, dy=dy, dx=dx: np.roll(a, (dy, dx), (0, 1))  # noqa: E731
+            other = q(hit)
+            if dx:
+                other[:, 0 if dx > 0 else -1] = False
+            else:
+                other[0 if dy > 0 else -1] = False
+            edge_out |= other & ~hit                                             # silhouette: the line is outside, the shape keeps its size
+            step = q(depth) - depth
+            edge_in |= hit & other & (((q(part) != part) & (step > 0)) | (step > 0.012 + 0.03 * (1 - np.abs(nz))))
+            if dx + dy > 0:
+                crease |= hit & other & ((self._n * q(self._n)).sum(2) < 0.62)
+        out[crease] = low[crease]
+        out[edge_out], out[edge_in] = dark, mid
+
+    def _shell(self, mesh, hit, face, nz, shade) -> None:
+        mat = mesh.m[face]
+        for i, p in enumerate(mesh.paint):
+            where = hit & (mat == i)
+            if not where.any():
+                continue
+            r = _ramp(p.ramp)
+            tint = 1 - p.ghost
+            v = np.clip(shade[where], 0, 0.9999)
+            c = r[choose(v, len(r), self.bayer[where], self.mix)]
+            rim = np.clip(1 - np.abs(nz[where]), 0, 1) ** 2.2
+            a = np.clip(tint + 0.55 * np.floor(rim * 4 + self.bayer[where]) / 4 + 0.35 * (self._spec[where] > 0.55), 0, 1)[:, None]
+            self.px[where] = self.px[where] * (1 - a) + c * a
+            line = np.array(rgb(p.line or p.ramp[-1]), np.float32)
+            edge = np.zeros_like(hit)
+            for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                edge |= where & ~np.roll(where, (dy, dx), (0, 1))
+            self.px[edge] = self.px[edge] * 0.25 + line * 0.75
+
+    # ------------------------------------------------------------------------- flat shapes
+    def mask(self, points) -> np.ndarray:
+        """Pixels inside a polygon."""
+        from PIL import Image, ImageDraw
+
+        im = Image.new("1", (self.w, self.h))
+        pts = [(float(x), float(y)) for x, y in points]
+        if len(pts) > 2:
+            ImageDraw.Draw(im).polygon(pts, fill=1)
+        return np.array(im, bool)
+
+    def shape(self, points, ramp: str | tuple[str, ...], *, round_: float = 0.0, light: tuple[float, float] = (-0.5, -0.8), outline: str | None = "", alpha: float = 1.0) -> np.ndarray:
+        """A flat shape, or a soft body: with `round_` (how many pixels its edge curves inwards) it takes volume, light and dithering.
+
+        Returns its mask, to clip something to it.
+        """
+        m = self.mask(points)
+        ramp = (ramp,) if isinstance(ramp, str) else tuple(ramp)
+        if not m.any():
+            return m
+        if len(ramp) == 1 or not round_:
+            c = _ramp(ramp)[len(ramp) // 2]
+            self.px[m] = self.px[m] * (1 - alpha) + c * alpha
+        else:
+            r = max(1, round(round_))
+            z = m.astype(np.float32)
+            for _ in range(3):
+                z = _blur(z, r)
+            gy, gx = np.gradient(np.sqrt(np.clip(z, 0, 1)) * r * 2.6)
+            n = 1 / np.sqrt(gx**2 + gy**2 + 1)
+            k = math.hypot(*light, 0.9)
+            v = 0.5 + 0.5 * ((-gx * light[0] - gy * light[1] + 0.9) * n / k)
+            v = np.clip((v - 0.25) / 0.75, 0, 0.9999)
+            c = _ramp(ramp)[choose(v[m], len(ramp), self.bayer[m], self.mix)]
+            self.px[m] = self.px[m] * (1 - alpha) + c * alpha
+        if outline is not None:
+            e = np.zeros_like(m)
+            for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                e |= np.roll(m, (dy, dx), (0, 1)) & ~m
+            self.px[e] = rgb(outline or self.line)
+        return m
+
+    def rect(self, x: float, y: float, w: float, h: float, colour: str, alpha: float = 1.0) -> Canvas:
+        x0, y0, x1, y1 = (round(v) for v in (x, y, x + w, y + h))
+        x0, y0, x1, y1 = max(0, x0), max(0, y0), min(self.w, x1), min(self.h, y1)
+        if x1 > x0 and y1 > y0:
+            c = np.array(rgb(colour), np.float32)
+            self.px[y0:y1, x0:x1] = self.px[y0:y1, x0:x1] * (1 - alpha) + c * alpha
+        return self
+
+    def stroke(self, points, colour: str, *, width: int = 1, dash: int = 0, offset: float = 0, upto: float = 1.0, alpha: float = 1.0) -> Canvas:
+        """A line of whole pixels. dash: length of its dashes, which move with `offset`; upto: how much of it is drawn."""
+        p = np.asarray(points, float)
+        seg = np.hypot(*np.diff(p, axis=0).T)
+        total = seg.sum()
+        if total < 0.5 or upto <= 0:
+            return self
+        s = np.arange(0, total * min(upto, 1), 0.5)
+        acc = np.concatenate([[0], np.cumsum(seg)])
+        x, y = np.interp(s, acc, p[:, 0]), np.interp(s, acc, p[:, 1])
+        if dash:
+            keep = ((s + offset) // dash) % 2 == 0
+            x, y = x[keep], y[keep]
+        xi, yi = np.floor(x).astype(int), np.floor(y).astype(int)
+        c = np.array(rgb(colour), np.float32)
+        m = np.zeros((self.h, self.w), bool)
+        for dy in range(width):
+            for dx in range(width):
+                a, b = xi + dx - (width - 1) // 2, yi + dy - (width - 1) // 2
+                ok = (a >= 0) & (a < self.w) & (b >= 0) & (b < self.h)
+                m[b[ok], a[ok]] = True
+        self.px[m] = self.px[m] * (1 - alpha) + c * alpha
+        return self
+
+    def circle(self, x: float, y: float, r: float, colour: str, *, width: int = 1, dash: int = 0, offset: float = 0, alpha: float = 1.0, squash: float = 1.0) -> Canvas:
+        a = np.linspace(0, math.tau, max(12, int(r * 3)))
+        return self.stroke(np.stack([x + r * np.cos(a), y + r * squash * np.sin(a)], 1), colour, width=width, dash=dash, offset=offset, alpha=alpha)
+
+    def disc(self, x: float, y: float, r: float, colour: str, alpha: float = 1.0) -> Canvas:
+        yy, xx = np.ogrid[0:self.h, 0:self.w]
+        m = (xx + 0.5 - x) ** 2 + (yy + 0.5 - y) ** 2 <= r * r
+        self.px[m] = self.px[m] * (1 - alpha) + np.array(rgb(colour), np.float32) * alpha
+        return self
+
+    def picture(self, rgba: np.ndarray, x: int, y: int, *, tint: str = "", alpha: float = 1.0) -> Canvas:
+        """Put an image (h, w, 4) with its corner at x, y."""
+        h, w = rgba.shape[:2]
+        x, y = round(x), round(y)
+        a, b, c, d = max(0, x), max(0, y), min(self.w, x + w), min(self.h, y + h)
+        if c > a and d > b:
+            q = rgba[b - y:d - y, a - x:c - x].astype(np.float32)
+            k = q[..., 3:] / 255 * alpha
+            col = np.array(rgb(tint), np.float32) if tint else q[..., :3]
+            self.px[b:d, a:c] = self.px[b:d, a:c] * (1 - k) + col * k
+        return self
+
+    def vector(self, elements: list, t: float = 0.0, *, colours: list[str] | None = None, mix: float = 0.35) -> Canvas:
+        """Anything VectorFrames can draw (characters, charts, logos, pictures) in 1080x1920, turned into pixels and dithered to `colours`.
+
+        Without `colours`, 28 are chosen from the picture; say them yourself, so that they do not change from frame to frame.
+        """
+        import io
+
+        from PIL import Image
+
+        from vectorframes.preview import svg_png
+
+        k = 1080 / self.w
+        body = "".join(e.to_svg(t, "") for e in elements)
+        svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="{round(self.h * k)}" viewBox="0 0 1080 {round(self.h * k)}">{body}</svg>'
+        im = np.array(Image.open(io.BytesIO(svg_png(svg, 1 / k))).convert("RGBA").resize((self.w, self.h), Image.Resampling.BOX))
+        solid = im[..., 3] > 127
+        if solid.any():
+            pal = np.array([rgb(c) for c in colours], np.float32) if colours else palette_of(im[solid][:, :3], 28)
+            self.px[solid] = to_palette(im[..., :3].astype(np.float32), pal, self.bayer, mix)[solid]
+        return self
+
+    # ------------------------------------------------------------------------- light
+    def glow(self, x: float, y: float, r: float, colour: str = "#fff2b0", amount: float = 1.0) -> Canvas:
+        """Light added on top, in dithered rings: what is struck, burns or carries current."""
+        if amount <= 0.01 or r < 1:
+            return self
+        x0, x1, y0, y1 = max(0, int(x - r)), min(self.w, int(x + r) + 1), max(0, int(y - r)), min(self.h, int(y + r) + 1)
+        if x1 <= x0 or y1 <= y0:
+            return self
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        d = np.clip(1 - np.hypot(xx + 0.5 - x, yy + 0.5 - y) / r, 0, 1) ** 1.8 * min(amount, 1.5)
+        d = np.floor(d * 9 + self.bayer[y0:y1, x0:x1] * 0.9) / 9
+        a = self.px[y0:y1, x0:x1]
+        self.px[y0:y1, x0:x1] = 255 - (255 - a) * (1 - np.clip(d, 0, 1)[..., None] * np.array(rgb(colour), np.float32) / 255)
+        return self
+
+    def flash(self, amount: float, colour: str = "#ffffff") -> Canvas:
+        """The whole frame lights up."""
+        if amount > 0.01:
+            self.px += (np.array(rgb(colour), np.float32) - self.px) * min(amount, 1)
+        return self
+
+    def dim(self, amount: float, colour: str = "#0a0a20") -> Canvas:
+        return self.flash(amount, colour)
+
+    def shift(self, dx: float, dy: float) -> Canvas:
+        """Shake: move what is drawn so far by whole pixels, repeating the edge."""
+        dx, dy = round(dx), round(dy)
+        if dx or dy:
+            yy, xx = np.clip(np.arange(self.h) - dy, 0, self.h - 1), np.clip(np.arange(self.w) - dx, 0, self.w - 1)
+            self.px = self.px[yy][:, xx]
+        return self
+
+    def image(self) -> np.ndarray:
+        return np.clip(self.px + 0.5, 0, 255).astype(np.uint8)
+
+
+def _blur(a: np.ndarray, r: int) -> np.ndarray:
+    for ax in (0, 1):
+        p = np.pad(a, [(r + 1, r) if i == ax else (0, 0) for i in (0, 1)], mode="constant")
+        c = np.cumsum(p, axis=ax, dtype=np.float64)
+        n = a.shape[ax]
+        a = ((np.take(c, np.arange(2 * r + 1, 2 * r + 1 + n), ax) - np.take(c, np.arange(n), ax)) / (2 * r + 1)).astype(np.float32)
+    return a
+
+
+def palette_of(pixels: np.ndarray, n: int) -> np.ndarray:
+    """n colours that represent these pixels."""
+    from PIL import Image
+
+    im = Image.fromarray(pixels.reshape(1, -1, 3).astype(np.uint8)).quantize(n, method=Image.Quantize.MEDIANCUT)
+    p = np.array(im.getpalette()[: n * 3], np.float32).reshape(-1, 3)
+    return np.unique(p, axis=0)
+
+
+def to_palette(img: np.ndarray, pal: np.ndarray, threshold: np.ndarray, mix: float = 0.35) -> np.ndarray:
+    """Nearest colour of the palette, mixing the two nearest in a Bayer pattern where the original is between them."""
+    h, w = img.shape[:2]
+    out = np.empty((h, w, 3), np.float32)
+    weight = np.array([0.55, 0.77, 0.33], np.float32)
+    for y in range(0, h, 64):
+        a = img[y:y + 64].reshape(-1, 1, 3)
+        d = (((a - pal[None]) * weight) ** 2).sum(2)
+        first = d.argmin(1)
+        near = d[np.arange(len(d)), first]
+        d[np.arange(len(d)), first] = np.inf
+        second = d.argmin(1) if pal.shape[0] > 1 else first
+        far = d[np.arange(len(d)), second] if pal.shape[0] > 1 else near + 1
+        share = np.sqrt(near) / (np.sqrt(near) + np.sqrt(far) + 1e-6)             # 0 = exactly the first, 0.5 = halfway
+        pick = np.where(threshold[y:y + 64].ravel() * mix > (0.5 - share) + mix * 0.5, second, first)
+        out[y:y + 64] = pal[pick].reshape(-1, w, 3)
+    return out
+
+
+__all__ = ["H", "SCALE", "W", "Canvas", "bayer", "choose", "palette_of", "rgb", "to_palette"]

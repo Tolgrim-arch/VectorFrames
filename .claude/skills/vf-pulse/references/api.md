@@ -1,0 +1,42 @@
+# vectorframes.pulse: what there is
+
+```python
+from vectorframes.project import project_look
+from vectorframes.pulse import Camera, Clock, Pulse, Song, Spin, box, cylinder, gear, hud, join, slab, track
+look = project_look(Path(__file__).parent); M = look.MATERIALS
+ck = Clock(120, 16); song = Song(ck, "arcade", [(0, "kick hat bass"), (8, "all")]); v = Pulse(ck, song, theme=look.THEME, line=look.LINE)
+...
+pulse = v                                    # the name that the commands look for
+```
+
+## Events and signs (times in beats)
+- `v.on(name, beats, sound="", step=, climb=, octave=2, gain=1, pan=0, length=, seconds=False)`. Without sound it is seen and not heard: only for what another sound covers.
+- In the drawing, with `t` in seconds: `v.glow(name, t, fall=0.1)` 1 on the hit; `v.since`, `v.until`, `v.count`, `v.shake(name, t, pixels)`.
+- `v.sign(a, b, ["¿QUÉ LO", "*MUEVE*?"], number=2, note="...", note_at=22)`: the plate; asterisks give the accent colour. Up to about 20 letters a line in `big`. A sign that starts at beat 0 is already open in the first frame.
+- `v.tag(a, b, "MOTOR", at, to, side=)`: a name with its line. `at` (the thing) and `to` (the label) are points or functions of `t`: `lambda t: cam(t).point(1, 2, 0)`.
+- `v.shout(beat, "×2", (260, 300))`, `v.say(a, b, "¡AY!", (x, y))` for a character.
+- Decorators: `@v.draw f(c, t)` the picture; `@v.over f(c, t)` counters on top; `@v.blur f(t) -> n` how many moments are mixed; `@v.sound f(track)`.
+- Free area for text: x 8 to 352, y 52 to 500, and under y 330 only to x 306 (the buttons of the apps). `check` measures it.
+
+## Time
+`track(beat, [(0, a), (8, b)], over=1)`: numbers or tuples; it travels in the last `over` beats before each key and arrives on it. Others: `smooth(u)`, `out(u)`, `back(u)` (0 to 1), `step(turns, per_turn)` for what advances by clicks.
+
+## Solids (x right, y up, z towards you; units are free)
+Builders, centred, with their axis along z: `box(w, h, d, paint, round_=)`, `cylinder(r, depth, paint, bevel=, inner=, a0=, a1=)`, `ball`, `gear(teeth, r, depth, paint, hole=)`, `coil(r, length, turns, wire, paint)`,
+`tube(points, r, paint)`, `lathe([(radius, z), ...], paint, a0=, a1=)` for bottles, wheels, or a cut that shows the inside, `slab(outline, depth, paint, round_=)` for any outline, `ring(outer, inner, depth, paint)`.
+Outlines: `circle`, `sector(r, inner, a0, a1)`, `rounded(w, h, r)`, `smooth_path(points)`, `gear_outline`.
+- `mesh.turn("z", angle).move(x, y, z).scale(k)`, `join([...])`. `name=` gives a piece its own outline: use it for pieces that touch.
+- `Paint(ramp, shine=0, ghost=0, glow=0, flat=0)`: 3 to 6 colours from shadow to light. `ghost=0.9` is clear: a case that shows its inside. `brushed(mesh)` puts the reflections of a polished disc.
+- `Camera(target, yaw, pitch, zoom, roll, lens=900, centre=(180, 330))`: zoom is pixels per unit; pitch negative looks from below the front, as at a table seen from above; `cam.point(x, y, z)` says where a point falls on the canvas.
+- `c.solids(mesh, cam)`. Build what does not change once, outside the function: only moving it is cheap.
+- Two gears mesh if r/teeth is the same and their centres are at r1+r2; the small one turns teeth1/teeth2 faster, the other way.
+
+## Canvas (pixels of 360x640, y down)
+`c.sky(ramp, centre=, radius=)`, `c.fill`, `c.rect`, `c.circle`, `c.disc`, `c.stroke(points, colour, width=, dash=, upto=)`, `c.glow(x, y, r, colour, amount)`, `c.flash(amount)`, `c.shift(dx, dy)`, `c.dim`.
+- **Bodies and characters**: `c.shape(smooth_path(points), ramp, round_=14)` is a soft volume with light and dithering. Move its points with `v.glow` and it squashes on the beat. `hud.face(c, x, y, mood="wow", look=(1, 0), blink=)` makes somebody of anything.
+- **Everything else of VectorFrames**: `c.vector([elements], t, colours=[...])` turns characters, charts, logos and pictures into dithered pixels. Give it `colours`, or they may change between frames.
+- `hud`: `write`, `badge`, `counter`, `levels`, `gauge`, `chips` (steps of a process), `sparks`, `wave`, `balloon`, `plate`, `label`.
+
+## Speed
+A frame with one machine takes 0.1 to 0.3 s; the render uses every core. 34 s with blur took a few minutes on 4 cores. Try parts: `preview --beats`, or `v.render(out, start=, end=)` in Python.
+If a piece is missing (a chain, a screw, a wheel), add it to `vectorframes/pulse/solid.py` and not to the video: the next one will need it.

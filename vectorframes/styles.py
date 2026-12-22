@@ -13,7 +13,7 @@ from vectorframes import skills
 from vectorframes.text import normalize
 
 HOME = skills.ROOT / "styles"
-USED_BY = ("vf-art-direction", "vf-storyboarding", "vf-video-build", "vf-illustration")     # whoever reads these draws, so also needs the style
+USED_BY = ("vf-pulse", "vf-art-direction", "vf-storyboarding", "vf-video-build", "vf-illustration")     # whoever reads these draws, so also needs the style
 
 
 def names() -> dict[str, dict[str, str]]:

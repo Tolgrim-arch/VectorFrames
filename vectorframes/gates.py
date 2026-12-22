@@ -71,6 +71,11 @@ def budget(project: str | Path) -> tuple[int, float]:
     return max(1, int(num("Review rounds", 3))), num("Review minutes", 45)
 
 
+def names() -> list[str]:
+    """The gates of a video with a voice, in order. A gate of another format says so in the registry."""
+    return [n for n, g in skills.registry()["gates"].items() if not g.get("format")]
+
+
 # ----------------------------------------------------------------------------- files
 def digest(project: str | Path, files: list[str]) -> str:
     """Fingerprint of the files. 'storyboard.md#prose' covers only what the scenes show, not camera or sound tweaks."""
@@ -373,7 +378,7 @@ def production_report(project: str | Path) -> str:
             same = False
         out.append(f"- {r['doc']} · {r['version']} · {r['at']}" + ("" if same else " · the skill has changed since"))
     out += ["", "## Reviews", ""]
-    for name in skills.registry()["gates"]:
+    for name in names():
         rs, g = reviews(d, name), gate(d, name)
         last = {x.title: x.status for r in rs for x in r.defects}
         n = Counter(last.values())

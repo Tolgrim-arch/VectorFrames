@@ -65,6 +65,7 @@ def doctor() -> list[Check]:
               setup),
         Check("ffmpeg and ffprobe", bool(find("ffmpeg") and find("ffprobe")), "intake, sound mix, render, MP4 checks", setup),
         Check("resvg_py and Pillow", has("resvg_py") and has("PIL"), "animatic, preview, review", f'{pip} ".[preview]"'),
+        Check("numpy", has("numpy"), "the style dithering (vectorframes.pulse), `dither` and `rhythm`", f'{pip} ".[preview]"'),
         Check("Node.js >= 22 with npx", (node or 0) >= 22 and bool(shutil.which("npx")),
               f"lint and render (found: {f'v{node}' if node else 'none'})", _install_node()),
         Check("edge-tts", has("edge_tts"), "test voice for drafts and benchmarks, never for a final video (needs internet)", setup, required=False),
@@ -135,7 +136,11 @@ def status(project: str | Path) -> Status:
     from vectorframes.project import animatic, is_fresh, timed_audio, tts_command, voice_files
     from vectorframes.storyboard import StoryboardError, parse
 
+    from vectorframes import beats
+
     d = Path(project)
+    if beats.is_pulse(d):
+        return beats.status(d)
     st = Status(d)
     cmd = "python -m vectorframes"
 

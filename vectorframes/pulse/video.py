@@ -1,0 +1,428 @@
+"""A video in which nothing happens without its sound: one list of events moves the picture and writes the music. Needs numpy and Pillow.
+
+    v = Pulse(Clock(112.5, 16), Song(...))
+    v.on("latch", [8, 12, 14], "clack")              # beats, and what is heard
+    v.sign(0, 8, ["¿CÓMO LEE UN", "*DISCO DURO*?"])   # opens on its beat, with its own sound
+    @v.draw
+    def picture(c, t): ... v.glow("latch", t) ...     # 1 in the hit, falling after it
+
+The same names are used to draw and to sound, so that the two cannot come apart. `render` writes the MP4 (every frame in parallel), `check` lists
+what a viewer would notice: events off the grid, long stretches where nothing happens, text that cannot be read in time, a loop that jumps.
+"""
+
+from __future__ import annotations
+
+import bisect
+import math
+import multiprocessing as mp
+import os
+import subprocess
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+
+from vectorframes.pulse import hud, letters, synth
+from vectorframes.pulse.canvas import SCALE, Canvas
+from vectorframes.pulse.clock import Clock, Spin
+from vectorframes.pulse.song import Song
+
+# The part of the canvas that the buttons and texts of TikTok, Reels and Shorts leave free, in its pixels.
+SAFE = (8, 52, 352, 500)
+RIGHT = (306, 330)                                            # from this x and below this y are the buttons of the app
+FPS = 30
+
+
+@dataclass(frozen=True)
+class Event:
+    t: float
+    name: str
+    sound: str = ""
+    hz: float = 440.0
+    gain: float = 1.0
+    pan: float = 0.0
+    length: float = 0.2
+
+
+@dataclass(frozen=True)
+class _Sign:
+    kind: str
+    a: float
+    b: float
+    data: dict
+
+
+class Pulse:
+    def __init__(self, clock: Clock, song: Song | None = None, *, theme: hud.Theme | None = None, line: str = "#120d24", handle: str = "", music: float = 1.0, effects: float = 1.0,
+                 seed: int = 1) -> None:
+        self.clock, self.song, self.theme, self.line, self.handle = clock, song, theme or hud.Theme(), line, handle
+        self.music, self.effects, self.seed = music, effects, seed
+        self.events: list[Event] = []
+        self.times: dict[str, list[float]] = {}
+        self.signs: list[_Sign] = []
+        self._draw: Callable[[Canvas, float], None] | None = None
+        self._over: Callable[[Canvas, float], None] | None = None
+        self._blur: Callable[[float], int] = lambda t: 1
+        self._sounds: list[Callable[[synth.Track], None]] = []
+
+    # ------------------------------------------------------------------------- events
+    def on(self, name: str, beats, sound: str = "", *, seconds: bool = False, step: int | list[int] | None = None, climb: bool = False, octave: int = 2, hz: float = 0.0,
+           gain: float = 1.0, pan: float | list[float] = 0.0, length: float | None = None) -> list[float]:
+        """Something happens at these beats (or seconds) and is heard. Returns the seconds.
+
+        sound: a name of `synth.EVENTS`; "" = seen but silent, for what another sound already covers.
+        step: note over the chord that sounds then (0, 2, 4, 7 belong to it); a list goes through them. climb: each one a note higher, as in a row of rewards.
+        length: seconds, for sounds that travel (whoosh, swell, servo). `whoosh` and `swell` are placed so that their peak falls on the event.
+        """
+        if sound and sound not in synth.EVENTS:
+            raise ValueError(f"no sound {sound!r}: use {', '.join(synth.EVENTS)}")
+        ts = [float(b) if seconds else self.clock.at(b) for b in (beats if isinstance(beats, list | tuple | np.ndarray) else [beats])]
+        scale = [0, 2, 4, 7, 9, 11, 14, 16, 18, 21]
+        for i, t in enumerate(ts):
+            if not -1e-6 <= t < self.clock.duration:
+                raise ValueError(f"event {name!r} at {t:.2f} s is outside the video ({self.clock.duration:.2f} s)")
+            s = scale[min(i, len(scale) - 1)] if climb else step[i % len(step)] if isinstance(step, list | tuple) else step or 0
+            tone = hz or (self.song.hz(self.clock.to_beat(t) + 1e-6, s, octave) if self.song else 440 * 2 ** (s / 12))
+            p = pan[i % len(pan)] if isinstance(pan, list | tuple) else pan
+            self.events.append(Event(t, name, sound, tone, gain, p, self.clock.beat / 2 if length is None else length))
+        self.times[name] = sorted([*self.times.get(name, []), *ts])
+        return ts
+
+    def sound(self, f: Callable[[synth.Track], None]):
+        """Decorator for a sound that is not a list of hits (a motor, wind): it receives the track of effects."""
+        self._sounds.append(f)
+        return f
+
+    def motor(self, spin: Spin, per_turn: int = 1, *, gain: float = 1.0) -> None:
+        """The voice of a machine that turns: its own hits per second, as a note. Under 16 a second it is silent, because there each hit is heard alone (`on`)."""
+        def add(tr: synth.Track) -> None:
+            coarse = np.arange(0, self.clock.duration + 0.002, 0.002)
+            turns = np.array([spin.turns(t) for t in coarse]) * per_turn
+            at = np.arange(tr.n) / synth.SR
+            phase = np.interp(at, coarse, turns)
+            rate = np.interp(at, coarse, np.gradient(turns, 0.002))
+            x = sum(np.sin(math.tau * h * phase) / h**0.8 * np.clip((5200 - rate * h) / 1200, 0, 1) for h in range(1, 15))
+            tr.a += (synth.band(x, 90, 4200) * np.clip((rate - 12) / 24, 0, 1) * 0.075 * gain)[:, None]
+        self._sounds.append(add)
+
+    def _need(self, name: str) -> list[float]:
+        if name not in self.times:
+            raise KeyError(f"no event {name!r}: it has to be declared with v.on(...). There are: {', '.join(self.times) or 'none'}")
+        return self.times[name]
+
+    def since(self, name: str, t: float, *, wrap: bool = True) -> float:
+        """Seconds since the last one. Before the first it counts from the previous turn of the loop, or gives infinity with wrap=False."""
+        ts = self._need(name)
+        i = bisect.bisect_right(ts, t + 1e-6)
+        return t - ts[i - 1] if i else (t + self.clock.duration - ts[-1] if wrap and ts else math.inf)
+
+    def until(self, name: str, t: float) -> float:
+        """Seconds until the next one: to load a movement before its hit."""
+        ts = self._need(name)
+        i = bisect.bisect_right(ts, t + 1e-6)
+        return ts[i] - t if i < len(ts) else ts[0] + self.clock.duration - t if ts else math.inf
+
+    def count(self, name: str, t: float) -> int:
+        """How many have happened."""
+        return bisect.bisect_right(self._need(name), t + 1e-6)
+
+    def glow(self, name: str, t: float, fall: float = 0.1) -> float:
+        """1 at the hit, falling to a third every `fall` seconds: for light, squash, size."""
+        return math.exp(-self.since(name, t) / fall)
+
+    def shake(self, name: str, t: float, pixels: float = 3, fall: float = 0.09) -> tuple[float, float]:
+        s = self.since(name, t)
+        k = pixels * math.exp(-s / fall)
+        return (k * math.cos(s * 95), k * math.sin(s * 118)) if k > 0.4 else (0.0, 0.0)
+
+    # ------------------------------------------------------------------------- signs
+    def _sign(self, kind: str, a: float, b: float, sound: str, gain: float, **data) -> None:
+        if not 0 <= a < b <= self.clock.beats:
+            raise ValueError(f"sign from beat {a} to {b}: it has to be inside 0..{self.clock.beats}")
+        self.signs.append(_Sign(kind, a, b, data))
+        if sound:
+            self.on(f"{kind}s", a, sound, step=7, gain=gain)
+
+    def sign(self, a: float, b: float, lines: list[str], *, number: int | None = None, note: str = "", note_at: float | None = None, y: float = 88, size: str = "big", sound: str = "pop") -> None:
+        """The plate with what this part is about, from beat a to beat b. note: a second line that opens at beat note_at."""
+        self._sign("sign", a, b, sound, 0.5, lines=lines, number=number, note=note, note_at=note_at, y=y, size=size)
+        if note and note_at is not None and note_at != a:
+            self.on("notes", note_at, "blip", step=4, gain=0.3)
+
+    def tag(self, a: float, b: float, text: str, at, to, *, colour: str = "", side: str = "", sound: str = "tick") -> None:
+        """The name of a thing. at and to: a point, or a function of the seconds that gives it (`lambda t: camera(t).point(1, 2, 0)`)."""
+        self._sign("tag", a, b, sound, 0.45, text=text, at=at, to=to, colour=colour, side=side)
+
+    def shout(self, a: float, text: str, at, *, colour: str = "", life: float = 0.45, size: str = "big") -> None:
+        """A word of comic over a hit. It makes no sound: the hit does."""
+        self._sign("shout", a, min(a + life / self.clock.beat, self.clock.beats), "", 0, text=text, at=at, colour=colour, life=life, size=size)
+
+    def say(self, a: float, b: float, text: str, at, *, sound: str = "bubble") -> None:
+        """A character speaks."""
+        self._sign("say", a, b, sound, 0.5, text=text, at=at)
+
+    def draw(self, f):
+        """Decorator: f(canvas, seconds) paints the picture. The signs go on top."""
+        self._draw = f
+        return f
+
+    def over(self, f):
+        """Decorator: what goes above the picture and under the signs without taking part in the blur (counters, badges)."""
+        self._over = f
+        return f
+
+    def blur(self, f):
+        """Decorator: f(seconds) gives how many moments are mixed in the frame (1 = sharp). Use it when the machine is too fast to be seen."""
+        self._blur = f
+        return f
+
+    def _signs(self, c: Canvas, t: float) -> None:
+        at = lambda p: p(t) if callable(p) else p  # noqa: E731
+        for s in self.signs:
+            a, b, d = self.clock.at(s.a), self.clock.at(s.b), s.data
+            if not a - 1e-6 <= t < b - 1e-6:
+                continue
+            since, left = t - a, b - t
+            if s.a == 0:
+                since += 0.35                                                 # what is there from the start is already open: the first frame is the cover
+            if s.kind == "sign":
+                n = None if d["note_at"] is None else t - self.clock.at(d["note_at"])
+                hud.plate(c, d["lines"], d["y"], since, self.theme, number=d["number"], note=d["note"], note_since=n, until=left, size=d["size"])
+            elif s.kind == "tag":
+                hud.label(c, d["text"], at(d["at"]), at(d["to"]), since, self.theme, colour=d["colour"], until=left, side=d["side"])
+            elif s.kind == "shout":
+                x, y = at(d["at"])
+                hud.shout(c, d["text"], x, y, since, self.theme, life=d["life"], colour=d["colour"], size=d["size"])
+            else:
+                x, y = at(d["at"])
+                hud.balloon(c, d["text"], x, y, since, self.theme, until=left)
+
+    # ------------------------------------------------------------------------- pictures
+    def canvas(self, t: float, *, sharp: bool = False) -> Canvas:
+        if self._draw is None:
+            raise RuntimeError("nothing draws this video: decorate a function (canvas, seconds) with @v.draw")
+        n = 1 if sharp else max(1, int(self._blur(t)))
+        c = Canvas(line=self.line)
+        self._draw(c, t)
+        if n > 1:
+            total = np.clip(c.px, 0, 255)
+            for k in range(1, n):
+                o = Canvas(line=self.line)
+                self._draw(o, t + k / n * 0.8 / self.clock.fps)
+                total = total + np.clip(o.px, 0, 255)
+            c.px = total / n
+        if self._over:
+            self._over(c, t)
+        self._signs(c, t)
+        if self.handle:
+            hud.write(c, self.handle, SAFE[0] + 4, 470, self.theme.light, outline=self.theme.dark, alpha=0.8)
+        return c
+
+    def image(self, t: float, scale: int = SCALE):
+        from PIL import Image
+
+        im = Image.fromarray(self.canvas(t).image())
+        return im.resize((im.width * scale, im.height * scale), Image.Resampling.NEAREST) if scale != 1 else im
+
+    def sheet(self, out: str | Path, *, times: list[float] | None = None, beats: list[float] | None = None, columns: int = 6, scale: int = 1) -> Path:
+        """Frames side by side with their beat, to look at them. Without times, one per beat of the whole video in several pages is better: see `sheets`."""
+        from PIL import Image, ImageDraw
+
+        times = [self.clock.at(b) for b in beats] if beats is not None else times or []
+        w, h = 360 * scale, 640 * scale
+        rows = math.ceil(len(times) / columns)
+        im = Image.new("RGB", (columns * (w + 6), rows * (h + 18)), "#808080")
+        d = ImageDraw.Draw(im)
+        for i, frame in enumerate(self._map(_small, [(t, scale) for t in times])):
+            x, y = i % columns * (w + 6), i // columns * (h + 18)
+            im.paste(Image.frombytes("RGB", (w, h), frame), (x, y + 16))
+            d.text((x + 3, y + 2), f"beat {self.clock.to_beat(times[i]):.2f}   {times[i]:.2f} s", fill="#000000")
+        out = Path(out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        im.save(out)
+        return out
+
+    def sheets(self, folder: str | Path, *, per_beat: float = 1.0) -> list[Path]:
+        """The whole video in pages of 24 moments."""
+        n, folder = round(self.clock.beats * per_beat), Path(folder)
+        for old in folder.glob("beats_*.png"):
+            old.unlink()
+        bs = [i / per_beat + 0.35 / per_beat for i in range(n)]
+        return [self.sheet(folder / f"beats_{k // 24 + 1}.png", beats=bs[k:k + 24], columns=8) for k in range(0, n, 24)]
+
+    def _map(self, f, jobs: list):
+        """In parallel where the system can copy this process (Linux, macOS); one by one elsewhere."""
+        global _VIDEO
+        _VIDEO = self
+        cores = os.cpu_count() or 1
+        if cores < 2 or len(jobs) < 4 or "fork" not in mp.get_all_start_methods():
+            yield from map(f, jobs)
+            return
+        with mp.get_context("fork").Pool(cores) as pool:
+            yield from pool.imap(f, jobs, chunksize=2)
+
+    # ------------------------------------------------------------------------- sound
+    def mix(self) -> np.ndarray:
+        """Music and events, (n, 2). The events are above the music and in its key."""
+        tr = synth.Track(self.clock.duration)
+        cache: dict[tuple, np.ndarray] = {}
+        for i, e in enumerate(sorted(self.events, key=lambda e: e.t)):
+            if not e.sound:
+                continue
+            key = (e.sound, round(e.hz, 1), round(e.length, 3), i % 3)              # three takes of each: no two in a row are the same
+            if key not in cache:
+                cache[key] = synth.EVENTS[e.sound](e.hz, e.length, np.random.default_rng(self.seed * 1000 + len(cache)))
+            x = cache[key]
+            early = int(len(x) * synth.ENDS[e.sound]) if e.sound in synth.ENDS else 0
+            tr.put(x, e.t - early / synth.SR, 0.42 * e.gain * LEVEL.get(e.sound, 1.0), e.pan)
+        for f in self._sounds:
+            f(tr)
+        tr.room(0.08, 0.5, seed=9)
+        x = tr.a * self.effects
+        if self.song:
+            m, _ = self.song.render()
+            loud = np.sqrt(synth.band((x**2).sum(1), 0, 12).clip(0))                 # the music steps back a little under a strong event
+            x = x + m * self.music * 0.8 * (1 - 0.45 * np.clip(loud * 2.2, 0, 1))[:, None]
+        return self._master(x)
+
+    @staticmethod
+    def _master(x: np.ndarray) -> np.ndarray:
+        """Tone and strength of the whole. The body of a phone plays little under 150 Hz, so the detail over 900 Hz has to carry the hits. Only the peaks are rounded."""
+        out = np.stack([y + 0.75 * synth.band(y, 900, 9000) - 0.3 * synth.band(y, 0, 55) for y in x.T], axis=1)
+        rms = math.sqrt(float((out**2).mean())) or 1.0
+        out *= 0.13 / rms
+        loud = np.abs(out)
+        knee = 0.6
+        return np.sign(out) * np.where(loud < knee, loud, knee + (1 - knee) * np.tanh((loud - knee) / (1 - knee)))
+
+    def export_audio(self, out: str | Path, *, loudness: float = -14.0) -> Path:
+        from vectorframes.sound import _constant_gain, _ffmpeg
+
+        out = Path(out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        wav = out.with_suffix(".mix.wav")
+        write_wav(wav, self.mix())
+        codec = {".m4a": ["-c:a", "aac", "-b:a", "256k"], ".mp3": ["-c:a", "libmp3lame", "-q:a", "2"]}.get(out.suffix.lower(), [])
+        subprocess.run([_ffmpeg(), "-v", "error", "-y", "-i", str(wav), "-af", _constant_gain(wav, loudness), "-ar", str(synth.SR), *codec, str(out)], check=True)
+        wav.unlink()
+        return out
+
+    # ------------------------------------------------------------------------- output
+    def render(self, out: str | Path, *, audio: str | Path | None = None, start: float = 0.0, end: float | None = None, crf: int = 15) -> Path:
+        """The MP4 in 1080x1920. A part of it with start and end (seconds)."""
+        from vectorframes.sound import _ffmpeg
+
+        out = Path(out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        track = Path(audio) if audio else self.export_audio(out.with_suffix(".wav"))
+        fps = self.clock.fps
+        first, last = round(start * fps), min(self.clock.frames, round((self.clock.duration if end is None else end) * fps))
+        cmd = [_ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "360x640", "-r", str(fps), "-i", "-", "-ss", str(first / fps), "-i", str(track),
+               "-vf", f"scale=iw*{SCALE}:ih*{SCALE}:flags=neighbor:out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-tune", "animation",
+               "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-c:a", "aac", "-b:a", "256k", "-t", str((last - first) / fps), "-movflags", "+faststart", str(out)]
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        try:
+            for raw in self._map(_small, [(i / fps, 1) for i in range(first, last)]):
+                p.stdin.write(raw)
+        except BrokenPipeError:
+            pass
+        finally:
+            p.stdin.close()
+        if p.wait():
+            raise RuntimeError("ffmpeg could not write the video (its message is above)")
+        if not audio:
+            track.unlink(missing_ok=True)
+        return out
+
+    def _picture(self, t: float) -> np.ndarray:
+        """The picture without signs or flashes, which are allowed to change on a beat."""
+        c = Canvas(line=self.line)
+        c.flash = lambda *a, **k: c
+        self._draw(c, t)
+        return np.clip(c.px, 0, 255)
+
+    def gif(self, out: str | Path, *, start: float = 0.0, end: float | None = None, width: int = 360, fps: float = 100 / 6, colors: int = 96) -> Path:
+        """A part of the video as an animated GIF. Its pixels stay whole in 360, 180 and 720 of width."""
+        from vectorframes.sound import _ffmpeg
+
+        out = Path(out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        end = self.clock.duration if end is None else min(end, self.clock.duration)
+        delay = max(2, round(100 / fps))
+        p = subprocess.Popen([_ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "360x640", "-framerate", f"100/{delay}", "-i", "-", "-filter_complex",
+                              f"scale={width}:-1:flags={'neighbor' if width % 180 == 0 else 'area'},split[a][b];[a]palettegen=max_colors={colors}[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
+                              "-loop", "0", str(out)], stdin=subprocess.PIPE)
+        for raw in self._map(_small, [(start + i * delay / 100, 1) for i in range(max(1, round((end - start) * 100 / delay)))]):
+            p.stdin.write(raw)
+        p.stdin.close()
+        if p.wait():
+            raise RuntimeError("ffmpeg could not write the GIF (its message is above)")
+        return out
+
+    def check(self) -> list[str]:
+        """What a viewer would notice. An empty list says that nothing measurable is wrong, not that it is good."""
+        ck, out = self.clock, []
+        heard = [e for e in self.events if e.sound]
+        off = [e for e in heard if abs(e.t / ck.beat * 24 - round(e.t / ck.beat * 24)) * ck.beat / 24 > 0.012]
+        if off:
+            out.append(f"off the beat: {len(off)} of {len(heard)} sounds are more than 12 ms from the grid (first: {off[0].name!r} at {off[0].t:.2f} s)")
+        seen = sorted({0.0, ck.duration, *(e.t for e in self.events)})
+        gap, at = max((b - a, a) for a, b in zip(seen, seen[1:], strict=False))
+        if gap > 4 * ck.beat + 1e-6:
+            out.append(f"nothing happens for {gap:.1f} s from {at:.1f} s: these videos do something on nearly every beat")
+        mute = sorted({e.name for e in self.events if not e.sound})
+        if mute:
+            out.append(f"seen but silent: {', '.join(mute)} (right only if another sound covers them)")
+        for s in self.signs:
+            text = " ".join([*s.data.get("lines", []), s.data.get("text", ""), s.data.get("note") or ""]).replace("*", "").strip()
+            need, have = 0.35 + 0.055 * len(text), ck.at(s.b - s.a)
+            if s.kind != "shout" and have < need:
+                out.append(f"{text!r} is on screen {have:.1f} s and needs about {need:.1f} s to be read")
+        for s in self.signs:
+            t = min(ck.at(s.a) + 0.4, ck.at(s.b) - 0.08)
+            c = Canvas(line=self.line)
+            keep, self.signs = self.signs, [s]
+            try:
+                self._signs(c, t)
+            finally:
+                self.signs = keep
+            for text, (x0, y0, x1, y1) in c.texts:
+                if x0 < SAFE[0] - 2 or x1 > SAFE[2] + 2 or y0 < SAFE[1] or y1 > SAFE[3]:
+                    out.append(f"{text!r} leaves the safe area at beat {s.a:g} (box {x0},{y0} to {x1},{y1}; safe {SAFE})")
+                elif x1 > RIGHT[0] and y1 > RIGHT[1]:
+                    out.append(f"{text!r} is under the buttons of the app at beat {s.a:g} (ends in x {x1}; under y {RIGHT[1]} stay left of {RIGHT[0]})")
+        a, b, c = (self._picture(t) for t in (0.0, ck.duration - 1 / ck.fps, 1 / ck.fps))
+        seam, usual = float(np.abs(a - b).mean()), float(np.abs(a - c).mean())
+        if seam > max(6.0, 3 * usual):
+            out.append(f"the loop jumps: last and first frame differ {seam:.1f} (two frames in a row at the start: {usual:.1f}). End as it begins")
+        return out
+
+    def facts(self) -> str:
+        heard = [e for e in self.events if e.sound]
+        return (f"{self.clock.duration:.2f} s, {self.clock.bars} bars at {self.clock.bpm:g} bpm, {self.clock.frames} frames; {len(heard)} sounds in the picture "
+                f"({len(heard) / self.clock.duration:.1f} per second), {len(self.signs)} signs; music: {self.song.name if self.song else 'none'}")
+
+
+# Loudness of each sound, so that gain=1 is the same importance for all of them.
+LEVEL = {"tick": 0.5, "pop": 0.8, "blip": 0.5, "coin": 0.55, "zap": 0.6, "whoosh": 0.6, "swell": 0.55, "servo": 0.4, "scratch": 0.6, "boom": 1.5, "thump": 1.2, "wrong": 0.5, "hat": 0.5, "bell": 0.7}
+_VIDEO: Pulse | None = None
+
+
+def _small(job: tuple[float, int]) -> bytes:
+    t, scale = job
+    return (_VIDEO.canvas(t).image() if scale == 1 else np.array(_VIDEO.image(t, scale))).tobytes()
+
+
+def write_wav(path: str | Path, x: np.ndarray) -> Path:
+    import wave
+
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(synth.SR)
+        w.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
+    return Path(path)
+
+
+__all__ = ["LEVEL", "SAFE", "Event", "Pulse", "letters", "write_wav"]

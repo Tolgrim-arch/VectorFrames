@@ -207,6 +207,10 @@ def new_project(root: str | Path, name: str, *, request: str = "", language: str
         (d / fn).write_text(tpl.format(name=name, request=request or "-", language=language, created=created, mode=mode, ask=ask, deliver=deliver, style=style or "own", tools=", ".join(catalog.named_in(request)) or "none"), encoding="utf-8")
     if style:
         styles.start(d, style)
+        if styles.names()[style].get("format") == "pulse":
+            from vectorframes import beats
+
+            beats.scaffold(d, name)
     return d
 
 
@@ -593,7 +597,7 @@ def board_sheets(board, comp: Composition, out_dir: str | Path, *, width: int = 
 
 
 # What each set of images was rendered from: a review of old images is a review of another video.
-RENDERED_FROM = {"look": ["look.py"], "boards": ["storyboard.md", "video.py", "look.py"], "scenes": ["storyboard.md", "video.py", "look.py", "words.json"]}
+RENDERED_FROM = {"beats": ["video.py", "look.py"], "look": ["look.py"], "boards": ["storyboard.md", "video.py", "look.py"], "scenes": ["storyboard.md", "video.py", "look.py", "words.json"]}
 
 
 def stamp(project: str | Path, kind: str) -> None:

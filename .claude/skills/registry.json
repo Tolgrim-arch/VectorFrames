@@ -413,6 +413,9 @@
     },
     "references/final.md": {
      "when": "you review the final gate (critique copies its questions into the review)"
+    },
+    "references/pulse.md": {
+     "when": "you review the pulse gate, a video without a voice (critique copies its questions into the review)"
     }
    },
    "deliverables": [
@@ -426,6 +429,38 @@
     ],
     "judged": [
      "the defects found are the ones that matter"
+    ]
+   }
+  },
+  "vf-pulse": {
+   "stage": "all",
+   "use_when": "the user asks for the style dithering, or for a video without a voice whose every action falls on the music",
+   "depends": [
+    "vf-research"
+   ],
+   "references": {
+    "references/api.md": {
+     "always": true
+    },
+    "references/sync.md": {
+     "when": "you decide the tempo, the slow motion, the song or the sounds, or the measured rhythm is not tight"
+    }
+   },
+   "deliverables": [
+    "beats.md",
+    "video.py",
+    "build/video.mp4"
+   ],
+   "accepted_when": {
+    "verified": [
+     "every sound is on the grid of the music",
+     "the texts can be read in their time and are inside the safe area",
+     "the video closes on itself"
+    ],
+    "judged": [
+     "each action is worth its sound",
+     "the question of the first second is answered",
+     "something surprises after the middle"
     ]
    }
   }
@@ -538,6 +573,28 @@
     "storyboard.md",
     "script.md",
     "sound_design.py"
+   ],
+   "images": true
+  },
+  "pulse": {
+   "format": "pulse",
+   "protocol": "vf-creative-review/references/pulse.md",
+   "skills": [
+    "vf-pulse"
+   ],
+   "inputs": [
+    "beats.md",
+    "video.py",
+    "look.py"
+   ],
+   "locks": [
+    "beats.md",
+    "video.py",
+    "look.py"
+   ],
+   "quotes": [
+    "beats.md",
+    "video.py"
    ],
    "images": true
   }

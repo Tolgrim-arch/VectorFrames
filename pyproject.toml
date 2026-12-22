@@ -10,7 +10,7 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
-preview = ["resvg_py", "Pillow"]
+preview = ["resvg_py", "Pillow", "numpy"]
 asr = ["faster-whisper"]
 media = ["imageio-ffmpeg"]
 voice = ["edge-tts"]

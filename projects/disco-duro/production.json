@@ -1,0 +1,41 @@
+{
+ "reads": [
+  {
+   "doc": "vf-research",
+   "version": "39245d708c72",
+   "at": "2026-12-22T22:37:09"
+  },
+  {
+   "doc": "vf-pulse",
+   "version": "3883ac05229a",
+   "at": "2026-12-22T22:37:09"
+  },
+  {
+   "doc": "vf-pulse/api",
+   "version": "3b3d77b15552",
+   "at": "2026-12-22T22:37:09"
+  },
+  {
+   "doc": "vf-pulse/sync",
+   "version": "271cd5507a57",
+   "at": "2026-12-22T22:37:09"
+  },
+  {
+   "doc": "vf-creative-review",
+   "version": "7245cf0bb091",
+   "at": "2026-12-22T22:37:09"
+  },
+  {
+   "doc": "vf-creative-review/generic",
+   "version": "5706b15bad26",
+   "at": "2026-12-22T22:37:09"
+  },
+  {
+   "doc": "style/dithering",
+   "version": "7b218ab16469",
+   "at": "2026-12-22T22:37:10"
+  }
+ ],
+ "approvals": [],
+ "events": []
+}
