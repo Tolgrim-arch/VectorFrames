@@ -13,13 +13,15 @@ La segunda pieza es una silla. Una silla es un jugador: una sola silla es un jue
 - #F4B942 lámpara: solo la luz que enciende una persona; ninguna otra cosa puede ser de este color
 - #E9E1CF papel: textos con datos, nieve, sillas, el dibujo del televisor, la claridad del pasillo y la cinta de lo que aún no existe; información, no personas
 - #C8452F orden: lo que llega de EA, que es el gancho y el cable; aparece en cinco escenas y nunca en los personajes
+- #5C7887 tejado: quienes esperan arriba; es el tono del muro aclarado, porque detrás solo tienen noche y tienen que verse
+- #C98A2B suelo: la misma luz de lámpara cuando cae sobre la madera de una habitación encendida; nunca aparece sin ella
 
 ## Type
 Inter Display en peso 600 para los datos, de 64 a 150 px, con interlineado cerrado y alineada a la izquierda en el margen de 90 px. Inter en peso 500 para las fuentes, a 40 px. Nada más: dos niveles.
 Los datos se escriben sobre algo del mundo (el muro, el suelo, una etiqueta colgada) o en el cielo liso, nunca en una tarjeta. Subtítulos en Inter 600 a 60 px, color papel sobre banda del color noche, en y 1500.
 
 ## Shapes and light
-Siluetas planas de recorte de papel, con bordes rectos y esquinas vivas. Sin contornos y sin degradados, salvo la mancha de luz que una lámpara deja en el suelo. Las personas son siluetas de color edificio sobre luz de lámpara: cabeza, hombros y brazos, sin cara y sin género marcado. Solo quien llora lleva capucha: es lo único que la distingue.
+Siluetas planas de recorte de papel, con bordes rectos y esquinas vivas. Sin contornos y sin degradados, salvo la mancha de luz que una lámpara deja en el suelo. Dentro del edificio, las personas son siluetas de color edificio sobre luz de lámpara: cabeza, hombros y brazos, sin cara y sin género marcado. Solo quien llora lleva capucha: es lo único que la distingue.
 Cada ventana es un rectángulo vertical de 62 por 78 px con un travesaño. Hay cinco variantes: persiana a media altura, planta, monitor, silla y vacía. Una luz siempre viene de dentro de una habitación. El cielo no tiene estrellas ni luna: arriba no hay ayuda.
 
 ## Composition

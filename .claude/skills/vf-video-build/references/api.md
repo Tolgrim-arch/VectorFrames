@@ -20,7 +20,8 @@
 - `Actor(id, x=, y=ground line, size=, color=, body=[elements drawn upwards from (0, 0)], face_y=)`.
 - Camera and transitions scale and move everything that the function returns. On-screen `Text` and captions stay out of the camera.
 
-**Styles** from look.py: `CAPTIONS` (`"clean" | "bold_pop" | "neon" | None`), `CAPTION_OPTIONS` (`y size family weight color active plate uppercase karaoke`), `TEXT_STYLE` (`size weight family color x y align tilt plate radius enter="fade"|"cut"|"pop"`).
+**Styles** from look.py: `CAPTIONS` (`"clean" | "bold_pop" | "neon" | None`), `CAPTION_OPTIONS` (`y size family weight color active plate uppercase karaoke`), `TEXT_STYLE` (`size weight family color x y align tilt plate radius width leading note note_size note_weight delay until enter="fade"|"cut"|"pop"`).
+- On-screen text longer than `width` (860) is set in several lines; `y` is the centre of the first. For one scene: `s.text_style.update(y=520, note="Andrew Wilson", until=s.T("compartidos") + 0.6)`; `note` is where a smaller second level begins (a signature, a source); `x` and `y` may be an `Anim` when the text is on something that moves.
 
 **Frequent mistakes**
 - Two elements with the same id in a scene: derive ids from an argument.

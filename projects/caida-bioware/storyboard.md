@@ -84,7 +84,7 @@ Las luces del edificio se van: unas se apagan, otras se mudan. Quedan cincuenta,
 - Happens: Desde «Tuvo» se encienden los círculos de luz bajo las personas, fila por fila, de abajo hacia arriba, y en «mitad» se paran en seco en la cuarta fila. Las veinte sillas de arriba siguen a oscuras y nada se mueve hasta el corte.
 - Says: El hueco se mide de un vistazo: medio patio preparado para gente que no vino.
 - Carries: La silla sola de la escena anterior, repetida; ninguna lleva cable.
-- Text: "The Veilguard: 1,5 millones" on "Tuvo" (top)
+- Text: "The Veilguard: 1,5 millones de jugadores" on "Tuvo" (top)
 - Music: 1
 
 ### Scene 10 - microfono · "Y el jefe"
@@ -94,7 +94,7 @@ Las luces del edificio se van: unas se apagan, otras se mudan. Quedan cincuenta,
 - Says: El espectador reconoce las sillas antes de que la voz lo diga: lo que se pide por el micrófono está colgado detrás de él.
 - Carries: El racimo y el gancho que salieron por arriba en la escena 8.
 - Text: "«…buscan cada vez más funciones de mundo compartido…» Andrew Wilson, EA, 2025" on "jefe" (top)
-- Music: 0 on "compartidos"; 2 on "quitado"
+- Music: 0 on "compartidos"
 
 ### Scene 11 - mudanza · "Tras despidos"
 - Picture: La fachada entera, otra vez de frente y de borde a borde, con las 204 ventanas encendidas y sin dibujo. El tejado está vacío: ya no hay nadie sentado. En la columna 4, fila 9, otra persona, sin capucha, de pie, de frente, con una mano en el cristal. El texto va en el cielo, encima del tejado.

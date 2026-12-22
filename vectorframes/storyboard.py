@@ -179,12 +179,32 @@ def parse_music(markdown: str) -> dict[str, str]:
     return out
 
 
+def _label(what: str) -> str:
+    """What is written on screen: without the quotes around it, and with the quotes that belong to it ("EA: «mayores oportunidades»")."""
+    if len(what) > 1 and (what[0], what[-1]) in (('"', '"'), ("“", "”"), ("«", "»")):
+        return what[1:-1]
+    return m.group(1) if (m := _QUOTE.search(what)) else what
+
+
+def _lines(text: str, width: float, size: float, weight: int, family: str) -> list[tuple[str, float, int, float]]:
+    """(line, size, weight, measured width): as many lines as the width asks for; only a single word that does not fit is made smaller."""
+    out: list[list] = []
+    for word in text.split():
+        if out and measure(f"{out[-1][0]} {word}", size, weight, family) <= width:
+            out[-1][0] += f" {word}"
+        else:
+            out.append([word])
+    k = min([1.0, *[width / measure(r[0], size, weight, family) for r in out]])
+    return [(r[0], size * k, weight, measure(r[0], size * k, weight, family)) for r in out]
+
+
 class Shot:
     """What a scene function receives: local time, resolved cues and the beat being drawn."""
 
     def __init__(self, board: Storyboard, beat: Beat) -> None:
         self.board, self.beat = board, beat
         self.start, self.end, self.duration = beat.start, beat.end, beat.end - beat.start
+        self.text_style: dict[str, Any] = {}  # what this scene changes of look.TEXT_STYLE for its on-screen text
 
     def T(self, phrase: str) -> float:
         """Local time at which `phrase` starts being said."""
@@ -348,18 +368,24 @@ class Storyboard:
                      children=[Group("vf_trans_in", x=-w / 2, y=-h / 2, children=[rig])])
 
     def _texts(self, b: Beat, style: dict[str, Any]) -> list[Element]:
-        """On-screen text. `style` (look.TEXT_STYLE): size, weight, family, color, y, x, align, tilt, plate (None = no plate),
-        enter ("fade" | "cut" | "pop")."""
+        """On-screen text. `style` (look.TEXT_STYLE, and `s.text_style` for one scene): size, weight, family, color, y (centre of the
+        first line), x, align, tilt, plate (None = no plate), enter ("fade" | "cut" | "pop"), width (longer text is set in several
+        lines, never shrunk), leading, note (the words where a second, smaller level begins: a signature, a source), note_size,
+        note_weight, delay (seconds after its word), until (local time at which it is removed). x and y may be an `Anim`: a text on a thing that moves."""
         out: list[Element] = []
         enter = style.get("enter", "fade")
         for i, c in enumerate(b.text):
-            label = m.group(1) if (m := _QUOTE.search(c.what)) else c.what
-            t0 = max(0.0, c.t - b.start - 0.04)
-            t1 = b.text[i + 1].t - b.start - 0.04 if i + 1 < len(b.text) else None
+            label = _label(c.what)
+            t0 = max(0.0, c.t - b.start - 0.04 + style.get("delay", 0.0))
+            t1 = b.text[i + 1].t - b.start - 0.04 if i + 1 < len(b.text) else style.get("until")
             size, weight, family = style.get("size", 78), style.get("weight", 700), style.get("family", Text.family)
-            wd = measure(label, size, weight, family)
-            if wd > 860:
-                size, wd = size * 860 / wd, 860
+            width, note = style.get("width", 860), style.get("note", "")
+            if note and note not in label:
+                raise StoryboardError(f"scene {b.n} ({b.id}): the note {note!r} is not in its text {label!r}")
+            head, tail = (label.split(note, 1)[0], note + label.split(note, 1)[1]) if note else (label, "")
+            rows = _lines(head, width, size, weight, family)
+            small, light = style.get("note_size", round(size * 0.6)), style.get("note_weight", weight)
+            rows += _lines(tail, width, small, light, family) if tail else []
             soft = enter == "fade" and t0 > 0
             on = [Key(0, 1 if t0 <= 0 else 0)] + ([Key(t0, 0, "hold"), Key(t0 + 0.25, 1, "out")] if soft else [Key(t0, 1, "hold")] if t0 > 0 else [])
             if t1:
@@ -368,9 +394,14 @@ class Storyboard:
             align = style.get("align", "middle")
             g = Group(f"vf_text{i}", x=x, y={"bottom": 1290, "center": 860}.get(c.note, style.get("y", 340)), opacity=Anim(on) if len(on) > 1 else 1.0,
                       rotation=style.get("tilt", 0))
-            if style.get("plate"):
-                g.add(Rect(f"vf_text{i}_p", x={"start": wd / 2, "end": -wd / 2}.get(align, 0), w=wd + size, h=size * 1.6, r=style.get("radius", 0), fill=style["plate"]))
-            g.add(Text(f"vf_text{i}_t", text=label, size=size, weight=weight, family=family, align=align, fill=style.get("color", "#ffffff")))
+            y, before = 0.0, 0.0
+            for k, (line, px, wt, wd) in enumerate(rows):
+                if k:
+                    y += (before + px) / 2 * style.get("leading", 1.12) + (px * 0.35 if px != before else 0)
+                before = px
+                if style.get("plate"):
+                    g.add(Rect(f"vf_text{i}_p{k or ''}", x={"start": wd / 2, "end": -wd / 2}.get(align, 0), y=y, w=wd + px, h=px * 1.6, r=style.get("radius", 0), fill=style["plate"]))
+                g.add(Text(f"vf_text{i}_t{k or ''}", y=y, text=line, size=px, weight=wt, family=family, align=align, fill=style.get("color", "#ffffff")))
             if enter == "pop":
                 g.scale(pop_in(t0, dur=0.32, start=0.5 if t0 <= 0 else 0.0))
             out.append(g)
@@ -399,7 +430,7 @@ class Storyboard:
             drawn = (self.draw.get(b.id) or self._placeholder)(shot)
             els = [drawn] if isinstance(drawn, Element) else list(drawn)
             sc = Scene(b.id, round(b.end - b.start, 4), background=b.get("background", background).split(" ")[0])
-            sc.add(self._camera(b, els, width, height), *self._texts(b, text_style or {}))
+            sc.add(self._camera(b, els, width, height), *self._texts(b, {**(text_style or {}), **shot.text_style}))
             if k and self.beats[k - 1].transition == "flash":
                 sc.add(flash("vf_flash", width, height, 0.0))
             comp.add(sc)
