@@ -105,3 +105,21 @@ def test_the_test_voice_is_never_final(proj):
     (proj / "audio" / "mine.wav").write_bytes(b"x")  # the recording arrives: it wins, and has to be timed
     assert find_voice(proj).name == "mine.wav"
     assert "run `intake" in blockers("standard")[0]
+
+
+def test_the_command_goes_on_inside_the_venv_that_setup_made(tmp_path, monkeypatch):
+    from vectorframes.__main__ import venv_python
+
+    monkeypatch.delenv("VECTORFRAMES_NO_VENV", raising=False)
+    monkeypatch.setattr(sys, "prefix", sys.base_prefix)
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(sys, "argv", ["vectorframes", "status"])
+    assert venv_python(tmp_path) is None  # nothing installed yet: `doctor` has to work before `setup`
+    exe = tmp_path / ".venv/bin/python"
+    exe.parent.mkdir(parents=True)
+    exe.touch()
+    assert venv_python(tmp_path) is None  # an environment left half made
+    (tmp_path / ".venv/lib/python3.12/site-packages/vectorframes-0.1.dist-info").mkdir(parents=True)
+    assert venv_python(tmp_path) == exe
+    monkeypatch.setattr(sys, "argv", ["vectorframes", "setup"])
+    assert venv_python(tmp_path) is None

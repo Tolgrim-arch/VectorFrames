@@ -75,7 +75,8 @@ def _thin(md: str, wanted: dict[str, tuple[int, str]]) -> list[Finding]:
 
 
 # ----------------------------------------------------------------------------- research.md
-_SOURCE = re.compile(r"https?://\S+|\b[\w./-]+\.(?:md|py|js|ts|json|txt|pdf|toml|html)\b|\b(?:README|LICENSE|CHANGELOG)\b", re.IGNORECASE)
+_FILES = "md py js mjs ts tsx jsx json txt pdf toml yaml yml ini cfg csv html css c h cc cpp cs go rs java kt rb php swift lua gd sh sql png jpg jpeg webp gif svg bmp mp4 wav mp3".replace(" ", "|")
+_SOURCE = re.compile(rf"https?://\S+|\b[\w./-]+\.(?:{_FILES})\b|\b(?:README|LICENSE|CHANGELOG)\b", re.IGNORECASE)
 
 
 def facts(research_md: str) -> list[str]:

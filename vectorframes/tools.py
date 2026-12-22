@@ -144,5 +144,6 @@ def setup() -> int:
     rc = subprocess.call([str(python), "-m", "vectorframes", "doctor"], cwd=ROOT)
     if python != Path(sys.executable):
         activate = ROOT / ".venv" / ("Scripts\\activate" if sys.platform == "win32" else "bin/activate")
-        print(f"\nIn every new shell, first run: {activate}" if sys.platform == "win32" else f'\nIn every new shell, first run: . "{activate}"')
+        how = str(activate) if sys.platform == "win32" else f'. "{activate}"'
+        print(f"\n`python -m vectorframes` finds .venv by itself. To run a script directly (python projects/<slug>/video.py), activate it first: {how}")
     return rc

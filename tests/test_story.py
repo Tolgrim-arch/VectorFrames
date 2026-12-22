@@ -84,6 +84,8 @@ def test_story_needs_real_alternatives_and_steps():
 def test_research_needs_sources_and_backs_every_figure():
     assert codes(check_research("## Facts\n- a | b\n")) == {"facts"}
     assert "no-source" in codes(check_research("## Facts\n- a thing | https://x.org\n- another | README.md\n- a third | everybody knows\n"))
+    # an image, a component or a script of the repository is as much a source as its README
+    assert not check_research("## Facts\n- a | assets/slime.png\n- b | App.tsx line 40\n- c | engine/grid.rs\n")
     md = read("sky-good", "script.md").replace("El rojo pasa", "El 97 rojo pasa")
     assert "unsourced-number" in codes(check_script(md, research_md=read("sky-good", "research.md")), "error")
 

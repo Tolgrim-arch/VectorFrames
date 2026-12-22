@@ -11,7 +11,9 @@ porthole = Group("porthole", x=540, y=900, clip=Ellipse("hole", rx=300), childre
 ```
 **Before you draw a person, a place, an object or a diagram, read `vf-illustration`**: outlines, light on shapes, characters with faces, perspective, trees, charts, particles, and real SVG logos (`load_svg`).
 
-**What does not exist:** photographs, animated clips, blend modes. Solve it with swaps on a cut, or moving the content inside a still clip. If the idea truly needs one of them, add it to the engine; do not fake it badly.
+**Real pictures:** `Picture` shows a screenshot, a photograph or the output of a program from `assets/`, and `sprite` shows pixel art. Use them as evidence, for the thing itself, on a screen or on paper; never as wallpaper, and only with a right to use them.
+
+**What does not exist:** animated clips, blend modes. Solve it with swaps on a cut, or moving the content inside a still clip. If the idea truly needs one of them, add it to the engine; do not fake it badly.
 
 **Making flat shapes look designed**
 - *Silhouette first.* Fill it black: still recognisable? Adjust the outline before adding any detail.
