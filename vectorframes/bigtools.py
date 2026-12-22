@@ -21,16 +21,17 @@ from typing import Any
 from vectorframes import colour
 from vectorframes.animation import keys
 from vectorframes.bighand import BigHand, Of, extent
+from vectorframes.captions import measure
 from vectorframes.drawing import soft, tube
 from vectorframes.easing import resolve
-from vectorframes.elements import Element, Ellipse, Extent, Group, Path, Text
+from vectorframes.elements import Element, Ellipse, Extent, Group, Path, Rect, Text
 from vectorframes.finish import Finish
 from vectorframes.handwriting import strokes
 from vectorframes.handwriting import width as written
 from vectorframes.particles import _life, _Throw
 from vectorframes.pathmath import flatten
 
-__all__ = ["BigEraser", "BigLens", "BigMagnet", "BigPencil", "BigTool"]
+__all__ = ["BigEraser", "BigLens", "BigMagnet", "BigPencil", "BigTool", "part"]
 Pt = tuple[float, float]
 
 
@@ -44,6 +45,23 @@ def _boxes(els: Sequence[Element], t: float, who: str) -> Extent:
     if not found:
         raise ValueError(f"{who}: {', '.join(repr(e.id) for e in els) or 'nothing'} shows nothing at {t:.2f} s")
     return min(b[0] for b in found), min(b[1] for b in found), max(b[2] for b in found), max(b[3] for b in found)
+
+
+def part(line: Element, words: str, at: float = 0.0) -> Extent:
+    """The box of some words of a `Text`, in the coordinates of the scene; the last time they appear in it."""
+    said = line.text if isinstance(line, Text) else None
+    if said is None:
+        raise ValueError(f"{line.id!r} is not a Text: give the Text that has the words, or a box (x0, y0, x1, y1)")
+    k = line.text.lower().rfind(words.lower())
+    if k < 0 or not words.strip():
+        raise ValueError(f"{line.id!r} does not say {words!r}: it says {line.text!r}")
+    if abs(line.prop("rotation", at)) > 0.5:
+        raise ValueError(f"{line.id!r} is turned: give a box (x0, y0, x1, y1), or put the words in a Text of their own")
+    long = lambda s: measure(s, line.size, line.weight, line.family.split(",")[0].strip(" '\"")) + line.letter_spacing * len(s)
+    whole, before, until = long(line.text), long(line.text[:k]), long(line.text[:k + len(words)])
+    left = {"start": 0.0, "middle": -whole / 2, "end": -whole}[line.align]
+    x, y, sx, sy = (line.prop(p, at) for p in ("x", "y", "scale_x", "scale_y"))
+    return x + (left + before) * sx, y - 0.42 * line.size * sy, x + (left + until) * sx, y + 0.42 * line.size * sy
 
 
 def scribble(box: Extent, brush: float) -> tuple[str, Callable[[float], float]]:
@@ -365,16 +383,25 @@ class BigEraser(BigTool):
         self._rubs: list[tuple[float, float, Sequence[str], float]] = []
         self._area: list[tuple[Element, Extent]] = []
 
-    def erase(self, el: Element, at: float | None = None, dur: float | None = None, box: Extent | None = None, ghost: float = 0.0, ink: str | None = None) -> BigEraser:
-        """Rub an element out: it goes where the eraser passes, over any background. box: only that part of it (x0, y0, x1, y1), in the coordinates of the scene.
+    def erase(self, el: Element, at: float | None = None, dur: float | None = None, words: str | None = None, box: Extent | None = None, ghost: float = 0.0, ink: str | None = None) -> BigEraser:
+        """Rub an element out: it goes where the eraser passes, over any background. words: only those of a `Text`.
+        box: only that part of it (x0, y0, x1, y1), in the coordinates of the scene.
         ghost: how much of it is still seen, 0 to 0.3. ink: its colour, for the crumbs."""
-        area = box or _boxes([el], self.end if at is None else at, self.id)
+        when = self.end if at is None else at
+        if words is not None:
+            x0, y0, x1, y1 = part(el, words, when)
+            gap = 0.1 * (y1 - y0)                                              # half a space: what is beside them is not touched
+            box = (x0 - gap, y0 - 0.3 * (y1 - y0), x1 + gap, y1 + 0.3 * (y1 - y0))
+        area = box or _boxes([el], when, self.id)
         brush = 150 * self.size
         d, rhythm = scribble(area, brush)
         dur = max(0.6, min(2.6, _Line(flatten(d)[0]).long[-1] / 2900)) if dur is None else dur
         ((line, a, b, _),) = self._trace(d, at, dur, rhythm)
         k = len(self._done)
         out: Element = Path(f"{self.id}_h{k}c", d=line, fill=None, stroke="#000000", stroke_width=brush, draw=keys((a, 0), (b, 1, rhythm)), opacity=1 - ghost)
+        if box is not None:                                                    # the rubber is wider than the edge of what goes
+            x0, y0, x1, y1 = box
+            out = Group(f"{self.id}_h{k}b", children=[out], clip=Rect(f"{self.id}_h{k}r", x=(x0 + x1) / 2, y=(y0 + y1) / 2, w=x1 - x0, h=y1 - y0))
         self._done.append(Group(f"{self.id}_h{k}", children=[el], hole=out))
         self._rubs.append((a, b, (self.color, self.color, colour.mix(self.color, ink or _ink(el) or self.color, 0.55)), 1.0))
         return self

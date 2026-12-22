@@ -22,7 +22,7 @@ from vectorframes import (
     keys,
 )
 from vectorframes.bighand import ARMS
-from vectorframes.bigtools import scribble
+from vectorframes.bigtools import part, scribble
 from vectorframes.handwriting import GLYPHS, strokes, width
 from vectorframes.pathmath import bounds, flatten, point_at
 from vectorframes.svgfile import svg_text
@@ -166,3 +166,40 @@ def test_errors_say_what_to_do():
 def test_ids_of_the_enlarged_copy_do_not_clash():
     page = Group("g", children=[Rect("a"), Path("b", d="M0 0H9")], clip=Rect("c"), x=500, y=500)
     Scene("s", 2, elements=[BigLens("l", page, inside=[Rect("only", x=500, y=500)]).look(at=1).element(2)]).check_ids()
+
+
+def test_the_last_words_of_a_line_go_and_the_others_stay():
+    line = Text("w", text="Tu juego es tuyo para siempre", x=540, y=900, size=66, fill="#000000")
+    x0, y0, x1, y1 = part(line, "PARA SIEMPRE")
+    full, last = (BigEraser("e").erase(line, words="para siempre", at=1, dur=1).leave(at=2.1) for _ in range(2))
+    comp = Composition(scenes=[Scene("s", 5, background="#ffffff", elements=[full.element(5)])])
+    dark = lambda t, a, b: any(pixel_row(comp, t, a, b, y) for y in range(round(y0), round(y1), 4))
+    assert dark(0.1, x0, x1) and not dark(4.9, x0 - 2, x1 + 10) and dark(4.9, x0 - 60, x0 - 18)
+    assert line.id == last._done[0].children[0].id
+    with pytest.raises(ValueError, match="does not say"):
+        part(line, "nunca")
+
+
+def pixel_row(comp, t, a, b, y):
+    from io import BytesIO
+
+    from PIL import Image
+
+    from vectorframes.preview import frame_png
+    im = ROWS.setdefault((id(comp), t), None) or Image.open(BytesIO(frame_png(comp, t))).convert("L")
+    ROWS[(id(comp), t)] = im
+    return min(im.getpixel((x, y)) for x in range(round(a), round(b))) < 128
+
+
+ROWS = {}
+
+
+def test_the_example_of_the_skill_runs(tmp_path):
+    import re
+    from pathlib import Path as File
+
+    from vectorframes.cli import load
+    md = (File(__file__).parents[1] / ".claude/skills/vf-giant-props/SKILL.md").read_text(encoding="utf-8")
+    f = tmp_path / "example.py"
+    f.write_text(re.search(r"## A complete file.*?```python\n(.*?)```", md, re.DOTALL)[1], encoding="utf-8")
+    load(str(f)).frame_svg(2)

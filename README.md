@@ -50,19 +50,31 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 
 ![The ten poses of the hand](docs/images/tools/mano-gigante-poses.jpg)
 
-Source of the four: [`examples/bighand.py`](examples/bighand.py). Everything it accepts: [`giant-hand.md`](.claude/skills/vf-illustration/references/giant-hand.md).
+Source of the four: [`examples/bighand.py`](examples/bighand.py). Everything it accepts: [`hand.md`](.claude/skills/vf-giant-props/references/hand.md).
 
 ### Giant things
-Four big objects that do what they are for. The Mano Gigante can hold them, or they work on their own.
+Four big objects that do what they are for. **The name to say is over each GIF.** Put it in this sentence:
 
-| | Lápiz Gigante | Goma Gigante | Imán Gigante | Lupa Gigante |
-|---|---|---|---|---|
-| In the hand | <img src="docs/images/tools/mano-gigante-pencil.gif" width="180" alt="The hand writes GRATIS with a pencil, underlines it and adds the small print"> | <img src="docs/images/tools/mano-gigante-eraser.gif" width="180" alt="The hand rubs out the words para siempre and crumbs fall"> | <img src="docs/images/tools/mano-gigante-magnet.gif" width="180" alt="The hand holds a magnet that takes the coins of a player, and then the player"> | <img src="docs/images/tools/mano-gigante-lens.gif" width="180" alt="The hand passes a magnifying glass over a contract and finds: vendemos tus datos"> |
-| Alone | <img src="docs/images/tools/lapiz-gigante.gif" width="180" alt="A pencil draws an arrow and scribbles until a tree appears"> | <img src="docs/images/tools/goma-gigante.gif" width="180" alt="An eraser removes the label BETA"> | <img src="docs/images/tools/iman-gigante.gif" width="180" alt="A magnet lifts the letters of LIKES and drops them"> | <img src="docs/images/tools/lupa-gigante.gif" width="180" alt="A magnifying glass finds a bug in the code"> |
-| What it does | Writes by hand, draws, underlines, circles, crosses out, and makes any drawing appear as it scribbles. | Really removes a word or a drawing, whole or in part, over any background, with crumbs. | Attracts words, coins or people, carries them, drops them or throws them away. | Enlarges what is under the glass, and shows what was hidden. |
-| How to ask | *"Usa el Lápiz Gigante para escribir la palabra gratis"* | *"Usa la Mano Gigante con la Goma Gigante para borrar la mentira"* | *"Usa el Imán Gigante para llevarse las monedas"* | *"Usa la Lupa Gigante para enseñar la letra pequeña"* |
+> **Utiliza** [the name] **para una animación de** [what happens]
+>
+> *"Utiliza la Goma Gigante para una animación de borrar las palabras finales"*
 
-Colours, sizes and the side they come from are yours. Source: [`examples/bigtools.py`](examples/bigtools.py). Everything they accept: [`giant-tools.md`](.claude/skills/vf-illustration/references/giant-tools.md).
+**On their own**
+
+| Lápiz Gigante | Goma Gigante | Imán Gigante | Lupa Gigante |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/tools/lapiz-gigante.gif" width="210" alt="A pencil draws an arrow and scribbles until a tree appears"> | <img src="docs/images/tools/goma-gigante.gif" width="210" alt="An eraser removes the label BETA"> | <img src="docs/images/tools/iman-gigante.gif" width="210" alt="A magnet lifts the letters of LIKES and drops them"> | <img src="docs/images/tools/lupa-gigante.gif" width="210" alt="A magnifying glass finds a bug in the code"> |
+| Writes by hand, draws, underlines, circles, crosses out, and makes any drawing appear as it scribbles. | Really removes a drawing, a word or part of a line, over any background, with crumbs. | Attracts words, coins or people, carries them, drops them or throws them away. | Enlarges what is under the glass, and shows what was hidden. |
+| *"Utiliza el Lápiz Gigante para escribir la palabra gratis"* | *"Utiliza la Goma Gigante para borrar las palabras finales"* | *"Utiliza el Imán Gigante para llevarse las monedas"* | *"Utiliza la Lupa Gigante para enseñar la letra pequeña"* |
+
+**In the hand**
+
+| Mano Gigante con el Lápiz Gigante | Mano Gigante con la Goma Gigante | Mano Gigante con el Imán Gigante | Mano Gigante con la Lupa Gigante |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/tools/mano-gigante-pencil.gif" width="210" alt="The hand writes GRATIS with a pencil, underlines it and adds the small print"> | <img src="docs/images/tools/mano-gigante-eraser.gif" width="210" alt="The hand rubs out the words para siempre and crumbs fall"> | <img src="docs/images/tools/mano-gigante-magnet.gif" width="210" alt="The hand holds a magnet that takes the coins of a player, and then the player"> | <img src="docs/images/tools/mano-gigante-lens.gif" width="210" alt="The hand passes a magnifying glass over a contract and finds: vendemos tus datos"> |
+| *"Utiliza la Mano Gigante con el Lápiz Gigante para subrayar el precio"* | *"Utiliza la Mano Gigante con la Goma Gigante para borrar la mentira"* | *"Utiliza la Mano Gigante con el Imán Gigante para quitarle el dinero al jugador"* | *"Utiliza la Mano Gigante con la Lupa Gigante para leer el contrato"* |
+
+Colours, sizes and the side they come from are yours. Source: [`examples/bigtools.py`](examples/bigtools.py). The agent finds them in the skill [`vf-giant-props`](.claude/skills/vf-giant-props/SKILL.md).
 
 ### Línea de Tiempo
 *(timeline)* Dates that arrive on the exact word, with their title, their text and their drawing. Five forms, each one with a name:

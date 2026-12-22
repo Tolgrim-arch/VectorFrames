@@ -18,9 +18,9 @@ return [title, pencil.element(s.duration)]                                      
 - `BigPencil(id, color=, lead=, width=16, grain=True)`: each line appears under the point, with specks of lead.
   - `write(text, x, y, size=170, at, dur)`: by hand, in capitals, with ñ, accents, figures and signs. It gets smaller if it does not fit in the frame. `handwriting.strokes(...)` gives the path alone.
   - `draw(d, at, dur, color=, width=)`: any path, stroke by stroke. `arrow(a, b, bend=0.18)`.
-  - `underline(what)`, `circle(what)`, `cross(what)`: around an element, a box `(x0, y0, x1, y1)` or, without it, what it has just drawn.
+  - `underline(what)`, `circle(what)`, `cross(what)`: around an element, some words of a line (`part(line, "gratis")`, from `vectorframes.bigtools`), a box `(x0, y0, x1, y1)` or, without it, what it has just drawn.
   - `reveal(el, at, dur)`: any drawing of yours (a tree, a console, a logo) appears as it scribbles over it.
-- `BigEraser(id, color=, sleeve=, label=)`: `erase(el, at, dur, box=None, ghost=0)` really removes it, over any background, with crumbs of its colour. `box`: only that part. `ghost=0.12` leaves a trace.
+- `BigEraser(id, color=, sleeve=, label=)`: `erase(el, at, dur, words=None, box=None, ghost=0)` really removes it, over any background, with crumbs of its colour. `words="para siempre"`: only those words of a `Text`, wherever they are in the line. `box`: only that part. `ghost=0.12` leaves a trace.
 - `BigMagnet(id, color=, tips=, field=)`: first `move(x, y)`, then `pull(*els, at, stagger=0.05)`: they tremble, fly, hit the poles and go with it. `drop(fall=None)` lets them fall, out of the frame or that many px; `push(*els)` throws them away from it.
 - `BigLens(id, *over, inside=[], outside=[], zoom=1.8, paper="#background", r=250)`: `over` is seen outside and enlarged in the glass; `inside`, only in the glass (the small print, the bug); `outside`, only out of it. `look(el, at)` passes over something; `move` to stop on the exact place.
   `paper` is the colour behind the drawing: without it, the glass is white.

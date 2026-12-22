@@ -28,7 +28,7 @@ ana.element(seconds)
 - `hand(id, "relaxed"|"open"|"fist"|"point"|"thumb"|"hold", color, size)` alone, for close-ups. Always one flat silhouette without drawn fingers. Whole bodies in profile, sitting, walking or running: `vectorframes.people`. Things with a face: `Actor`.
 
 ## `vectorframes.bighand`: a giant hand that handles what is on screen
-`BigHand("h", arm="top right").grab(card, at=1).move(540, 700).release(fall="back").leave()`: read `giant-hand.md` (same folder). Pencil, eraser, magnet and magnifying glass for that hand, or alone (`BigPencil`, `BigEraser`, `BigMagnet`, `BigLens`): `giant-tools.md`.
+`BigHand("h", arm="top right").grab(card, at=1).move(540, 700).release(fall="back").leave()`: skill `vf-giant-props`. Pencil, eraser, magnet and magnifying glass for that hand, or alone (`BigPencil`, `BigEraser`, `BigMagnet`, `BigLens`): the same skill.
 
 ## `vectorframes.world`: maps and a globe
 `Globe("g").route(["Santiago", "Tokio"], at=1)`, `WorldMap("m").country("Chile", label=True).fly("Chile")`: real outlines, places by name. Read `maps.md` (same folder); never draw a country by hand.
