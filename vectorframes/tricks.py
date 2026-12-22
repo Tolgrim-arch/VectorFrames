@@ -353,17 +353,7 @@ def unroll(id: str, children: Sequence[Element], at: float = 0.4, dur: float = 0
     return Group(id, children=[_Cut(f"{id}_seen", seen, "nonzero", list(children)), roll], **kw)
 
 
-# ----------------------------------------------------------------------------- light and glass over the picture
-def magnifier(id: str, children: Sequence[Element], x: Any, y: Any, *, r: float = 190, zoom: float = 2.0, rim: str = "#e9e4d6", glass: str = "#ffffff", field: str | None = None, handle: bool = True) -> Group:
-    """A magnifying glass over a drawing: give it the same `children` that are under it (they are copied) and the `Anim`s of its centre. For code, screenshots and small print. `field`: colour of the background."""
-    fx, fy = (_Fn(lambda t, v=v: -zoom * (v.value(t) if isinstance(v, Anim) else v)) for v in (x, y))
-    inside = Group(f"{id}_big", x=fx, y=fy, scale_x=zoom, scale_y=zoom, children=[delayed(c, 0.0, f"_{id}") for c in children])
-    lens: list[Element] = [Rect(f"{id}_field", w=2 * r, h=2 * r, fill=field)] if field else []
-    grip = [Group(f"{id}_grip", rotation=45, children=[Rect(f"{id}_g1", x=r * 1.62, w=r * 1.1, h=r * 0.24, r=r * 0.12, fill=rim)])] if handle else []
-    return Group(id, x=x, y=y, children=[*grip, Group(f"{id}_lens", clip=Ellipse(f"{id}_c", rx=r), children=[*lens, inside, Path(f"{id}_shine", d=f"M{-r * 0.72:.1f} {-r * 0.2:.1f}A{r * 0.75:.1f} {r * 0.75:.1f} 0 0 1 {-r * 0.1:.1f} {-r * 0.74:.1f}", fill=None, stroke=glass, stroke_width=r * 0.07, opacity=0.7)]),
-                                         Ellipse(f"{id}_rim", rx=r, fill=None, stroke=rim, stroke_width=r * 0.11)])
-
-
+# ----------------------------------------------------------------------------- light
 def spotlight(id: str, x: Any, y: Any, r: Any = 300, *, w: float = 1080, h: float = 1920, color: str = "#070a18", dark: float = 0.8, soft: float = 34, at: float = 0.0, dur: float = 0.4) -> Matte:
     """Everything falls into the dark except a circle that follows what matters."""
     hole = Ellipse(f"{id}_hole", x=x, y=y, rx=100, blur=soft * 0.35).scale(_Fn(lambda t: (r.value(t) if isinstance(r, Anim) else r) / 100))
@@ -425,4 +415,4 @@ def bars(id: str, at: float = 1.0, dur: float = 0.8, *, colors: Sequence[str] = 
     return Group(id, x=w / 2, y=h / 2, rotation=angle, children=kids)
 
 
-__all__ = ["Glass", "Liquid", "bars", "curtains", "iris", "magnifier", "peel", "scratch", "shatter", "slice_", "splash", "spotlight", "unroll", "zipper"]
+__all__ = ["Glass", "Liquid", "bars", "curtains", "iris", "peel", "scratch", "shatter", "slice_", "splash", "spotlight", "unroll", "zipper"]

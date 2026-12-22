@@ -51,7 +51,14 @@ Character → numbers: *calm* 0.6–1.2 s, sine and expo_out, no overshoot · *p
 - **Breath**: 1–2 % of scale over 3–4 s, `sine_in_out`, in one element. **Settle**: after an impact, everything still 4 frames, then only the light thing trembles.
 
 ## The hand of the author
-A giant hand takes a thing away, brings the true one, puts someone in their place, presses, flicks (`BigHand`; `vf-illustration/references/giant-hand.md`). It says "somebody decides this". Trap: the hand as a transition for everything; one or two scenes, at the turn of the story.
+A giant hand takes a thing away, brings the true one, puts someone in their place, presses, flicks (`BigHand`; skill `vf-giant-props`). It says "somebody decides this". Trap: the hand as a transition for everything; one or two scenes, at the turn of the story.
+With a thing in the hand, or the thing alone, the gesture has a verb: write (`BigPencil`), rub out (`BigEraser`), take what is yours (`BigMagnet`), look closely (`BigLens`): the same skill.
+
+## Time
+Time goes by when something rolls, not when a caption says "years later": the figure on wheels, the tape that runs under a needle, the date that comes from the horizon (`Chronology`; skill `vf-timelines`). Rewinding it means "to understand this, back to". Trap: all the dates at the same pace; stop at the one that matters.
+
+## The distance
+The camera leaves one place and lands on another, or the globe turns with the plane (`WorldMap`, `Globe`; skill `vf-maps`). It says "far", "there", "all of them". Trap: travelling for its own sake; if the place does not change the story, cut to it.
 
 ## Exits
 Pushed by what enters · shrinks to where it came from · its light is turned off · the camera leaves it behind · cut. Exits last 60 % of entrances and use `"in"` or `expo_in`.

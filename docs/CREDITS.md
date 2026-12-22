@@ -13,6 +13,7 @@ Ideas studied in other projects (December 2026). They were read, not run. No cod
 | [greensock/gsap-skills](https://github.com/greensock/gsap-skills) | MIT | relative positions of `Timeline`, origin of `spread`, split text. GSAP itself is not used |
 | [iart-ai/motion-skills](https://github.com/iart-ai/motion-skills) | MIT | `moves.md`: movement language of a film, hero / support / texture; structures for repository videos |
 | [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem) | Apache-2.0 | `lessons`: a short index and the detail on demand |
+| [Natural Earth](https://www.naturalearthdata.com) | public domain | The data itself: `vectorframes/world.dat` holds its countries, lakes and cities (1:10m, version 5.1.1), simplified by `docs/data/world.py` |
 | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) | MIT | `Iso`: the object is the explanation, few tones, drawing order |
 
 The style `vector-irasutoya` (`irasuto.py` and its `irasuto_*.py`) follows the visual language of [Irasutoya](https://www.irasutoya.com), by Takashi Mifune, who keeps the copyright of his drawings. They were looked at, not traced: none is in this repository, every figure here is drawn by code. It is not made, approved or sponsored by him.

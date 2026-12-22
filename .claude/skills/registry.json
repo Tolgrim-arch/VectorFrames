@@ -208,9 +208,6 @@
     },
     "references/moving.md": {
      "when": "the drawing moves"
-    },
-    "references/giant-hand.md": {
-     "when": "a giant hand handles something on screen: takes, brings, drops, presses or flicks a person, a word or a card"
     }
    },
    "deliverables": [
@@ -227,6 +224,77 @@
      "the silhouette is recognised",
      "one light, and nothing floats",
      "it is understood at 120 px"
+    ]
+   }
+  },
+  "vf-giant-props": {
+   "stage": "look",
+   "use_when": "the user names the giant hand, pencil, eraser, magnet or magnifying glass, or something is grabbed, written by hand, underlined, rubbed out, attracted or enlarged",
+   "depends": [],
+   "references": {
+    "references/hand.md": {
+     "when": "the giant hand appears, with or without a thing in it"
+    },
+    "references/tools.md": {
+     "when": "the giant pencil, eraser, magnet or magnifying glass appears, alone or in the hand"
+    }
+   },
+   "deliverables": [
+    "a scene of video.py",
+    "or a .gif or .svg on its own"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "no element is drawn twice"
+    ],
+    "judged": [
+     "what matters is read before and after the gesture",
+     "the gesture happens where the story turns"
+    ]
+   }
+  },
+  "vf-maps": {
+   "stage": "look",
+   "use_when": "the user names the globe, a map or one of its six animations, or a country, a city, a journey, a distance or data by country is shown",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "a scene of video.py",
+    "or a .gif or .svg on its own"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "every place that is named is in the picture"
+    ],
+    "judged": [
+     "the map is read: the camera rests after each movement",
+     "the place matters to the story"
+    ]
+   }
+  },
+  "vf-timelines": {
+   "stage": "look",
+   "use_when": "the user names the Línea de Tiempo or one of its five forms, or there is a history in dates, a wait of years or periods to compare",
+   "depends": [],
+   "references": {
+    "references/timeline.md": {
+     "when": "always: every order, the ways of writing a date and the look"
+    }
+   },
+   "deliverables": [
+    "a scene of video.py",
+    "or a .gif or .svg on its own"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "no element is drawn twice"
+    ],
+    "judged": [
+     "each date is read before the next one arrives",
+     "the form says what the story needs: order, wait, journey, suspense or overlap"
     ]
    }
   },

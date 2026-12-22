@@ -32,9 +32,14 @@ class Tool:
 
 
 _DRAW, _KIT, _API = ("vf-illustration", "toolkit"), ("vf-video-build", "kit"), ("vf-video-build", "api")
+_BIG = ("vf-giant-props", "tools", "")
 TOOLS = (
     Tool("Mano Gigante", ("giant hand", "gran mano", "mano grande", "bighand"), "vectorframes.bighand.BigHand",
-         "a big jointed hand that takes, brings, drops, throws, taps and flicks people, words and cards", ("vf-illustration", "giant-hand", "")),
+         "a big jointed hand that takes, brings, drops, throws, taps and flicks people, words and cards", ("vf-giant-props", "hand", "")),
+    Tool("Lápiz Gigante", ("giant pencil", "lapiz grande", "bigpencil", "lapiz"), "vectorframes.BigPencil", "a big pencil that writes by hand, underlines, circles, crosses out and makes a drawing appear, alone or in the Mano Gigante", _BIG),
+    Tool("Goma Gigante", ("giant eraser", "borrador gigante", "goma de borrar", "bigeraser", "goma"), "vectorframes.BigEraser", "a big eraser that rubs out words and drawings and leaves crumbs, alone or in the Mano Gigante", _BIG),
+    Tool("Imán Gigante", ("giant magnet", "iman grande", "bigmagnet", "iman"), "vectorframes.BigMagnet", "a big magnet that attracts, carries, drops and repels words, coins and people, alone or in the Mano Gigante", _BIG),
+    Tool("Lupa Gigante", ("giant magnifying glass", "lupa grande", "biglens", "lupa"), "vectorframes.BigLens", "a big magnifying glass that enlarges what is under it and shows what was hidden, alone or in the Mano Gigante", _BIG),
     Tool("Personajes Geométricos", ("geometric characters", "personajes limpios"), "vectorframes.character.Character",
          "clean, bright people with a face: 30 expressions, 15 gestures, they look and talk", (*_DRAW, "`vectorframes.character`")),
     Tool("Siluetas Articuladas", ("jointed silhouettes", "siluetas de perfil"), "vectorframes.people.person",
@@ -47,8 +52,15 @@ TOOLS = (
     Tool("Vista Isométrica", ("isometric view", "vista explotada", "exploded view", "isometrico"), "vectorframes.technical.Iso", "solids seen from above that come apart, with measures and names",
          (*_KIT, "`vectorframes.technical`")),
     Tool("Pantallas y Terminal", ("screens and terminal", "terminal animada", "pantallas"), "vectorframes.technical", "phones, windows and a terminal that types", (*_KIT, "`vectorframes.technical`")),
+    Tool("Línea de Tiempo", ("linea del tiempo", "lineas de tiempo", "lineas del tiempo", "timeline", "cronologia", "cronologia animada", "chronology",
+         *(f"linea de tiempo {how} {form}" for form in ("camino", "cinta", "sendero", "horizonte", "epocas") for how in ("en", "de"))), "vectorframes.Chronology",
+         "dates that arrive on the word, in five forms: camino, cinta, sendero, horizonte and épocas", ("vf-timelines", "timeline", "")),
     Tool("Gráficos Animados", ("animated charts", "graficos", "charts"), "vectorframes.charts", "bars, lines, shares, gauges, networks with traffic and git histories, true to the numbers",
          (*_DRAW, "`vectorframes.charts`"), True),
+    Tool("Globo Terráqueo", ("globe", "earth globe", "globo 3d", "globo del mundo", "vuelo por el globo", "giro al lugar", "globo"), "vectorframes.Globe", "the Earth as a ball that turns: flights that go around it, countries that light up, pins, and a camera that comes closer (Vuelo por el Globo, Giro al Lugar)",
+         ("vf-maps", "", "")),
+    Tool("Mapa Animado", ("animated map", "world map", "mapa del mundo", "mapamundi", "mapas animados", "zoom al pais", "ruta con paradas", "travesia en barco", "mapa de datos", "mapas", "mapa"), "vectorframes.WorldMap", "a map with the real countries: it flies to any place, lights up countries, draws journeys and shows data (Zoom al País, Ruta con Paradas, Travesía en Barco, Mapa de Datos)",
+         ("vf-maps", "", "")),
     Tool("Partículas", ("particles", "confeti", "confetti"), "vectorframes.particles", "confetti, sparks, dust, shock waves, rays and snow", (*_DRAW, "`vectorframes.particles`"), True),
     Tool("Hecho a Mano", ("handmade", "acabado a mano", "gouache"), "finish=", "a painted, cut-paper, chalk or trembling surface on the element you choose", (*_DRAW, "`finish=`"), True),
     Tool("Texturas de Imprenta", ("print textures", "texturas"), "vectorframes.textures", "halftone, hatching, grain and misregistered ink", (*_KIT, "`vectorframes.textures`")),
@@ -64,10 +76,12 @@ TOOLS = (
 
 
 def pick(name: str) -> Tool:
-    """The tool called `name`, whatever its capitals, accents or hyphens."""
+    """The tool called `name`, whatever its capitals, accents or hyphens; or the only one that a whole request names."""
     for t in TOOLS:
         if words(name) in _calls(t):
             return t
+    if len(found := named_in(name)) == 1:
+        return pick(found[0])
     raise ValueError(f"no tool {name!r}: use {', '.join(t.name for t in TOOLS)} (python -m vectorframes tools)")
 
 

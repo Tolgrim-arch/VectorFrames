@@ -4,7 +4,29 @@
 
 from pathlib import Path as File
 
-from vectorframes import Actor, BigHand, Composition, Ellipse, Group, Path, Picture, Rect, Scene, Text, keys, loop, sprite
+from vectorframes import (
+    Actor,
+    BigEraser,
+    BigHand,
+    BigLens,
+    BigMagnet,
+    BigPencil,
+    Chronology,
+    Composition,
+    Ellipse,
+    Event,
+    Globe,
+    Group,
+    Path,
+    Picture,
+    Rect,
+    Scene,
+    Text,
+    WorldMap,
+    keys,
+    loop,
+    sprite,
+)
 from vectorframes.align import Word
 from vectorframes.captions import caption_elements
 from vectorframes.character import Character
@@ -39,6 +61,21 @@ takes = BigHand("takes", arm="right", sleeve=RED, frame=(W, W)).grab(word("w1", 
 brings = BigHand("brings", arm="left", skin="#8a573d", sleeve=INK, frame=(W, W)).bring(word("w2", "ALQUILADO", 540, 640, 160, RED), at=1.75).release(at=1.9).leave(at=2.1)
 show("mano-gigante", word("w0", "Este juego es", 540, 420, 110), takes.element(D), brings.element(D), background=GOLD)
 
+# the four giant tools, alone; in the hand they are in examples/bigtools.py
+SQ = (W, W)
+pencil = BigPencil("pencil", frame=SQ, size=0.85, color=RED).arrow((190, 330), (520, 520), at=0.45, dur=0.35, bend=-0.25, width=20).reveal(tree("oak", "round", 560, x=700, y=960), dur=1.1).leave(at=2.35, dur=0.4)
+show("lapiz-gigante", word("w0", "Un árbol", 300, 230, 110), pencil.element(D))
+
+wrong = Group("wrong", children=[Rect("wr", x=540, y=600, w=760, h=250, r=40, fill=RED), word("wt", "BETA", 540, 605, 210, PAPER)])
+show("goma-gigante", word("w0", "Versión final", 540, 300, 120), BigEraser("eraser", frame=SQ, label="BORRA").erase(wrong, at=0.6, dur=1.3).leave(at=2.1).element(D), background=TEAL)
+
+bolts = [word(f"b{i}", c, x, y, 190, INK) for i, (c, x, y) in enumerate([("L", 170, 760), ("I", 330, 900), ("K", 520, 770), ("E", 720, 910), ("S", 900, 770)])]
+show("iman-gigante", BigMagnet("magnet", frame=SQ, x=540, y=440, size=0.9).pull(*bolts, at=0.6, dur=0.45).move(460, 390, dur=0.3).move(560, 400, dur=0.3).drop(at=2.15).element(D), background=GOLD)
+
+code = Group("code", children=[Rect("cb", x=540, y=540, w=940, h=520, r=36, fill="#1b2438"), *(Rect(f"c{i}", x=130 + x + w / 2, y=370 + 68 * i, w=w, h=20, r=10, fill=c) for i, (x, w, c) in enumerate([(0, 420, BLUE), (60, 560, TEAL), (60, 380, GOLD), (120, 500, TEAL), (60, 240, BLUE), (0, 90, BLUE)])),
+                               Group("bug", x=690, y=506, children=[Ellipse("bb", rx=20, ry=14, fill=RED), Path("bl", d="M-12 -12L-18 -22M0 -14V-26M12 -12L18 -22M-12 12L-18 22M0 14V26M12 12L18 22", fill=None, stroke=RED, stroke_width=5)])])
+show("lupa-gigante", BigLens("lens", code, frame=SQ, paper=PAPER, zoom=2.4, r=215, size=0.95).move(260, 400, at=0.1, dur=0.5).move(470, 640, dur=0.6).move(690, 506, dur=0.5).leave(at=2.35, dur=0.4).element(D))
+
 lea = Character("lea", x=310, y=1010, size=1.3, body="woman_average", hair="curly", skin="#a8683f", top="hoodie", top_color=RED, bottom_color=INK, turn=0.4).feel("curious").feel("joyful", at=1.1).pose("wave", at=1.0).talk(1.2, 2.4)
 max_ = Character("max", x=770, y=1010, size=1.3, body="man_slim", hair="side", hair_color="#c98a3a", skin="#f0c4a0", top="shirt", top_color=GOLD, bottom_color="#4f5a6a", extras=("glasses",), turn=-0.4).feel("thinking").pose("think").feel("happy", at=1.6)
 show("personajes-geometricos", Rect("fl", x=540, y=1010, w=W, h=260, fill="#6fa598"), lea.element(D), max_.element(D), background=TEAL)
@@ -67,6 +104,9 @@ show("vista-isometrica", iso.box("base", -60, -45, 0, 120, 90, 10, "#cbbd9f", r=
 
 show("pantallas-y-terminal", terminal("t", ["$ git push origin main", ("dim", "Friday, 17:59"), ("error", "500 en producción")], times=[0.1, 1.1, 1.5], title="deploy", x=540, y=440), Group("ph", x=850, y=900, rotation=8, children=[phone("p", 330, screen=[Rect("s", x=147, y=130, w=240, h=120, r=16, fill=RED)])]), background=BLUE)
 
+history = Chronology("tl", [Event("1989", "Game Boy", art=phone("tg", 200, screen=[Rect("tgs", x=88, y=120, w=140, h=150, r=8, fill="#9bb23c")])), Event("2004", "Nintendo DS"), Event("2017", "Switch")], form="tape", frame=SQ, color=RED, ink=INK, muted="#c9c1b0", gaps=True)
+show("linea-de-tiempo", history.play(at=[0, 0.75, 1.5], dur=0.45).whole(at=2.2).element(D))
+
 show("graficos-animados", bars("bars", {"Rust": 88, "Go": 52, "C++": 31, "PHP": 14}, focus="Rust", w=820, h=640, at=0.3, x=110, y=220))
 
 show("particulas", rays("rays", x=540, y=560, r=900, color="#ffffff", opacity=0.14), word("ok", "¡100 %!", 540, 560, 210, "#ffffff"), confetti("conf", 0.5, x=540, y=820), ring("ring", 0.5, x=540, y=560), sparks("sp", 1.5, x=850, y=330), dust("du", 0.5, x=540, y=900, w=500), background="#5b4b8a")
@@ -92,5 +132,11 @@ logo = load_svg("logo", "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10
 for part, t in zip(logo.parts, spread(4, 0.2, 0.5), strict=True):
     part.scale(keys((t, 0), (t + 0.45, 1, "spring")))
 show("logo-vectorial", logo)
+
+globe = Globe("globe", y=540, r=400, view="Madrid", tilt=-10, frame=(W, W)).route(["Madrid", "Nueva York"], at=0.2, dur=1.8, follow=True, size=1.4)
+show("globo-terraqueo", globe.element(D), background="#101b33")
+
+atlas = WorldMap("atlas", y=540, h=W, view=(-118, -40, -30, 34), scale=1.3).country(["Brasil", "México", "Perú"], at=0.2, step=0.15).route(["Ciudad de México", "Lima", "Río de Janeiro"], at=0.6, dur=1.8, labels=["CDMX", "Lima", "Río"], style="dashed")
+show("mapa-animado", atlas.element(D))
 
 composition = Composition(W, W, 30, scenes)

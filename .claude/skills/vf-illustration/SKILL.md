@@ -40,7 +40,9 @@ Read the tool list always; the rest when the drawing has it.
 - `references/places-and-things.md`: nature, buildings, interiors, vehicles, machines, food, effects.
 - `references/light-and-colour.md`: palettes, shadow, materials, atmosphere, night.
 - `references/moving.md`: animating a drawing so that it lives.
-- `references/giant-hand.md`: a giant hand that enters and pinches, brings, drops, taps or flicks people, words and cards.
+- Giant hands, and a giant pencil, eraser, magnet and magnifying glass: another skill, `vf-giant-props`.
+- Maps, countries, journeys and a globe: another skill, `vf-maps`.
+- Lines of time, histories in dates, periods: another skill, `vf-timelines`.
 
 ## Judge it: open `_study.png`
 - **Grey**: does the subject separate from what is behind it? If not, change values, not hues.

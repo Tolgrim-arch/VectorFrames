@@ -444,7 +444,7 @@ class Matte(Group):
     """The children are seen only where `matte` is painted (its colours do not matter, its opacity does): track matte, soft masks, reveals.
     The matte moves, bends and blurs as any other element; `invert=True`: they are seen everywhere except there."""
 
-    _inside = ("matte",)
+    _inside = (*Group._inside, "matte")
 
     def __init__(self, id: str, children: Sequence[Element], matte: Element, *, invert: bool = False, **kw: Any) -> None:
         super().__init__(id, children=list(children), **kw)
@@ -501,7 +501,7 @@ class Shine(Group):
                    x=Anim([Key(0, cx - reach), Key(max(at, 0.001), cx - reach), Key(at + dur, cx + reach, "smooth")]), y=(y0 + y1) / 2)
         self.light = Group(f"{id}_light", children=[ray], opacity=Anim([Key(0, 0), Key(max(at, 0.001), 0), Key(at + 0.001, strength, "hold"), Key(at + dur, strength), Key(at + dur + 0.001, 0, "hold")]))
 
-    _inside = ("light",)
+    _inside = (*Group._inside, "light")
 
     def iter(self):
         yield from super().iter()
