@@ -16,6 +16,7 @@ python -m vectorframes status <slug>        # after every step: the stage, what 
 ```
 If they asked only for a script or a storyboard, add `--deliver script` (or `storyboard`, the written one; `boards`, the drawn one): `status` then ends there.
 If they name a style ("usa el estilo Vecinos"), keep that sentence in `--request`: `new` recognises it and prints `Style:`. If it does not, add `--style <name>` (list: `python -m vectorframes styles`).
+A style may bring a format of its own: `dithering` is without a voice and tied to the music. Its project has `beats.md` and one gate instead of the table below; read `vf-pulse` and follow `status`.
 **Nothing is drawn before the written storyboard has passed its own review.** `look` and `boards` refuse, whatever the hurry.
 `status` reads the files and decides whether the production can move on. Do what `Next:` says until it says delivery.
 

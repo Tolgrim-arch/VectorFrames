@@ -37,4 +37,5 @@ Say which of the two you chose. The same filter works on any MP4 or image: `pyth
 - A flash of white on beat 0 hides the cover: the first frame is what the feed shows. Open with the thing and its question already there.
 - Polished discs and flat faces went to one flat white: give them `brushed()`, or less `shine`.
 - A letter D read as an O and an H as an N when their corners were rounded: that is why the alphabet in `letters.py` is drawn by hand.
+- The machine closed the loop and the question did not: it appeared from nothing in the first frame. A sign may cross the loop.
 - Two tags that arrive on the same beat are read by nobody.

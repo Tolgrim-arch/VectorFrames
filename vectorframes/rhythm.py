@@ -121,7 +121,7 @@ def measure(path: str | Path) -> Rhythm:
     best = (1e9, 0.0, np.zeros(1))
     for off in np.arange(0, six, 0.001):
         e = np.abs(((at - off) / six + 0.5) % 1 - 0.5) * six
-        if len(e) and (m := np.sqrt((e**2).mean())) < best[0]:
+        if len(e) and (m := np.minimum(e, 0.03).mean()) < best[0]:                 # a few stray sounds must not move the grid of all the others
             best = (m, off, e)
     off = best[1] - six if best[1] > six / 2 else best[1]
     d = np.abs(np.diff(v, axis=0)).mean((1, 2))

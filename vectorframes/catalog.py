@@ -62,6 +62,8 @@ TOOLS = (
          ("vf-illustration", "maps", "")),
     Tool("Partículas", ("particles", "confeti", "confetti"), "vectorframes.particles", "confetti, sparks, dust, shock waves, rays and snow", (*_DRAW, "`vectorframes.particles`"), True),
     Tool("Hecho a Mano", ("handmade", "acabado a mano", "gouache"), "finish=", "a painted, cut-paper, chalk or trembling surface on the element you choose", (*_DRAW, "`finish=`"), True),
+    Tool("Filtro Dithering", ("dithering filter", "filtro pixelado", "filtro pixel", "filtro de dithering"), "python -m vectorframes render <slug> --dither", "the finished video in big pixels, few colours and woven tones",
+         (*_KIT, "`--dither`")),
     Tool("Texturas de Imprenta", ("print textures", "texturas"), "vectorframes.textures", "halftone, hatching, grain and misregistered ink", (*_KIT, "`vectorframes.textures`")),
     Tool("Texto en Piezas", ("text in pieces", "texto animado", "split text", "contador animado"), "vectorframes.motion.SplitText", "letters, words or lines that move on their own, typing, and figures that roll",
          (*_KIT, "`vectorframes.motion`")),

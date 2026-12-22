@@ -7,8 +7,8 @@ Text is written with *asterisks* around what goes in the accent colour.
 from __future__ import annotations
 
 import math
-import unicodedata
 import re
+import unicodedata
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -202,7 +202,7 @@ def levels(c: Canvas, value: float, count: int, x: float, y: float, th: Theme, s
 def gauge(c: Canvas, value: float, x: float, y: float, r: float, th: Theme) -> None:
     """A half dial with its needle, 0..1."""
     a = np.linspace(math.pi, 0, 30)
-    half = lambda q: [(x + q * math.cos(k), y - q * math.sin(k)) for k in a] + [(x + q, y + 3), (x - q, y + 3)]  # noqa: E731
+    half = lambda q: [(x + q * math.cos(k), y - q * math.sin(k)) for k in a] + [(x + q, y + 3), (x - q, y + 3)]
     c.shape(half(r + 2), th.frame).any()
     c.shape(half(r), th.paper, outline=None)
     for i in range(9):

@@ -12,7 +12,7 @@ pulse = v                                    # the name that the commands look f
 ## Events and signs (times in beats)
 - `v.on(name, beats, sound="", step=, climb=, octave=2, gain=1, pan=0, length=, seconds=False)`. Without sound it is seen and not heard: only for what another sound covers.
 - In the drawing, with `t` in seconds: `v.glow(name, t, fall=0.1)` 1 on the hit; `v.since`, `v.until`, `v.count`, `v.shake(name, t, pixels)`.
-- `v.sign(a, b, ["¿QUÉ LO", "*MUEVE*?"], number=2, note="...", note_at=22)`: the plate; asterisks give the accent colour. Up to about 20 letters a line in `big`. A sign that starts at beat 0 is already open in the first frame.
+- `v.sign(a, b, ["¿QUÉ LO", "*MUEVE*?"], number=2, note="...", note_at=22)`: the plate; asterisks give the accent colour. Up to about 20 letters a line in `big`. A sign that starts at beat 0 is already open in the first frame, but then it appears from nothing when the video repeats: `v.sign(63, 64 + 7.75, ...)` opens before the end and stays through the loop.
 - `v.tag(a, b, "MOTOR", at, to, side=)`: a name with its line. `at` (the thing) and `to` (the label) are points or functions of `t`: `lambda t: cam(t).point(1, 2, 0)`.
 - `v.shout(beat, "×2", (260, 300))`, `v.say(a, b, "¡AY!", (x, y))` for a character.
 - Decorators: `@v.draw f(c, t)` the picture; `@v.over f(c, t)` counters on top; `@v.blur f(t) -> n` how many moments are mixed; `@v.sound f(track)`.
@@ -38,5 +38,5 @@ Outlines: `circle`, `sector(r, inner, a0, a1)`, `rounded(w, h, r)`, `smooth_path
 - `hud`: `write`, `badge`, `counter`, `levels`, `gauge`, `chips` (steps of a process), `sparks`, `wave`, `balloon`, `plate`, `label`.
 
 ## Speed
-A frame with one machine takes 0.1 to 0.3 s; the render uses every core. 34 s with blur took a few minutes on 4 cores. Try parts: `preview --beats`, or `v.render(out, start=, end=)` in Python.
+A frame with one machine takes 0.1 to 0.3 s; the render uses every core and writes `video_part.mp4` until it ends. 34 s took a few minutes on 4 cores. Try parts: `preview --beats`, or `v.render(out, start=, end=)` in Python.
 If a piece is missing (a chain, a screw, a wheel), add it to `vectorframes/pulse/solid.py` and not to the video: the next one will need it.

@@ -111,7 +111,7 @@ def load(script: str | Path):
         traceback.print_exc()
         raise RuntimeError(f"{script} failed: {type(exc).__name__}: {exc}") from exc
     if not isinstance(v, Pulse):
-        raise RuntimeError(f"{script} must define `pulse`, a vectorframes.pulse.Pulse")
+        raise RuntimeError(f"{script} must define `pulse`, a vectorframes.pulse.Pulse")  # noqa: TRY004
     return v
 
 

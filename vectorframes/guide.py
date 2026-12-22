@@ -132,11 +132,9 @@ _WRITTEN = (("research", "research.md", "vf-research"), ("story", "story.md", "v
 
 
 def status(project: str | Path) -> Status:
-    from vectorframes import catalog, gates, lessons, skills, story, styles
+    from vectorframes import beats, catalog, gates, lessons, skills, story, styles
     from vectorframes.project import animatic, is_fresh, timed_audio, tts_command, voice_files
     from vectorframes.storyboard import StoryboardError, parse
-
-    from vectorframes import beats
 
     d = Path(project)
     if beats.is_pulse(d):

@@ -13,6 +13,7 @@ what a viewer would notice: events off the grid, long stretches where nothing ha
 from __future__ import annotations
 
 import bisect
+import itertools
 import math
 import multiprocessing as mp
 import os
@@ -77,7 +78,7 @@ class Pulse:
         """
         if sound and sound not in synth.EVENTS:
             raise ValueError(f"no sound {sound!r}: use {', '.join(synth.EVENTS)}")
-        ts = [float(b) if seconds else self.clock.at(b) for b in (beats if isinstance(beats, list | tuple | np.ndarray) else [beats])]
+        ts = [float(b) if seconds else self.clock.at(b) for b in (beats if isinstance(beats, list | tuple | range | np.ndarray) else [beats])]
         scale = [0, 2, 4, 7, 9, 11, 14, 16, 18, 21]
         for i, t in enumerate(ts):
             if not -1e-6 <= t < self.clock.duration:
@@ -138,17 +139,20 @@ class Pulse:
 
     # ------------------------------------------------------------------------- signs
     def _sign(self, kind: str, a: float, b: float, sound: str, gain: float, **data) -> None:
-        if not 0 <= a < b <= self.clock.beats:
-            raise ValueError(f"sign from beat {a} to {b}: it has to be inside 0..{self.clock.beats}")
+        if not 0 <= a < self.clock.beats or not a < b <= a + self.clock.beats:
+            raise ValueError(f"sign from beat {a} to {b}: it has to begin inside 0..{self.clock.beats} and to last less than the video")
         self.signs.append(_Sign(kind, a, b, data))
         if sound:
             self.on(f"{kind}s", a, sound, step=7, gain=gain)
 
     def sign(self, a: float, b: float, lines: list[str], *, number: int | None = None, note: str = "", note_at: float | None = None, y: float = 88, size: str = "big", sound: str = "pop") -> None:
-        """The plate with what this part is about, from beat a to beat b. note: a second line that opens at beat note_at."""
+        """The plate with what this part is about, from beat a to beat b. note: a second line that opens at beat note_at.
+        With b after the last beat it stays through the loop: sign(63, 64 + 7.75, ...) opens at 63 and is already there in the first frame."""
+        if note_at is not None and note_at < a:
+            note_at += self.clock.beats
         self._sign("sign", a, b, sound, 0.5, lines=lines, number=number, note=note, note_at=note_at, y=y, size=size)
         if note and note_at is not None and note_at != a:
-            self.on("notes", note_at, "blip", step=4, gain=0.3)
+            self.on("notes", note_at % self.clock.beats, "blip", step=4, gain=0.3)
 
     def tag(self, a: float, b: float, text: str, at, to, *, colour: str = "", side: str = "", sound: str = "tick") -> None:
         """The name of a thing. at and to: a point, or a function of the seconds that gives it (`lambda t: camera(t).point(1, 2, 0)`)."""
@@ -177,9 +181,10 @@ class Pulse:
         self._blur = f
         return f
 
-    def _signs(self, c: Canvas, t: float) -> None:
-        at = lambda p: p(t) if callable(p) else p  # noqa: E731
+    def _signs(self, c: Canvas, now: float) -> None:
+        at = lambda p: p(now) if callable(p) else p
         for s in self.signs:
+            t = now + self.clock.duration if now < self.clock.at(s.a) - 1e-6 and s.b > self.clock.beats else now
             a, b, d = self.clock.at(s.a), self.clock.at(s.b), s.data
             if not a - 1e-6 <= t < b - 1e-6:
                 continue
@@ -317,10 +322,12 @@ class Pulse:
         out.parent.mkdir(parents=True, exist_ok=True)
         track = Path(audio) if audio else self.export_audio(out.with_suffix(".wav"))
         fps = self.clock.fps
+        part = out.with_stem(out.stem + "_part")                                 # a render that is interrupted must not look like a finished video
+        out.unlink(missing_ok=True)
         first, last = round(start * fps), min(self.clock.frames, round((self.clock.duration if end is None else end) * fps))
         cmd = [_ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "360x640", "-r", str(fps), "-i", "-", "-ss", str(first / fps), "-i", str(track),
                "-vf", f"scale=iw*{SCALE}:ih*{SCALE}:flags=neighbor:out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-tune", "animation",
-               "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-c:a", "aac", "-b:a", "256k", "-t", str((last - first) / fps), "-movflags", "+faststart", str(out)]
+               "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-c:a", "aac", "-b:a", "256k", "-t", str((last - first) / fps), "-movflags", "+faststart", str(part)]
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         try:
             for raw in self._map(_small, [(i / fps, 1) for i in range(first, last)]):
@@ -331,16 +338,19 @@ class Pulse:
             p.stdin.close()
         if p.wait():
             raise RuntimeError("ffmpeg could not write the video (its message is above)")
+        part.replace(out)
         if not audio:
             track.unlink(missing_ok=True)
         return out
 
-    def _picture(self, t: float) -> np.ndarray:
-        """The picture without signs or flashes, which are allowed to change on a beat."""
-        c = Canvas(line=self.line)
-        c.flash = lambda *a, **k: c
-        self._draw(c, t)
-        return np.clip(c.px, 0, 255)
+    def _stray(self, e: Event) -> float:
+        """Seconds from an event to the nearest sixteenth or triplet; in a fast run of the same event, to the even division that it follows."""
+        near = min((abs(t - e.t) for t in self.times[e.name] if abs(t - e.t) > 1e-6), default=9.0) / self.clock.beat
+        b = e.t / self.clock.beat
+        return min(abs(b * n - round(b * n)) / n for n in (4, 6, *([round(1 / near)] if near < 0.2 else []))) * self.clock.beat
+
+    def _whole(self, t: float) -> np.ndarray:
+        return self.canvas(t).image().astype(float)
 
     def gif(self, out: str | Path, *, start: float = 0.0, end: float | None = None, width: int = 360, fps: float = 100 / 6, colors: int = 96) -> Path:
         """A part of the video as an animated GIF. Its pixels stay whole in 360, 180 and 720 of width."""
@@ -364,11 +374,11 @@ class Pulse:
         """What a viewer would notice. An empty list says that nothing measurable is wrong, not that it is good."""
         ck, out = self.clock, []
         heard = [e for e in self.events if e.sound]
-        off = [e for e in heard if abs(e.t / ck.beat * 24 - round(e.t / ck.beat * 24)) * ck.beat / 24 > 0.012]
+        off = [e for e in heard if self._stray(e) > 0.012]
         if off:
             out.append(f"off the beat: {len(off)} of {len(heard)} sounds are more than 12 ms from the grid (first: {off[0].name!r} at {off[0].t:.2f} s)")
         seen = sorted({0.0, ck.duration, *(e.t for e in self.events)})
-        gap, at = max((b - a, a) for a, b in zip(seen, seen[1:], strict=False))
+        gap, at = max((b - a, a) for a, b in itertools.pairwise(seen))
         if gap > 4 * ck.beat + 1e-6:
             out.append(f"nothing happens for {gap:.1f} s from {at:.1f} s: these videos do something on nearly every beat")
         mute = sorted({e.name for e in self.events if not e.sound})
@@ -380,7 +390,7 @@ class Pulse:
             if s.kind != "shout" and have < need:
                 out.append(f"{text!r} is on screen {have:.1f} s and needs about {need:.1f} s to be read")
         for s in self.signs:
-            t = min(ck.at(s.a) + 0.4, ck.at(s.b) - 0.08)
+            t = min(ck.at(s.a) + 0.4, ck.at(s.b) - 0.08) % ck.duration
             c = Canvas(line=self.line)
             keep, self.signs = self.signs, [s]
             try:
@@ -392,10 +402,16 @@ class Pulse:
                     out.append(f"{text!r} leaves the safe area at beat {s.a:g} (box {x0},{y0} to {x1},{y1}; safe {SAFE})")
                 elif x1 > RIGHT[0] and y1 > RIGHT[1]:
                     out.append(f"{text!r} is under the buttons of the app at beat {s.a:g} (ends in x {x1}; under y {RIGHT[1]} stay left of {RIGHT[0]})")
-        a, b, c = (self._picture(t) for t in (0.0, ck.duration - 1 / ck.fps, 1 / ck.fps))
-        seam, usual = float(np.abs(a - b).mean()), float(np.abs(a - c).mean())
-        if seam > max(6.0, 3 * usual):
-            out.append(f"the loop jumps: last and first frame differ {seam:.1f} (two frames in a row at the start: {usual:.1f}). End as it begins")
+        a, b, c, d = (self._whole(t) for t in (0.0, ck.duration - 1 / ck.fps, 1 / ck.fps, ck.duration - 2 / ck.fps))
+        seam, usual = float(np.abs(a - b).mean()), float(np.abs(a - c).mean() + np.abs(b - d).mean()) / 2
+        if seam > max(5.0, 3 * usual):
+            keep, self.signs = self.signs, []
+            try:
+                rest = float(np.abs(self._whole(0.0) - self._whole(ck.duration - 1 / ck.fps)).mean())
+            finally:
+                self.signs = keep
+            why = f"The signs are what changes: open the first one before the end, as in sign({ck.beats - 1}, {ck.beats} + 7.75, ...)" if rest < seam / 2 else "End as it begins, and do not move the whole picture on beat 0"
+            out.append(f"the loop jumps: last and first frame differ {seam:.1f} (two frames in a row around it: {usual:.1f}). {why}")
         return out
 
     def facts(self) -> str:

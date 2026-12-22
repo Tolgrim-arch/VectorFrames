@@ -19,4 +19,4 @@
 - 56..64: "120 vueltas por segundo", "Tus juegos vivían aquí", on the picture of the start | the song complete
 
 ## Loop
-From 56 the camera and the jumps of the arm are those of 0..8, so beat 64 is beat 0.
+From 56 the camera and the jumps of the arm are those of 0..8, so beat 64 is beat 0. The question opens again at beat 63 and stays: the first frame already has it, and nothing jumps.

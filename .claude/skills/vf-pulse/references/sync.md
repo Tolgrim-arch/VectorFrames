@@ -40,5 +40,5 @@ Level: 0.3 to 0.5 for what happens many times a second, 0.8 to 1 for one per bea
 `synth.EVENTS` are functions `f(hz, seconds, random) -> samples` of ten lines. Add yours to `vectorframes/pulse/synth.py` with a docstring that says what makes that noise. A continuous sound (wind, a motor) is a function with `@v.sound` that receives the track.
 
 ## What was measured in the references
-`docs/research/PULSE.md`. Useful as a ruler for your own render (`rhythm` prints the same figures): 88 to 99 % of the sounds within 25 ms of a sixteenth in the machines, 66 to 86 % in the ones with characters; 4 to 6 sounds a second.
+`docs/research/PULSE.md`. Useful as a ruler for your own render (`rhythm` prints the same figures): 85 to 99 % of the sounds within 25 ms of a sixteenth in the machines, 74 to 86 % in the ones of the body; 4 to 6 sounds a second.
 Tone: their energy is at 60 to 400 Hz, falls about 9 dB towards 3 kHz and keeps peaks 13 to 15 dB over its average: hits are not flattened. `mix` already aims at that.

@@ -3,7 +3,25 @@
 import math
 
 from vectorframes.pulse import (
-    Camera, Clock, Paint, Pulse, Song, Spin, Theme, box, circle, coil, cylinder, hud, join, ring, rounded, sector, slab, smooth, track, brushed,
+    Camera,
+    Clock,
+    Paint,
+    Pulse,
+    Song,
+    Spin,
+    Theme,
+    box,
+    brushed,
+    circle,
+    cylinder,
+    hud,
+    join,
+    ring,
+    rounded,
+    sector,
+    slab,
+    smooth,
+    track,
 )
 
 RPM = 7200
@@ -85,21 +103,22 @@ v.on("seek", [b for b, _ in END], "clack", gain=0.9, pan=0.2)
 v.on("push", [b for b, _ in PUSHED], "zap", gain=0.8, pan=0.3)
 v.on("push", [b for b, _ in PUSHED], "clack", gain=0.8, pan=0.2)
 v.on("seek", [b for b, _ in FAST], "clack", gain=0.6, pan=0.2)
-v.on("ride", 7.9, "servo", length=1.6, step=0, gain=0.7)
+v.on("ride", 8, "servo", length=1.6, step=0, gain=0.7)
 v.on("turn", [t for t in spin.hits() if ck.at(11) - 0.01 <= t < ck.at(28) - 0.01], "thump", seconds=True, gain=0.9)
 v.on("turn", [t for t in spin.hits() if ck.at(48) - 0.01 <= t < ck.at(53) - 0.01], "thump", seconds=True, gain=0.7)
 v.motor(spin, gain=1.0)
 
 # ----------------------------------------------------------------------------- parts
-v.sign(0, 7.75, ["¿CÓMO LEE UN", "*DISCO DURO*?"], note="7.200 VUELTAS *POR MINUTO*", note_at=2, sound="boom")
+v.sign(63, 64 + 7.75, ["¿CÓMO LEE UN", "*DISCO DURO*?"], note="7.200 VUELTAS *POR MINUTO*", note_at=2)      # through the loop: the question is back before the video begins again
+v.on("start", 0, "boom", gain=0.5)
 v.sign(8, 11.75, ["DEMASIADO", "*RÁPIDO*"], sound="wrong")
 v.sign(12, 19.75, ["¿QUÉ *GIRA*?"], number=1, note="CADA GOLPE ES *UNA VUELTA*", note_at=15)
 v.sign(20, 27.75, ["¿QUÉ LO *MUEVE*?"], number=2, note="LA CORRIENTE EMPUJA *EL BRAZO*", note_at=23)
 v.sign(28, 35.75, ["VUELA: *NO TOCA*"], number=3, note="PASA A *NANÓMETROS* DEL DISCO", note_at=29)
 v.sign(36, 47.5, ["¿Y LOS *DATOS*?"], number=4, note="CAMBIA = *1*   IGUAL = *0*", note_at=37)
 v.sign(48, 55.75, ["TODO *JUNTO*"], sound="boom")
-v.sign(56, 59.75, ["*120 VUELTAS*", "POR SEGUNDO"], sound="boom")
-v.sign(60, 63.75, ["TUS JUEGOS", "VIVÍAN *AQUÍ*"])
+v.sign(56, 59.25, ["*120 VUELTAS*", "POR SEGUNDO"], sound="boom")
+v.sign(59.5, 62.75, ["TUS JUEGOS", "VIVÍAN *AQUÍ*"])
 v.on("part", [12, 20, 28, 36], "whoosh", length=0.5, gain=0.8)
 v.on("part", [12, 20, 28, 36], "clank", step=0, octave=3, gain=0.35)
 v.on("ladder", [50, 51, 52, 53, 54, 55], "blip", climb=True, gain=1.0)
@@ -121,7 +140,7 @@ def camera(t: float) -> Camera:
             (48, (0.0, 0.0, 0.0, -0.50, -0.70, 23.0, -0.14)), (56, (0.0, 0.0, 0.0, 0.40, -0.60, 24.0, 0.16)), (64, (0.0, 0.0, 0.0, 0.40, -0.60, 24.0, 0.16))]
     over = 8 if b < 8 else 3 if b < 12 else 7 if b < 19 else 0.9 if b < 20 else 8 if b < 28 else 1.0 if b < 48 else 7
     x, y, z, yaw, pitch, zoom, roll = track(b, keys, over=over)
-    zoom *= 1 + 0.02 * v.glow("signs", t, 0.09)
+    zoom *= 1 + 0.02 * v.glow("signs", t, 0.09) * (b >= 1)
     return Camera((x, y, z), yaw, pitch, zoom, roll, lens=900, centre=(180, 345))
 
 

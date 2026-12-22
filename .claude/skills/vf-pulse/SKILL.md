@@ -37,7 +37,8 @@ If it does not, choose: 90 to 105 for the body and nature, 110 to 125 for machin
 | 12..48 | three or four numbered parts, each one a question of two words, each with its own action and its own sound | something new every 4 seconds |
 | one beat inside it | nothing: no music, no movement | the next hit weighs double |
 | 48..56 | everything together, faster at every beat (×2, ×2, ×2) | the payoff is felt before it is understood |
-| 56..64 | one sentence that is remembered, on the picture of the start | it loops |
+| 56..63 | one sentence that is remembered, on the picture of the start | it stays with them |
+| 63..64 | the question opens again (`v.sign(63, 64 + 7.75, ...)`) | the loop has no seam |
 
 It is not a law. Change it when the topic has a better one (a countdown, a race, a list that fills), and write why.
 

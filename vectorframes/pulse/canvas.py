@@ -79,7 +79,7 @@ class Canvas:
             if hit.any():
                 self._paint(mesh, hit, depth, face, nx, shade, outline, inside)
         if ghost.any():
-            hit, d2, face, nx, shade = self._raster(mesh, ghost, see, view, lit, behind=depth)
+            hit, _d2, face, nx, shade = self._raster(mesh, ghost, see, view, lit, behind=depth)
             if hit.any():
                 self._shell(mesh, hit, face, nx, shade)
         return self
@@ -166,7 +166,7 @@ class Canvas:
         mid = np.array(rgb(inside), np.float32) if inside else dark
         edge_out, edge_in, crease = np.zeros_like(hit), np.zeros_like(hit), np.zeros_like(hit)
         for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-            q = lambda a, dy=dy, dx=dx: np.roll(a, (dy, dx), (0, 1))  # noqa: E731
+            q = lambda a, dy=dy, dx=dx: np.roll(a, (dy, dx), (0, 1))
             other = q(hit)
             if dx:
                 other[:, 0 if dx > 0 else -1] = False
@@ -283,7 +283,7 @@ class Canvas:
         self.px[m] = self.px[m] * (1 - alpha) + np.array(rgb(colour), np.float32) * alpha
         return self
 
-    def picture(self, rgba: np.ndarray, x: int, y: int, *, tint: str = "", alpha: float = 1.0) -> Canvas:
+    def picture(self, rgba: np.ndarray, x: float, y: float, *, tint: str = "", alpha: float = 1.0) -> Canvas:
         """Put an image (h, w, 4) with its corner at x, y."""
         h, w = rgba.shape[:2]
         x, y = round(x), round(y)
@@ -362,12 +362,27 @@ def _blur(a: np.ndarray, r: int) -> np.ndarray:
 
 
 def palette_of(pixels: np.ndarray, n: int) -> np.ndarray:
-    """n colours that represent these pixels."""
-    from PIL import Image
-
-    im = Image.fromarray(pixels.reshape(1, -1, 3).astype(np.uint8)).quantize(n, method=Image.Quantize.MEDIANCUT)
-    p = np.array(im.getpalette()[: n * 3], np.float32).reshape(-1, 3)
-    return np.unique(p, axis=0)
+    """n colours that represent these pixels. A colour that covers little (a face, a flower) also gets its place: a palette by area alone would give it to the sky."""
+    q = np.clip(pixels.reshape(-1, 3), 0, 255).astype(np.int64) >> 3
+    _, where, count = np.unique(q[:, 0] * 1024 + q[:, 1] * 32 + q[:, 2], return_inverse=True, return_counts=True)
+    c = np.stack([np.bincount(where.ravel(), pixels.reshape(-1, 3)[:, k]) for k in range(3)], 1) / count[:, None]
+    keep = count >= max(1, count.sum() * 5e-5)                                   # not the odd pixel of an edge
+    c, w = c[keep], count[keep] ** 0.4
+    if len(c) <= n:
+        return np.rint(c).astype(np.float32)
+    scale = np.sqrt([0.55, 0.77, 0.33])
+    p = c * scale
+    chosen = [int(w.argmax())]
+    far = ((p - p[chosen[0]]) ** 2).sum(1)
+    while len(chosen) < n:                                                       # first the most different ones, then each moves to the middle of what it represents
+        chosen.append(int((far * w).argmax()))
+        far = np.minimum(far, ((p - p[chosen[-1]]) ** 2).sum(1))
+    m = p[chosen]
+    for _ in range(12):
+        near = ((p[:, None] - m[None]) ** 2).sum(2).argmin(1)
+        mass = np.bincount(near, w, minlength=n)
+        m = np.where(mass[:, None] > 0, np.stack([np.bincount(near, p[:, k] * w, minlength=n) for k in range(3)], 1) / np.maximum(mass, 1e-9)[:, None], m)
+    return np.unique(np.rint(m / scale), axis=0).astype(np.float32)
 
 
 def to_palette(img: np.ndarray, pal: np.ndarray, threshold: np.ndarray, mix: float = 0.35) -> np.ndarray:
@@ -389,4 +404,4 @@ def to_palette(img: np.ndarray, pal: np.ndarray, threshold: np.ndarray, mix: flo
     return out
 
 
-__all__ = ["H", "SCALE", "W", "Canvas", "bayer", "choose", "palette_of", "rgb", "to_palette"]
+__all__ = ["SCALE", "Canvas", "H", "W", "bayer", "choose", "palette_of", "rgb", "to_palette"]

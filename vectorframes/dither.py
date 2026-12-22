@@ -34,14 +34,14 @@ def _table(palette, mix: float):
 class Ditherer:
     """One palette for everything it converts. palette: colours of your own; without them they are chosen from `samples` (RGB arrays)."""
 
-    def __init__(self, samples: list | None = None, *, colors: int = 32, palette: list[str] | None = None, pixel: int = 3, mix: float = 0.8, punch: float = 1.12) -> None:
+    def __init__(self, samples: list | None = None, *, colors: int = 32, palette: list[str] | None = None, pixel: int = 3, mix: float = 0.7, punch: float = 1.12, shade: float = 0.45) -> None:
         import numpy as np
 
         from vectorframes.pulse.canvas import palette_of, rgb
 
         if not 2 <= colors <= 256 or not 1 <= pixel <= 12:
             raise ValueError(f"--colors {colors} has to be between 2 and 256, and --pixel {pixel} between 1 and 12")
-        self.pixel, self.punch = pixel, punch
+        self.pixel, self.punch, self.shade = pixel, punch, shade
         if palette:
             self.palette = np.array([rgb(c) for c in palette], np.float32)
         else:
@@ -56,7 +56,13 @@ class Ditherer:
         h, w = a.shape[:2]
         b = np.asarray(Image.fromarray(a).resize((max(1, round(w / self.pixel)), max(1, round(h / self.pixel))), Image.Resampling.BOX), np.float32)
         grey = b.mean(2, keepdims=True)
-        return np.clip((grey + (b - grey) * self.punch - 128) * (1 + (self.punch - 1) / 2) + 128, 0, 255)
+        b = np.clip((grey + (b - grey) * self.punch - 128) * (1 + (self.punch - 1) / 2) + 128, 0, 255)
+        if self.shade:                                                         # a light from above: flat drawings have no tones to weave until something gives them some
+            y, x = np.mgrid[0:b.shape[0], 0:b.shape[1]].astype(np.float32)
+            far = np.hypot((x / b.shape[1] - 0.5) * 1.1, (y / b.shape[0] - 0.35) * 1.1)
+            dark = (self.shade * np.clip(far - 0.18, 0, 1))[..., None]
+            b = b * (1 - dark) + b * np.array([0.55, 0.45, 0.85], np.float32) * dark * 0.5
+        return b
 
     def __call__(self, a):
         """RGB array (h, w, 3) of bytes to its dithered version, one value per big pixel."""

@@ -145,6 +145,11 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
 27. **Maps and a globe** (the user asked for tools to show countries, journeys and ways between two points of the Earth): `geo.py` has the data by name and `world.py` draws it as `WorldMap` and `Globe`, with the same orders.
     `world.dat` stores each border once, and each point with the zoom from which it matters, so one file serves the whole planet and a small country. Outlines are drawn in the coordinates of the screen at every frame, because a scaled group would also scale its lines.
     On the ball, what is behind goes along the edge, country by country; it works because no country is wider than a quarter of the Earth. While the camera runs, less detail is stored. Labels choose their side by what they would cover.
+28. **Dithered videos tied to the music** (the user gave six references and asked for the tools to make videos like them): measured in `docs/research/PULSE.md`. `vectorframes/pulse/` is a second engine beside the vector one: a canvas of
+    360x640 with z-buffer, ramps and Bayer steps, and a synthesizer, both reading one clock and one list of events. It needs numpy, so it belongs to the extra `preview` and not to the core.
+    It has no voice, script or storyboard: `format: pulse` in a style starts a project with `beats.md`, one gate, and the same commands (`beats.py`). `voice`, `intake`, `hooks` and `animatic` refuse and say why.
+    A check that listens was needed, because an agent cannot: `rhythm` compares the hits of the sound with the grid. Frictions fixed on the way: a killed render looked finished to `status` (now `_part.mp4` until it ends), and the
+    palette of the filter turned small faces red (now it keeps rare colours).
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

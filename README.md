@@ -31,7 +31,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | To tell what happened | [Línea de Tiempo](#línea-de-tiempo): camino · cinta · sendero · horizonte · épocas |
 | To explain | [Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
 | Text and shapes | [Texto en Piezas · Subtítulos Vivos · Metamorfosis](#text-and-shapes) |
-| Surface and energy | [Partículas · Hecho a Mano · Texturas de Imprenta](#surface-and-energy) |
+| Surface and energy | [Partículas · Hecho a Mano · Texturas de Imprenta · Filtro Dithering](#surface-and-energy) |
 | Real things | [Imágenes Reales · Logo Vectorial](#real-things) |
 | Sound | [Música Original · Efectos de Sonido](#sound) |
 
@@ -139,11 +139,11 @@ Source of the six: [`examples/world.py`](examples/world.py). Everything they acc
 | *"Anima el título con Texto en Piezas"* | *"Ponle Subtítulos Vivos con las cifras en amarillo"* | *"Usa la Metamorfosis para pasar de la estrella al corazón"* |
 
 ### Surface and energy
-| Partículas | Hecho a Mano | Texturas de Imprenta |
-|---|---|---|
-| <img src="docs/images/tools/particulas.gif" width="260" alt="Confetti and rays behind a 100 %"> | <img src="docs/images/tools/hecho-a-mano.gif" width="260" alt="The same tree and house, in clean vector and painted by hand"> | <img src="docs/images/tools/texturas-de-imprenta.gif" width="260" alt="Halftone dots, hatching and two inks out of register"> |
-| Confetti, sparks, dust, shock waves, rays and snow. | Gouache, cut paper, chalk or a trembling line, only on the elements you choose. | Halftone, hatching, grain and misregistered ink. |
-| *"Usa Partículas cuando llegue al 100 %"* | *"Usa el acabado Hecho a Mano solo en el árbol"* | *"Dale al fondo Texturas de Imprenta"* |
+| Partículas | Hecho a Mano | Texturas de Imprenta | Filtro Dithering |
+|---|---|---|---|
+| <img src="docs/images/tools/particulas.gif" width="260" alt="Confetti and rays behind a 100 %"> | <img src="docs/images/tools/hecho-a-mano.gif" width="260" alt="The same tree and house, in clean vector and painted by hand"> | <img src="docs/images/tools/texturas-de-imprenta.gif" width="260" alt="Halftone dots, hatching and two inks out of register"> | <img src="docs/images/tools/filtro-dithering.gif" width="260" alt="A landscape becomes big pixels with a woven pattern"> |
+| Confetti, sparks, dust, shock waves, rays and snow. | Gouache, cut paper, chalk or a trembling line, only on the elements you choose. | Halftone, hatching, grain and misregistered ink. | The whole video in big pixels and few colours, with its tones woven. For any MP4 or image. |
+| *"Usa Partículas cuando llegue al 100 %"* | *"Usa el acabado Hecho a Mano solo en el árbol"* | *"Dale al fondo Texturas de Imprenta"* | *"Termina el video con el Filtro Dithering"* |
 
 ### Real things
 | Imágenes Reales | Logo Vectorial |
@@ -235,6 +235,23 @@ What it is and what each video decides: [`styles/vector-irasutoya/STYLE.md`](sty
 
 ![The poses](styles/vector-irasutoya/images/poses.jpg)
 
+### Dithering
+Big pixels, few colours, and **everything on the beat**: each latch, turn, spark and letter falls on the music and has its own sound. Without a voice, and it loops. For how things work, repositories, games and processes.
+
+> **Usa el estilo dithering para crear un video de** ...
+
+What it is and what each video decides: [`styles/dithering/STYLE.md`](styles/dithering/STYLE.md). What was measured in the references: [`docs/research/PULSE.md`](docs/research/PULSE.md).
+
+| How a hard disk works | The head reads the bits | A character |
+|---|---|---|
+| <img src="styles/dithering/images/disco_spin.gif" width="260" alt="A hard disk opens and its platters turn on the beat"> | <img src="styles/dithering/images/disco_bits.gif" width="260" alt="The head flies over the bits of a track"> | <img src="styles/dithering/images/heart.gif" width="260" alt="A heart with a face beats"> |
+
+**Materials** with their own tones, **solids** that turn, open and come apart, bodies with a face, signs, counters, and a synthesizer in which metal, glass, water and current sound like themselves.
+
+![The materials](styles/dithering/images/materials.png)
+
+Do you want a voice, or another style in pixels? That is the [Filtro Dithering](#surface-and-energy), over any video.
+
 `python -m vectorframes styles` lists the styles. A new one is a folder in `styles/` with `STYLE.md`, `look.py` and its images.
 
 ## What is VectorFrames?
@@ -300,6 +317,7 @@ defects, corrects them and reviews again. If you want to approve something yours
 | Procedural SFX | Python port of the SFX Studio DSP engine with its 49 presets, sample-exact with the original |
 | Sound design | peak-aligned whooshes, risers ending on reveals, rising reward ladders, round-robin variation, panning, ambience, matched loudness, voice ducking |
 | Music | one line in the storyboard; harmony, bass, pulse, melody and rhythm from a seed; four intensities per part |
+| Videos on the beat | a second engine for shorts without a voice: pixel canvas with solids, soft bodies and dithering, a song in bars and 18 sounds of materials and actions in key, one list of events for picture and sound; `rhythm` measures the synchrony of any video |
 | Workflow | `doctor` and `status` guides, `new` scaffold, `read` skills, `look`/`boards`/`review` images, `critique` review rounds, `voice`, `intake`, `lint`, `render` |
 | Layout checks | text out of frame, under the platform's interface, too small, colliding or low in contrast |
 
@@ -341,6 +359,9 @@ python -m vectorframes review my-video            # movement sheets, one PNG per
 python -m vectorframes build my-video             # projects/my-video/build/index.html (HyperFrames project)
 python -m vectorframes lint my-video              # npx hyperframes lint
 python -m vectorframes render my-video            # projects/my-video/build/video.mp4, checked with ffprobe
+python -m vectorframes render my-video --dither   # and a second MP4 in big pixels; `dither file.mp4` does it to any video or image
+python -m vectorframes preview my-video --beats 8 12   # style dithering: the frames of some beats
+python -m vectorframes rhythm video.mp4           # tempo, share of the sounds on the beat, and the seam of the loop, in any video
 python -m vectorframes convert voice.wav voice.m4a --normalize [--start S --duration D]
 python -m vectorframes transcribe voice.m4a --script script.txt -o words.json --srt words.srt
 python -m vectorframes music list                  # original music composed by the tool: seven moods

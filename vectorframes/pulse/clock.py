@@ -10,6 +10,7 @@ that one turn of the machine is a whole fraction of a beat. Each step of the lad
 from __future__ import annotations
 
 import bisect
+import itertools
 import math
 from dataclasses import dataclass
 
@@ -177,7 +178,7 @@ def track(t: float, keys: list[tuple[float, object]], *, ease=smooth, over: floa
     """
     if t <= keys[0][0]:
         return keys[0][1]
-    for (t0, v0), (t1, v1) in zip(keys, keys[1:], strict=False):
+    for (t0, v0), (t1, v1) in itertools.pairwise(keys):
         if t < t1:
             start = max(t0, t1 - over)
             u = ease((t - start) / (t1 - start)) if t > start else 0.0

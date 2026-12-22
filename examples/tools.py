@@ -114,6 +114,16 @@ show("particulas", rays("rays", x=540, y=560, r=900, color="#ffffff", opacity=0.
 pair = lambda id, x, finish: Group(id, x=x, y=600, scale_x=1.45, scale_y=1.45, finish=finish, children=[tree(f"{id}t", "round", 420, "#5f8f4e", y=190), Rect(f"{id}h", x=70, y=120, w=150, h=140, fill=RED), Path(f"{id}r", d="M-25 50L70 -30L165 50Z", fill=INK)])
 show("hecho-a-mano", pair("clean", 235, None), pair("paint", 770, "handmade"), word("l1", "vector", 270, 1000, 60), word("l2", "a mano", 800, 1000, 60), background="#e9dcc0")
 
+def slide(at):
+    return keys((0.2, at), (1.3, at + 1080, "smooth"), (2.0, at + 1080), (2.7, at, "smooth"))
+
+
+# examples/ cannot run the filter on its own frames, so the picture is the same landscape before and after it
+valley = File(__file__).parents[1] / "styles" / "dithering" / "images"
+show("filtro-dithering", Picture("clean", src=valley / "valley.jpg", w=W, x=540, y=540),
+     Group("pix", mask=Rect("wipe", x=slide(-540), y=540, w=W, h=W, fill="#ffffff"), children=[Picture("dith", src=valley / "valley_dither.png", w=W, x=540, y=540, pixelated=True)]),
+     Rect("edge", x=slide(0), y=540, w=10, h=W, fill="#ffffff"))
+
 show("texturas-de-imprenta", grain("gr", W, W, x=540, y=540), halftone("ht", 900, 420, x=540, y=270, fill=RED), misprint("two", lambda id, color: Ellipse(id, x=330, y=740, rx=190, fill=color), (RED, BLUE), shift=(36, -22)), hatch("ha", 380, 380, x=770, y=740, wobble=2, stroke=INK, stroke_width=5, spacing=20, clip=Ellipse("cl", rx=190)))
 
 title = rise(SplitText("ti", text="Funcionaba\nayer", by="char", size=170, x=80, y=300, mask=True, fill=INK, letter_spacing=-3), 0.1, leave=2.3)

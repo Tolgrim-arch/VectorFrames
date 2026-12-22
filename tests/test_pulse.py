@@ -1,0 +1,207 @@
+"""Videos tied to the music: time, slow motion, letters, dithering, sound, projects without a voice, and the meter of rhythm."""
+
+import re
+
+import pytest
+
+np = pytest.importorskip("numpy")
+import itertools
+
+from PIL import Image
+
+from vectorframes import beats, dither, rhythm, styles
+from vectorframes.cli import main
+from vectorframes.guide import status
+from vectorframes.pulse import Camera, Canvas, Clock, Paint, Pulse, Song, Spin, box, gear, hud, join, letters, step, synth, tempo_for, track
+
+RED = Paint(("#400000", "#a00000", "#ff4040"))
+
+
+# ----------------------------------------------------------------------------- time
+def test_a_length_that_would_not_loop_is_refused_with_the_tempos_that_do():
+    with pytest.raises(ValueError, match="Use bpm") as e:
+        Clock(121, 16)
+    near = float(re.search(r"= ([\d.]+)\)", str(e.value))[1])
+    assert abs(near - 121) < 0.5
+    assert Clock(112.5, 16).frames == 1024
+
+
+def test_the_machine_gives_the_tempo():
+    assert tempo_for(7200) == (112.5, 6)
+    with pytest.raises(ValueError, match="hits_per_turn"):
+        tempo_for(50)
+
+
+def test_every_turn_of_a_spin_falls_on_the_beat_even_after_a_glide():
+    ck = Clock(112.5, 16)
+    spin = Spin(ck, 7200, [(0, 1), (8, 64), (48, 32), (52, 1)], glide=[0, 3, 0, 0])
+    for a, z, each in ((11, 48, 1), (48, 52, 0.5)):
+        said = [ck.to_beat(t) for t in spin.hits() if a - 1e-6 <= ck.to_beat(t) < z - 1e-6]
+        assert np.allclose(said, np.arange(a, z, each), atol=1e-4)
+    assert spin.loops and spin.shown_rpm(ck.at(20)) == 112.5 and spin.divider(ck.at(50)) == 32
+    turns = [spin.turns(t) for t in np.linspace(0, ck.duration, 500)]
+    assert all(b >= a for a, b in itertools.pairwise(turns))
+
+
+def test_a_movement_arrives_on_its_beat():
+    keys = [(0, 0.0), (8, 1.0), (16, 3.0)]
+    assert track(6.9, keys, over=1) == 0 and track(8, keys, over=1) == 1 and 0 < track(7.5, keys, over=1) < 1 and track(99, keys) == 3
+    assert step(2.0, 1) == 2 and step(2.5, 1) == 2
+
+
+# ----------------------------------------------------------------------------- pixels
+def test_the_alphabet_has_the_letters_of_spanish_and_no_two_are_alike():
+    text = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZÁÉÍÓÚÜ0123456789¿?¡!%×→"
+    for size in ("small", "big", "huge"):
+        shapes = [letters.line(ch, size) for ch in text]
+        assert len({(s.shape, s.tobytes()) for s in shapes}) == len(text)
+    assert letters.width("HOLA", "big") > letters.width("HOLA")
+    with pytest.raises(ValueError, match="漢"):
+        letters.line("漢")
+
+
+def test_a_solid_uses_only_the_colours_of_its_paint_and_mixes_only_neighbours():
+    c = Canvas(line="#000000").fill("#0000ff")
+    c.solids(join([gear(12, 3, 1, RED, name="g"), box(1, 6, 1, RED, name="b")]), Camera((0, 0, 0), 0.4, -0.5, 30))
+    seen = {tuple(p) for p in c.image().reshape(-1, 3)}
+    allowed = {(0, 0, 255), (0, 0, 0), (0x40, 0, 0), (0xA0, 0, 0), (0xFF, 0x40, 0x40)}
+    assert seen <= allowed and len(seen) >= 4
+    assert c.image()[320, 180].tolist() != [0, 0, 255]
+
+
+def test_a_row_of_the_rasteriser_leaves_no_holes():
+    c = Canvas(line="#00ff00").fill("#0000ff")
+    c.solids(box(8, 8, 1, Paint(("#ff0000",), flat=1)), Camera((0, 0, 0), 0.0, 0.0, 30, 0.3), outline=False)
+    red = c.image()[..., 0] == 255
+    for row in red[np.nonzero(red.any(1))[0]]:
+        at = np.nonzero(row)[0]
+        assert len(at) == at[-1] - at[0] + 1
+
+
+def test_the_filter_keeps_the_size_and_gives_a_few_colours(tmp_path, capsys):
+    y, x = np.mgrid[0:96, 0:60]
+    Image.fromarray(np.stack([x * 4, y * 2, 255 - x * 4], -1).astype(np.uint8)).save(tmp_path / "a.png")
+    assert main(["dither", str(tmp_path / "a.png"), "--colors", "8"]) == 0
+    b = np.asarray(Image.open(tmp_path / "a_dither.png").convert("RGB"))
+    assert b.shape == (96, 60, 3) and len(np.unique(b.reshape(-1, 3), axis=0)) <= 8
+    assert (b[::3, ::3] == b[2::3, 2::3]).all()                                # whole pixels of 3x3
+    out = dither.image(tmp_path / "a.png", tmp_path / "two.png", palette=["#000000", "#ffffff"])
+    assert len(np.unique(np.asarray(Image.open(out)).reshape(-1, 3), axis=0)) == 2
+    assert main(["dither", str(tmp_path / "a.png"), "-o", str(tmp_path / "a.png")]) == 2 and "same file" in capsys.readouterr().err
+
+
+# ----------------------------------------------------------------------------- one list for picture and sound
+def small(bars=2, bpm=120, song=True):
+    ck = Clock(bpm, bars)
+    v = Pulse(ck, Song(ck, "arcade", [(0, "kick hat bass")]) if song else None)
+    v.on("hit", ck.every(1), "thump")
+
+    @v.draw
+    def picture(c, t):
+        c.fill("#202040")
+        c.disc(180, 320, 40 + 90 * v.glow("hit", t), "#ffcc00")
+        hud.wave(c, 180, 320, v.since("hit", t))
+
+    return v
+
+
+def test_the_same_events_are_seen_and_heard():
+    v = small(song=False)
+    assert v.glow("hit", 0.5) == 1 and v.count("hit", 0.6) == 2 and v.since("hit", 0.1) == pytest.approx(0.1)
+    x = v.mix()
+    assert x.shape == (round(4 * synth.SR), 2) and np.abs(x).max() <= 1
+    e = np.abs(x).sum(1)
+    k = int(0.02 * synth.SR)
+    for beat in range(1, 8):
+        i = round(beat * 0.5 * synth.SR)
+        assert e[i:i + k].mean() > 1.5 * e[i - 2 * k:i - k].mean()
+    assert v.check() == []
+
+
+def test_check_says_what_a_viewer_would_notice():
+    v = small(4)
+    v.times.clear()
+    v.events.clear()
+    v.on("hit", [0, 1.07], "tick")
+    v.on("quiet", 2)
+    v.sign(4, 4.5, ["UNA FRASE LARGA", "QUE NO DA TIEMPO"])
+    v.tag(8, 12, "BOTONES DE LA APP", (200, 400), (300, 450))
+    said = "\n".join(v.check())
+    for part in ("off the beat: 1", "nothing happens for", "seen but silent: quiet", "needs about", "under the buttons"):
+        assert part in said, part
+
+
+def test_mistakes_say_what_to_write():
+    v = small()
+    with pytest.raises(ValueError, match="clack"):
+        v.on("x", 0, "crash")
+    with pytest.raises(KeyError, match="hit"):
+        v.glow("nope", 1)
+    with pytest.raises(ValueError, match="outside"):
+        v.on("x", 99, "tick")
+    with pytest.raises(ValueError, match="engine"):
+        Song(v.clock, "jazz", [])
+
+
+def test_a_render_is_measured_on_the_beat(tmp_path, capsys):
+    out = small(4).render(tmp_path / "v.mp4", crf=30)
+    r = rhythm.measure(out)
+    assert (r.duration, r.fps) == (8, 30) and abs(r.bpm - 120) < 0.3
+    assert r.on_grid > 0.8 and r.together == 1 and r.error_ms < 8
+    assert main(["rhythm", str(out), "--sheet"]) == 0
+    assert "on the grid" in capsys.readouterr().out and (tmp_path / "v_beats.png").is_file()
+    d = dither.convert(out, colors=6)
+    assert d.name == "v_dither.mp4" and rhythm.measure(d).duration == 8
+
+
+# ----------------------------------------------------------------------------- projects without a voice
+MAP = "## Question\nq\n## Tempo\n- 120\n## Map\n- 0..4: a gear | a clack\n- 4..8: a light | a bell\n- 8..16: both | all\n## Loop\nit closes"
+
+
+def test_the_words_of_the_user_start_a_project_without_a_voice(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    for said in ("Usa el estilo dithering para un short del corazón", "con el estilo pixelado dithering", "in the Dithering style"):
+        assert styles.named_in(said) == "dithering"
+    assert styles.named_in("qué es el dithering") == ""
+    assert main(["new", "late", "--request", "Usa el estilo dithering para un short del corazón"]) == 0
+    d = tmp_path / "projects" / "late"
+    assert not (d / "script.md").exists() and (d / "beats.md").is_file() and beats.is_pulse(d)
+    assert "research" in str(status(d))
+    assert main(["voice", "late"]) == 2 and "has no voice" in capsys.readouterr().err
+    (d / "research.md").write_text("## Facts\n" + "\n".join(f"- fact {i} | https://example.com/{i} | 2026-12-22" for i in range(3)), encoding="utf-8")
+    assert "'## Map' is empty" in str(status(d))
+    (d / "beats.md").write_text(MAP, encoding="utf-8")
+    assert "nothing happens in video.py yet" in str(status(d))
+    assert main(["preview", "late", "--beats", "0", "4"]) == 0
+    assert (d / "build" / "sheet.png").is_file()
+    assert main(["render", "late"]) == 2 and "not rendered" in capsys.readouterr().err
+    assert main(["status"]) == 0 and "late" in capsys.readouterr().out
+
+
+def test_the_plan_is_read():
+    assert beats.plan_problems(MAP) == []
+    for a, b, says in ((" | a clack", "", "not what is heard"), ("- 4..8", "- 5..8", "nothing between beats 4 and 5"), ("- 8..16", "- 2..16", "in order"), ("it closes", "", "'## Loop' is empty")):
+        assert any(says in p for p in beats.plan_problems(MAP.replace(a, b))), says
+
+
+def test_the_first_video_of_this_kind_has_no_measured_problem():
+    v = beats.load(styles.HOME.parent / "projects" / "disco-duro" / "video.py")
+    assert v.check() == []
+
+
+def test_a_sign_may_cross_the_loop_and_one_that_does_not_is_a_jump():
+    def video(*sign):
+        v = Pulse(Clock(120, 2), None)
+        v.on("hit", range(8), "tick")
+        v.sign(*sign, ["¿CÓMO LEE UN", "*DISCO DURO*?"], note="AHORA", note_at=2)
+        v.draw(lambda c, t: c.sky(("#101030", "#202050")))
+        return v
+
+    ck = Clock(120, 2)
+    good, bad = video(7, 8 + 5), video(0, 5)
+    assert not [p for p in good.check() if "loop" in p] and [p for p in bad.check() if "The signs are what changes" in p]
+    text = lambda v, beat: v.canvas(ck.at(beat)).image()[90:160, 106:254]                # without the stripes of its sides, which move
+    assert np.array_equal(text(good, 1), text(bad, 1)) and np.array_equal(text(good, 3), text(bad, 3))
+    assert not np.array_equal(text(good, 7.8), text(bad, 7.8))
+    with pytest.raises(ValueError, match="less than the video"):
+        good.sign(1, 10, ["NO"])
