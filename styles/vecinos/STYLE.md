@@ -44,6 +44,8 @@ The pieces do this by themselves. Do the same if you draw one by hand.
 - Change the feeling exactly on the word that causes it: `.feel("neutral").feel("furious", at=s.T("word"))`. A still face before it makes it stronger.
 - Movement is small and has a cause: a glance, then the head, then the hand. The brush does not tremble unless you want it to (`Finish("gouache", boil=3)`).
 
+- They can walk in, run, sit, jump and dance (`.walk`, `.sit`, `.jump`, `.dance`). Use it when the story moves; a person who only listens stands still.
+
 ## Wrong for this style
 Clean vector people, gradients on skin, texture on everything, five smiling people in a row in every scene, dark backgrounds with neon, stock icons floating next to a head.
 

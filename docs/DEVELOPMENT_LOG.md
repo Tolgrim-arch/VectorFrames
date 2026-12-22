@@ -126,6 +126,8 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     profile; arms pass behind the bust; short sleeves are as wide as the arm. On the way, resvg sheared some painted pieces in previews when a filter region measured whole pixels: fixed in `finish.py`.
 19. **Hair in two pieces** (the user asked for tails, pigtails, braids and fringes, a rounder bust, sleeves that cover the arm and curls without bald gaps): `hair=` is the cut and what is behind, `fringe=` the front, and any two combine.
     A braid over the shoulder is drawn between the chest and the head. People whose hair nobody said can get the new cuts, so some of them look different from before: say `hair=` to fix one.
+20. **The Vecinos move over the floor, and GIFs** (the user asked to see them in several situations): `gait.py` solves hip, knee and ankle from where the feet are, so `walk`, `run`, `sit`, `stand`, `jump` and `dance` do not slide;
+    whoever does not move keeps the legs of before, drawn in one piece. `gif` exports a loop, measures if it jumps when it repeats and warns if it is heavy. Known limit: a skirt, dress or coat does not fold when its owner sits.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

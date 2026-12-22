@@ -17,12 +17,13 @@ from itertools import pairwise
 from typing import Any
 
 from vectorframes import colour
-from vectorframes.animation import Anim, Key, loop
+from vectorframes.animation import Anim, Key, Layered, loop
 from vectorframes.character import GESTURES, Character, _one_of, _rock, _sum, _switch, hand
 from vectorframes.drawing import contact, curve, mirror, place, soft, tube
 from vectorframes.elements import Element, Group, Path, Rect
 from vectorframes.faces import SKULLS, Body, Face, draw_effects, draw_face, pick_fringe
 from vectorframes.finish import Finish
+from vectorframes.gait import ANKLE, JOINT, Fn, Gait, Move, ease
 
 HAIRS = ("short", "bob", "long", "bun", "ponytail", "low_ponytail", "pigtails", "pigtails_ball", "pigtails_pointed", "pigtails_long", "braid", "braid_shoulder", "braids", "spiky", "bowl", "curly", "blunt", "shag", "parted", "quiff", "crew", "none")
 FRINGES = ("messy", "pointed", "middle", "curtain", "straight", "hime", "uneven", "swept", "wisps", "cover_left", "cover_right", "cover", "back")
@@ -69,6 +70,63 @@ class Painted(Character):
         if fringe and self.hair == "none":
             raise ValueError("hair='none' has no fringe. Give another hair, such as 'short'")
         self.fringe = _one_of(fringe, FRINGES, "fringe") if fringe else pick_fringe(id, seed, self.hair) if hair is None else None
+
+        self.moves: list[Move] = []
+        self._gait: Gait | None = None
+
+    # -- over the floor ---------------------------------------------------------
+    def _facing(self, side: int) -> None:
+        if not self.turn:
+            self.turn = 0.6 * side
+
+    def _x_at(self) -> float:
+        return float(self.x.value(0) if isinstance(self.x, Anim) else self.x) + sum(m.v["go"] for m in self.moves if m.kind == "walk" and not m.v["spot"])
+
+    def walk(self, to: float | None = None, at: float = 0.0, until: float | None = None, *, speed: float | None = None, run: bool = False) -> Painted:
+        """Walk to x = `to`, or on the spot for a background that moves back at `speed` px per second (negative: the person goes to the left).
+        Without `until` the speed is a natural one. The arms swing while their pose is "rest"."""
+        k, natural = self.legs * self.size, 660 if run else 250
+        if to is None:
+            if until is None:
+                raise ValueError("a walk on the spot needs `until`, the end of the scene")
+            v = speed or natural * k
+            go = v * (until - at)
+        else:
+            go = to - self._x_at()
+            if abs(go) < 1:
+                raise ValueError(f"walk({to:g}): {self.id!r} is already there")
+            until = until or at + abs(go) / (abs(speed) if speed else natural * k) + 0.3
+        side, step = 1 if go > 0 else -1, (235 if run else 118) * self.legs
+        # whole cycles: it begins and ends with the feet together, and on the spot the loop closes
+        cycles = max(1, round(abs(go) / self.size / (2 * step))) if to is None else max(1, round(abs(go) / self.size / step)) / 2
+        self.moves.append(Move("walk", at, until, side, {"go": go, "spot": float(to is None), "run": float(run), "cycles": cycles, "step": abs(go) / self.size / (2 * cycles)}))
+        self._facing(side)
+        return self
+
+    def sit(self, at: float = 0.0, height: float | None = None, side: int = 1) -> Painted:
+        """Sit on something `height` px of the scene above the floor (by default, as high as the knees), with the knees to one side (1: right, -1: left). `at` 0: already seated."""
+        leg = 330 * self.legs
+        self.moves.append(Move("sit", at, 1e9, side, {"height": height / self.size - 12 - 10 * self.body.leg if height else 0.5 * leg}))
+        self._facing(side)
+        return self
+
+    def stand(self, at: float) -> Painted:
+        """Get up from the seat."""
+        if not self.moves or self.moves[-1].kind != "sit":
+            raise ValueError(f"{self.id!r} is not seated: call sit() before stand()")
+        self.moves[-1].until = at
+        return self
+
+    def jump(self, at: float, height: float = 130, times: int = 1) -> Painted:
+        """Jump on the spot, as high as `height` (px at size 1). The feet leave the floor 0.26 s after `at`."""
+        one = 0.61 + 2 * math.sqrt(2 * height / 2600)
+        self.moves += [Move("jump", at + n * one, at + (n + 1) * one, 1, {"height": height}) for n in range(times)]
+        return self
+
+    def dance(self, at: float = 0.0, until: float = 1e9, beat: float = 0.5) -> Painted:
+        """The weight from one foot to the other, one side per beat. The arms are yours: pose them, or leave them at rest."""
+        self.moves.append(Move("dance", at, until, 1, {"beat": beat}))
+        return self
 
     @property
     def traits(self) -> dict[str, Any]:
@@ -431,6 +489,19 @@ class Painted(Character):
         inner = _through([(-46, -s * 2), (48, -s * 2 + s * gap * 0.3), (90 + 12 * m.curve * m.leg, s * (1 + gap)), (0.53 * k, knee - s * thick * 0.86), (0.66 * k, calf - s * thick * 0.8), (k - 16, foot - s * ankle)])
         return outer, inner, knee
 
+    def _shoe(self, s: int, x: float, y: float, side: int, bare: bool) -> list[Element]:
+        """On the floor at (x, y), pointing to `side`."""
+        sc, dk, n, q = self.shoe_color, colour.shadow(self.shoe_color, 0.5), s + 1, "corner"
+        if self.shoes == "flats":
+            foot_d = curve([(-9, -20, q), (8, -20, q), (15, -8), (44, 7), (47, 13, q), (14, 9), (-9, 2, q)])
+            shoe = [self._p(f"foot{n}", place(foot_d, x, y - 4, sx=side, sy=1, rotation=0), self.skin if bare else dk), self._p(f"shoe{n}", place(curve([(-10, -10, q), (4, -3), (16, -7), (46, 7), (50, 14, q), (14, 11), (-10, 4, q)]), x, y - 4, sx=side, sy=1), sc)]
+        elif self.shoes == "boots":
+            shoe = [self._p(f"boot{n}", place(soft([(-17, -66), (18, -64), (19, -24), (42, -8), (44, 8), (-19, 8)], 6), x, y - 6, sx=side, sy=1), sc), self._p(f"sole{n}", place(soft([(-20, 3), (46, 3), (47, 13), (-20, 13)], 3), x, y - 6, sx=side, sy=1), dk),
+                    *[self._p(f"lace{n}{r}", place(tube([(2, -54 + 13 * r), (19, -50 + 13 * r)], (4, 4)), x, y - 6, sx=side, sy=1), self.accent) for r in range(3)]]
+        else:
+            shoe = [self._p(f"shoe{n}", place(soft([(-15, -28), (12, -28), (22, -14), (44, -4), (46, 8), (-16, 8)], 8), x, y - 6, sx=side, sy=1), sc), self._p(f"sole{n}", place(soft([(-17, 3), (47, 3), (47, 12), (-17, 12)], 4), x, y - 6, sx=side, sy=1), colour.light(self.accent, 0.4))]
+        return shoe
+
     def _leg(self, s: int, foot: float, turnout: float) -> Group:
         b, q, c, k = self.body.leg, "corner", self.bottom_color, 330 * self.legs
         i, dress, y0 = f"{self.id}_leg{s + 1}", self.top == "dress", WAISTBAND.get(self.top, 0)
@@ -466,17 +537,41 @@ class Painted(Character):
             else:
                 d = curve([(hip - s * 27 * b, y0, q), (mid - s * 25 * b, 104, q), (mid + s * 33 * b, 100, q), (hip + s * 28 * b, y0, q)])
             els.append(self._cut(f"cloth{s + 1}", d, c, shade(c, f"cls{s + 1}")))
-        sc, dk, y = self.shoe_color, colour.shadow(self.shoe_color, 0.5), k
-        if self.shoes == "flats":
-            foot_d = curve([(-9, -20, q), (8, -20, q), (15, -8), (44, 7), (47, 13, q), (14, 9), (-9, 2, q)])
-            shoe = [self._p(f"foot{s + 1}", place(foot_d, x, y - 4, sx=s, sy=1, rotation=0), self.skin if bare else dk), self._p(f"shoe{s + 1}", place(curve([(-10, -10, q), (4, -3), (16, -7), (46, 7), (50, 14, q), (14, 11), (-10, 4, q)]), x, y - 4, sx=s, sy=1), sc)]
-        elif self.shoes == "boots":
-            shoe = [self._p(f"boot{s + 1}", place(soft([(-17, -66), (18, -64), (19, -24), (42, -8), (44, 8), (-19, 8)], 6), x, y - 6, sx=s, sy=1), sc), self._p(f"sole{s + 1}", place(soft([(-20, 3), (46, 3), (47, 13), (-20, 13)], 3), x, y - 6, sx=s, sy=1), dk),
-                    *[self._p(f"lace{s + 1}{n}", place(tube([(2, -54 + 13 * n), (19, -50 + 13 * n)], (4, 4)), x, y - 6, sx=s, sy=1), self.accent) for n in range(3)]]
-        else:
-            shoe = [self._p(f"shoe{s + 1}", place(soft([(-15, -28), (12, -28), (22, -14), (44, -4), (46, 8), (-16, 8)], 8), x, y - 6, sx=s, sy=1), sc), self._p(f"sole{s + 1}", place(soft([(-17, 3), (47, 3), (47, 12), (-17, 12)], 4), x, y - 6, sx=s, sy=1), colour.light(self.accent, 0.4))]
+        shoe, y = self._shoe(s, x, k, s, bare), k
         els += [Group(f"{i}_shoe", x=x, y=y, rotation=s * turnout, children=[Group(f"{i}_shoe_in", x=-x, y=-y, children=shoe)])]
         return Group(i, children=els, finish=self._brush(10 + s))
+
+    def _jointed(self, s: int, gait: Gait, side: int) -> Group:
+        """A leg of three pieces, for somebody who moves over the floor. side: where the feet point, 0 is each one to its own."""
+        m, q, n, i = self.body, "corner", 0 if s < 0 else 1, f"{self.id}_leg{s + 1}"
+        b, c, kind = m.leg, self.bottom_color, "skirt" if self.top == "dress" else self.bottom
+        bare, long, low = kind in ("skirt", "shorts"), gait.thigh, gait.shin
+        if m.curve:
+            top, knee, ankle = m.hip * 0.5 + 1, 8 + 9 * b + 1.6 * b * b, 8 + 2.8 * b
+            calf = knee * 1.12
+        else:
+            top, knee, ankle = 27 * b, (16 if bare else 18) * b, (6 + 3 * b) if bare else 9 + 4 * b
+            calf = knee * 0.94
+        hip = s * gait.hip
+        top *= 0.8 if kind == "skirt" else 1                                   # inside the cloth
+        dark = lambda color, name, x, h: self._p(name, curve([(x, -60, q), (x + 3, h * 0.5), (x - 1, h + 60, q), (200, h + 60, q), (200, -60, q)]), colour.shadow(color, 0.3))
+        thigh = lambda w, end: curve([(-top * 0.7, -16, q), (-top * w, 16), (-(top * 0.45 + knee * 0.55) * w, long * 0.6), (-knee * w, end, q) if end < long else (-knee, long), *([] if end < long else [(0, long + knee * 0.8)]), (knee * w, end, q) if end < long else (knee, long), ((top * 0.45 + knee * 0.55) * w, long * 0.6), (top * w, 16), (top * 0.7, -16, q)])
+        color, name = (self.skin, "sk") if bare else (c, "cl")
+        upper = [self._cut(f"{name}{s + 1}_t", thigh(1, long), color, dark(color, f"{name}{s + 1}_ts", top * 0.25, long))]
+        if kind == "shorts":
+            half = top * 0.5 + knee * 0.5 + 5
+            upper.append(self._cut(f"cloth{s + 1}", curve([(-top * 0.7, -16, q), (-top - 1, 16), (-half, 90, q), (half, 86, q), (top + 1, 16), (top * 0.7, -16, q)]), c, dark(c, f"cls{s + 1}", top * 0.25, 90)))
+        if kind == "wide":
+            foot = 24 + 11 * b
+            lower = [self._p(f"ankle{s + 1}", tube([(0, low - 40), (0, low + 4)], (19, 16), "flat"), colour.shadow(self.skin, 0.3)),
+                     self._cut(f"wide{s + 1}", curve([(0, -knee * 0.9), (-knee, 0), (-foot, low - 26, q), (foot, low - 30, q), (knee, 0)]), c, dark(c, f"cl{s + 1}_ls", knee * 0.25, low))]
+        else:
+            lower = [self._cut(f"{name}{s + 1}_l", curve([(0, -knee * 0.9), (-knee, 0), (-calf, low * 0.3), (-ankle, low + 2, q), (ankle, low + 2, q), (calf, low * 0.3), (knee, 0)]), color, dark(color, f"{name}{s + 1}_ls", knee * 0.25, low))]
+        turn = lambda j: Fn(lambda t: gait.leg(n, hip, t)[j])
+        brush = lambda j: self._brush(30 + 3 * n + j)
+        shoe = Group(f"{i}_shoe", y=low, rotation=turn(2), finish=brush(2), children=[Group(f"{i}_shoe_in", y=ANKLE, children=self._shoe(s, 0, 0, side or s, bare))])
+        shin = Group(f"{i}_shin", y=long, rotation=turn(1), children=[Group(f"{i}_shin_p", children=lower, finish=brush(1)), shoe])
+        return Group(i, x=hip, y=JOINT, rotation=turn(0), children=[shin, Group(f"{i}_thigh", children=upper, finish=brush(0))])
 
     def _arm(self, s: int, ks: list[tuple[float, tuple]]) -> Group:
         n, q = (0 if s < 0 else 1), "corner"
@@ -518,7 +613,25 @@ class Painted(Character):
             upper = Group(f"{i}_sl", children=[self._p(f"arm{n}_sk", curve([(-13 * b, hem - 14), (12 * b, hem - 14), (13 * b, 60), (11 * b, ARM + 4), (0, ARM + 3 + 8 * b), (-12 * b, ARM + 4), (-14 * b, 56)]), self.skin), self._p(f"arm{n}_sh", soft([(-13.4 * b, hem - 8), (13 * b, hem - 8), (12.6 * b, hem + 12), (-13.4 * b, hem + 8)], 2), colour.shadow(self.skin, 0.42)),
                                                self._cut(f"arm{n}_u", sleeve, c, self._p(f"arm{n}_us", soft([(5 * b, -40), (60, -40), (60, 90), (4 * b, 90)], 2), dark))])
         folded = any(g[n][1] < -90 for _, g in ks)
-        return Group(i, x=s * (self.body.shoulder - 13 * b + 3), y=-HIPS + 24, rotation=turn(0), children=[upper, fore] if folded else [fore, upper], finish=self._brush(20 + s))
+        swing = turn(0)
+        if self._gait:
+            free = self._free(n, ks)
+            swing = Layered(swing, Fn(lambda t: (-1 if n else 1) * -26 * self._gait.state(t).swing * free(t)))
+            fore.rotation = Layered(fore.rotation, Fn(lambda t: -(self._gait.state(t).knees or -s) * 72 * self._gait.state(t).bent * free(t)))
+        return Group(i, x=s * (self.body.shoulder - 13 * b + 3), y=-HIPS + 24, rotation=swing, children=[upper, fore] if folded else [fore, upper], finish=self._brush(20 + s))
+
+    @staticmethod
+    def _free(n: int, ks: list[tuple[float, tuple]]) -> Callable[[float], float]:
+        """1 while the arm has nothing to do, so it can swing."""
+        rest = [(t, float(g[n][2] == "relaxed" and abs(g[n][0]) < 30 and abs(g[n][1]) < 20)) for t, g in ks]
+
+        def at(t: float) -> float:
+            v = rest[0][1]
+            for when, r in rest[1:]:
+                v += (r - v) * ease((t - when) / 0.35)
+            return v
+
+        return at
 
     def _behind(self, n: int, ks: list[tuple[float, tuple]]) -> bool:
         """Beside a body with `curve` an arm passes behind the bust, or it would hide the outline; one that comes back to it (hands on hips, folded) stays in front."""
@@ -537,19 +650,28 @@ class Painted(Character):
         if m.curve:                                                            # wide above and narrow below
             stand = 13 + 0.17 * m.hip
             left, right = {"easy": (-stand - 2, stand + 16), "still": (-stand, stand), "wide": (-stand - 32, stand + 32)}[self.stance]
+        aim = next((v.side for v in self.moves if v.kind in ("walk", "sit")), 0)
+        gait = self._gait = Gait((left, right), k, self.moves, m.hip * (0.36 if aim else 0.47) if m.curve else max(m.hip - 28 * m.leg, 16.0) * (0.7 if aim else 1)) if self.moves else None
         rows = self._rows()
         tilt = _sum(-lean * 0.8, self._track(rows, "tilt", 0.0), loop((0, 0.0), (1.8, 1.1, "sine_in_out"), (3.6, 0.0, "sine_in_out")))
         head, behind, fall = self._head2(duration, tilt)
         breath = loop((0, 1.0), (1.6, 1.01, "sine_in_out"), (3.2, 1.0, "sine_in_out"))
         up = Group(f"{i}_up", x=shift, rotation=lean, scale_y=breath)
+        if gait:
+            up.x, up.rotation = 0, gait.anim(lambda v: v.lean)
+            for hair in (behind, fall):                                        # loose tails and braids arrive late
+                if hair and self.hair in TIED:
+                    hair.rotation = Layered(hair.rotation, Fn(lambda t: 4 * gait.state(t - 0.12).swing - 2.5 * gait.state(t - 0.1).lean * (t > 0.1) * 0.3))
         if "backpack" in self.extras:
             up.add(Group(f"{i}_bagg", finish=self._brush(5), children=[self._p("bag", soft([(-72, -HIPS + 40), (66, -HIPS + 34), (92, -40), (80, 14), (-78, 10)], 18), colour.shadow(self.accent, 0.6))]))
         self._rear = [self._behind(n, ks) for n in (0, 1)]
+        if aim:                                                                # the arm of the far side passes behind the body
+            self._rear = [aim == (1 if n else -1) and all(g[n][1] >= -20 for _, g in ks) for n in (0, 1)]
         self._crossed = [any(g[n][1] < -60 for _, g in ks) for n in (0, 1)]
         chest, arms = Group(f"{i}_chest", children=self._torso(), finish=self._brush(6)), [self._arm(-1, ks), self._arm(1, ks)]
         rear = [a for n, a in enumerate(arms) if self._rear[n]]
         up.add(*([behind] if behind else []), *rear, chest, *([fall] if fall else []), head, *[a for a in arms if a not in rear])
-        els: list[Element] = [self._leg(1, right, 14 if self.stance == "easy" else 6), self._leg(-1, left, 6)]
+        els: list[Element] = [self._leg(1, right, 14 if self.stance == "easy" else 6), self._leg(-1, left, 6)] if not gait else [self._jointed(aim or 1, gait, aim)]
         if self.bottom == "skirt" and self.top != "dress":
             b, c, q, y0 = m.hip, self.bottom_color, "corner", WAISTBAND.get(self.top, -10)
             line = [(-b + 1, y0, q), (-b - 9, 50), (-b - 20, 160, q), (b + 17, 166, q), (b + 8, 50), (b - 1, y0, q)]
@@ -563,7 +685,16 @@ class Painted(Character):
             els.append(Group(f"{i}_hips", finish=self._brush(7), children=[self._cut("hip", curve([*half(-1), (-m.hip * 0.5, 66), (0, 54), (m.hip * 0.5, 66), *reversed(half(1))]), c, self._p("hip_s", curve([(m.waist * 0.5, -60, "corner"), (m.hip * 0.6, 10), (m.hip * 0.6, 90, "corner"), (240, 90, "corner"), (240, -60, "corner")]), colour.shadow(c, 0.32)))]))
         elif self.top not in ("dress", "coat"):
             els.append(self._p("hip", soft([(1 - m.hip, WAISTBAND[self.top] - 3), (m.hip - 1, WAISTBAND[self.top] - 3), (m.hip + 1, 28), (0, 42), (-m.hip - 1, 28)], 8), self.bottom_color))
+        if gait:
+            els.insert(2 if aim else 1, self._jointed(-(aim or 1), gait, aim))
         floor = contact(f"{i}_floor", 150 + abs(right - left) * 0.7, x=(left + right) / 2, y=2, opacity=0.24)
-        g = Group(i, x=self.x, y=self.y, children=[floor, Group(f"{i}_body", y=-k, children=[*els, up])]).scale(self.size)
+        x, body = self.x, Group(f"{i}_body", y=-k, children=[*els, up])
+        if gait:
+            body.x, body.y = gait.anim(lambda v: v.x), gait.anim(lambda v: v.drop - k)
+            floor.x = gait.anim(lambda v: (v.x + sum(p[0] for p in v.feet)) / 3 if v.knees else v.x)
+            floor.scale(gait.anim(lambda v: 1 - 0.45 * min(1.0, max(0.0, -v.drop) / 160)))
+            if any(v.kind == "walk" and not v.v["spot"] for v in self.moves):
+                x = Layered(self.x, Fn(gait.travel))
+        g = Group(i, x=x, y=self.y, children=[floor, body]).scale(self.size)
         g.person = self.traits
         return g

@@ -96,6 +96,23 @@ def _draw(a: argparse.Namespace) -> int:
     return 0
 
 
+def _gif(a: argparse.Namespace) -> int:
+    from vectorframes import preview
+
+    script = resolve_script(a.script)
+    comp = load(str(script))
+    out = Path(a.out) if a.out else script.with_suffix(".gif")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    _, jump = preview.render_gif(comp, out, width=a.width, fps=a.fps, colors=a.colors, start=a.start or 0.0, end=a.end)
+    size = out.stat().st_size / 1e6
+    print(f"{out} ({size:.1f} MB, {(a.end or comp.duration) - (a.start or 0):g} s)")
+    if jump > 2.5:
+        print(f"note: it jumps when it begins again (its last step is {jump:.0f} times an ordinary one). End as it begins, or hold the last frame on purpose")
+    if size > 8:
+        print("note: heavy for a phone. Try --width 420, --fps 12.5 or --colors 96")
+    return 0
+
+
 def resolve_script(arg: str) -> Path:
     """video.py of a project, or the script itself."""
     p = Path(arg)
@@ -388,6 +405,14 @@ def _main(argv: list[str] | None = None) -> int:
             p.add_argument("--skip-story-check", action="store_true", help="render even if checks or reviews are not passed (recorded in production.md)")
             p.add_argument("--allow-placeholders", action="store_true", help="render scenes that have no artwork yet")
             p.add_argument("--verbose", action="store_true", help="show HyperFrames' frame-by-frame progress")
+    gi = sub.add_parser("gif", help="an animated GIF that repeats, of an illustration file or of a part of a video")
+    gi.add_argument("script")
+    gi.add_argument("-o", "--out")
+    gi.add_argument("--width", type=int, default=540)
+    gi.add_argument("--fps", type=float, default=100 / 6)
+    gi.add_argument("--colors", type=int, default=160)
+    gi.add_argument("--from", dest="start", type=float)
+    gi.add_argument("--to", dest="end", type=float)
     dr = sub.add_parser("draw", help="an illustration or animation as .svg and .png, and a sheet to judge it (grey, blurred, tiny, silhouettes)")
     dr.add_argument("script", help="a Python file that defines `composition` (see vectorframes.svgfile.illustration), or a project")
     dr.add_argument("-o", "--out", help="default: next to the file, with its name")
@@ -500,6 +525,8 @@ def _main(argv: list[str] | None = None) -> int:
     ss = sub.add_parser("status", help="where a project is in the pipeline and the exact next step (no name: all projects)")
     ss.add_argument("project", nargs="?")
     a = ap.parse_args(argv)
+    if a.cmd == "gif":
+        return _gif(a)
     if a.cmd == "draw":
         return _draw(a)
     if a.cmd == "setup":

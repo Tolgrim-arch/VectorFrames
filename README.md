@@ -84,6 +84,12 @@ For stories where somebody lives what is told. What it is and what each video de
 
 ![The eight bodies](styles/vecinos/images/bodies.jpg)
 
+**They walk, run, sit, jump and dance**, and their feet do not slide: `walk(800).sit(at=3)`. Sources of these and three more in [`examples/gifs`](examples/gifs).
+
+| A stroll | A Friday deploy | The bus |
+|---|---|---|
+| <img src="styles/vecinos/images/paseo.gif" width="260" alt="Two neighbours stroll and talk"> | <img src="styles/vecinos/images/viernes.gif" width="260" alt="A man publishes on a Friday and gets an error 500"> | <img src="styles/vecinos/images/bus.gif" width="260" alt="A man runs after a bus and misses it"> |
+
 `python -m vectorframes styles` lists the styles. A new one is a folder in `styles/` with `STYLE.md`, `look.py` and its images.
 
 ## Principles
@@ -139,6 +145,7 @@ python -m vectorframes intake my-video            # check the delivered voice-ov
 python -m vectorframes look my-video              # styleframes of look.py -> review/look.png
 python -m vectorframes boards my-video            # visual storyboard -> review/boards_*.png
 python -m vectorframes styles                     # named looks; `styles vecinos` prints one, `new --style vecinos` starts with it
+python -m vectorframes gif picture.py               # an animated GIF of an illustration, or of a part of a video (--from, --to)
 python -m vectorframes draw picture.py --of ana    # an illustration on its own: .svg (animated if it moves), .png and a sheet to judge it
 python -m vectorframes hooks my-video                     # candidate openings: what is heard by second 3, when the topic is named
 python -m vectorframes lessons                            # what past videos taught (projects/LESSONS.md); `add`, `show`

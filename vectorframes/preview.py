@@ -6,6 +6,7 @@ import io
 import math
 import re
 import subprocess
+from itertools import pairwise
 from pathlib import Path
 
 from vectorframes.composition import Composition
@@ -72,6 +73,52 @@ def render_mp4(comp: Composition, out: str | Path, *, scale: float = 0.5) -> Pat
     if proc.wait() != 0:
         raise RuntimeError("ffmpeg failed")
     return Path(out)
+
+
+def _frame(job: tuple[int, float, float]) -> bytes:
+    from vectorframes.svgfile import svg_text
+
+    i, t, zoom = job
+    return svg_png(svg_text(_JOBS[i], t), zoom)
+
+
+_JOBS: dict[int, Composition] = {}
+
+
+def render_gif(comp: Composition, out: str | Path, *, width: int = 540, fps: float = 100 / 6, colors: int = 160, start: float = 0.0, end: float | None = None) -> tuple[Path, float]:
+    """An animated GIF that repeats, and how much it jumps when it begins again: the last step against an ordinary one (about 1 is a perfect loop)."""
+    import os
+    from multiprocessing import get_context
+
+    _need("PIL")
+    from PIL import Image, ImageChops, ImageStat
+
+    ffmpeg = require("ffmpeg")
+    delay = max(2, round(100 / fps))                                           # a GIF counts hundredths of a second
+    end = min(comp.duration, end or comp.duration)
+    if not 0 <= start < end:
+        raise ValueError(f"there is nothing between {start:g} and {end:g} s: the picture lasts {comp.duration:g} s")
+    n, h = max(1, round((end - start) * 100 / delay)), round(width * comp.height / comp.width)
+    key = id(comp)
+    _JOBS[key] = comp
+    jobs = [(key, min(comp.duration - 1e-6, start + i * delay / 100), width / comp.width) for i in range(n)]
+    try:
+        if "fork" in __import__("multiprocessing").get_all_start_methods() and n > 8:
+            with get_context("fork").Pool(os.cpu_count()) as pool:
+                pngs = pool.map(_frame, jobs, chunksize=2)
+        else:
+            pngs = [_frame(j) for j in jobs]
+    finally:
+        del _JOBS[key]
+    frames = [Image.open(io.BytesIO(p)).convert("RGB").resize((width, h)) for p in pngs]
+    far = lambda a, b: sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3
+    steps = sorted(far(a, b) for a, b in pairwise(frames)) or [0.0]
+    jump = far(frames[-1], frames[0]) / max(0.05, steps[len(steps) * 9 // 10])
+    look = f"split[a][b];[a]palettegen=max_colors={colors}:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle"
+    done = subprocess.run([ffmpeg, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{h}", "-framerate", f"100/{delay}", "-i", "-", "-filter_complex", look, "-loop", "0", str(out)], input=b"".join(f.tobytes() for f in frames), check=False)
+    if done.returncode:
+        raise RuntimeError("ffmpeg failed")
+    return Path(out), jump
 
 
 def _alone(comp: Composition, wanted: str, t: float) -> Composition:

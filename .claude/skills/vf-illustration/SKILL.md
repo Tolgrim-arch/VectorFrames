@@ -16,6 +16,7 @@ from vectorframes.svgfile import illustration          # illustration(*elements,
 composition = illustration(sky, tree("oak", x=300, y=1100), ana.element(4), duration=4)
 ```
 ```
+python -m vectorframes gif picture.py                   # an animated GIF; it says if the loop jumps or if it is heavy for a phone
 python -m vectorframes draw picture.py --of ana         # picture.svg (animated if anything moves), picture.png, picture_study.png
 ```
 `--at 2` chooses the moment of the PNG, `--still` a motionless SVG, `--transparent` no background. The animated SVG plays in any browser and inside `<img>`, without scripts. Text in an SVG uses the fonts of whoever opens it.
