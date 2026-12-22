@@ -24,7 +24,7 @@ storyboards were found superficial.
 - Done: dogs, cats, rabbits, foxes, cows, pigs, horses and birds with their own movements, in vector-irasutoya. Animals in the other styles; characters from the front that sit and walk; text as outlines in exported SVG.
 
 ## 4. Sound
-- Done: videos without a voice in which every action falls on the music (`vf-pulse`, style `dithering`), and `rhythm`, which measures it in any video.
+- Done: videos without a voice in which every action falls on the music (`vf-pulse`, style `pulso`), and `rhythm`, which measures it in any video.
 - Pulse with music that the user brings: take the clock from its beats (`rhythm` already finds them).
 - Per-scene ambience changes (crossfaded beds).
 - More SFX presets authored in SFX Studio and imported through `export_reference.ts`.

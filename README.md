@@ -248,20 +248,20 @@ What it is and what each video decides: [`styles/vector-irasutoya/STYLE.md`](sty
 
 ![The poses](styles/vector-irasutoya/images/poses.jpg)
 
-### Dithering
+### Pulso
 Big pixels, few colours, and **everything on the beat**: each latch, turn, spark and letter falls on the music and has its own sound. Without a voice, and it loops. For how things work, repositories, games and processes.
 
-> **Usa el estilo dithering para crear un video de** ...
+> **Usa el estilo Pulso para crear un video de** ...
 
-What it is and what each video decides: [`styles/dithering/STYLE.md`](styles/dithering/STYLE.md). What was measured in the references: [`docs/research/PULSE.md`](docs/research/PULSE.md).
+What it is and what each video decides: [`styles/pulso/STYLE.md`](styles/pulso/STYLE.md). What was measured in the references: [`docs/research/PULSE.md`](docs/research/PULSE.md).
 
 | How a hard disk works | The head reads the bits | A character |
 |---|---|---|
-| <img src="styles/dithering/images/disco_spin.gif" width="260" alt="A hard disk opens and its platters turn on the beat"> | <img src="styles/dithering/images/disco_bits.gif" width="260" alt="The head flies over the bits of a track"> | <img src="styles/dithering/images/heart.gif" width="260" alt="A heart with a face beats"> |
+| <img src="styles/pulso/images/disco_spin.gif" width="260" alt="A hard disk opens and its platters turn on the beat"> | <img src="styles/pulso/images/disco_bits.gif" width="260" alt="The head flies over the bits of a track"> | <img src="styles/pulso/images/heart.gif" width="260" alt="A heart with a face beats"> |
 
 **Materials** with their own tones, **solids** that turn, open and come apart, bodies with a face, signs, counters, and a synthesizer in which metal, glass, water and current sound like themselves.
 
-![The materials](styles/dithering/images/materials.png)
+![The materials](styles/pulso/images/materials.png)
 
 Do you want a voice, or another style in pixels? That is the [Filtro Dithering](#surface-and-energy), over any video.
 
@@ -373,7 +373,7 @@ python -m vectorframes build my-video             # projects/my-video/build/inde
 python -m vectorframes lint my-video              # npx hyperframes lint
 python -m vectorframes render my-video            # projects/my-video/build/video.mp4, checked with ffprobe
 python -m vectorframes render my-video --dither   # and a second MP4 in big pixels; `dither file.mp4` does it to any video or image
-python -m vectorframes preview my-video --beats 8 12   # style dithering: the frames of some beats
+python -m vectorframes preview my-video --beats 8 12   # style Pulso: the frames of some beats
 python -m vectorframes rhythm video.mp4           # tempo, share of the sounds on the beat, and the seam of the loop, in any video
 python -m vectorframes convert voice.wav voice.m4a --normalize [--start S --duration D]
 python -m vectorframes transcribe voice.m4a --script script.txt -o words.json --srt words.srt

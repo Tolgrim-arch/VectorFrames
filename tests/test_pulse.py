@@ -160,8 +160,8 @@ MAP = "## Question\nq\n## Tempo\n- 120\n## Map\n- 0..4: a gear | a clack\n- 4..8
 
 def test_the_words_of_the_user_start_a_project_without_a_voice(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
-    for said in ("Usa el estilo dithering para un short del corazón", "con el estilo pixelado dithering", "in the Dithering style"):
-        assert styles.named_in(said) == "dithering"
+    for said in ("Usa el estilo Pulso para un short del corazón", "Usa el estilo dithering para un short del corazón", "con el estilo pixelado dithering", "in the Dithering style"):
+        assert styles.named_in(said) == "pulso"
     assert styles.named_in("qué es el dithering") == ""
     assert main(["new", "late", "--request", "Usa el estilo dithering para un short del corazón"]) == 0
     d = tmp_path / "projects" / "late"

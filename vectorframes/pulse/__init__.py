@@ -1,4 +1,4 @@
-"""Pulse: dithered pixel videos in which every action falls on the music. See `styles/dithering/STYLE.md` and the skill vf-pulse.
+"""Pulse: dithered pixel videos in which every action falls on the music. See `styles/pulso/STYLE.md` and the skill vf-pulse.
 
     from vectorframes.pulse import Clock, Spin, Song, Pulse, Theme, Paint, Camera, ...
 

@@ -1,6 +1,6 @@
 ---
 name: vf-pulse
-description: Use when the user asks for the style dithering (pixelado, dithered pixels) or for a short vertical video without a voice in which every action is synchronised with music and sound effects - satisfying loops of machines, bodies, processes, repositories or games. Planning it in beats, drawing it with vectorframes.pulse, tying sound to picture, checking and reviewing it.
+description: Use when the user asks for the style Pulso or dithering (pixelado, dithered pixels) or for a short vertical video without a voice in which every action is synchronised with music and sound effects - satisfying loops of machines, bodies, processes, repositories or games. Planning it in beats, drawing it with vectorframes.pulse, tying sound to picture, checking and reviewing it.
 ---
 
 # Pulse: videos in which everything falls on the beat
@@ -9,7 +9,7 @@ There is no narration. The music is the clock, the action is the text and the so
 
 ## The procedure
 ```bash
-python -m vectorframes new <slug> --request "<what they asked, with the words: estilo dithering>" --language es
+python -m vectorframes new <slug> --request "<what they asked, with the words: estilo Pulso>" --language es
 python -m vectorframes status <slug>                    # after every step: it says what is next
 python -m vectorframes check <slug>                     # research, beats.md, grid, reading time, safe area, loop
 python -m vectorframes preview <slug> --beats 8 8.25 8.5 12    # those moments, while you draw

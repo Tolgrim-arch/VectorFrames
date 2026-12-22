@@ -1,5 +1,5 @@
 """The pictures of this style, for the README and for whoever has to draw with it. Run it after changing `vectorframes/pulse`:
-python styles/dithering/images.py"""
+python styles/pulso/images.py"""
 
 import io
 import math

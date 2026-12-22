@@ -119,7 +119,7 @@ def slide(at):
 
 
 # examples/ cannot run the filter on its own frames, so the picture is the same landscape before and after it
-valley = File(__file__).parents[1] / "styles" / "dithering" / "images"
+valley = File(__file__).parents[1] / "styles" / "pulso" / "images"
 show("filtro-dithering", Picture("clean", src=valley / "valley.jpg", w=W, x=540, y=540),
      Group("pix", mask=Rect("wipe", x=slide(-540), y=540, w=W, h=W, fill="#ffffff"), children=[Picture("dith", src=valley / "valley_dither.png", w=W, x=540, y=540, pixelated=True)]),
      Rect("edge", x=slide(0), y=540, w=10, h=W, fill="#ffffff"))
