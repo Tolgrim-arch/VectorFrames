@@ -298,6 +298,43 @@
     ]
    }
   },
+  "vf-motion-fx": {
+   "stage": "look",
+   "use_when": "the user names Movimientos Vivos, Cámara 3D, Shaders, Deformación Elástica, Trazos a Mano or Trucos Visuales, or a scene needs movement, energy, 3D, light, a transition or a mark by hand",
+   "depends": [],
+   "references": {
+    "references/living.md": {
+     "when": "a thing enters, leaves, dances, waits or receives a blow"
+    },
+    "references/camera.md": {
+     "when": "the camera travels, or there are cards, boxes or letters in 3D, or parallax"
+    },
+    "references/shaders.md": {
+     "when": "something shines, breaks, blurs, dissolves or has a lens in front"
+    },
+    "references/elastic.md": {
+     "when": "a drawing bends, squashes, waves, or needs pins or bones"
+    },
+    "references/strokes-tricks.md": {
+     "when": "a word is marked by hand, or something fills, opens, breaks, peels or changes the scene"
+    }
+   },
+   "deliverables": [
+    "a scene of video.py",
+    "or a .gif or .svg on its own"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "no element is drawn twice"
+    ],
+    "judged": [
+     "one thing leads and the rest accompanies",
+     "text is still while it is read",
+     "each effect has a cause in the story"
+    ]
+   }
+  },
   "vf-storyboarding": {
    "stage": "storyboard",
    "use_when": "after script and art direction, to plan and draw every scene",

@@ -39,6 +39,7 @@ review of a stage does not open until its skills have been read.
 | The user names the Mano, Lápiz, Goma, Imán or Lupa Gigante, or something is grabbed, written by hand, underlined, rubbed out, attracted or enlarged | `vf-giant-props` | a scene, or a .gif or .svg |
 | The user names the Globo Terráqueo, the Mapa Animado or one of their animations (Vuelo por el Globo, Giro al Lugar, Zoom al País, Ruta con Paradas, Travesía en Barco, Mapa de Datos), or a country, a city, a journey or data by country is shown | `vf-maps` | a scene, or a .gif or .svg |
 | The user names the Línea de Tiempo (en Camino, Cinta, Sendero, Horizonte or Épocas), or there is a history in dates, a wait of years or periods to compare | `vf-timelines` | a scene, or a .gif or .svg |
+| The user names Movimientos Vivos, Cámara 3D, Shaders, Deformación Elástica, Trazos a Mano or Trucos Visuales, or anything has to move, shine, bend, be marked by hand, open or break; **before writing keyframes** look at `python -m vectorframes moves` | `vf-motion-fx` | a scene, or a .gif or .svg |
 | To decide what is seen, **always written and reviewed before drawing** | `vf-storyboarding` | storyboard.md; later boards |
 | Whenever you write look.py or video.py | `vf-video-build` | scenes, MP4 |
 | To animate | `vf-motion-design` | video.py |

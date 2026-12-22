@@ -17,7 +17,8 @@ storyboards were found superficial.
 
 ## 3. Motion
 - Done: movement along a path, strokes that draw themselves, still clips, relative timelines, text by letters, words or lines, morphing, held poses.
-- Animated clips and mattes, soft-edged masks, motion blur.
+- Done: a library of ready movement (`moves.py`), shaders, soft mattes, blend modes, motion blur, deformation, puppets and bones, a 3D camera with rack focus, strokes and tricks (`vf-motion-fx`).
+- Animated clips (video inside the video).
 
 ## 3b. Illustration
 - Done: outlines, light, characters from the front, perspective, nature, charts, particles, SVG in and out, `draw`, `vf-illustration`; painted people; handmade finishes per element; faces and bodies by pieces; named styles (`styles/`), Vecinos and vector-irasutoya.

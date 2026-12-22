@@ -17,10 +17,13 @@ Movement tells what a thing weighs, what pushed it, and what matters now. A thin
 python -m vectorframes preview <slug> --from 3.0 --to 3.8 --count 10    # projects/<slug>/build/sheet.png
 ```
    Spacing is visible there: equal gaps = mechanical; gaps that shrink = settling; one big jump = impact. Check the entry, the main event and the exit of every scene that has movement.
-6. Remove a movement, and look again. If nothing was lost, leave it out.
+6. Remove a movement, and look again. If nothing was lost, leave it out. If the scene seems flat, it lacks a cause or a contrast more often than an effect.
 
-## Not by default
-Overshoot, bounce, elastic, wiggle, shake, continuous drift, idle loops, items that pop in one after another, everything fading in from below. Each has a meaning (rubber, nervousness, impact, breath, a list). Use it when you mean that. `punch`, `back_out`, `elastic_out` and `bounce_out` say "toy". `pop_in` too.
+## Alive, with a reason
+The author wants videos that look made by an expert in After Effects or Alight Motion: fluid, dynamic, with weight. The library for it is in `vf-motion-fx` (`python -m vectorframes moves`): use it instead of writing keyframes, and choose by meaning.
+- **What matters is alive**: it enters with weight, breathes while it waits, answers to its word, leaves pushed by what comes. What accompanies moves a quarter as much. The rest is still, and that stillness is what makes the movement seen.
+- **At least one moment per video that is a pleasure to see**: a flight of the 3D camera, a blow with all its consequences, a trick that opens the scene. Prepared by quiet, and where the story turns.
+- **Wiggle, shake, bounce, glitch have a meaning** (nerves, impact, rubber, failure). Used for that they are style; on everything, one after another, they are a template. The same for items that pop in one by one and for everything fading in from below.
 
 ## The world's character
 art.md says how this world moves. Turn it into two or three curves and a range of durations, define them in look.py (`EASE = (0.2, 0, 0, 1)`), and use them everywhere. A world of stone, paper or light has its own way of starting and stopping; a coherent repertoire is what separates design from a pile of effects.

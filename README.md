@@ -25,6 +25,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | For | Names |
 |---|---|
 | A big gesture | [Mano Gigante](#mano-gigante) · [Lápiz Gigante · Goma Gigante · Imán Gigante · Lupa Gigante](#giant-things) |
+| Movement, 3D and light | [Movimientos Vivos · Cámara 3D · Shaders · Deformación Elástica · Trazos a Mano · Trucos Visuales](#movement) |
 | Maps and globe | [Globo Terráqueo](#maps-and-globe): Vuelo por el Globo · Giro al Lugar<br>[Mapa Animado](#maps-and-globe): Zoom al País · Ruta con Paradas · Travesía en Barco · Mapa de Datos |
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters) |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
@@ -122,6 +123,39 @@ The real Earth, as a ball that turns (**Globo Terráqueo**) or flat (**Mapa Anim
 
 For anything else, say *"Usa el Globo Terráqueo para..."* or *"Usa el Mapa Animado para..."*: light up groups ("Unión Europea", "América Latina"), drop pins, follow a traveller, turn slowly.
 Colours are yours, or one of four palettes: `earth`, `day`, `night` and `paper`. Source: [`examples/world.py`](examples/world.py). The agent finds them in the skill [`vf-maps`](.claude/skills/vf-maps/SKILL.md). Outlines from [Natural Earth](https://www.naturalearthdata.com), public domain.
+
+### Movement
+Everything that an expert in After Effects or Alight Motion would do, ready to use on a word, a character, a logo or a picture. **The name to say is over each GIF.** Put it in this sentence:
+
+> **Utiliza** [the name] **para** [what happens]
+>
+> *"Utiliza los Movimientos Vivos para que el logo haga headbop con la música"*
+
+| Movimientos Vivos | Cámara 3D | Shaders |
+|:---:|:---:|:---:|
+| <img src="docs/images/tools/movimientos-vivos.gif" width="260" alt="The letters of DALE fall one by one and a radio dances to the beat"> | <img src="docs/images/tools/camara-3d.gif" width="260" alt="A camera flies over a neon floor between towers, towards solid letters that say 3D"> | <img src="docs/images/tools/shaders.gif" width="260" alt="A neon sign turns on with failures, says GAME OVER and breaks up"> |
+| 45 movements with weight: entrances, dances, blows and exits, to the beat of the song if you want. | A camera that flies between layers (parallax), cards with two faces, boxes, carousels and solid letters, and that focuses. | Light, lens and surface: bloom, neon, glitch, colours apart, water, heat, burning, motion blur, VHS. |
+| *"Utiliza los Movimientos Vivos para que el título caiga y rebote"* | *"Utiliza la Cámara 3D para volar hasta el nombre del juego"* | *"Utiliza los Shaders para un letrero de neón que falla"* |
+
+| Deformación Elástica | Trazos a Mano | Trucos Visuales |
+|:---:|:---:|:---:|
+| <img src="docs/images/tools/deformacion-elastica.gif" width="260" alt="A green blob crouches, jumps and flattens the word BOING when it lands"> | <img src="docs/images/tools/trazos-a-mano.gif" width="260" alt="A hand circles the word gratis, scratches out para siempre and points with an arrow"> | <img src="docs/images/tools/trucos-visuales.gif" width="260" alt="A zipper opens the scene and behind it a glass fills with juice"> |
+| Squash and stretch, flags, melting, puppets with pins and bones that reach where you say. | Circles, underlines, arrows, crossings-out, marker and bursts, drawn at that moment around the exact words. | A zipper, a glass or a heart that fills, curtains, breaking, cutting, peeling, and transitions of paint, bars and iris. |
+| *"Utiliza la Deformación Elástica para que la caja salte como gelatina"* | *"Utiliza los Trazos a Mano para encerrar el precio y tachar la mentira"* | *"Utiliza los Trucos Visuales para que una cremallera abra la escena"* |
+
+**All of them, with their names.** Say any of these too: *"Usa los Movimientos Vivos: que el gato haga `headbop` y salga con `topple`"*.
+
+| Movimientos Vivos | Shaders |
+|:---:|:---:|
+| <img src="docs/images/tools/movimientos-vivos-index.gif" width="400" alt="Forty-five squares, each one with a movement and its name"> | <img src="docs/images/tools/shaders-index.gif" width="400" alt="Twenty-five words, each one with an effect and its name"> |
+| **Deformación Elástica** | **Trazos a Mano** |
+| <img src="docs/images/tools/deformacion-elastica-index.gif" width="400" alt="Eighteen drawings that bend, each one with its name"> | <img src="docs/images/tools/trazos-a-mano-index.gif" width="400" alt="Sixteen marks by hand, each one with its name"> |
+
+| Trucos Visuales | How to combine them |
+|:---:|---|
+| <img src="docs/images/tools/trucos-visuales-index.gif" width="400" alt="Fourteen tricks, each one with its name"> | They add up: a word can fall (`slam`), shine (`bloom`), be circled (`circle`) and break (`shatter`).<br><br>`python -m vectorframes moves` lists every name with its meaning, and `moves zipper` tells how to use one.<br><br>Thirty seconds with all of it: [`examples/motion_reel.py`](examples/motion_reel.py). |
+
+The agent finds them in the skill [`vf-motion-fx`](.claude/skills/vf-motion-fx/SKILL.md). Source of the pictures: [`examples/motion.py`](examples/motion.py) and [`examples/tools.py`](examples/tools.py).
 
 ### Characters
 | Personajes Geométricos | Siluetas Articuladas | Mascota Expresiva |
@@ -322,7 +356,7 @@ defects, corrects them and reviews again. If you want to approve something yours
 | Vector elements | `Rect`, `Ellipse`, `Path`, `Text`, `Group` (nesting, clipping); gradients, blur, strokes that draw themselves; `pixel_art`, `iso_box`, `camera`, `flash` |
 | Illustration | a giant jointed hand that handles what is on screen; characters with faces, hands, 30 expressions and 15 gestures; organic outlines with planes of light; perspective rooms, streets and buildings; trees, hills, water; charts, graphs and git histories; particles; a second, painted style of people; 12 eyes, 9 brows, 10 noses, 7 mouths, 6 skulls and 8 bodies to combine, and a warning when two people look alike; handmade finishes (gouache, cut paper, chalk, trembling) on the elements you choose; palettes and shadows computed in OKLab |
 | SVG in and out | real logos and drawings become movable elements; any composition is saved as a still or animated SVG (no scripts) |
-| Animation (After Effects style) | keyframes with cubic-bezier eases (`snappy`, `punch`, `smooth`, `anticipate`, `back_out`, ...), `wiggle`, `loop` (cycle/pingpong), `pop_in`, `stagger`, `along` a path |
+| Animation (After Effects style) | keyframes with cubic-bezier eases (`snappy`, `punch`, `smooth`, `anticipate`, `back_out`, ...), `wiggle`, `loop` (cycle/pingpong), `pop_in`, `stagger`, `along` a path; 45 ready movements, live shaders, blend modes and soft mattes, deformation of outlines, puppets, bones with inverse kinematics, a 3D camera with depth of field and motion blur |
 | Composition | scenes with local time, global overlays (captions, logos), audio track, HyperFrames compiler |
 | Audio | conversion between wav/mp3/m4a/aac/ogg/opus/flac, -14 LUFS normalization, intake checks |
 | Word timing | one timestamp per word, spelled as the script: Whisper (local model) or an offline forced aligner |
@@ -363,6 +397,7 @@ python -m vectorframes look my-video              # styleframes of look.py -> re
 python -m vectorframes boards my-video            # visual storyboard -> review/boards_*.png
 python -m vectorframes styles                     # named looks; `styles vecinos` prints one, `new --style vecinos` starts with it
 python -m vectorframes tools                      # named tools; `tools mano-gigante` explains one, `--project my-video` adds it to the brief
+python -m vectorframes moves                      # every ready movement, shader, deformation, 3D camera, stroke and trick; `moves zipper` tells how to use one
 python -m vectorframes gif picture.py               # an animated GIF of an illustration, or of a part of a video (--from, --to); `--cover 1.5` when the first frame is empty
 python -m vectorframes draw picture.py --of ana    # an illustration on its own: .svg (animated if it moves), .png and a sheet to judge it
 python -m vectorframes hooks my-video                     # candidate openings: what is heard by second 3, when the topic is named
@@ -384,7 +419,7 @@ python -m vectorframes sfx list | sfx render cinematic-hit --pitch -2 --seed 5 -
 python -m vectorframes models install | list | verify
 ```
 `my-video` can also be the folder. `preview`, `review`, `build`, `lint` and `render` also accept any Python file that
-defines `composition` (output in `./build`). `-o` changes the output folder.
+defines `composition` (output in `./build`). `-o` changes the output folder, or gives the name of the .png or the .mp4.
 
 ## Examples
 - `examples/spot_demo.py` — 6 s brand spot (shapes, bezier pops, staggered text, wiggle).

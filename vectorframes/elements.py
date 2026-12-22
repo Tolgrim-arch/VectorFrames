@@ -94,6 +94,11 @@ class Element:
         sx, sy = self.prop("scale_x", t), self.prop("scale_y", t)
         return f"translate({_n(x)} {_n(y)}) rotate({_n(r)}) scale({_n(sx)} {_n(sy)})"
 
+    def vary(self, t: float) -> dict[str, str]:
+        """Attributes that change with time besides the ones above: {"suffix|attribute": value} of the node whose id is this element's plus `suffix`.
+        The keys are the same at every t, and `_shape(t)` writes the same values: shaders, matrices and masks are built on this."""
+        return {}
+
     # -- svg -----------------------------------------------------------------
     def _defs(self, prefix: str, t: float = 0.0) -> str:
         out = "".join(p.svg(f"{prefix}{self.id}_{k}") for k, p in (("fill", self.fill), ("stroke", self.stroke)) if isinstance(p, Gradient))
@@ -244,7 +249,9 @@ class Path(Element):
         if self.d == "M0 0":                                                   # nothing to draw
             return None
         shapes = {self.d.at(i * 0.3) for i in range(30)} if self.bends() else {d for d in (self.d, self.to) if d}
-        boxes, w = [bounds(d) for d in shapes], self.stroke_width / 2
+        boxes, w = [bounds(d) for d in shapes if d != "M0 0"], self.stroke_width / 2
+        if not boxes:
+            return None
         return min(b[0] for b in boxes) - w, min(b[1] for b in boxes) - w, max(b[2] for b in boxes) + w, max(b[3] for b in boxes) + w
 
     def _shape(self, t: float = 0.0, prefix: str = "") -> str:
@@ -283,6 +290,7 @@ class Text(Element):
 class Group(Element):
     children: list[Element] = field(default_factory=list)
     fill: str | None = None
+    _inside: ClassVar[tuple[str, ...]] = ("mask", "hole")  # attributes that hold one more element each; a subclass may add its own (a matte)
     clip: Element | None = None  # a Rect, Ellipse or Path (not animated): children only show inside it
     mask: Element | None = None  # any element, which may move or draw itself: children only show where it is; its colours do not matter
     hole: Element | None = None  # the same the other way round: children are gone where it is

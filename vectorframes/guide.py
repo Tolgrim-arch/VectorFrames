@@ -64,7 +64,7 @@ def doctor() -> list[Check]:
         Check("vectorframes package", has("vectorframes") and _installed(), "running video.py and sound_design.py from any folder",
               setup),
         Check("ffmpeg and ffprobe", bool(find("ffmpeg") and find("ffprobe")), "intake, sound mix, render, MP4 checks", setup),
-        Check("resvg_py and Pillow", has("resvg_py") and has("PIL"), "animatic, preview, review", f'{pip} ".[preview]"'),
+        Check("resvg_py, Pillow and fontTools", has("resvg_py") and has("PIL") and has("fontTools"), "animatic, preview, review, letters that bend or fill", f'{pip} ".[preview]"'),
         Check("numpy", has("numpy"), "the style Pulso (vectorframes.pulse), `dither` and `rhythm`", f'{pip} ".[preview]"'),
         Check("Node.js >= 22 with npx", (node or 0) >= 22 and bool(shutil.which("npx")),
               f"lint and render (found: {f'v{node}' if node else 'none'})", _install_node()),

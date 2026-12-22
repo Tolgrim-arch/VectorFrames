@@ -1,6 +1,6 @@
 # Kit: people, timelines, split text, solids, devices, pixel art, textures
 
-Characters with a face, perspective, trees, charts, particles, light on shapes and real SVG logos are in `vf-illustration/references/toolkit.md`. The giant hand that grabs people, words and cards: skill `vf-giant-props`, with the giant pencil, eraser, magnet and magnifying glass. Dates, histories and periods, a line of time: skill `vf-timelines`. Maps, routes and the globe: skill `vf-maps`.
+**Before writing keyframes: `python -m vectorframes moves`** lists the ready movements, shaders, deformations, 3D camera, strokes and tricks (skill `vf-motion-fx`). Characters with a face, perspective, trees, charts, particles, light on shapes and real SVG logos are in `vf-illustration/references/toolkit.md`. The giant hand that grabs people, words and cards: skill `vf-giant-props`, with the giant pencil, eraser, magnet and magnifying glass. Dates, histories and periods, a line of time: skill `vf-timelines`. Maps, routes and the globe: skill `vf-maps`.
 
 All of these return normal elements or `Anim`s: they can be moved, clipped, grouped and used in look.py. See them together: `python -m vectorframes preview examples/kit.py --count 16`.
 
@@ -68,4 +68,4 @@ The tool Filtro Dithering: the video that you already have, in big pixels, with 
 - It changes only the look. For a video whose every action falls on the music, the whole format is another: the style Pulso (`python -m vectorframes styles pulso`).
 
 ## Not possible yet
-Photographs, animated clips, blend modes, masks with soft edges, cameras that turn inside a perspective drawing.
+Animated clips (video inside the video), and particles or liquids that collide with things. Blend modes, soft masks, light, a camera that turns in 3D, letters that bend, bones: they exist, in `vf-motion-fx`.

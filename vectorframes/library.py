@@ -1,0 +1,63 @@
+"""Every ready piece of movement, looked up by name: `python -m vectorframes moves [group or name]`. The code is the only list; nothing is written twice."""
+
+from __future__ import annotations
+
+import inspect
+from collections.abc import Callable
+from typing import Any
+
+from vectorframes import camera3d, deform, moves, shaders, strokes, tricks
+
+GROUPS: dict[str, tuple[str, dict[str, Callable[..., Any]]]] = {
+    "entrances": ("animate(e, pop(at=1)), hidden until `at`", {f.__name__: f for f in moves.ENTRANCES}),
+    "exits": ("animate(e, leave(at=3))", {f.__name__: f for f in moves.EXITS}),
+    "loops": ("animate(e, headbop(bpm=112)), all the time or from `at` to `until`", {f.__name__: f for f in moves.LOOPS}),
+    "accents": ("animate(e, punch(at=1)), once, and everything is as before", {f.__name__: f for f in moves.ACCENTS}),
+    "shaders": ('Shader("id", [children], bloom(), chroma(6))', {n: getattr(shaders, n) for n in ("bloom", "glow", "neon", "relief", "chroma", "glitch", "water", "heat", "motion_blur", "focus", "scanlines", "film", "goo", "dissolve", "outline", "shadow", "extrude", "grade",
+                                                                                                "duotone", "posterize", "vhs", "flicker", "Matte", "Blend", "Shine", "echo", "delayed", "zoom_blur", "vignette", "leak")}),
+    "deform": ('Deform("id", [children], squash(0.4), wave(12))', {n: getattr(deform, n) for n in ("bend", "wave", "squash", "lean", "taper", "twist", "bulge", "pull", "jelly", "shock", "melt", "tremble", "tilt", "cylinder", "ball", "Puppet", "Rig")}),
+    "strokes": ('mark(e, "circle", at=1), after `e` in the scene', {n: getattr(strokes, n) for n in ("mark", "arrow", "ink", "scribble", "sparkle")}),
+    "tricks": ("elements of a scene", {n: getattr(tricks, n) for n in tricks.__all__}),
+    "camera": ('cam = Camera3D("cam"); cam.layer(...); cam.to(...); elements=[cam.element(dur)]', {f"Camera3D.{n}": getattr(camera3d.Camera3D, n) for n in ("layer", "card", "box", "letters", "floor", "ring", "to", "whip", "shake", "handheld", "beat", "sharp")}),
+}
+
+
+def _args(f: Callable[..., Any]) -> str:
+    shown = []
+    for p in inspect.signature(f).parameters.values():
+        if p.name == "self" or p.kind is p.VAR_KEYWORD:
+            continue
+        shown.append(("*" if p.kind is p.VAR_POSITIONAL else "") + (p.name if p.default is p.empty else f"{p.name}={p.default!r}"))
+    return ", ".join(shown)
+
+
+def _said(f: Callable[..., Any]) -> list[str]:
+    return inspect.cleandoc(f.__doc__ or "").splitlines()
+
+
+def listing(group: str | None = None) -> str:
+    """One line for each piece; of one group, with the arguments."""
+    out = []
+    for title, (use, those) in GROUPS.items():
+        if group in (None, title):
+            out.append(f"\n{title}: {use}")
+            width = max(map(len, those))
+            out += [f"  {n:<{width}}  {_said(f)[0]}" if group is None else f"  {n}({_args(f)})\n      {' '.join(_said(f))}" for n, f in those.items()]
+    return "\n".join(out).strip()
+
+
+def about(name: str) -> str:
+    """A group, or everything about the pieces with that name."""
+    want = name.strip().lower().replace(" ", "_").replace("-", "_").rstrip("_")
+    if want in GROUPS:
+        return listing(want)
+    if want in strokes.MARKS or want == "highlight":
+        return f'strokes: mark(e, "{want}", at=1)\n\n' + "\n".join(_said(strokes.mark))
+    found = [(g, use, n, f) for g, (use, those) in GROUPS.items() for n, f in those.items() if want in (n.lower().rstrip("_"), n.lower().rpartition(".")[2])]
+    if not found:
+        import difflib
+
+        names = [*GROUPS, *strokes.MARKS, *(n.rstrip("_") for _, those in GROUPS.values() for n in those)]
+        near = difflib.get_close_matches(want, names, 3, 0.5)
+        raise ValueError(f"nothing is called {name!r}" + (f": did you mean {', '.join(near)}?" if near else "") + " All the names: python -m vectorframes moves")
+    return "\n\n".join(f"{n}({_args(f)})\n" + "\n".join(_said(f)) + f"\nIn code: from {f.__module__} import {n.partition('.')[0]}      {use}" for _, use, n, f in found)

@@ -42,6 +42,7 @@ Read the tool list always; the rest when the drawing has it.
 - `references/moving.md`: animating a drawing so that it lives.
 - Giant hands, and a giant pencil, eraser, magnet and magnifying glass: another skill, `vf-giant-props`.
 - Maps, countries, journeys and a globe: another skill, `vf-maps`.
+- Ready movement, 3D camera, shaders, bones and deformation, lines by hand, tricks: another skill, `vf-motion-fx`.
 - Lines of time, histories in dates, periods: another skill, `vf-timelines`.
 
 ## Judge it: open `_study.png`

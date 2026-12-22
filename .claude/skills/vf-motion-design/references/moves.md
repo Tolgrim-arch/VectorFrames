@@ -1,5 +1,7 @@
 # A repertoire of moves
 
+Most of these are one call in `vf-motion-fx` (`python -m vectorframes moves`); here is what they mean and how they are built.
+
 Named moves with how to build them here, what they mean, and the trap. Choose from the meaning. Imports: `from vectorframes.motion import ...`; signatures in `vf-video-build/references/kit.md`.
 
 ## First, the language of this film (write it in look.py)

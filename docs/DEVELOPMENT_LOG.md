@@ -152,6 +152,11 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     It has no voice, script or storyboard: `format: pulse` in a style starts a project with `beats.md`, one gate, and the same commands (`beats.py`). `voice`, `intake`, `hooks` and `animatic` refuse and say why.
     A check that listens was needed, because an agent cannot: `rhythm` compares the hits of the sound with the grid. Frictions fixed on the way: a killed render looked finished to `status` (now `_part.mp4` until it ends), and the
     palette of the filter turned small faces red (now it keeps rare colours).
+29. **The library of movement** (the user asked for headbop, wiggle, 3D camera, rigging, deformation, lines by hand and shaders, "as if made by an expert in After Effects or Alight Motion"). Seven modules over one new idea in the engine: `Element.vary(t)`, any attribute of any node, baked per frame and applied by the runtime.
+    `shaders.py` writes SVG filters whose numbers change; `deform.py` bends outlines (text through its glyphs) and cuts pictures in tiles; `camera3d.py` projects flat things and keeps native text while nothing turns; `moves.py`, `strokes.py` and `tricks.py` are built on them.
+    Bones: weights by distance made elbows collapse; rigid moving least squares over points along each bone keeps the thickness. Preview (resvg) and Chrome were compared effect by effect: tiles and rotated blurs are avoided because they differ.
+    The catalogue is the code: `python -m vectorframes moves` reads signatures and docstrings, so an agent finds a name, its arguments and its import in one command. The skill is `vf-motion-fx`; the six names are in README.md. The rule "no wiggle by default" became "alive, with a reason", because the author wants lively videos.
+    Found on the way: `preview` did not notice repeated ids, and `render -o film.mp4` made a folder with that name. Both fixed.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

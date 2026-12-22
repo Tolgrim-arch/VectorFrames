@@ -401,7 +401,7 @@ def _main(argv: list[str] | None = None) -> int:
     for name in ("build", "preview", "lint", "render"):
         p = sub.add_parser(name)
         p.add_argument("script", help="project (folder or name) or a Python file that defines `composition`")
-        p.add_argument("-o", "--out", help="default: <project>/build, or ./build for a loose script")
+        p.add_argument("-o", "--out", help="a folder (default: <project>/build, or ./build for a loose script); preview also takes a .png, and render a .mp4")
         if name == "preview":
             p.add_argument("--count", type=int, default=8)
             p.add_argument("--from", dest="t0", type=float, help="start of the range in seconds: consecutive frames show how something moves")
@@ -497,6 +497,8 @@ def _main(argv: list[str] | None = None) -> int:
     tl = sub.add_parser("tools", help="the pieces that the user can ask for by name (Mano Gigante, Partículas...): list them, or print how to use one")
     tl.add_argument("name", nargs="*")
     tl.add_argument("--project", help="use it in this project: written in brief.md, and recorded")
+    mv = sub.add_parser("moves", help="the library of ready movement: entrances, loops, accents, shaders, deformations, 3D camera, strokes and tricks; list them, or print how to use one")
+    mv.add_argument("name", nargs="*", help="a piece (headbop, bloom, zipper) or a group (entrances, exits, loops, accents, shaders, deform, strokes, tricks, camera)")
     it = sub.add_parser("intake", help="check a delivered voice-over and write word timings next to script.md")
     it.add_argument("project")
     it.add_argument("--audio", help="audio file, or a .zip/.rar/.7z with one inside (default: the file in <project>/audio/)")
@@ -626,6 +628,11 @@ def _main(argv: list[str] | None = None) -> int:
             print(catalog.read(" ".join(a.name), resolve_project(a.project) if a.project else None))
         else:
             print(f"{catalog.listing()}\n\nHow to use one: python -m vectorframes tools <name> [--project <slug>]. The look of a whole video: python -m vectorframes styles")
+        return 0
+    if a.cmd == "moves":
+        from vectorframes import library
+
+        print(library.about(" ".join(a.name)) if a.name else f"{library.listing()}\n\nWith the arguments: python -m vectorframes moves <group or name>. Seen moving: python -m vectorframes preview examples/motion.py --count 40")
         return 0
     if a.cmd == "read":
         from vectorframes.skills import read
@@ -777,6 +784,9 @@ def _main(argv: list[str] | None = None) -> int:
             return 1
     comp = load(str(script))
     out = Path(a.out) if a.out else (proj / "build" if is_project else Path("build"))
+    film = out if a.cmd == "render" and out.suffix.lower() == ".mp4" else None    # a file and not a folder: the project of the render goes to a folder next to it
+    if film:
+        out = film.with_name(f"{film.stem}_build")
     if a.cmd == "render" and is_project:
         from vectorframes.guide import mix_is_stale
 
@@ -788,8 +798,11 @@ def _main(argv: list[str] | None = None) -> int:
     if a.cmd == "preview":
         from vectorframes.preview import contact_sheet
 
-        out.mkdir(parents=True, exist_ok=True)
-        print(contact_sheet(comp, out / "sheet.png", count=a.count, start=a.t0, end=a.t1, at=a.at,
+        for sc in comp.scenes:
+            sc.check_ids()                                                     # the video would stop there: better to know it in the first look
+        picture = out if out.suffix.lower() == ".png" else out / "sheet.png"
+        picture.parent.mkdir(parents=True, exist_ok=True)
+        print(contact_sheet(comp, picture, count=a.count, start=a.t0, end=a.t1, at=a.at,
                             width=a.width or (min(800, max(240, 1900 // min(8, len(a.at)))) if a.at else 240)))
         return 0
     html = compile_hyperframes(comp, out)
@@ -809,6 +822,8 @@ def _main(argv: list[str] | None = None) -> int:
             from vectorframes import dither
 
             print(dither.convert(out / "video.mp4", out / "video_dither.mp4", colors=a.dither))
+        if film:
+            print((out / "video.mp4").replace(film))
         if is_project:
             from vectorframes import gates, skills
 

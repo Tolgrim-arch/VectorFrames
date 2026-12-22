@@ -6,41 +6,54 @@ from pathlib import Path as File
 
 from vectorframes import (
     Actor,
+    Anim,
     BigEraser,
     BigHand,
     BigLens,
     BigMagnet,
     BigPencil,
+    Camera3D,
     Chronology,
     Composition,
+    Deform,
     Ellipse,
     Event,
     Globe,
+    Gradient,
     Group,
+    Key,
     Path,
     Picture,
     Rect,
     Scene,
+    Shader,
     Text,
     WorldMap,
+    animate,
     keys,
     loop,
     sprite,
 )
 from vectorframes.align import Word
+from vectorframes.bigtools import part
 from vectorframes.captions import caption_elements
 from vectorframes.character import Character
 from vectorframes.charts import bars
+from vectorframes.deform import squash, wave
 from vectorframes.drawing import contact
 from vectorframes.motion import SplitText, counter, rise, spread
+from vectorframes.moves import bounce, drop, headbop, heartbeat, pop, wiggle
 from vectorframes.nature import bush, cloud, grass, ridge, tree, water
 from vectorframes.particles import confetti, dust, rays, ring, sparks
 from vectorframes.people import person, walk
 from vectorframes.pixelscape import pixelscape
+from vectorframes.shaders import Blend, flicker, glitch, neon, vignette
 from vectorframes.space import Space
+from vectorframes.strokes import arrow, mark, sparkle
 from vectorframes.svgfile import load_svg
 from vectorframes.technical import Iso, leader, phone, terminal
 from vectorframes.textures import grain, halftone, hatch, misprint
+from vectorframes.tricks import Glass, zipper
 
 W, D = 1080, 2.8
 INK, PAPER, RED, GOLD, TEAL, BLUE = "#22304a", "#f5efe2", "#d9553f", "#f2c14e", "#8fc1b5", "#3f6f9a"
@@ -139,8 +152,8 @@ show("subtitulos-vivos", Group("cap", y=-760, children=caption_elements(said, "b
 show("imagenes-reales", Rect("frame", x=360, y=480, w=560, h=560, r=24, fill="#ffffff", rotation=-4), Picture("photo", src=ASSETS / "potion.png", w=350, x=360, y=480, rotation=-4), sprite("slime", ASSETS / "slime_30x20.png", px=15, x=770, y=loop((0, 800), (0.35, 700, "out"), (0.7, 800, "in"))), background="#a8c686")
 
 logo = load_svg("logo", "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='6' y='6' width='40' height='40' rx='8' fill='#d9553f'/><circle cx='74' cy='26' r='20' fill='#f2c14e'/><path d='M26 54L46 94H6Z' fill='#3f6f9a'/><rect x='54' y='54' width='40' height='40' rx='20' fill='#22304a'/></svg>", w=620, x=540, y=540)
-for part, t in zip(logo.parts, spread(4, 0.2, 0.5), strict=True):
-    part.scale(keys((t, 0), (t + 0.45, 1, "spring")))
+for piece, t in zip(logo.parts, spread(4, 0.2, 0.5), strict=True):
+    piece.scale(keys((t, 0), (t + 0.45, 1, "spring")))
 show("logo-vectorial", logo)
 
 globe = Globe("globe", y=540, r=400, view="Madrid", tilt=-10, frame=(W, W)).route(["Madrid", "Nueva York"], at=0.2, dur=1.8, follow=True, size=1.4)
@@ -148,5 +161,54 @@ show("globo-terraqueo", globe.element(D), background="#101b33")
 
 atlas = WorldMap("atlas", y=540, h=W, view=(-118, -40, -30, 34), scale=1.3).country(["Brasil", "México", "Perú"], at=0.2, step=0.15).route(["Ciudad de México", "Lima", "Río de Janeiro"], at=0.6, dur=1.8, labels=["CDMX", "Lima", "Río"], style="dashed")
 show("mapa-animado", atlas.element(D))
+
+# ready movements: letters that drop, a radio that lives to the beat
+BPM = 120
+letters = [animate(word(f"dale{i}", c, 0, 0, 250, "#ffffff"), drop(at=0.1 + 0.09 * i, dur=0.36), headbop(bpm=BPM, at=1.0, offset=0.06 * i)) for i, c in enumerate("DALE")]
+for i, e in enumerate(letters):
+    letters[i] = Group(f"dalep{i}", x=(210, 445, 665, 860)[i], y=300, children=[e])
+cone = lambda k, x: Group(f"cone{k}", x=x, y=0, children=[Ellipse(f"cn{k}", rx=112, fill="#10182b"), animate(Group(f"ci{k}", children=[Ellipse(f"cb{k}", rx=86, fill="#5b6b86"), Ellipse(f"cc{k}", rx=66, fill="#2c3a55"), Ellipse(f"cd{k}", rx=28, fill=GOLD)]),
+                                                                                                                 heartbeat(bpm=BPM, amount=0.2))])
+radio = Group("radio", children=[Path("handle", d="M-190 -170V-215Q-190 -250 -155 -250H155Q190 -250 190 -215V-170", fill=None, stroke=INK, stroke_width=26), Rect("rbox", w=640, h=350, r=44, fill=INK), Rect("rtop", y=-135, w=560, h=40, r=20, fill="#3d5078"),
+                                  *(Rect(f"rb{k}", x=-230 + 52 * k, y=-135, w=30, h=20, r=6, fill=RED if k == 0 else GOLD) for k in range(4)), Rect("rwin", y=-20, w=150, h=96, r=14, fill="#8fc1b5"),
+                                  *(Ellipse(f"rr{s}", x=36 * s, y=-20, rx=20, fill=INK) for s in (-1, 1)), cone(0, -205), cone(1, 205)])
+notes = [Group(f"np{k}", x=x, y=y, children=[animate(Path(f"note{k}", d="M-22 40A24 18 0 1 1 -2 24V-60L46 -74V22A24 18 0 1 1 26 8V-40L-2 -32Z", fill=c), pop(at=t), wiggle(speed=1.6, amount=1.6, seed=k + 1))]) for k, (x, y, t, c) in enumerate(((150, 560, 1.0, RED), (930, 520, 1.25, TEAL), (965, 760, 1.5, RED)))]
+show("movimientos-vivos", Ellipse("floor", x=540, y=958, rx=330, ry=26, fill="#c9962c"), Group("radiop", x=540, y=775, children=[animate(radio, pop(at=0.35), bounce(bpm=BPM, height=54, at=0.9))]), *letters, *notes, background=GOLD)
+
+# the camera in 3D
+cam = Camera3D("cam", width=W, height=W, lens=900, fog=("#141033", 900, 4200))
+cam.floor("grid", 860, "#c65bff", field="#1d1547")
+for k in range(9):
+    cam.box(f"tower{k}", 190, 380 + 170 * (k * 5 % 4), 190, ("#3a5bd9", "#e2557f", "#2aa6a0")[k % 3], x=540 + (-1 if k % 2 else 1) * (620 + 90 * (k % 3)), y=860 - (380 + 170 * (k * 5 % 4)) / 2, z=300 + 380 * k)
+cam.letters("solid", "3D", 460, 120, "#ffffff", "#ff4f8b", x=540, y=500, z=900)
+cube = cam.box("dice", 170, 170, 170, GOLD, {f: [word(f"q_{f}", "?", 0, 6, 130, "#7a4d00")] for f in ("front", "back", "left", "right")}, x=930, y=770, z=560, ry=keys((0, 0), (D, 420, "linear")))
+cam.to(0, 1.5, z=560, ry=-34, rx=-7).to(1.55, 1.2, z=760, ry=30, rx=-3).shake(0.12, 0.4)
+show("camara-3d", cam.element(D), background="#141033")
+
+# light made with shaders
+wall = [Rect(f"brick{r}_{c}", x=c * 180 - (90 if r % 2 else 0), y=45 + r * 90, w=172, h=82, r=8, fill=("#1b2140", "#1e2547", "#191e3a")[(r * 3 + c) % 3]) for r in range(12) for c in range(8)]
+sign = [Path("tube", d="M-330 -190H330Q390 -190 390 -130V130Q390 190 330 190H-330Q-390 190 -390 130V-130Q-390 -190 -330 -190Z", fill=None, stroke="#ffffff", stroke_width=12), word("on", "GAME", 0, -70, 190, "#ffffff")]
+over = Blend("light", [Shader("over", [word("ov", "OVER", 0, 92, 190, "#ffffff")], neon("#4fd8ff", power=flicker(0.7, 0.6)), glitch([1.75], 0.4, 70), x=540, y=520)], "screen")
+show("shaders", *wall, Ellipse("halo", x=540, y=520, rx=620, ry=430, fill=Gradient(((0, "#ff4fd8", 0.30), (1, "#ff4fd8", 0)), radial=True), opacity=flicker(0.15, 0.7)), Shader("sign", sign, neon("#ff4fd8", power=flicker(0.15, 0.7)), x=540, y=520), over,
+     Rect("wet", x=540, y=1010, w=W, h=140, fill="#0c1024"), vignette("vig", W, W), background="#12162e")
+
+# a drawing that behaves as jelly
+jump = Anim([Key(0, 0), Key(0.55, 0), Key(0.95, -330, "out"), Key(1.35, 0, "in"), Key(D, 0)])
+body = keys((0, 0), (0.3, 0.0), (0.55, 0.42, "in_out"), (0.68, -0.38, "out"), (0.95, -0.04), (1.33, -0.3, "in"), (1.43, 0.34, "out"), (1.62, -0.16, "in_out"), (1.8, 0.1, "in_out"), (1.98, -0.04, "in_out"), (2.15, 0, "in_out"))
+slime = [Path("goo", d="M-210 0C-250 -10 -240 -120 -215 -190C-180 -320 -95 -370 0 -370C95 -370 180 -320 215 -190C240 -120 250 -10 210 0Z", fill="#7fce5c"), Path("goo2", d="M-150 -240C-130 -300 -90 -330 -40 -338", fill=None, stroke="#c9f2b0", stroke_width=24),
+         *(Ellipse(f"eye{k}", x=k * 78, y=-205, rx=46, ry=54, fill="#ffffff") for k in (-1, 1)), *(Ellipse(f"pup{k}", x=k * 70, y=keys((0, -205), (0.5, -205), (0.65, -225), (1.0, -190), (1.5, -205)), rx=20, ry=26, fill=INK) for k in (-1, 1)),
+         Path("lips", d="M-52 -112Q0 -58 52 -112Q0 -92 -52 -112Z", fill=INK)]
+ground = Deform("ground", [word("boing", "BOING", 540, 942, 250, "#ffffff")], squash(keys((0, 0), (1.35, 0), (1.45, 0.26, "out"), (1.62, -0.14, "in_out"), (1.8, 0.12, "in_out"), (2.0, 0, "in_out")), "bottom"), wave(keys((0, 0), (1.35, 0), (1.5, 16), (2.6, 0, "out")), 320, 2.4))
+show("deformacion-elastica", ground, Group("slimep", x=540, y=jump, children=[Group("slimeg", y=846, children=[Deform("slime", slime, squash(body, "bottom"))])]), background=RED)
+
+# lines by hand
+offer, ever = word("offer", "Es gratis", 540, 330, 170), word("ever", "para siempre", 540, 520, 130)
+show("trazos-a-mano", mark(part(offer, "gratis"), "highlight", at=0.2, color=GOLD, id="hi"), offer, ever, mark(part(offer, "gratis"), "circle", at=0.5, color=RED, id="ci", width=16), mark(ever, "scratch", at=1.0, color=INK, width=17),
+     arrow("why", (330, 790), (420, 590), at=1.45, bend=-0.35, color=RED, width=18), word("month", "solo 1 mes", 540, 870, 110, RED, opacity=keys((0, 0), (1.25, 0), (1.35, 1))), mark((250, 815, 830, 925), "double", at=1.85, color=RED, id="db", width=16),
+     sparkle("spk", at=0.9, x=905, y=190, color=GOLD, size=90))
+
+# tricks: a zip that opens a scene, where a glass fills
+glass = Glass("glass", 330, 520, "#f2a33c", x=540, y=930, foam="#fff4d8").pour(0.95, 1.2, 0.8)
+show("trucos-visuales", Ellipse("sun", x=540, y=560, rx=400, fill="#a9d4ca"), Rect("table", x=540, y=1000, w=W, h=160, fill="#5d8f86"), glass, zipper("zip", [word("zz", "ABRE", 540, 420, 330, "#ffffff")], at=0.15, dur=1.25, w=W, h=W, color=RED), background=TEAL)
 
 composition = Composition(W, W, 30, scenes)

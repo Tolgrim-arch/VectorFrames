@@ -380,6 +380,15 @@ def _reduce(rows: list[tuple[float, ...]], tol: tuple[float, ...]) -> list[int]:
     return sorted(keep)
 
 
+def _unmatrix(text: str) -> tuple[str, str, str, str]:
+    """A transform as the four that SMIL can animate: translate, rotate, skewX and scale."""
+    a, b, c, d, e, f = _matrix(text)
+    sx = math.hypot(a, b) or 1e-9
+    r = math.atan2(b, a)
+    shear, sy = c * math.cos(r) + d * math.sin(r), d * math.cos(r) - c * math.sin(r)
+    return f"{_n(e)} {_n(f)}", _n(math.degrees(r)), _n(math.degrees(math.atan(shear / (sy or 1e-9)))), f"{_n(sx)} {_n(sy)}"
+
+
 class _Writer:
     def __init__(self, comp: Composition, fps: int, repeat: bool) -> None:
         self.comp, self.fps, self.total = comp, fps, comp.duration
@@ -432,12 +441,11 @@ class _Writer:
             t, rows = line(("opacity",), (0.008,))
             move += self.animate("opacity", t, [_n(max(0.0, min(1.0, r[0]))) for r in rows])
         if isinstance(e, Group):
-            head = Group.to_svg(_Hollow(e), 0.0, prefix)
-            inner = "".join(self.element(c, prefix, start, dur) for c in e.children)
-            head = self.boil(e, head, ts, whole)
-            head = head.replace(">", ">" + move, 1).replace("<!--children-->", inner, 1)
-            cut = e.mask or e.hole
-            return head if cut is None else head.replace("<!--mask-->", self.element(cut, prefix, start, dur), 1)
+            head, inside = _hollow(e)
+            head = self.boil(e, self.vary(e, head.to_svg(0.0, prefix), prefix, ts, whole), ts, whole).replace(">", ">" + move, 1)
+            for i, c in enumerate(inside):
+                head = head.replace(f"<!--{i}-->", self.element(c, prefix, start, dur), 1)
+            return head
         assert out is not None
         own = ""
         if isinstance(e, Path) and isinstance(e.draw, Anim):
@@ -467,7 +475,7 @@ class _Writer:
         elif own:
             tag = re.findall(r"<(path|rect|ellipse)\b", out)[-1]
             out = re.sub(r"/>((?:</g>)+)$", lambda m: f">{own}</{tag}>{m[1]}", out)
-        out = self.boil(e, out, ts, whole)
+        out = self.boil(e, self.vary(e, out, prefix, ts, whole), ts, whole)
         return out.replace(">", ">" + move, 1)
 
     def boil(self, e: Element, text: str, ts: list[float], whole: Any) -> str:
@@ -480,25 +488,57 @@ class _Writer:
         moving = re.sub(r'(<feTurbulence [^>]*seed=")(\d+)("[^>]*)/>', lambda m: f"{m[1]}{m[2]}{m[3]}>" + self.animate("seed", [whole(ts[i]) for i in idx], [str(seeds[i] + int(m[2]) - seeds[0]) for i in idx], steps=True) + "</feTurbulence>", text[:own])
         return moving + text[own:]
 
+    def vary(self, e: Element, text: str, prefix: str, ts: list[float], whole: Any) -> str:
+        """The attributes of `Element.vary`, from one value to the next without steps in between: they are matrices, references and numbers of filters."""
+        rows = [e.vary(t) for t in ts] if e.vary(0.0) else []
+        for key in rows[0] if rows else ():
+            values = [r[key] for r in rows]
+            if len(set(values)) < 2:
+                continue
+            suffix, name = key.split("|")
+            idx = [i for i in range(len(ts)) if i == 0 or values[i] != values[i - 1]]
+            t, v = [whole(ts[i]) for i in idx], [values[i] for i in idx]
+            if name == "transform":
+                parts = list(zip(*(_unmatrix(x) for x in v), strict=True))
+                own = "".join(self.animate(name, t, list(p), kind=k, steps=True) or self.animate(name, [0.0, self.total], [p[0], p[0] + " "], kind=k, steps=True)
+                              for k, p in zip(("translate", "rotate", "skewX", "scale"), parts, strict=True))
+            else:
+                own = self.animate(name, t, v, steps=True)
+            m = re.search(rf'<(\w+)[^>]*? id="{re.escape(prefix + e.id + suffix)}"[^>]*>', text)
+            if not m:
+                raise ValueError(f"{e.id!r} varies {key!r}, but it writes no node with that id")
+            tag = m.group(0)
+            text = text.replace(tag, f"{tag[:-2]}>{own}</{m[1]}>" if tag.endswith("/>") else tag + own, 1)
+        return text
+
     def scene(self, sc: Scene, prefix: str, start: float) -> str:
         return "".join(self.element(e, prefix, start, sc.duration) for e in sc.elements)
 
 
-class _Hollow(Group):
-    """A group that writes a mark where its children go."""
+def _hollow(g: Group) -> tuple[Group, list[Element]]:
+    """The group with a mark in the place of each element inside it (children, and what a subclass names in `_inside`), and those elements."""
+    h, inside = copy.copy(g), []
 
-    def __init__(self, g: Group) -> None:
-        self.__dict__.update(g.__dict__)
-        self.children = [_Mark()]
-        self.mask, self.hole = g.mask and _Mark("mask"), g.hole and _Mark("mask")
+    def mark(e: Element) -> _Mark:
+        inside.append(e)
+        return _Mark(len(inside) - 1)
+
+    h.children = [mark(c) for c in g.children]
+    for name in g._inside:
+        if (one := getattr(g, name)) is not None:
+            setattr(h, name, mark(one))
+    return h, inside
 
 
 class _Mark(Element):
-    def __init__(self, name: str = "children") -> None:
-        self.id = name
+    def __init__(self, i: int) -> None:
+        self.id, self.i = f"mark{i}", i
 
     def to_svg(self, t: float, prefix: str = "") -> str:
-        return f"<!--{self.id}-->"
+        return f"<!--{self.i}-->"
+
+    def _outer_box(self) -> None:
+        return None
 
 
 def svg_text(comp: Composition, at: float | None = None, *, transparent: bool = False, repeat: bool = True, fps: int = 30) -> str:
@@ -529,7 +569,7 @@ def moves(comp: Composition) -> bool:
     """Does anything change from one moment to another?"""
     if len(comp.scenes) > 1:
         return True
-    return any(e.animated_props() or isinstance(e, Path) and (isinstance(e.draw, Anim) or e.morphs() or e.bends()) or isinstance(e.fill, Colours) or isinstance(e.stroke, Colours) or (e.finish is not None and e.finish.boils)
+    return any(e.animated_props() or isinstance(e, Path) and (isinstance(e.draw, Anim) or e.morphs() or e.bends()) or isinstance(e.fill, Colours) or isinstance(e.stroke, Colours) or (e.finish is not None and e.finish.boils) or bool(e.vary(0.0))
                for e in [*(x for s in comp.scenes for x in s.all_elements()), *(x for o in comp.overlays for x in o.iter())])
 
 

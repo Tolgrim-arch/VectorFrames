@@ -114,6 +114,8 @@ def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
     A path whose `draw` is animated adds a seventh value and its length ("l"); one that morphs adds the mix and both outlines ("m"); one that bends (`Outline`) adds which of its outlines ("d").
     Colours that change come next; "c" says which attribute each one is and in which column. A finish that boils ends with its seed ("s"); "h" marks a finish between the element and its shape.
 
+    Attributes from `Element.vary` go apart in "q": node suffix and attribute ("k"), the different values of each one ("s") and which one shows on each frame ("v").
+
     Leading/trailing runs of identical frames are trimmed (the runtime clamps), which keeps long
     compositions with many short-lived elements (word captions) small.
 
@@ -129,7 +131,8 @@ def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
         bends = isinstance(e, VectorPath) and e.bends()
         tints = [k for k in ("fill", "stroke") if isinstance(getattr(e, k), Colours)]
         boils = e.finish is not None and e.finish.boils
-        if not e.animated_props() and not draws and not morphs and not bends and not tints and not boils:
+        varies = e.vary(f0 / fps - start)
+        if not e.animated_props() and not draws and not morphs and not bends and not tints and not boils and not varies:
             continue
         v = [[round(e.prop(p, (f0 + f) / fps - start), 3) for p in ANIMATABLE] for f in range(n + 1)]
         if draws:
@@ -156,6 +159,15 @@ def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
                 row.append(e.finish.seed_at((f0 + f) / fps - start))
         if tints and e.finish:
             extra["h"] = 1
+        if varies:
+            rows = [e.vary((f0 + f) / fps - start) for f in range(n + 1)]
+            tables: list[dict[str, int]] = [{} for _ in varies]
+            turns = [[table.setdefault(row[k], len(table)) for table, k in zip(tables, varies, strict=True)] for row in rows]
+            written = e.vary(0.0)                                              # what the page has before the runtime touches it
+            moving = [i for i, (table, k) in enumerate(zip(tables, varies, strict=True)) if len(table) > 1 or written[k] not in table]
+            if moving:
+                names = list(varies)
+                extra["q"] = {"k": [names[i].split("|") for i in moving], "s": [list(tables[i]) for i in moving], "v": [[turn[i] for i in moving] for turn in turns]}
         a, b = 0, len(v) - 1
         while a < b and v[a + 1] == v[a]:
             a += 1
@@ -188,6 +200,10 @@ _RUNTIME = r"""
       if (op >= 0.999999) el.removeAttribute("opacity"); else el.setAttribute("opacity", String(op));
       if (b.c) for (const k in b.c) (b.h ? el.lastElementChild : el).lastElementChild.setAttribute(k, v[b.c[k]]);
       if (b.s) el.querySelectorAll(":scope > defs feTurbulence").forEach((n, i) => n.setAttribute("seed", v[b.s] + 50 * i));
+      if (b.q) {
+        const r = b.q.v[Math.max(0, Math.min(b.q.v.length - 1, f))];
+        b.q.k.forEach((k, i) => { const n = document.getElementById(prefix + id + k[0]); if (n) n.setAttribute(k[1], b.q.s[i][r[i]]); });
+      }
       if (b.m) el.querySelector("path").setAttribute("d", outline(b.m, v[6]));
       if (b.d) el.querySelector("path").setAttribute("d", b.d[v[6]]);
       if (b.l !== undefined) el.querySelector("path").setAttribute("stroke-dashoffset", String(b.l * (1 - v[6]) + (v[6] <= 0 ? 50 : 0)));
