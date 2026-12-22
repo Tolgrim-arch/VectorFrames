@@ -1,10 +1,14 @@
 """The line of time: dates, time that goes by, orders, and what each form draws."""
 
+import re
+from pathlib import Path as File
+
 import pytest
 
 from vectorframes import Chronology, Composition, Event, Rect, Scene, catalog, compile_hyperframes
 from vectorframes.chronology import FORMS, elapsed, odometer, read_date, year_of
 from vectorframes.chronology_forms import _Route
+from vectorframes.cli import load
 from vectorframes.elements import Text
 from vectorframes.layout import check_layout
 
@@ -135,3 +139,34 @@ def test_a_line_that_begins_on_its_first_date_does_not_need_time_to_get_there():
     line = Chronology("tl", [Event("1989", "Uno"), Event("2004", "Dos")], form="tape")
     line.play(at=[0, 0.75], dur=0.45)
     assert [at for at, _ in line.arrivals()] == [0, 0.75]
+
+
+SKILL = (File(__file__).parents[1] / ".claude/skills/vf-timelines/SKILL.md").read_text(encoding="utf-8")
+
+
+def test_the_examples_of_the_skill_run(tmp_path):
+    whole, recipes = re.findall(r"```python\n(.*?)```", SKILL, re.DOTALL)
+    f = tmp_path / "example.py"
+    f.write_text(whole, encoding="utf-8")
+    comp = load(str(f))
+    comp.frame_svg(5.5)
+    made = []
+
+    def keep(*a, **kw):
+        made.append(Chronology(*a, **kw))
+        return made[-1]
+    exec(recipes, {"Chronology": keep, "Event": Event, "BLUE": "#3f6f9a", "RED": "#d9553f", "events": [Event(*d) for d in THREE], "car": Rect("car", w=80, h=40, fill="#000000")})          # noqa: S102 - our own documentation
+    assert {c.form for c in made} == set(FORMS)
+    for c in made:
+        Composition(scenes=[Scene("s", 8, elements=[c.element(8)])]).frame_svg(5)
+
+
+@pytest.mark.parametrize("form", ["Camino", "Cinta", "Sendero", "Horizonte", "Épocas"])
+def test_each_form_has_a_name_that_the_user_can_say(form):
+    name = f"Línea de Tiempo en {form}"
+    assert catalog.pick(name).name == "Línea de Tiempo"
+    assert catalog.named_in(f"utiliza la {name} para una animación de la espera") == ["Línea de Tiempo"]
+    description = SKILL.split("---")[1]
+    assert f"en {form}" in description and name in SKILL
+    readme = (File(__file__).parents[1] / "README.md").read_text(encoding="utf-8")
+    assert f"| {name} |" in readme
