@@ -30,10 +30,16 @@ class Rhythm:
     together: float                                        # share of them with a sound within a frame and a half
     chance: float                                          # the share that sounds placed at random would give
     seam: float                                            # difference between the last and the first frame, in ordinary steps
+    hit: float                                             # the same for what changes on its beats
+
+    @property
+    def closes(self) -> bool:
+        """What hits on every beat may hit on beat 0 too."""
+        return self.seam < max(4, 1.5 * self.hit)
 
     @property
     def loops(self) -> bool:
-        return abs(self.beats - round(self.beats)) < 0.04 and self.seam < 4
+        return abs(self.beats - round(self.beats)) < 0.04 and self.closes
 
     def report(self) -> str:
         whole = abs(self.beats - round(self.beats)) < 0.04
@@ -41,7 +47,7 @@ class Rhythm:
                  f"tempo      {self.bpm:.2f} bpm, {self.beats:.2f} beats" + (f" ({round(self.beats) / 4:g} bars of 4: the music can loop)" if whole else " (not a whole number: the music cannot loop)"),
                  f"on the grid {self.on_grid:.0%} of {self.sounds} sounds within 25 ms of a sixteenth; median {self.error_ms:.1f} ms",
                  f"together   {self.together:.0%} of the {self.changes} strongest changes of the picture have a sound in the same frame (chance would give {self.chance:.0%})",
-                 f"picture    {'closes on itself' if self.seam < 4 else 'jumps when it begins again'}: the last step is {self.seam:.1f} times an ordinary one"]
+                 f"picture    {'closes on itself' if self.closes else 'jumps when it begins again'}: the last step is {self.seam:.1f} times an ordinary one (on its beats, {self.hit:.1f})"]
         if self.changes and self.together < min(0.95, self.chance + 0.12):
             lines.append("note: picture and sound are hardly tied, or the picture moves without pause and has no hits to measure: look at --sheet")
         return "\n".join(lines)
@@ -131,9 +137,12 @@ def measure(path: str | Path) -> Rhythm:
     cover = np.zeros(int(duration * 1000))
     for a in at:
         cover[max(0, int((a - 1.5 / fps) * 1000)):int((a + 1.5 / fps) * 1000)] = 1
-    seam = float(np.abs(v[0] - v[-1]).mean() / max(np.median(d), 0.3))
+    usual = max(np.median(d), 0.3)
+    steps = [round((off + k * 60 / bpm) * fps) for k in range(1, int(bpm * duration / 60))]
+    hit = float(np.median([d[max(0, k - 1):k + 1].max() for k in steps if k < len(d)] or [0]) / usual)
+    seam = float(np.abs(v[0] - v[-1]).mean() / usual)
     return Rhythm(str(path), duration, fps, bpm, bpm * duration / 60, float(off), len(at), float(np.median(best[2]) * 1000), float((best[2] < 0.025).mean()), len(hits),
-                  float(np.mean(near)) if near else 0.0, float(cover.mean()), seam)
+                  float(np.mean(near)) if near else 0.0, float(cover.mean()), seam, hit)
 
 
 def sheet(path: str | Path, out: str | Path, r: Rhythm, *, per_beat: int = 1, columns: int = 8, width: int = 230) -> Path:

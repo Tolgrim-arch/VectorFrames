@@ -404,7 +404,8 @@ class Pulse:
                     out.append(f"{text!r} is under the buttons of the app at beat {s.a:g} (ends in x {x1}; under y {RIGHT[1]} stay left of {RIGHT[0]})")
         a, b, c, d = (self._whole(t) for t in (0.0, ck.duration - 1 / ck.fps, 1 / ck.fps, ck.duration - 2 / ck.fps))
         seam, usual = float(np.abs(a - b).mean()), float(np.abs(a - c).mean() + np.abs(b - d).mean()) / 2
-        if seam > max(5.0, 3 * usual):
+        near = [float(np.abs(self._whole(t) - self._whole(t - 1 / ck.fps)).mean()) for t in map(ck.at, (1, 2, ck.beats - 2, ck.beats - 1))] if seam > max(5.0, 3 * usual) else [seam]
+        if seam > 1.5 * float(np.median(near)):                                  # what hits on every beat may hit on beat 0 too
             keep, self.signs = self.signs, []
             try:
                 rest = float(np.abs(self._whole(0.0) - self._whole(ck.duration - 1 / ck.fps)).mean())
