@@ -1,6 +1,7 @@
 # Drawing well with VectorFrames
 
-**What exists.** `Rect, Ellipse, Path, Text, Group`; solid colours and `Gradient`; `blur`; `Group(clip=shape)`; strokes that draw themselves (`Path(draw=...)`); `opacity`. `pixel_art`, `iso_box` and `Actor` in `vectorframes.shapes` / `vectorframes.actor`.
+**What exists.** `Rect, Ellipse, Path, Text, Group`; solid colours and `Gradient`; `blur`; `Group(clip=shape)`; strokes that draw themselves (`Path(draw=...)`); `opacity`. `pixel_art` and `Actor` in `vectorframes.shapes` / `vectorframes.actor`.
+Morphing between two outlines, isometric solids and exploded views, dimension lines, phones, windows, terminals, pixel-art landscapes, split text, halftone and hatching: `vf-video-build/references/kit.md`.
 ```python
 sky   = Rect("sky", x=540, y=960, w=3240, h=1920, fill=Gradient(("#0c1a2e", "#5a86a8"), angle=90))
 glow  = Ellipse("glow", x=760, y=420, rx=420, fill=Gradient(((0, "#ffe9c4", 0.9), (1, "#ffe9c4", 0)), radial=True))
@@ -8,7 +9,7 @@ haze  = Rect("haze", x=540, y=1180, w=1400, h=160, fill="#cfe0ea", opacity=0.35,
 beam  = Path("beam", d="M900 200Q600 700 200 1300", fill=None, stroke="#ffe9c4", stroke_width=10, draw=keys((0, 0), (1.4, 1, "smooth")))
 porthole = Group("porthole", x=540, y=900, clip=Ellipse("hole", rx=300), children=[...])
 ```
-**What does not exist:** 3D, photographs, morphing between two shapes, animated clips, variable-width strokes, blend modes. Solve it with swaps on a cut, moving the content inside a still clip, or building the stroke as a filled shape. If the idea truly needs one of them, add it to the engine; do not fake it badly.
+**What does not exist:** perspective 3D, photographs, animated clips, variable-width strokes, blend modes. Solve it with swaps on a cut, moving the content inside a still clip, or building the stroke as a filled shape. If the idea truly needs one of them, add it to the engine; do not fake it badly.
 
 **Making flat shapes look designed**
 - *Silhouette first.* Fill it black: still recognisable? Adjust the outline before adding any detail.

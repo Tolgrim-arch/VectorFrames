@@ -70,6 +70,13 @@ correct the files and open the next round. The full method is in `vf-creative-re
 If a command misleads you, a check rejects something good, or VectorFrames cannot draw what the idea needs, fix the tool
 first (with a test) and then go on. A workaround inside one video is lost; a fix in the tool serves every video after it.
 
+## What one video teaches the next
+`status` prints the lessons of past videos for the stage you are in; `lessons show <id or words>` gives the detail. When something cost you more than one round, or the user corrects you, leave it for the next session, which will not remember this one:
+```
+python -m vectorframes lessons add "Name the topic before second 8" --stage script --why "the reviewer reached second 20 without knowing it" --project <slug>
+```
+One instruction that changes what someone does, with what happened. Not a diary, not praise, nothing private. If the fault can be corrected in the tool, correct it there instead. Commit `projects/LESSONS.md`.
+
 ## Delivery
 Send the MP4 with what you measured (duration, loudness, warnings) and any defect that shipped, in a few lines. Do not grade
 your own video, and do not predict views. Never commit video files. If the user later shares numbers, note in

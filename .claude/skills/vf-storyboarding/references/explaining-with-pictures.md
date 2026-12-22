@@ -8,6 +8,9 @@
 
 **Give the invisible a behaviour, not a face.** Light, data, permissions, probability: choose a mark (line, dot, thread) and let it obey a rule that the viewer can discover. When a blue mark is deflected many times and a red one passes, nobody needs to be told who is scattered.
 
+**The object is the explanation.** Before drawing boxes with arrows, look for the machine that behaves like the concept: a queue is a conveyor belt, a cache is the shelf within reach, a permission is a turnstile, a version is a layer that can be lifted. It is good if its parts correspond one to one, if operating it shows
+the rule, and if breaking it shows the failure. Every line then ends on something, and no part is there as decoration. Say where the comparison stops being true. `Iso` and `leader` build it.
+
 **Quantity.** Below about seven, draw every unit. Above it, show one, then its group, then the group as a unit. Keep the first one marked so that it can be found.
 
 **Process.** Follow a single case from beginning to end before showing the general one. The general one can be the same drawing repeated many times.

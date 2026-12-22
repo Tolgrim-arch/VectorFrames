@@ -1,13 +1,7 @@
 # Openings, transitions, endings and calls to action
 
 ## Openings
-The first sentence and the first image are one thing. The viewer should be inside the topic before knowing it is a video about it. Ways in, each for a reason:
-- **The strange fact, whole.** "Hay un juego que nadie puede comprar, pero que miles ya pagaron." Needs a fact that is strange without adjectives.
-- **The thing happening.** Start in the middle of the demonstration, the error, the shutdown.
-- **The thought experiment.** "Si la Tierra no tuviera atmósfera, el cielo sería negro. Incluso a mediodía." Needs an image that delivers it at once.
-- **The viewer's own experience, precisely.** "Ese botón que dice Comprar, y que has pulsado cien veces, no dice la verdad."
-- **The document.** Read the clause, the commit message, the tweet. Then: what it caused.
-- **The consequence first.** "Una coma mal puesta costó el lanzamiento."
+The first sentence and the first image are one thing. The viewer should be inside the topic before knowing it is a video about it. The formats, with when each one fails, are in `hooks.md`.
 
 Test: cover the topic's name. If the opening could start another video, it is not an opening, it is noise. Then check the promise: does the ending pay exactly this?
 Weak: "¿Sabías que tu juego puede desaparecer?" (asks permission to begin). Strong: "Este disco funcionaba ayer."

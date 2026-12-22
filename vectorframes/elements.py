@@ -13,7 +13,7 @@ from typing import Any
 from xml.sax.saxutils import escape
 
 from vectorframes.animation import Anim
-from vectorframes.pathmath import longest
+from vectorframes.pathmath import blend, longest, matched
 
 ANIMATABLE = ("x", "y", "rotation", "scale_x", "scale_y", "opacity")
 _DEFAULTS = {"x": 0.0, "y": 0.0, "rotation": 0.0, "scale_x": 1.0, "scale_y": 1.0, "opacity": 1.0}
@@ -139,6 +139,23 @@ class Ellipse(Element):
 class Path(Element):
     d: str = "M0 0"
     draw: Any = 1.0  # visible fraction of the stroke, 0-1 (number or Anim): lines, routes and beams that draw themselves
+    to: str | None = None  # a second shape; `morph` (0 = d, 1 = to, number or Anim) turns one into the other
+    morph: Any = 0.0
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if self.to is not None and self.draws():
+            raise ValueError(f"{self.id!r}: a path cannot draw itself and morph at once; use two paths")
+
+    def morphs(self) -> bool:
+        return self.to is not None and isinstance(self.morph, Anim)
+
+    def d_at(self, t: float) -> str:
+        """The outline at time t. The ends are the exact paths; in between, both are resampled and interpolated."""
+        if self.to is None:
+            return self.d
+        v = max(0.0, min(1.0, self.prop("morph", t)))
+        return self.d if v <= 0 else self.to if v >= 1 else blend(*matched(self.d, self.to), round(v, 4))
 
     def draws(self) -> bool:
         return isinstance(self.draw, Anim) or self.draw < 1
@@ -152,7 +169,7 @@ class Path(Element):
             n, v = self.length(), max(0.0, min(1.0, self.prop("draw", t)))
             # the extra 50 px keep the round cap of an undrawn line off screen
             dash = f' stroke-dasharray="{_n(n)} {_n(n + 100)}" stroke-dashoffset="{_n(n * (1 - v) + (50 if v <= 0 else 0))}"'
-        return f'<path d="{escape(self.d)}"{self._paint(prefix)}{dash}/>'
+        return f'<path d="{escape(self.d_at(t))}"{self._paint(prefix)}{dash}/>'
 
 
 @dataclass

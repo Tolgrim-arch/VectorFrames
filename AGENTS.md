@@ -35,6 +35,10 @@ review of a stage does not open until its skills have been read.
 
 `python -m vectorframes skills` prints this from the registry (`.claude/skills/registry.json`).
 
+## Between sessions
+`status` shows what past videos taught about the current stage (`projects/LESSONS.md`; detail with `python -m vectorframes lessons show <id or words>`). When the user corrects you, or something cost you several
+rounds, save it: `python -m vectorframes lessons add "<instruction>" --stage <stage> --why "<what happened>"`, and commit it. No other memory survives.
+
 ## Autonomy
 The default mode is `autonomous`: nobody approves scripts, storyboards or scenes. You review them with
 `critique <slug> <gate>`, correct the defects and go on. Do not ask the user for creative decisions. The only routine thing they provide is
@@ -71,6 +75,7 @@ Then `python -m vectorframes mix <slug>` joins voice, music and effects; without
   `python -m vectorframes skills sync`, then `skills check` (tested). Keep every document under 12 KB so that no agent receives it cut.
 - A check may block only what is objectively missing, false or against policy. Never make a creative recipe an error: agents then fill it in.
   Why, and what code cannot verify: `docs/SKILLS.md`.
+- External skills and repositories are read, never run or installed. What is taken is rewritten in our own words and credited in `docs/CREDITS.md`.
 - Report measured facts (lint result, duration, LUFS, parity MAE, intake warnings); never invent quality scores.
 - All repository text (code, docs, skills, commits) is in English. On-screen text and narration use the
   video's language.

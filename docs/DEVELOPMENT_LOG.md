@@ -90,6 +90,16 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     No agent can listen: whether it sounds good is for the user.
     The user listened (December 2026): good as background music, 10 % lower and then 5 % more. That level is now fixed (`MUSIC_GAIN`).
 
+12. **Best of nine external repositories** (the user chose them; read as data, nothing run or installed, rewritten and credited in `docs/CREDITS.md`):
+    - script: 18 hook formats with their first frame and how each fails, methods of professional writers with sources, `## Openings` and the `hooks` command, a `late-subject` warning (the defect that the
+      last evaluation left untested);
+    - look: about thirty style recipes tied to engine functions, and a pass that removes the machine look;
+    - motion: a repertoire of named moves with their traps;
+    - engine: `motion`, `technical`, `pixelscape`, `textures`, morphing in `Path`, new eases; `examples/kit.py` shows them;
+    - memory: `lessons`, a committed file with titles in `status` and detail on demand. claude-mem gave the idea and was not installed: it adds hooks to every session, a second agent and telemetry by default;
+    - frictions fixed: `preview` made one very long row, shrunk until unreadable; four tests failed on a machine without the preview packages; `parity.py` needed ffmpeg on the PATH.
+    Checked: lint without errors or warnings, a draft MP4 of `examples/kit.py`, and its parity with the Python preview. Not checked: a whole video written with the new skills.
+
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.
 - Animations should improve with a more polished storyboard system.

@@ -59,6 +59,21 @@ def resolve_project(arg: str) -> Path:
     raise FileNotFoundError(f"no project at {arg!r} (a folder with script.md); {have}. Create one: python -m vectorframes new <name>")
 
 
+def _lessons(a: argparse.Namespace) -> int:
+    from vectorframes import lessons
+
+    text = " ".join(a.text)
+    if a.action == "add":
+        print(lessons.add(text, stage=a.stage, why=a.why, project=a.project))
+        print(f"Saved in {lessons.path()}: commit it, or it is lost with this machine", file=sys.stderr)
+    elif a.action == "show":
+        found = lessons.search(text)
+        print("\n\n".join(f"{x}  ({x.date})\n{x.body}" for x in found) or f"no lesson contains {text!r}")
+    else:
+        print("\n".join(map(str, lessons.load())) or "no lessons yet")
+    return 0
+
+
 def resolve_script(arg: str) -> Path:
     """video.py of a project, or the script itself."""
     p = Path(arg)
@@ -421,6 +436,15 @@ def _main(argv: list[str] | None = None) -> int:
     rd.add_argument("skill")
     rd.add_argument("reference", nargs="?")
     rd.add_argument("--project")
+    hk = sub.add_parser("hooks", help="compare the candidate openings of script.md: what is heard by second 3, when the topic is named")
+    hk.add_argument("project")
+    hk.add_argument("--wpm", type=float, default=160)
+    le = sub.add_parser("lessons", help="what past videos taught (projects/LESSONS.md): list | show <id or words> | add \"<title>\" --stage <stage> --why \"<what happened>\"")
+    le.add_argument("action", nargs="?", default="list", choices=["list", "show", "add"])
+    le.add_argument("text", nargs="*")
+    le.add_argument("--stage", default="any")
+    le.add_argument("--why", default="", help="add: what happened and how it was noticed")
+    le.add_argument("--project", default="", help="add: where it was seen")
     sk = sub.add_parser("skills", help="list the skills and when to use each; check or regenerate their pointers")
     sk.add_argument("action", nargs="?", default="list", choices=["list", "check", "sync"])
     sub.add_parser("setup", help="prepare this machine: .venv, all Python packages, ffmpeg, ffprobe and edge-tts")
@@ -450,6 +474,13 @@ def _main(argv: list[str] | None = None) -> int:
         return 0
     if a.cmd == "check":
         return _check(a)
+    if a.cmd == "hooks":
+        from vectorframes import hooks
+
+        print(hooks.report(hooks.compare(resolve_project(a.project), wpm=a.wpm)))
+        return 0
+    if a.cmd == "lessons":
+        return _lessons(a)
     if a.cmd in ("look", "boards", "animatic"):
         return _images(a)
     if a.cmd == "critique":

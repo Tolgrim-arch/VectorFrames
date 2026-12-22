@@ -94,6 +94,7 @@ class Status:
     problems: list[str] = field(default_factory=list)
     waiting: str = ""                                   # what the user owes, while work continues
     notes: list[str] = field(default_factory=list)
+    lessons: list[str] = field(default_factory=list)    # titles that past videos left for this stage
 
     def __str__(self) -> str:
         lines = [f"{self.project}", *(f"  [x] {d}" for d in self.done), f"  [ ] {self.stage}"]
@@ -101,6 +102,8 @@ class Status:
         if self.waiting:
             lines.append(f"Waiting for the user (keep working): {self.waiting}")
         lines += [f"Note: {n}" for n in self.notes]
+        if self.lessons:
+            lines += ["Learned in past videos (detail: python -m vectorframes lessons show <id>):", *(f"  {x}" for x in self.lessons)]
         if self.read:
             lines += ["Read first (this production has not consulted it yet):", *(f"  {r}" for r in self.read)]
         return "\n".join([*lines, f"Next: {self.todo}"])
@@ -127,7 +130,7 @@ _WRITTEN = (("research", "research.md", "vf-research"), ("story", "story.md", "v
 
 
 def status(project: str | Path) -> Status:
-    from vectorframes import gates, skills, story
+    from vectorframes import gates, lessons, skills, story
     from vectorframes.project import animatic, is_fresh, timed_audio, tts_command, voice_files
     from vectorframes.storyboard import StoryboardError, parse
 
@@ -137,6 +140,7 @@ def status(project: str | Path) -> Status:
 
     def stop(stage: str, todo: str, skill: str | tuple = (), problems: list[str] | None = None) -> Status:
         st.stage, st.todo, st.problems = stage, todo, problems or []
+        st.lessons = [str(x) for x in lessons.for_status(stage, d.parent)]
         st.read = skills.missing_reads(d, [skill] if isinstance(skill, str) else list(skill))
         return st
 

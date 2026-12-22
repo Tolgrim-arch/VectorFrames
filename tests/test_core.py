@@ -128,6 +128,8 @@ def test_along_follows_the_path():
 
 
 def test_layout_reports_what_a_phone_would_not_show():
+    pytest.importorskip("resvg_py")
+    pytest.importorskip("PIL")
     from vectorframes.layout import check_layout
 
     comp = Composition(scenes=[Scene("s", 1.0, background="#202020", elements=[
@@ -144,6 +146,8 @@ def test_layout_reports_what_a_phone_would_not_show():
 
 def test_layout_accepts_text_that_waits_outside_the_frame():
     """It used to crash cropping an area outside the image. Only text that never enters is a mistake."""
+    pytest.importorskip("resvg_py")
+    pytest.importorskip("PIL")
     from vectorframes.layout import check_layout
 
     comp = Composition(scenes=[Scene("s", 1.0, background="#202020", elements=[
@@ -154,6 +158,8 @@ def test_layout_accepts_text_that_waits_outside_the_frame():
 
 
 def test_layout_ignores_the_contrast_of_hidden_or_flickering_text():
+    pytest.importorskip("resvg_py")
+    pytest.importorskip("PIL")
     from vectorframes.layout import check_layout
 
     dark = {"fill": "#303030", "x": 540, "size": 90}
@@ -167,6 +173,8 @@ def test_layout_ignores_the_contrast_of_hidden_or_flickering_text():
 
 
 def test_layout_ignores_a_flip_when_measuring_text_size():
+    pytest.importorskip("resvg_py")
+    pytest.importorskip("PIL")
     from vectorframes.layout import check_layout
 
     sign = Text("sign", text="sign", x=540, y=500, size=90, fill="#ffffff", scale_y=keys((0, 1), (0.45, 1), (0.5, 0.05), (0.55, 1)))

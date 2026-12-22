@@ -14,10 +14,13 @@ and nothing said that the picture tells better.
 1. **Say it before you write it.** Explain the story to an imaginary friend in the video's language, following the progression. Write down what you said. That is a better draft than
    any "script".
 2. **Find the ending.** Write the last sentence of the story and work towards it.
-3. **Write the opening last**, when you know what it has to promise. Try several that differ in *image*, not in wording (`references/openings-endings.md`).
+3. **Write the opening last**, when you know what it has to promise. Write 5 to 8 candidates under `## Openings` in at least 4 formats of `references/hooks.md`, that differ in *image* and not in
+   wording, and compare them with `python -m vectorframes hooks <slug>`. Work on it more than on any other sentence: whoever leaves there does not hear the rest.
 4. **Give each piece of information to one channel**: voice, picture, on-screen text, sound or silence (`references/channels.md`). Then delete from the voice what another channel now carries.
 5. **Read it aloud, or simulate it**: mark where you breathe, where the stress falls, where two sentences have the same music. Rewrite those.
 6. **Cut a fifth.** It is always there: throat-clearing, second adjectives, the sentence that says what you are about to say.
+
+How the people who do this best work, step by step and with an example of a flat script and a built one: `references/masters.md`.
 
 ## What good spoken narration has
 - **Connected thought.** "Because", "so", "but", "until", said when they are true. A chain of four-word sentences is a list of slogans; a person explaining something links it.
@@ -46,6 +49,7 @@ work of facts. Every sentence of the same length. The tool flags stock phrases; 
 - There is no fixed place for the hook, the turn or the product, and no quota of questions.
 
 ## Deliverable: script.md
+- **Openings** (optional, recommended): the candidates, `- format: line`. The chosen one is the one the narration starts with.
 - **Narration**: only what is recorded. `[pausa]` where silence is part of the meaning. Numbers as they are said.
 - **Voice direction**: who is speaking, to whom, what they feel about it and where it changes. See `references/voice-direction.md`.
 - **Channels**: what picture, text, sound and silence carry instead of the voice. This is the first brief for the storyboard.

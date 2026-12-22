@@ -10,6 +10,7 @@ Open `review/look.png`. First describe each frame as if it were someone else's: 
 - [colour] What does each colour do, and which one could disappear without the story noticing?
 - [type] Does the text have the right size, place and voice, and does the frame say something without it?
 - [defaults] Which of the usual defaults appear, and is the reason written in art.md true when you look at the image?
+- [machine] Which single thing gives away that nobody decided it (see `vf-art-direction/references/polish.md`), and what in the topic's world would replace it?
 - [useful] With these pieces, can the most difficult moment of the script be drawn, or is something missing?
 
 Typical origins: generic world → look, or story when there was no image in it. Poor drawing → look.

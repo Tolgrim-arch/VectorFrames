@@ -17,6 +17,7 @@ from pathlib import Path
 from vectorframes.animation import Anim
 from vectorframes.elements import ANIMATABLE, Element
 from vectorframes.elements import Path as VectorPath
+from vectorframes.pathmath import matched
 
 
 @dataclass
@@ -109,7 +110,7 @@ class Composition:
 def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
     """Per animated element: {"o": first stored frame, "v": [[x, y, rot, sx, sy, op], ...]}.
 
-    A path whose `draw` is animated adds a seventh value and its length ("l").
+    A path whose `draw` is animated adds a seventh value and its length ("l"); one that morphs adds the mix and both outlines ("m").
 
     Leading/trailing runs of identical frames are trimmed (the runtime clamps), which keeps long
     compositions with many short-lived elements (word captions) small.
@@ -122,18 +123,25 @@ def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for e in scene.all_elements():
         draws = isinstance(e, VectorPath) and isinstance(e.draw, Anim)
-        if not e.animated_props() and not draws:
+        morphs = isinstance(e, VectorPath) and e.morphs()
+        if not e.animated_props() and not draws and not morphs:
             continue
         v = [[round(e.prop(p, (f0 + f) / fps - start), 3) for p in ANIMATABLE] for f in range(n + 1)]
         if draws:
             for f, row in enumerate(v):
                 row.append(round(max(0.0, min(1.0, e.prop("draw", (f0 + f) / fps - start))), 4))
+        extra = {}
+        if morphs:  # last value: how far; the two outlines are stored once and mixed by the runtime
+            for f, row in enumerate(v):
+                row.append(round(max(0.0, min(1.0, e.prop("morph", (f0 + f) / fps - start))), 4))
+            pa, pb, closed = matched(e.d, e.to)
+            extra = {"m": {"d": [e.d, e.to], "a": pa, "b": pb, "z": closed}}
         a, b = 0, len(v) - 1
         while a < b and v[a + 1] == v[a]:
             a += 1
         while b > a and v[b - 1] == v[b]:
             b -= 1
-        out[e.id] = {"o": a, "v": v[a: b + 1], **({"l": round(e.length(), 3)} if draws else {})}
+        out[e.id] = {"o": a, "v": v[a: b + 1], **({"l": round(e.length(), 3)} if draws else {}), **extra}
     return out
 
 
@@ -141,6 +149,13 @@ _RUNTIME = r"""
 (function () {
   const C = window.__VF;
   const P = (n) => (Math.abs(n) < 1e-9 ? 0 : n);
+  function outline(m, u) {
+    if (u <= 0 || u >= 1) return m.d[u <= 0 ? 0 : 1];
+    return m.a.map((s, i) => "M" + s.map((p, k) => {
+      const q = m.b[i][k];
+      return (p[0] + (q[0] - p[0]) * u).toFixed(2) + " " + (p[1] + (q[1] - p[1]) * u).toFixed(2);
+    }).join("L") + (m.z ? "Z" : "")).join("");
+  }
   function apply(sc, prefix, g) {
     const f = Math.max(0, Math.min(sc.frames, Math.round(g * C.fps) - sc.f0));
     for (const id in sc.bake) {
@@ -151,7 +166,8 @@ _RUNTIME = r"""
       el.setAttribute("transform", "translate(" + P(v[0]) + " " + P(v[1]) + ") rotate(" + P(v[2]) + ") scale(" + P(v[3]) + " " + P(v[4]) + ")");
       const op = Math.max(0, Math.min(1, v[5]));
       if (op >= 0.999999) el.removeAttribute("opacity"); else el.setAttribute("opacity", String(op));
-      if (v.length > 6) el.querySelector("path").setAttribute("stroke-dashoffset", String(b.l * (1 - v[6]) + (v[6] <= 0 ? 50 : 0)));
+      if (b.m) el.querySelector("path").setAttribute("d", outline(b.m, v[6]));
+      if (b.l !== undefined) el.querySelector("path").setAttribute("stroke-dashoffset", String(b.l * (1 - v[6]) + (v[6] <= 0 ? 50 : 0)));
     }
   }
   function seekTo(t) {

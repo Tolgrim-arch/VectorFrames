@@ -11,12 +11,12 @@ storyboards were found superficial.
 ## 2. Storytelling
 - Done: evidence review (`docs/research/STORYTELLING.md`) and rewritten script and storyboard skills.
 - Done: storytelling, scriptwriting and review skills, with gates that need evidence (`docs/SKILLS.md`).
+- Done: catalogue of hook formats, `hooks` to compare openings, methods of professional writers, `lessons` between sessions.
 - Record published results per project and compare them with the design used.
 
 ## 3. Motion
-- Done: movement along a path, strokes that draw themselves, still clips.
-- Animated clips and mattes, motion blur, a text animator per character, and repeaters.
-- Shape morphing between paths with matching point counts.
+- Done: movement along a path, strokes that draw themselves, still clips, relative timelines, text by letters, words or lines, morphing, held poses.
+- Animated clips and mattes, soft-edged masks, motion blur, strokes of variable width.
 
 ## 4. Sound
 - Beat detection when the user adds music: snap cuts to beats.

@@ -14,6 +14,7 @@ Open every `review/scene_*.png` in order. For each important movement also open 
 - [redundant] When do voice, picture, caption and text say the same thing at the same time?
 - [captions] Do captions cover, compete with or distract from something important?
 - [slides] Which part still looks like an animated slide, and what event is missing there?
+- [signature] Which image would someone describe to a friend, and is it at the peak of the story?
 - [rewatch] What would someone notice only the second time?
 
 Typical origins: slides → storyboard. Movement without weight → motion. Drawing errors → build. Repetitive sound → sound. If nothing in it is worth telling, the origin is story, and going back is the right decision.

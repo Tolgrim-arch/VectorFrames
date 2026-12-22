@@ -12,7 +12,7 @@ Decide how this video's world looks and why it could not look otherwise. Then dr
    That vocabulary is more original than any "style".
 2. **Find the visual idea**: one sentence that contains a picture and carries the story's change. "The whole video happens on one receipt that keeps getting longer."
    "Everything is lit by the same lamp, and it is running out." If your sentence would fit another topic, keep looking (`references/concept.md`).
-3. **Choose the language that suits it** (`references/visual-languages.md`), and bend it. Never "modern and clean": that describes nothing.
+3. **Choose the language that suits it** (`references/visual-languages.md` for what each one says, `references/styles.md` for some thirty recipes with the functions that build them), and bend it. Never "modern and clean": that describes nothing.
 4. **Give every colour a job**. Colour changes when the story changes, not when the scene does.
 5. **Name the motif**: one element that returns transformed. Continuity comes from there.
 6. **Write what you refuse**: the look that this topic invites from any generator, and your replacement.
@@ -33,7 +33,7 @@ Open the image and look at it as if someone else had made it:
 - **Without its text**: does the picture still say something?
 - Is anything there because the space looked empty? Remove it, and make what matters bigger.
 - Do the frames differ in scale, density and where the weight sits, while clearly sharing a world?
-Correct and render again. Expect several rounds: the first version is nearly always timid in scale and too evenly spread.
+Then do the pass of `references/polish.md`, which removes what makes an image look machine-made. Correct and render again. Expect several rounds: the first version is nearly always timid in scale and too evenly spread.
 
 `references/vector-craft.md` has what the engine can draw, its real limits and how to get depth, light and texture. `references/composition.md`, `references/colour.md` and `references/type.md` go deeper into each decision.
 

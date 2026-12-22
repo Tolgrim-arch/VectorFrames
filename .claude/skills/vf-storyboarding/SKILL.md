@@ -20,6 +20,7 @@ hold attention better than many cuts between still compositions.
 
 That is a reason to develop pictures, not to slow down. Go through each scene in steps of about three seconds and say what new thing is *seen* in each one: something enters, breaks, is
 revealed, changes scale or meaning. A step with nothing, unless it is a pause you want, is where the viewer leaves: shorten the scene, move the event earlier or cut to another size. In `Happens`, tie each event to its word.
+Prefer one stage that persists to a stage per scene: if objects stay, turn into others and the camera travels among them, it is a film; if each scene clears the screen, it is a slide deck. Choose now the **signature shot** (the image that only this video could have, at its peak) and let the scenes around it be simpler.
 The idea that carries the video must be noticed by someone who has not been told: if it depends on a missing shadow or a small label, exaggerate it or show it happening.
 
 ## 3. Write each scene

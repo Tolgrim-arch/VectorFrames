@@ -6,6 +6,8 @@ Not templates. Each topic has a default telling that everybody uses; this says w
 Default: "this repo has 40k stars, it does A, B and C, link in the bio". It is an advert for something the viewer cannot see working.
 Look for: the annoyance it removes, shown before its name appears; the one trick in the code that makes it possible, explained so that a non-programmer gets it; why somebody built
 it (issues and first commits tell); what it replaces and what that costs today; its limit. The repository's name lands best when the viewer already wants it.
+Three structures that show instead of listing: *before → after* (the same task twice, in the same frame) · *watch it work* (one real case from start to end, and only then how) · *the repair* (somebody could not do something; this is what they built). At most three abilities, each one seen. The viewer should
+know what it does, not only what it is called, in the first seconds. Install and run it when possible and keep the real output; in research.md, one line of source for each figure (stars change: write the date).
 Ends well with: something they can do in one minute with it, and who should not use it.
 
 ## Several repositories

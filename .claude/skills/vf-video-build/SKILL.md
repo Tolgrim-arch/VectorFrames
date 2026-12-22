@@ -34,4 +34,4 @@ python -m vectorframes render <slug>     # build/video.mp4, measured with ffprob
 ```
 `render` stops when a check has errors, a review has not passed, the voice is not timed or a scene is not drawn. `--quality draft` gives a preview at any point. `--skip-story-check` exists for tests of the tool and is recorded; it is not a way to deliver.
 
-`references/api.md` has the exact signatures. If something is not there, look in `vectorframes/`; never guess an argument.
+`references/api.md` has the exact signatures, and `references/kit.md` the ready pieces (relative timelines, split text, isometric solids, devices, pixel art, textures): look there before drawing one from scratch. If something is not there, look in `vectorframes/`; never guess an argument.

@@ -158,13 +158,36 @@ def _numbers(text: str) -> set[str]:
     return {re.sub(r"(?<=\d)[.,\s](?=\d{3}\b)", "", n) for n in re.findall(r"\d+(?:[.,]\d+)*", text)}
 
 
-def check_script(script_md: str, *, wpm: float = 160, max_seconds: float = 60, research_md: str = "") -> list[Finding]:
+# words of a request that say what to make, not what it is about
+_ORDER = {
+    "haz", "hazme", "hacer", "crea", "crear", "genera", "quiero", "necesito", "video", "videos", "short", "shorts", "reel", "reels", "tiktok", "tiktoks", "youtube", "instagram", "vertical",
+    "corto", "segundos", "sobre", "acerca", "tema", "recomienda", "recomendando", "recomendacion", "repositorio", "repositorios", "repo", "repos", "github", "polemica", "noticia", "noticias",
+    "tendencia", "explica", "explicando", "explicar", "divulgativo", "espanol", "ingles", "make", "create", "want", "need", "about", "recommend", "recommending", "repository", "repositories",
+    "news", "trending", "explain", "explaining", "controversy", "spanish", "english", "seconds", "para", "por", "favor", "que", "con", "https", "http", "com", "www", "vectorframes",
+}
+
+
+def subject_words(request: str) -> list[str]:
+    """What the request is about, without the words that ask for a video."""
+    return [w for w in dict.fromkeys(content(request)) if w not in _ORDER and not w.isdigit()]
+
+
+def subject_time(words: list, subject: list[str]) -> float | None:
+    """Second at which the narration first says a word of the subject (same first five letters), or None."""
+    return next((w.start for w in words if (n := normalize(w.text)) and any(n == x or (len(x) > 4 and n.startswith(x[:5])) for x in subject)), None)
+
+
+def check_script(script_md: str, *, wpm: float = 160, max_seconds: float = 60, research_md: str = "", request: str = "") -> list[Finding]:
     text = narration_text(script_md)
     sents = _sentences(text)
     if not sents:
         return [Finding("error", "empty", "there is no text under '## Narration'")]
     out: list[Finding] = []
-    dur = estimate_words(text, wpm=wpm)[-1].end
+    timed = estimate_words(text, wpm=wpm)
+    dur = timed[-1].end
+    late = subject_time(timed, subject_words(request))
+    if late is not None and late > 10:
+        out.append(Finding("warn", "late-subject", f"nothing from the request is named until second {late:.0f}: does a viewer at second 5 know what this is about?"))
     if dur > max_seconds:
         out.append(Finding("error", "length", f"about {dur:.0f} s at {wpm:.0f} wpm; brief.md allows {max_seconds:.0f} s"))
     if _SLOW_OPEN.search(sents[0]):
@@ -430,7 +453,8 @@ def check_stage(project: str | Path, stage: str, *, wpm: float = 160) -> list[Fi
     if stage == "story":
         return check_story(read("story.md"), read("script.md"))
     if stage == "script":
-        return check_script(read("script.md"), wpm=wpm, max_seconds=max_seconds(d), research_md=read("research.md")) + check_repeats(d)
+        return check_script(read("script.md"), wpm=wpm, max_seconds=max_seconds(d), research_md=read("research.md"),
+                            request=field_of(read("brief.md"), "Request")) + check_repeats(d)
     return check_art(read("art.md"), read("look.py"))
 
 

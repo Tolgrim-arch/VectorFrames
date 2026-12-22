@@ -86,3 +86,72 @@ def point_at(d: str, u: float) -> tuple[float, float, float]:
         left -= seg
     (ax, ay), (bx, by) = pts[-2], pts[-1]
     return bx, by, math.degrees(math.atan2(by - ay, bx - ax))
+
+
+# ----------------------------------------------------------------------------- morphing
+def _closed(p: tuple[Point, ...]) -> bool:
+    return math.dist(p[0], p[-1]) < 1e-6
+
+
+def _resample(pts: tuple[Point, ...], n: int, closed: bool) -> list[Point]:
+    total = _len(pts)
+    if total <= 0:
+        return [pts[0]] * n
+    out, i, done = [], 0, 0.0
+    for k in range(n):
+        want = total * k / (n if closed else n - 1)
+        while i < len(pts) - 2 and done + math.dist(pts[i], pts[i + 1]) < want:
+            done += math.dist(pts[i], pts[i + 1])
+            i += 1
+        seg = math.dist(pts[i], pts[i + 1])
+        u = min(1.0, (want - done) / seg) if seg else 0.0
+        out.append((pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u))
+    return out
+
+
+def _area(p: list[Point]) -> float:
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1], strict=True)) / 2
+
+
+@functools.lru_cache(maxsize=128)
+def matched(a: str, b: str, n: int = 120) -> tuple[tuple, tuple, bool]:
+    """Two paths as subpaths of n corresponding points. Each closed outline starts where the pair travels least, so shapes do not twist.
+
+    A subpath without a partner grows from (or shrinks to) the centre of the other shape.
+    """
+    sa, sb = list(flatten(a)), list(flatten(b))
+    if not sa or not sb:
+        raise ValueError("morph needs two paths with at least one line each")
+    closed = all(_closed(s) for s in (*sa, *sb))
+
+    def centre(subs: list) -> tuple[Point, ...]:
+        pts = [p for s in subs for p in s]
+        c = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+        return (c, c)
+
+    ca, cb = centre(sa), centre(sb)
+    sa += [ca] * (len(sb) - len(sa))
+    sb += [cb] * (len(sa) - len(sb))
+    out_a, out_b = [], []
+    for p, q in zip(sa, sb, strict=True):
+        u, v = _resample(p, n, closed), _resample(q, n, closed)
+        if closed:
+            if _area(u) * _area(v) < 0:
+                v.reverse()
+            mu = (sum(x for x, _ in u) / n, sum(y for _, y in u) / n)
+            mv = (sum(x for x, _ in v) / n, sum(y for _, y in v) / n)
+            cu, cv = [(x - mu[0], y - mu[1]) for x, y in u], [(x - mv[0], y - mv[1]) for x, y in v]
+            s = min(range(n), key=lambda s, cu=cu, cv=cv: sum(math.dist(cu[k], cv[(k + s) % n]) ** 2 for k in range(0, n, 4)))
+            v = v[s:] + v[:s]
+        elif math.dist(u[0], v[0]) + math.dist(u[-1], v[-1]) > math.dist(u[0], v[-1]) + math.dist(u[-1], v[0]):
+            v.reverse()
+        out_a.append(tuple((round(x, 1), round(y, 1)) for x, y in u))
+        out_b.append(tuple((round(x, 1), round(y, 1)) for x, y in v))
+    return tuple(out_a), tuple(out_b), closed
+
+
+def blend(a: tuple, b: tuple, closed: bool, u: float) -> str:
+    """The outline between two matched shapes. The runtime does the same sum in JavaScript."""
+    num = lambda v: f"{v:.2f}"
+    return "".join("M" + "L".join(f"{num(p[0] + (q[0] - p[0]) * u)} {num(p[1] + (q[1] - p[1]) * u)}" for p, q in zip(s, r, strict=True)) + ("Z" if closed else "")
+                   for s, r in zip(a, b, strict=True))

@@ -22,20 +22,24 @@ def frame_png(comp: Composition, t: float, *, scale: float = 1.0) -> bytes:
     return bytes(resvg.svg_to_bytes(svg_string=comp.frame_svg(t), zoom=scale))
 
 
-def contact_sheet(comp: Composition, out: str | Path, *, count: int = 8, width: int = 240, start: float | None = None, end: float | None = None) -> Path:
-    """Frames sampled at the middle of `count` equal slices of the video (or of start-end), side by side."""
+def contact_sheet(comp: Composition, out: str | Path, *, count: int = 8, width: int = 240, columns: int = 8, start: float | None = None, end: float | None = None) -> Path:
+    """Frames sampled at the middle of `count` equal slices of the video (or of start-end), in rows of `columns`: one long row reaches an agent shrunk until nothing can be seen."""
     _need("PIL")
     from PIL import Image, ImageDraw
 
     h = round(width * comp.height / comp.width)
-    sheet = Image.new("RGB", (count * (width + 8) + 8, h + 36), "#111111")
+    if count < 1:
+        raise ValueError("--count must be at least 1")
+    columns = min(columns, count)
+    sheet = Image.new("RGB", (columns * (width + 8) + 8, -(-count // columns) * (h + 36)), "#111111")
     d = ImageDraw.Draw(sheet)
     a, b = start or 0.0, min(comp.duration, end or comp.duration)
     for i in range(count):
         t = a + (b - a) * (i + 0.5) / count
         im = Image.open(io.BytesIO(frame_png(comp, t, scale=width / comp.width))).convert("RGB").resize((width, h))
-        sheet.paste(im, (8 + i * (width + 8), 28))
-        d.text((10 + i * (width + 8), 8), f"t={t:.2f}s", fill="#dddddd")
+        x, y = 8 + i % columns * (width + 8), i // columns * (h + 36)
+        sheet.paste(im, (x, y + 28))
+        d.text((x + 2, y + 8), f"t={t:.2f}s", fill="#dddddd")
     p = Path(out)
     sheet.save(p)
     return p

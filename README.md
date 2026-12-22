@@ -102,6 +102,8 @@ python -m vectorframes voice my-video --test      # temporary edge-tts voice, fo
 python -m vectorframes intake my-video            # check the delivered voice-over, write words.json
 python -m vectorframes look my-video              # styleframes of look.py -> review/look.png
 python -m vectorframes boards my-video            # visual storyboard -> review/boards_*.png
+python -m vectorframes hooks my-video                     # candidate openings: what is heard by second 3, when the topic is named
+python -m vectorframes lessons                            # what past videos taught (projects/LESSONS.md); `add`, `show`
 python -m vectorframes preview my-video --from 2 --to 3   # consecutive frames of a range
 python -m vectorframes review my-video            # movement sheets, one PNG per scene, for the final review
 python -m vectorframes build my-video             # projects/my-video/build/index.html (HyperFrames project)
@@ -120,6 +122,7 @@ defines `composition` (output in `./build`). `-o` changes the output folder.
 
 ## Examples
 - `examples/spot_demo.py` — 6 s brand spot (shapes, bezier pops, staggered text, wiggle).
+- `examples/kit.py` — the ready pieces in one second each: pixel-art landscapes, isometric exploded view, dimension lines, phone, terminal, split text, morphing, textures.
 - `examples/pixelai/` — 45 s narrated spot for PixelAI-Tools: 6 scenes cut on narration words, `neon`
   captions, and `sound_design.py` with 37 SFX cues tied to words and cuts (`mix.m4a`). `storyboard.md`
   documents the scenes; `review/` holds the per-scene sheets. `spot_music.py` is the same spot with original music.

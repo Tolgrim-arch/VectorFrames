@@ -1,0 +1,17 @@
+# Credits
+
+Ideas studied in other projects (December 2026). They were read, not run. No code, image or text was copied: functions and guides were written for this engine. The licences are those that each repository declared then.
+
+| Source | Licence | What it inspired |
+|---|---|---|
+| [heydamir/unslop](https://github.com/heydamir/unslop), Damir Sokolovsky | CC BY 4.0 | `polish.md`: deciding from the subject's world, order of the passes, words that decide nothing |
+| [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Apache-2.0 | `polish.md`: visual ruts, contrast, shadow and spacing floors |
+| [enesozturk/dimensional-drawing](https://github.com/enesozturk/dimensional-drawing) | MIT | `dimension`, `leader`: geometry first, measures after, never an invented value |
+| [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | docs CC BY-NC 4.0, code MIT | names of styles in `styles.md`, signature shot, transitions made in the medium |
+| [xikhar/pixelcore](https://github.com/xikhar/pixelcore) | MIT | `pixelscape`: planes, haze, one pixel size, calm surfaces |
+| [greensock/gsap-skills](https://github.com/greensock/gsap-skills) | MIT | relative positions of `Timeline`, origin of `spread`, split text. GSAP itself is not used |
+| [iart-ai/motion-skills](https://github.com/iart-ai/motion-skills) | MIT | `moves.md`: movement language of a film, hero / support / texture; structures for repository videos |
+| [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem) | Apache-2.0 | `lessons`: a short index and the detail on demand |
+| [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) | MIT | `Iso`: the object is the explanation, few tones, drawing order |
+
+Sources on scriptwriting are listed at the end of `vf-scriptwriting/references/masters.md` and in `docs/research/STORYTELLING.md`.

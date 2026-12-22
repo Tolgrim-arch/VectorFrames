@@ -31,4 +31,5 @@ art.md says how this world moves. Turn it into two or three curves and a range o
 - Does something move just because the scene seemed empty? Then the problem is the composition: go back to the storyboard.
 - Does the end of each movement deliver the eye to the next one?
 
-`references/timing.md` has weights, curves and numbers. `references/choreography.md` covers several elements, camera, transformations and characters.
+`references/timing.md` has weights, curves and numbers. `references/choreography.md` covers several elements, camera, transformations and characters. `references/moves.md` is the repertoire: named moves with their code, meaning and trap, and how to write the
+movement language of a film in five decisions.

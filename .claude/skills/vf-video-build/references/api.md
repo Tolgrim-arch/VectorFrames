@@ -2,14 +2,14 @@
 
 **Elements** (`from vectorframes import ...`): all take `id, x, y, rotation, scale_x, scale_y, opacity` (number or `Anim`), `fill`, `stroke`, `stroke_width`, `blur`. They are drawn around (0, 0), which is their pivot. `.scale(v)` sets both axes.
 - `Rect(id, w=, h=, r=, anchor="center"|"top_left"|"bottom")` · `Ellipse(id, rx=, ry=)`
-- `Path(id, d="M0 0L10 10", draw=1.0)`: `draw` (0–1, may be `Anim`) shows a fraction of the stroke. No arcs (`A`) when `draw` or `along` are used.
+- `Path(id, d="M0 0L10 10", draw=1.0)`: `draw` (0–1, may be `Anim`) shows a fraction of the stroke. `to=` and `morph=` (0–1) turn it into another outline. No arcs (`A`) when `draw`, `morph` or `along` are used.
 - `Text(id, text=, size=, weight=, family=, align="start"|"middle"|"end", letter_spacing=)`: one line, vertically centred on y.
 - `Group(id, children=[...], clip=None)`: children inherit its transform; `clip` is a still Rect, Ellipse or Path in the group's coordinates.
 - `Gradient(("#a", "#b"), angle=90)` / `Gradient(((0, "#a", 1), (1, "#a", 0)), radial=True, center=(0.5, 0.5))` for `fill` or `stroke`. Stops: colour, or (position, colour, opacity).
 
 **Animation**
 - `keys((t, value), (t, value, ease), ...)`: the ease is the one used to arrive at that key. Before the first and after the last, the value holds.
-- Eases: `linear hold in out in_out smooth snappy anticipate punch back_out elastic_out bounce_out`, or a bezier `(x1, y1, x2, y2)`.
+- Eases: `linear hold in out in_out smooth snappy sine_in_out expo_in expo_out expo_in_out circ_out spring anticipate punch back_out elastic_out bounce_out`, a bezier `(x1, y1, x2, y2)`, or `spring(bounce)` / `steps(n)` from `vectorframes.easing`.
 - `along(d, (t, 0), (t2, 1, ease))` → `x, y, rotation` on a path. `Layered(base, *anims)` adds several on one property. `loop(..., mode="cycle"|"pingpong")`, `wiggle(freq, amp, seed=)`, `pop_in(t)`, `stagger(n, t0, step)`.
 - `vectorframes.shapes`: `visible(t0, t1)` (on/off opacity), `flash(id, w, h, at)`, `camera(id, w, h, children)`, `pixel_art(id, rows, palette, px)`, `iso_box(id, w, d, h, top=, left=, right=)`.
 

@@ -6,6 +6,7 @@ Read the narration alone first, aloud or as if it were. Then compare it with the
 - [cause] What makes the central thing happen, and does the narration give that reason or only state that it happens?
 - [premise] What did story.md promise (what carries it, protagonist, progression) and in which sentences is it delivered?
 - [opening] What does the first sentence make this viewer want to know, and could it open a video about another topic?
+- [hooks] Which other openings were tried, in which formats, and why does the chosen one beat the second best for a stranger?
 - [second3] What does a listener know after the first eight words, who has already lost, won or laughed, and why would someone about to scroll stay?
 - [heard-once] Which sentence needs to be heard twice, and at which line would a tired viewer leave?
 - [heat] Where does it get more intense than at the start, and what does the narrator feel about it?

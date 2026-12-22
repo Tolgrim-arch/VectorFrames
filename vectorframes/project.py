@@ -85,6 +85,9 @@ Change it only if the user asks. Review rounds and minutes are per gate. -->
 
 <!-- Skill: vf-scriptwriting. Only the text under "Narration" is recorded. -->
 
+## Openings
+<!-- Several candidates before choosing: - format: the line as it would be said. Compare them with: python -m vectorframes hooks <project> -->
+
 ## Narration
 
 ## Voice direction

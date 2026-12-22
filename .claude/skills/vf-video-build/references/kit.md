@@ -1,0 +1,49 @@
+# Kit: timelines, split text, solids, devices, pixel art, textures
+
+All of these return normal elements or `Anim`s: they can be moved, clipped, grouped and used in look.py. See them together: `python -m vectorframes preview examples/kit.py --count 16`.
+
+## `vectorframes.motion`
+```python
+tl = Timeline(ease=look.EASE)                        # local time of the scene
+tl.to(card, 0.5, y=900)                              # property=value, from the value it has now; one Timeline per property
+tl.to(shadow, 0.5, at="<0.08", opacity=0.4)          # at: seconds | "<0.1" previous start | ">-0.1" previous end | "+=0.3" / "-=0.2" end of all
+tl.label("lee", s.T("léelo")).to(clause, 0.3, at="lee-=0.2", scale=1.1, ease=spring(0.2))
+tl.set(stamp, at="lee", opacity=1).wait(0.8)         # set = from one frame to the next
+```
+- `spread(n, t0, total, origin="start"|"end"|"center"|"edges"|"random"|index, ease="linear", seed=1)` → n start times within `total`.
+- `follow(anim, delay, gain=1, rest=None)`, `drag(anim, amount)` (value in proportion to the speed), `on_twos(anim, fps=12)`, `snapped(anim, step)`: an `Anim` made from another.
+- `SplitText(id, text="a\nb", by="char"|"word"|"line", size=, weight=, family=, fill=, align="start", width=None, mask=False, x=, y=)`: `.parts` are the pieces, each with its pivot in its centre; y is the centre of the first line; `width` wraps.
+- `rise(split, t0, total=0.35, dur=0.5, origin=, leave=None)` (needs `mask=True`) · `typed(split, t0, cps=18)` (needs `by="char"`).
+- `counter(id, start, end, t0, dur, form=lambda v: f"{v:.1f} %", x=, y=, size=, family="JetBrains Mono", fill=)`.
+- `fit_size(text, width, weight=, family=)` → largest size that fits · `wrap(text, width, size)` → lines.
+- Extra eases (`vectorframes.easing`): `spring(bounce)`, `steps(n)`, and the names `sine_in_out expo_in expo_out expo_in_out circ_out spring`.
+
+## Morphing
+`Path("p", d=A, to=B, morph=keys((1, 0), (1.6, 1, "smooth")), fill=...)`. Closed outlines are aligned on their own; pieces without a partner grow from the centre. `morph` can go there and back. Not together with `draw`. No arcs (`A`).
+
+## `vectorframes.technical`
+```python
+iso  = Iso(540, 1100, scale=4)                       # x down-right, y down-left, z up, in units
+base = iso.box("base", 0, 0, 0, 120, 80, 10, "#c9c2b4", r=8)
+chip = iso.box("chip", 30, 20, 10, 40, 40, 6, "#2f4858")
+chip.y = keys((1, 0), (1.8, iso.lift(60), "smooth")) # rises 60 units
+name = leader("n", iso.at(50, 40, 16), (300, 700), "La caché", t=2.0)
+return [base, chip, name]                            # back to front, bottom to top: there is no depth sorting
+```
+- `iso.box(id, x, y, z, w, d, h, color, r=0)`, `.cylinder(id, x, y, z, r, h, color)`, `.prism(id, plan, z, h, color)` (convex plan); `.on(id, d, face="floor"|"x"|"y", at=)` lays a drawing on a plane; `.wire(id, [(x, y, z), ...], stroke=)`; `.at(x, y, z)` → point; `.lift(dz)`, `.slide(dx, dy)` → px.
+  Colours in `#rrggbb`. `Iso(azimuth=45, elevation=30, light=200)` changes the view and the light. What is drawn on a part must be moved with it: put both in a `Group`.
+- `dimension(id, a, b, "90 mm", off=60, t=None, plate=None)`: `off` negative = other side; with `t` it draws itself. `leader(id, point, elbow, "name", t=None)`.
+- `phone(id, w, screen=[...], x=, y=)` and `screen_size(w)`: the content has (0, 0) in the top left corner of the glass. `window(id, w, h, title=, content=[...])`.
+- `terminal(id, ["$ rg TODO", ("dim", "src/main.rs"), ("ok", "1 match")], times=[...], title=, w=960)`: `$ ` lines are typed; kinds `ok error dim`, or yours in `colors`. Type is as large as the longest line allows and it refuses unreadable ones: trim the output, do not invent it.
+- `shade(color, k)`: lighter (k > 0) or darker.
+
+## `vectorframes.pixelscape`
+`pixelscape(id, "mountains"|"city"|"forest"|"sea"|"space"|"cave", palette="dusk"|"night"|"morning"|"mint"|"ember"|"mono"|{"sky": (top, ..., horizon), "ink": , "light": }, seed=1, px=8, pan=None, horizon=0.5, planes=3, sun=True)`. Origin: top left of the frame.
+`pan=drift(4)` moves the near plane 4 art pixels per second; for long scenes raise `reach` (default 80, art pixels available). Sprites on top: `pixel_art(id, rows, palette, px)` with the same `px`, positions through `snapped(anim, px)`.
+Use your palette, not a named one, unless it already says what you want. The lower third is quiet for captions.
+
+## `vectorframes.textures`
+`halftone(id, w, h, spacing=22, tone=lambda u, v: v, fill=)` · `hatch(id, w, h, spacing=16, angle=45, wobble=0, clip=shape)` · `grain(id, w, h, n=900, opacity=0.12)` · `misprint(id, lambda id, color: element, inks=(...), shift=(7, -5))`. All centred on their origin, still, and with a fixed seed. One texture per material; `halftone` below 12 px of spacing shimmers after compression.
+
+## Not possible yet
+Perspective 3D, photographs, animated clips, blend modes, strokes of variable width (build them as filled shapes), masks with soft edges.

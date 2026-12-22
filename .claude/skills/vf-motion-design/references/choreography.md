@@ -6,7 +6,7 @@
 
 **Groups.** Equal delays between equal items look like a slide. Give the group a cause: a wave that crosses, gravity, a hand that sweeps, order of distance to the event. Vary delay and duration a little with a fixed seed, or bring them in all at once: often the best choice.
 
-**Transformation.** Decide what is preserved (position, shape, colour, line) and let the viewer hold on to that while the rest changes. Without morphing in the engine: make both shapes coincide in silhouette at the cut; draw the new one with `draw` over the old; cover and uncover with something of the scene; change the content within a still clip.
+**Transformation.** Decide what is preserved (position, shape, colour, line) and let the viewer hold on to that while the rest changes. `Path(d=, to=, morph=)` turns one outline into another; for complex drawings, make both shapes coincide in silhouette at the cut, draw the new one with `draw` over the old, cover and uncover with something of the scene, or change the content within a still clip.
 
 **Lines that draw themselves** (`Path(draw=...)`): speed follows the hand or the thing it represents. A route slows down at curves; a beam of light arrives nearly at once; a signature accelerates.
 

@@ -76,12 +76,43 @@ def _bounce_out(u: float) -> float:
     return n * u * u + 0.984375
 
 
+def spring(bounce: float = 0.0) -> EaseFn:
+    """A damped spring that has settled at the end of the key. bounce 0 = no overshoot, 0.2 = alive, 0.5 = rubber."""
+    if not 0.0 <= bounce < 0.95:
+        raise ValueError("bounce goes from 0 to 0.95")
+    zeta = 1.0 - bounce
+    w0 = 7.0 / zeta
+    wd = w0 * math.sqrt(max(0.0, 1.0 - zeta * zeta))
+
+    def ease(u: float) -> float:
+        if u <= 0.0 or u >= 1.0:
+            return 0.0 if u <= 0.0 else 1.0
+        decay = math.exp(-zeta * w0 * u)
+        if wd < 1e-6:
+            return 1.0 - decay * (1.0 + w0 * u)
+        return 1.0 - decay * (math.cos(wd * u) + zeta * w0 / wd * math.sin(wd * u))
+
+    return ease
+
+
+def steps(n: int) -> EaseFn:
+    """n equal jumps: a clock hand, a counter, a typewriter, pixel art."""
+    if n < 1:
+        raise ValueError("steps needs n >= 1")
+    return lambda u: 1.0 if u >= 1.0 else max(0.0, math.floor(u * n) / n)
+
+
 EASINGS: dict[str, EaseFn] = {
     "linear": lambda u: u,
     "hold": lambda u: 0.0 if u < 1.0 else 1.0,
     "in": lambda u: u**3,
     "out": lambda u: 1 - (1 - u) ** 3,
     "in_out": lambda u: 4 * u**3 if u < 0.5 else 1 - (-2 * u + 2) ** 3 / 2,
+    "sine_in_out": lambda u: 0.5 - math.cos(math.pi * u) / 2,  # breath, tide, slow camera
+    "expo_in": lambda u: 0.0 if u <= 0 else 2 ** (10 * u - 10),
+    "expo_out": lambda u: 1.0 if u >= 1 else 1 - 2 ** (-10 * u),  # nearly instant, then a very long landing
+    "expo_in_out": lambda u: u if u in (0.0, 1.0) else (2 ** (20 * u - 10) / 2 if u < 0.5 else 1 - 2 ** (10 - 20 * u) / 2),
+    "circ_out": lambda u: math.sqrt(max(0.0, 1 - (u - 1) ** 2)),
     "back_out": _back_out,
     "elastic_out": _elastic_out,
     "bounce_out": _bounce_out,
@@ -89,6 +120,7 @@ EASINGS: dict[str, EaseFn] = {
     "snappy": cubic_bezier(0.2, 0.9, 0.1, 1.0),  # fast start, long soft landing
     "punch": cubic_bezier(0.3, 1.45, 0.45, 1.0),  # overshoot pop
     "smooth": cubic_bezier(0.65, 0.0, 0.35, 1.0),  # strong ease in-out
+    "spring": spring(0.18),  # arrives with life and settles
     "anticipate": cubic_bezier(0.6, -0.35, 0.7, 1.0),  # pulls back before moving
 }
 

@@ -112,6 +112,12 @@
     },
     "references/english.md": {
      "when": "the narration is in English"
+    },
+    "references/hooks.md": {
+     "always": true
+    },
+    "references/masters.md": {
+     "always": true
     }
    },
    "deliverables": [
@@ -156,6 +162,12 @@
     },
     "references/visual-languages.md": {
      "when": "you are looking for a language for the drawing, or yours looks like every other video"
+    },
+    "references/styles.md": {
+     "when": "you are choosing how the world is drawn, or want to see what the engine can build"
+    },
+    "references/polish.md": {
+     "always": true
     }
    },
    "deliverables": [
@@ -231,6 +243,9 @@
     },
     "references/choreography.md": {
      "when": "several elements move, something transforms, the camera moves or there is a character"
+    },
+    "references/moves.md": {
+     "always": true
     }
    },
    "deliverables": [
@@ -256,6 +271,9 @@
    "references": {
     "references/api.md": {
      "always": true
+    },
+    "references/kit.md": {
+     "when": "the look needs split text, relative timelines, solids or measures, a phone, window or terminal, pixel art, morphing or textures"
     }
    },
    "deliverables": [
