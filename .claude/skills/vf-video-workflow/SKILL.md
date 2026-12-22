@@ -84,6 +84,6 @@ One instruction that changes what someone does, with what happened. Not a diary,
 
 ## Delivery
 Send the MP4 with what you measured (duration, loudness, warnings) and any defect that shipped, in a few lines. Do not grade
-your own video, and do not predict views. Never commit video files. If the user later shares numbers, note in
+your own video, and do not predict views. Never commit video or audio files. If the user later shares numbers, note in
 `projects/CHANNEL.md` what the video did and what you would change: a low "stayed to watch" points at the opening, a drop in
 the middle at the scene where it happens.

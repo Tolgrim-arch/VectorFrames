@@ -68,7 +68,7 @@ Then `python -m vectorframes mix <slug>` joins voice, music and effects; without
 - Element ids must be unique per scene (the compiler prefixes them with `s{i}_` per scene and `ov_` for overlays).
 - ffmpeg and ffprobe are found with `vectorframes.tools`, never called by bare name; no binaries in git.
 - No network at render or transcription time. Whisper only loads local models (`models install`).
-- **Never commit video files.** Generated media goes to `build/` (ignored).
+- **Never commit video or audio of a project** (recordings, music, mixes): `projects/*/audio/` and `build/` are ignored. Keep a copy of the voice outside the VM and say where it is.
 - Before committing: `pytest` and `ruff check .`.
 - Errors a user can fix end in one `error:` line that says what to do next; `VECTORFRAMES_DEBUG=1` shows the traceback.
 - Skills have one copy, in `.claude/skills/`. After changing a skill's `name`, `description` or references, update `registry.json` and run

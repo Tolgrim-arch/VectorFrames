@@ -9,4 +9,10 @@ build/
 *.mkv
 *.mix.wav
 projects/*/build/
+# Voice recordings and other sound stay out of GitHub, like video.
+projects/*/audio/
+projects/**/*.wav
+projects/**/*.mp3
+projects/**/*.m4a
+projects/**/*.ogg
 .venv/
