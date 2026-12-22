@@ -1,0 +1,94 @@
+"""Animals on four legs: every breed and movement draws, planted feet do not slide and mistakes are explained."""
+
+import math
+import re
+import xml.etree.ElementTree as ET
+
+import pytest
+
+from vectorframes import irasuto_props as props
+from vectorframes.irasuto_pets import ACTS, BODIES, BREEDS, EXTRA4, POSTURES, Pet
+from vectorframes.svgfile import illustration, svg_text
+
+
+def ok(*els, seconds=2.0):
+    comp = illustration(*els, duration=seconds)
+    comp.scenes[0].check_ids()
+    frames = [svg_text(comp, seconds * k / 3) for k in range(4)]
+    for text in frames:
+        ET.fromstring(text)
+        assert not re.search(r"\bnan\b", text)
+    return frames
+
+
+@pytest.mark.parametrize("n,breed", list(enumerate(BREEDS)))
+def test_every_breed_posture_and_act_draws(n, breed):
+    p = Pet("p", breed, side=(-1) ** n, young=n % 3 == 0, extras=(EXTRA4[n % len(EXTRA4)],), carry=props.ball("b", 50) if n % 4 == 0 else None)
+    getattr(p.feel(("happy", "scared", "angry", "asleep")[n % 4]).feel("curious", at=1), POSTURES[n % len(POSTURES)])()
+    ok(getattr(p, ACTS[n % len(ACTS)])(0.2).element(2))
+
+
+@pytest.mark.parametrize("breed", ["shiba", "dachshund", "tabby", "bunny", "red_fox"])
+@pytest.mark.parametrize("gait,speed", [("walk", None), ("trot", 380), ("run", 800), ("hop", None), ("stalk", 110)])
+def test_a_planted_foot_does_not_slide(breed, gait, speed):
+    p = Pet("p", breed, x=0)
+    p.walk(1500, at=0, speed=speed, gait=gait).element(4)
+    end = p.trips[0]["until"]
+    slips, planted = [], 0
+    for foot in ("bf", "bn", "ff", "fn"):
+        for k in range(int(30 * (end - 0.8))):
+            a, b = ((p.state(0.4 + t / 30), p.travel(0.4 + t / 30)) for t in (k, k + 0.5))
+            down = [abs(s[f"{foot}py"] + p.b.paw * 0.52) < 0.05 and abs(s[f"{foot}pr"]) < 0.01 for s, _ in (a, b)]
+            if all(down):
+                planted += 1
+                slips.append(abs(a[0][f"{foot}px"] + a[1] - b[0][f"{foot}px"] - b[1]))
+    assert planted > 10 and max(slips) < 1.5
+
+
+@pytest.mark.parametrize("breed", list(BREEDS))
+def test_the_paws_are_on_the_floor_in_every_posture(breed):
+    for name in POSTURES:
+        p = Pet("p", breed)
+        getattr(p, name)()
+        p.element(1)
+        s = p.state(0.5)
+        assert all(s[f"{f}{j}y"] < 1 for f in ("bf", "bn", "ff", "fn") for j in range(4)), name
+        assert max(s["bnpy"], s["fnpy"]) <= 0 and s["bnpy"] > -p.b.paw
+
+
+def test_it_goes_where_it_is_told_and_turns_round():
+    p = Pet("p", "tabby", x=100, size=1.5)
+    p.walk(700, at=0, until=2).jump(2.2, 900, up=200).look_back(4).walk(300, at=4.5, until=6)
+    p.element(7)
+    assert math.isclose(100 + p.travel(2.1), 700, abs_tol=0.5) and math.isclose(100 + p.travel(4), 900, abs_tol=0.5) and math.isclose(100 + p.travel(6.5), 300, abs_tol=0.5)
+    assert math.isclose(p.height(4), 200, abs_tol=0.5)
+    assert p.facing(1) == 1 and p.facing(5) == -1
+
+
+def test_a_walk_leaves_the_posture_and_a_crouch_becomes_a_stalk():
+    p = Pet("p", "shiba", x=0).bow().walk(600, at=1)
+    assert p._posture(1.5) == "stand"
+    q = Pet("q", "tabby", x=0).crouch().walk(300, at=1)
+    assert q.trips[0]["gait"] == "stalk" and q._posture(1.5) == "crouch"
+    assert Pet("r", "bunny", x=0).walk(500).trips[0]["gait"] == "hop"
+
+
+def test_mistakes_are_explained():
+    with pytest.raises(ValueError, match="breed"):
+        Pet("p", "unicorn")
+    with pytest.raises(ValueError, match="wings"):
+        Pet("p", "shiba", wings=2)
+    with pytest.raises(ValueError, match="already there"):
+        Pet("p", x=500).walk(500)
+    with pytest.raises(ValueError, match="before the movement"):
+        Pet("p", x=0).walk(500, at=0, until=3).jump(1)
+
+
+def test_a_species_is_a_breed_too_and_its_colours_can_change():
+    assert {Pet("p", kind).kind for kind in BODIES} == set(BODIES)
+    assert "#123456" in ok(Pet("p", "cat", coat="#123456").element(1), seconds=1)[0]
+
+
+@pytest.mark.parametrize("name", ["ball", "yarn", "bone", "carrot", "bowl", "cup"])
+def test_their_things_draw(name):
+    ok(getattr(props, name)("a", x=300, y=600))

@@ -683,6 +683,7 @@ EYES3: dict[str, Callable[[str, int, str, bool], list[Element]]] = {
 _fill = lambda i, d, c=CRIMSON: [Path(f"{i}_o", d=d, fill=c)]
 MOUTHS3: dict[str, Callable[[str], list[Element]]] = {
     "smile": lambda i: [_stroke(f"{i}_l", "M-17 -4C-9 9 9 9 17 -4", LIP, 5)],
+    "omega": lambda i: [_stroke(f"{i}_l", "M-19 -6C-17 7 -3 8 0 -3C3 8 17 7 19 -6", LIP, 5)],
     "laugh": lambda i: _fill(i, curve([(-27, -11, Q), (0, -8), (27, -11, Q), (22, 12), (0, 27), (-22, 12)])),
     "shout": lambda i: _fill(i, curve([(-20, -12), (0, -16), (20, -12), (28, 20), (0, 25), (-28, 20)])),
     "frown": lambda i: [_stroke(f"{i}_l", "M-16 7C-8 -7 8 -7 16 7", LIP, 5.5)],

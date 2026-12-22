@@ -201,6 +201,41 @@ def fire(id: str, w: float = 160, **kw: Any) -> Group:
     return k.done()
 
 
+# ----------------------------------------------------------------------------- for the animals of irasuto_pets
+def ball(id: str, w: float = 70, color: str = "#e8606a", **kw: Any) -> Group:
+    """Around its middle, so it can roll: rotation=."""
+    return _Kit(id, w, **kw).dot(0, 0, 50, color).line("M-46 -20C-18 -4 -18 26 -34 37M46 20C18 4 18 -26 34 -37", "#ffffff", 7).done()
+
+
+def yarn(id: str, w: float = 90, color: str = "#e88aa6", **kw: Any) -> Group:
+    """A ball of wool, around its middle."""
+    return _Kit(id, w, **kw).dot(0, 0, 50, color).line("M-38 -30C-8 -34 30 -10 40 26M-48 -8C-20 -14 18 10 26 40M-10 -48C18 -44 44 -24 48 2M-40 28C-20 40 6 34 22 12", ink(color), 3.4).done()
+
+
+def bone(id: str, w: float = 90, color: str = "#fff6e6", **kw: Any) -> Group:
+    """Around its middle."""
+    d = curve([(-30, -9, Q), (30, -9, Q), (34, -21), (47, -18), (48, -5), (42, 0), (48, 5), (47, 18), (34, 21), (30, 9, Q), (-30, 9, Q), (-34, 21), (-47, 18), (-48, 5), (-42, 0), (-48, -5), (-47, -18), (-34, -21)])
+    return _Kit(id, w, **kw).fill(d, color, True).done()
+
+
+def carrot(id: str, w: float = 110, color: str = "#f08a3c", **kw: Any) -> Group:
+    """Lying, with its leaves on the left; around its middle."""
+    k = _Kit(id, w, **kw)
+    for y, a in ((-10, -14), (0, 0), (10, 14)):
+        k.fill(curve([(-26, 0), (-42, y - 5), (-54, y + a * 0.4), (-42, y + 5)]), GREEN)
+    return k.fill(curve([(-28, -14), (0, -11), (52, 0), (0, 12), (-28, 14), (-34, 0)]), color).line("M-14 -12Q-10 -6 -12 0M4 10Q7 5 5 -1M22 -6Q24 -2 22 2", ink(color), 2.6).done()
+
+
+def bowl(id: str, w: float = 130, color: str = "#6fa8d6", *, food: str = "#a9713c", **kw: Any) -> Group:
+    """On the floor of (x, y)."""
+    return _Kit(id, w, **kw).fill(curve([(-34, -30), (-14, -42), (14, -42), (34, -30), (0, -24)]), food).fill(soft([(-38, -32), (38, -32), (50, 0), (-50, 0)], 7), color).line("M-37 -31H37", ink(color), 4).done()
+
+
+def cup(id: str, w: float = 70, color: str = "#ffffff", **kw: Any) -> Group:
+    """On the table of (x, y)."""
+    return _Kit(id, w, **kw).line("M34 -62C62 -64 62 -22 30 -24", WHITE_LINE if pale(color) else ink(color), 9).fill(soft([(-40, -84), (36, -84), (32, 0), (-36, 0)], 9), color).done()
+
+
 # ----------------------------------------------------------------------------- furniture and outdoors, on the floor of (x, y)
 def desk(id: str, w: float = 700, color: str = WOOD, *, h: float = 0.36, panel: bool = True, **kw: Any) -> Group:
     """h: its height as a part of w. panel: closed in front, so whoever sits behind needs no legs."""
@@ -392,4 +427,4 @@ def town(id: str = "town", sky: str = "#cdeafa", *, y: float = 1410, w: float = 
     return Group(id, children=out)
 
 
-__all__ = ["bench", "bill", "bubble", "bug", "building", "bulb", "chair", "clock", "cloud", "coin", "console", "desk", "fire", "flower", "folder", "gamepad", "laptop", "lock", "magnifier", "monitor", "parcel", "petals", "phone", "plant", "room", "server", "sheet", "sparkles", "stage", "sun", "title", "town", "tree", "trophy"]
+__all__ = ["ball", "bench", "bill", "bone", "bowl", "bubble", "bug", "building", "bulb", "carrot", "chair", "clock", "cloud", "coin", "console", "cup", "desk", "fire", "flower", "folder", "gamepad", "laptop", "lock", "magnifier", "monitor", "parcel", "petals", "phone", "plant", "room", "server", "sheet", "sparkles", "stage", "sun", "title", "town", "tree", "trophy", "yarn"]

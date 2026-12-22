@@ -3,19 +3,25 @@ Add the people, objects and places of this story below, and the frames in STYLEF
 
 from vectorframes import Rect
 from vectorframes.irasuto import Irasuto, reach  # noqa: F401 (reach: a pose that puts a hand on a point)
+from vectorframes.irasuto_pets import Pet
 from vectorframes.irasuto_props import (  # noqa: F401 (the box of pieces: use what the story needs)
     FONT,
+    ball,
     bench,
     bill,
+    bone,
+    bowl,
     bubble,
     bug,
     building,
     bulb,
+    carrot,
     chair,
     clock,
     cloud,
     coin,
     console,
+    cup,
     desk,
     fire,
     flower,
@@ -39,6 +45,7 @@ from vectorframes.irasuto_props import (  # noqa: F401 (the box of pieces: use w
     town,
     tree,
     trophy,
+    yarn,
 )
 
 W, H, FLOOR = 1080, 1920, 1500            # FLOOR: where people stand, above the captions
@@ -53,6 +60,11 @@ TEXT_STYLE = {"size": 92, "weight": 800, "color": INK, "y": 330, "family": FONT}
 def person(id, x, y=FLOOR, size=1.5, **who):
     """who: hair, top, top_color, extras, age, kind="cat"... Say them once, here, and the same person returns in every scene. Then .feel, .pose, .gaze, .talk, .walk and .element(seconds)."""
     return Irasuto(id, x=x, y=y, size=size, **who)
+
+
+def pet(id, breed="shiba", x=W / 2, y=FLOOR, size=1.5, **what):
+    """An animal on four legs: a breed of irasuto_pets.BREEDS. Then .feel, .walk, .sit, .lie, .jump, .wag... and .element(seconds). With the same size as a person it has its real scale."""
+    return Pet(id, breed, x=x, y=y, size=size, **what)
 
 
 def page(id="page", color="#ffffff"):

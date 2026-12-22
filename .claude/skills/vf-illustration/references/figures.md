@@ -22,7 +22,7 @@ A hand that holds: thumb on one side, fingers on the other, and the object betwe
 - Quadruped: what looks like a knee turned backwards in the hind leg is the ankle. The shoulder blade slides under the skin; the belly rises towards the hip. The four feet never form a line.
 - Bird: an egg with a direction. The wing is arm, forearm and hand; the long feathers of the hand open. In flight the downstroke is quicker than the rise, and the tips arrive late. The legs leave from the middle of the body, not from the tail.
 - Fish and reptiles: one curve from nose to tail; the pattern follows it.
-- There is no ready animal in the engine. Build it: `curve` for body and head, `tube` for legs, neck and tail, `solid` for the light, each limb in a `Group` whose origin is the joint.
+- Dogs, cats, rabbits and foxes are ready only in the style vector-irasutoya (`vectorframes.irasuto_pets`). Any other animal or style: build it: `curve` for body and head, `tube` for legs, neck and tail, `solid` for the light, each limb in a `Group` whose origin is the joint.
 
 **Eyelids are flat colour.** The skin in a darker, warmer tone, without a line at its edge: it comes down inside the contour of the eye, which always stays. Lashes leave from under the eye, never over it. Open lips are full in the middle and end in nothing at the corners, and only women have them painted; a man has the line of his mouth. The faces do all this by themselves: do it too when you draw one by hand.
 

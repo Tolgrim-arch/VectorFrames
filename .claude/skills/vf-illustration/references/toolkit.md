@@ -39,7 +39,7 @@ ana.element(seconds)
 - `soften(color)` brings a colour of the setting to the same paint.
 
 ## `vectorframes.irasuto`: the third style, friendly stock drawings
-`ana = Irasuto("ana", hair="bob", top="sweater", bottom="skirt")` or `Irasuto("michi", kind="cat")`, then `feel`, `pose`, `walk`, `sit`... as in `Painted`. Its things, places, titles and bubbles are in `vectorframes.irasuto_props`. All the options: `python -m vectorframes styles vector-irasutoya`.
+`ana = Irasuto("ana", hair="bob", top="sweater", bottom="skirt")` or `Irasuto("michi", kind="cat")`, then `feel`, `pose`, `walk`, `sit`... as in `Painted`. Dogs, cats, rabbits and foxes on four legs, with their gaits: `Pet("toby", "shiba").walk(800).sit(at=4)`, in `vectorframes.irasuto_pets`. Things, places, titles and bubbles are in `vectorframes.irasuto_props`. All the options: `python -m vectorframes styles vector-irasutoya`.
 
 ## `vectorframes.faces`: who each person is, in `Character` and `Painted`
 `Painted("rosa", body="woman_big", face=Face(eyes="almond", iris="#6b3f2a", lashes="upper", lid="#a0584a", brows="arched", nose="button", mouth="full", lips="#a83c3c", skull="wide"))`

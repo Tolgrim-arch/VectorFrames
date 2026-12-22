@@ -105,6 +105,14 @@ What it is and what each video decides: [`styles/vector-irasutoya/STYLE.md`](sty
 
 **35 expressions, 27 poses, 16 cuts of hair**, and [things](styles/vector-irasutoya/images/things.jpg) and [places](styles/vector-irasutoya/images/places.jpg) to match.
 
+**Animals on four legs**: seven dogs, seven cats, four rabbits and a fox. Each species moves in its own way: `pet("misu", "tuxedo").crouch().jump(1.3, to=905, up=350).sit(2.5).paw(3.6)`. [Everything they do](styles/vector-irasutoya/images/pet_moves.jpg).
+
+![The nineteen breeds](styles/vector-irasutoya/images/pets.jpg)
+
+| Fetch | The cat that supervises the code | A race |
+|---|---|---|
+| <img src="styles/vector-irasutoya/images/pelota.gif" width="260" alt="A dog runs for a ball and brings it back"> | <img src="styles/vector-irasutoya/images/gato.gif" width="260" alt="A cat jumps onto the desk and pushes a cup to the floor"> | <img src="styles/vector-irasutoya/images/carrera.gif" width="260" alt="A fox, cats, dogs and a rabbit run"> |
+
 ![The expressions](styles/vector-irasutoya/images/expressions.jpg)
 
 ![The poses](styles/vector-irasutoya/images/poses.jpg)
