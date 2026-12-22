@@ -28,7 +28,7 @@ ana.element(seconds)
 - `hand(id, "relaxed"|"open"|"fist"|"point"|"thumb"|"hold", color, size)` alone, for close-ups. Always one flat silhouette without drawn fingers. Whole bodies in profile, sitting, walking or running: `vectorframes.people`. Things with a face: `Actor`.
 
 ## `vectorframes.bighand`: a giant hand that handles what is on screen
-`BigHand("h", arm="top right").grab(card, at=1).move(540, 700).release(fall="back").leave()`: read `giant-hand.md` (same folder).
+`BigHand("h", arm="top right").grab(card, at=1).move(540, 700).release(fall="back").leave()`: read `giant-hand.md` (same folder). Pencil, eraser, magnet and magnifying glass for that hand, or alone (`BigPencil`, `BigEraser`, `BigMagnet`, `BigLens`): `giant-tools.md`.
 
 ## `vectorframes.painted`: the second style of people, painted by hand
 `leo = Painted("leo", hair="bowl", top="coat", top_color="#a8553f", bottom="wide", shoes="boots", extras=("scarf",), stance="wide")`, then `feel`, `gaze`, `pose`, `talk`, `element` as in `Character`. Big head and eyes, thin limbs, muted colours, planes of shade, ragged brush edges; 700 px tall at size 1.

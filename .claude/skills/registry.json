@@ -211,6 +211,9 @@
     },
     "references/giant-hand.md": {
      "when": "a giant hand handles something on screen: takes, brings, drops, presses or flicks a person, a word or a card"
+    },
+    "references/giant-tools.md": {
+     "when": "a giant pencil, eraser, magnet or magnifying glass writes, rubs out, attracts or enlarges, alone or in the giant hand"
     }
    },
    "deliverables": [

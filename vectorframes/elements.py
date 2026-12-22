@@ -284,9 +284,16 @@ class Group(Element):
     children: list[Element] = field(default_factory=list)
     fill: str | None = None
     clip: Element | None = None  # a Rect, Ellipse or Path (not animated): children only show inside it
+    mask: Element | None = None  # any element, which may move or draw itself: children only show where it is; its colours do not matter
+    hole: Element | None = None  # the same the other way round: children are gone where it is
 
     def __post_init__(self) -> None:
         super().__post_init__()
+        if self.mask is not None and self.hole is not None:
+            raise ValueError(f"{self.id!r} has a mask and a hole: put one group inside another")
+        for el, ink in ((self.mask, "#ffffff"), (self.hole, "#000000")):
+            for e in el.iter() if el is not None else ():
+                e.fill, e.stroke = ink if e.fill else None, ink if e.stroke else None
         if self.clip is not None and (isinstance(self.clip, (Group, Text)) or self.clip.animated_props()):
             raise ValueError(f"clip of {self.id!r} must be a still Rect, Ellipse or Path; move the children or the group instead")
 
@@ -300,6 +307,11 @@ class Group(Element):
 
     def _shape(self, t: float = 0.0, prefix: str = "") -> str:
         inner = "".join(c.to_svg(t, prefix) for c in self.children)
+        if (cut := self.mask or self.hole) is not None:
+            all_ = '<rect x="-9999" y="-9999" width="19998" height="19998" fill="#ffffff"/>' if self.hole is not None else ""
+            mid = f"{prefix}{self.id}_mask"
+            inner = (f'<defs><mask id="{mid}" maskUnits="userSpaceOnUse" x="-9999" y="-9999" width="19998" height="19998">{all_}{cut.to_svg(t, prefix)}</mask></defs>'
+                     f'<g mask="url(#{mid})">{inner}</g>')
         if self.clip is None:
             return inner
         cid = f"{prefix}{self.id}_clip"
@@ -308,5 +320,5 @@ class Group(Element):
 
     def iter(self):
         yield self
-        for c in self.children:
+        for c in (*self.children, *(m for m in (self.mask, self.hole) if m is not None)):
             yield from c.iter()

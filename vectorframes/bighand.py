@@ -15,7 +15,7 @@ import functools
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from vectorframes import colour
 from vectorframes.animation import Anim
@@ -23,7 +23,10 @@ from vectorframes.captions import measure
 from vectorframes.easing import resolve
 from vectorframes.elements import Element, Extent, Group, Outline, Path, Text
 
-__all__ = ["ARMS", "POSES", "BigHand", "extent"]
+if TYPE_CHECKING:
+    from vectorframes.bigtools import BigTool
+
+__all__ = ["ARMS", "POSES", "BigHand", "Of", "extent"]
 Pt = tuple[float, float]
 
 # The hand hangs from its wrist at (0, 0), seen from the side of the thumb: fingers down, thumb and palm to the left. In px at size 1.
@@ -178,7 +181,7 @@ def extent(el: Element, t: float = 0.0) -> Extent | None:
     return min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)
 
 
-class _Of(Anim):
+class Of(Anim):
     """An animation from a function of time."""
 
     def __init__(self, fn: Callable[[float], float]) -> None:
@@ -219,22 +222,30 @@ class BigHand:
             raise ValueError(f"unknown arm {arm!r}: choose from {', '.join(ARMS)}, or degrees")
         self.id, self.size, self.skin, self.sleeve, self.cuff, self.frame, self.finish = id, size, skin, sleeve, cuff, frame, finish
         self.angle = float(ARMS[arm] if isinstance(arm, str) else arm)
-        self.flip = self.angle < 0 if flip is None else flip
+        self.flip, self._side = self.angle < 0 if flip is None else flip, flip
         self.dark = shade or colour.shadow(skin, 0.32)
         a = math.radians(self.angle)
         self.ahead: Pt = (-math.sin(a), math.cos(a))                            # where the fingers look
         self._way: list[tuple[float, float, Pt, Pt, Any, float]] = []            # start, end, from, to, ease, arc
         self._poses: list[tuple[float, float, dict[str, Any], Any]] = []
         self._held: list[_Held] = []
+        self._tools: list[BigTool] = []
 
     # -- direction --------------------------------------------------------------
     @property
     def end(self) -> float:
         """When the last order finishes; after letting go, the fingers need a moment to open."""
-        let_go = [h.end + 0.12 for h in self._held if h.end is not None]
+        let_go = [h.end + 0.12 for h in self._held if h.end is not None] + [min(tool.taken[1] + 0.12, max(tool.end, tool.taken[0])) for tool in self._tools]
         return max([0.0, *(w[1] for w in self._way[-1:]), *let_go])
 
+    @property
+    def sign(self) -> int:
+        """1, or -1 with the thumb on the other side."""
+        return -1 if self.flip else 1
+
     def _go(self, to: Pt, start: float, end: float, ease: Any = "smooth", arc: float = 0.06) -> None:
+        if self._tools and self._tools[-1].taken[1] == math.inf:
+            raise ValueError(f"{self.id!r} is holding {self._tools[-1].id!r} until the end: give the orders to the tool ({self._tools[-1].id}.move, .leave), or take it with use(..., until=seconds)")
         if not self._way:
             self._way.append((start, start, self._outside(to), self._outside(to), "linear", 0.0))
         last = self._way[-1]
@@ -314,6 +325,52 @@ class BigHand:
         h.brought = True
         self._held.append(h)
         return self
+
+    def use(self, tool: BigTool, at: float | None = None, until: float | None = None) -> BigHand:
+        """Hold a tool of `vectorframes.bigtools` and follow it: the orders are given to the tool, before this call. The hand draws it: do not add it to the scene as well.
+
+        Without `at` it comes in with it; with `at`, it takes it then from where it is. Without `until` it keeps it, and they leave together; with `until`, it lets it go there."""
+        if tool.hand is not None:
+            raise ValueError(f"{tool.id!r} is already in the hand {tool.hand.id!r}")
+        if not tool._way:
+            raise ValueError(f"give {tool.id!r} its orders before {self.id!r} takes it: {tool.id}.move(...), then {self.id}.use({tool.id})")
+        if at is None and self._way:
+            raise ValueError(f"{self.id!r} is already in the scene: say when it takes {tool.id!r}, use(..., at=seconds)")
+        if self._held and self._held[-1].end is None:
+            raise ValueError(f"{self.id!r} is still holding {self._held[-1].el.id!r}: release it before taking {tool.id!r}")
+        if self._side is None and not self._tools and abs(math.sin(math.radians(self.angle))) > 0.1:
+            self.flip = (self.angle > 0) == tool.down
+        tool.hand = self
+        tool.taken = (-math.inf if at is None else at, math.inf if until is None else until)
+        wrist = self.sign * (tool.tilt - self.angle - self.sign * tool.lean)
+        if abs(wrist) > 50:
+            raise ValueError(f"{self.id!r} would have to break its wrist ({wrist:.0f} degrees): change `tilt` of {tool.id!r} to about {self.angle + self.sign * tool.lean:.0f}, or the `arm`")
+        hold, ready = ({"like": p} if isinstance(p, str) else p for p in (tool.hold, tool.ready))
+        if at is None:
+            self.pose({**hold, "wrist": wrist}, -1, 0.02)
+        else:
+            start = max(self.end, at - 0.55) if self._way else at - 0.55
+            self._go(tool.held_at(at), start, at)
+            self.pose({**ready, "wrist": wrist}, start - (0 if self._poses else 1), min(0.3, (at - start) * 0.6)).pose({**hold, "wrist": wrist}, at - 0.1, 0.1, "in")
+        self._tools.append(tool)
+        if until is not None:
+            p = tool.held_at(until)
+            self._way.append((until, until, p, p, "linear", 0.0))
+            self.pose(ready, until, 0.16, "out")
+        return self
+
+    def _tool(self, t: float) -> BigTool | None:
+        return next((k for k in self._tools if k.taken[0] <= t <= k.taken[1]), None)
+
+    def _turn(self, t: float) -> float:
+        """The angle of the whole hand. With a tool, the one that the tool has; it changes softly from one to the other."""
+        free = self.angle + self._lean(t) + self.sign * self._mix(t, 0.0, lambda p: (p.get("wrist", 0),))[0]
+        for k in self._tools:
+            a, b = k.taken
+            u = min((t - a) / 0.15 + 1, (b - t) / 0.15 + 1, 1.0)
+            if u > 0:
+                return free + (k.turn(t) - self.sign * k.lean - free) * u
+        return free
 
     def _hidden(self, p: Pt) -> bool:
         room, (w, h) = 165 * self.size, self.frame
@@ -408,6 +465,8 @@ class BigHand:
     # -- state at a moment --------------------------------------------------------
     def where(self, t: float) -> Pt:
         """The point of the fingers in the scene at time t."""
+        if (tool := self._tool(t)) is not None:
+            return tool.held_at(t)
         for a, b, p, q, ease, arc in reversed(self._way):
             if t >= a:
                 if t >= b:
@@ -507,11 +566,11 @@ class BigHand:
             if self.cuff:
                 parts += [Path(f"{i}_cuf", d="M-92 -96Q0 -76 94 -96Q104 -98 104 -108L108 -158Q0 -138 -106 -158L-102 -108Q-102 -98 -92 -96Z", fill=self.cuff),
                           Path(f"{i}_cufd", d="M94 -96Q104 -98 104 -108L108 -158Q84 -153 62 -150L58 -89Q76 -92 94 -96Z", fill=colour.shadow(self.cuff, 0.25))]
-        return Group(f"{i}_arml", rotation=_Of(lambda t: -self._mix(t, 0.0, lambda p: (p.get("wrist", 0),))[0]), children=parts)
+        return Group(f"{i}_arml", rotation=Of(lambda t: -self._mix(t, 0.0, lambda p: (p.get("wrist", 0),))[0]), children=parts)
 
     def element(self, duration: float) -> Group:
         """The hand and everything it touches, as one Group in the coordinates of the scene. duration: seconds of the scene."""
-        if not self._way:
+        if not self._way and not self._tools:
             raise ValueError(f"{self.id!r} never comes in: use grab, bring, move, tap or flick")
         if not self._poses:
             self.pose("relaxed", -1)
@@ -526,20 +585,19 @@ class BigHand:
             press = lambda t: self._mix(t, 0.0, lambda p: (p.get("tuck", 0),))[0]
             back.append(self._path("tuck", self.dark, lambda t: _skin("thumb", self.angles("thumb", t), press(t)), duration))
         front = [skin("thumb", self.skin), shade("thumb", -1, 0.3, 0.22)]
-        sign = -1 if self.flip else 1
-        turn = lambda t: self.angle + self._lean(t) + sign * self._mix(t, 0.0, lambda p: (p.get("wrist", 0),))[0]
 
         def tree(name: str, parts: list[Element]) -> Group:
-            held = Group(f"{i}_{name}o", x=_Of(lambda t: -self._anchor(t)[0]), y=_Of(lambda t: -self._anchor(t)[1]), children=parts)
-            return Group(f"{i}_{name}", x=_Of(lambda t: self.where(t)[0]), y=_Of(lambda t: self.where(t)[1]), rotation=_Of(turn),
+            held = Group(f"{i}_{name}o", x=Of(lambda t: -self._anchor(t)[0]), y=Of(lambda t: -self._anchor(t)[1]), children=parts)
+            return Group(f"{i}_{name}", x=Of(lambda t: self.where(t)[0]), y=Of(lambda t: self.where(t)[1]), rotation=Of(self._turn),
                          children=[Group(f"{i}_{name}s", scale_x=sx, scale_y=self.size, finish=self.finish, children=[held])])
 
         def carried(k: int, h: _Held) -> Group:
-            return Group(f"{i}_it{k}", x=_Of(lambda t: self._placed(h, t)[0]), y=_Of(lambda t: self._placed(h, t)[1]), rotation=_Of(lambda t: self._placed(h, t)[2]),
+            return Group(f"{i}_it{k}", x=Of(lambda t: self._placed(h, t)[0]), y=Of(lambda t: self._placed(h, t)[1]), rotation=Of(lambda t: self._placed(h, t)[2]),
                          children=[Group(f"{i}_it{k}o", x=-h.point[0], y=-h.point[1], children=[h.el])])
 
         things = [(h.how == "drag", carried(k, h)) for k, h in enumerate(self._held)]
-        return Group(i, children=[*(g for under, g in things if under), tree("back", back), *(g for under, g in things if not under), tree("front", front)])
+        return Group(i, children=[*(g for under, g in things if under), *(e for k in self._tools for e in k.under(duration)), tree("back", back), *(g for under, g in things if not under),
+                                  *(e for k in self._tools for e in k.body(duration)), tree("front", front)])
 
 
 def _between(a: Pt, b: Pt) -> Pt:

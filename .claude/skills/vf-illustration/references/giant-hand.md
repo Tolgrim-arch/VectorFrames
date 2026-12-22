@@ -22,6 +22,7 @@ return [floor, hand.element(s.duration)]
 - `tap(x, y, at)`: the fingertip touches at `at`. Shrink the button on the same frame. `flick(el, at)`: the finger sends it out of the frame.
 - `pose(name, at)`: relaxed open reach pinch spread grip point fist thumb cocked; or your own angles: `pose({"like": "point", "thumb": (20, -10, 0), "wrist": 15})`. Three joints per digit (`index middle ring pinky thumb`), positive towards the palm. The orders above already put theirs.
 - `leave(at)`: goes out the way it came, with what it holds. Afterwards it can come back with `grab` or `bring`.
+- `use(tool)`: holds a giant pencil, eraser, magnet or magnifying glass, which does its work in the hand: `giant-tools.md`.
 
 ## Look
 - `arm`: top, top right, right, bottom right, bottom, bottom left, left, top left, or degrees. From above for people and hanging things; from a side for words; from below to tap. A thumbs-up is only upright with `arm="right"` or `"left"`.

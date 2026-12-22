@@ -52,6 +52,7 @@ Character → numbers: *calm* 0.6–1.2 s, sine and expo_out, no overshoot · *p
 
 ## The hand of the author
 A giant hand takes a thing away, brings the true one, puts someone in their place, presses, flicks (`BigHand`; `vf-illustration/references/giant-hand.md`). It says "somebody decides this". Trap: the hand as a transition for everything; one or two scenes, at the turn of the story.
+With a thing in the hand, or the thing alone, the gesture has a verb: write (`BigPencil`), rub out (`BigEraser`), take what is yours (`BigMagnet`), look closely (`BigLens`): `vf-illustration/references/giant-tools.md`.
 
 ## Exits
 Pushed by what enters · shrinks to where it came from · its light is turned off · the camera leaves it behind · cut. Exits last 60 % of entrances and use `"in"` or `expo_in`.

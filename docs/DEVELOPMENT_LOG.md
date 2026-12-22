@@ -137,6 +137,8 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     `Bird` in `irasuto_birds.py` shares `Beast` with `Pet`. An open wing is two flat pieces, each projected by a 2 x 2 matrix written as turn, scales, turn, because a `Group` has no shear. The water cuts a bird with a still clip: when it leaves the water, the clip goes 4000 units below.
 24. **The giant hand and tools with a name** (the user asked for a jointed flat hand, and for a README where the tools are seen and called by name): `BigHand` draws one outline per frame (`Outline`) and holds the thing it touches, so contact never slips.
     `catalog.py` names 20 tools. A request that names one leaves it in brief.md and `status` asks to read it. A name that can also be a topic ("partículas") needs "usa" before it. A test joins the catalogue, `examples/tools.py` and README.md; `docs/images/tools.py` draws the pictures.
+25. **Giant things for the hand** (the user asked for an eraser, a pencil, a magnet and a magnifying glass, useful, in the hand or alone): `bigtools.py`. The tool has the orders and the hand follows it (`BigHand.use`), so the same scene works with or without a hand.
+    `Group` gained `mask=` and `hole=`, which may move: that is how the eraser removes something over any background. `handwriting.py` has an alphabet of one line, because set letters have no path that a pencil can follow.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

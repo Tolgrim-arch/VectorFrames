@@ -32,9 +32,14 @@ class Tool:
 
 
 _DRAW, _KIT, _API = ("vf-illustration", "toolkit"), ("vf-video-build", "kit"), ("vf-video-build", "api")
+_BIG = ("vf-illustration", "giant-tools", "")
 TOOLS = (
     Tool("Mano Gigante", ("giant hand", "gran mano", "mano grande", "bighand"), "vectorframes.bighand.BigHand",
          "a big jointed hand that takes, brings, drops, throws, taps and flicks people, words and cards", ("vf-illustration", "giant-hand", "")),
+    Tool("Lápiz Gigante", ("giant pencil", "lapiz grande", "bigpencil", "lapiz"), "vectorframes.BigPencil", "a big pencil that writes by hand, underlines, circles, crosses out and makes a drawing appear, alone or in the Mano Gigante", _BIG),
+    Tool("Goma Gigante", ("giant eraser", "borrador gigante", "goma de borrar", "bigeraser", "goma"), "vectorframes.BigEraser", "a big eraser that rubs out words and drawings and leaves crumbs, alone or in the Mano Gigante", _BIG),
+    Tool("Imán Gigante", ("giant magnet", "iman grande", "bigmagnet", "iman"), "vectorframes.BigMagnet", "a big magnet that attracts, carries, drops and repels words, coins and people, alone or in the Mano Gigante", _BIG),
+    Tool("Lupa Gigante", ("giant magnifying glass", "lupa grande", "biglens", "lupa"), "vectorframes.BigLens", "a big magnifying glass that enlarges what is under it and shows what was hidden, alone or in the Mano Gigante", _BIG),
     Tool("Personajes Geométricos", ("geometric characters", "personajes limpios"), "vectorframes.character.Character",
          "clean, bright people with a face: 30 expressions, 15 gestures, they look and talk", (*_DRAW, "`vectorframes.character`")),
     Tool("Siluetas Articuladas", ("jointed silhouettes", "siluetas de perfil"), "vectorframes.people.person",
