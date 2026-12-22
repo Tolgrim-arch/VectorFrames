@@ -123,8 +123,7 @@ def test_along_follows_the_path():
     assert (x.value(0.25), y.value(0.25), rot.value(0.25)) == pytest.approx((50, 0, 0))
     assert (x.value(0.75), y.value(0.75), rot.value(0.75)) == pytest.approx((100, 50, 90))
     assert longest("M0 0C0 0 100 0 100 0") == pytest.approx(100) and longest("M0 0l3 4zM10 10h1") == pytest.approx(10)
-    with pytest.raises(ValueError, match="A"):
-        longest("M0 0A5 5 0 0 1 9 9")
+    assert longest("M-10 0A10 10 0 0 1 10 0") == pytest.approx(31.4, abs=0.1)
 
 
 def test_layout_reports_what_a_phone_would_not_show():

@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from vectorframes.animation import Anim
+from vectorframes.colour import Colours
 from vectorframes.elements import ANIMATABLE, Element
 from vectorframes.elements import Path as VectorPath
 from vectorframes.pathmath import matched
@@ -111,6 +112,7 @@ def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
     """Per animated element: {"o": first stored frame, "v": [[x, y, rot, sx, sy, op], ...]}.
 
     A path whose `draw` is animated adds a seventh value and its length ("l"); one that morphs adds the mix and both outlines ("m").
+    Colours that change come last in each row; "c" says which attribute each one is and in which column.
 
     Leading/trailing runs of identical frames are trimmed (the runtime clamps), which keeps long
     compositions with many short-lived elements (word captions) small.
@@ -124,7 +126,8 @@ def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
     for e in scene.all_elements():
         draws = isinstance(e, VectorPath) and isinstance(e.draw, Anim)
         morphs = isinstance(e, VectorPath) and e.morphs()
-        if not e.animated_props() and not draws and not morphs:
+        tints = [k for k in ("fill", "stroke") if isinstance(getattr(e, k), Colours)]
+        if not e.animated_props() and not draws and not morphs and not tints:
             continue
         v = [[round(e.prop(p, (f0 + f) / fps - start), 3) for p in ANIMATABLE] for f in range(n + 1)]
         if draws:
@@ -136,6 +139,10 @@ def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
                 row.append(round(max(0.0, min(1.0, e.prop("morph", (f0 + f) / fps - start))), 4))
             pa, pb, closed = matched(e.d, e.to)
             extra = {"m": {"d": [e.d, e.to], "a": pa, "b": pb, "z": closed}}
+        if tints:
+            extra["c"] = {k: len(v[0]) + i for i, k in enumerate(tints)}
+            for f, row in enumerate(v):
+                row.extend(getattr(e, k).at((f0 + f) / fps - start) for k in tints)
         a, b = 0, len(v) - 1
         while a < b and v[a + 1] == v[a]:
             a += 1
@@ -166,6 +173,7 @@ _RUNTIME = r"""
       el.setAttribute("transform", "translate(" + P(v[0]) + " " + P(v[1]) + ") rotate(" + P(v[2]) + ") scale(" + P(v[3]) + " " + P(v[4]) + ")");
       const op = Math.max(0, Math.min(1, v[5]));
       if (op >= 0.999999) el.removeAttribute("opacity"); else el.setAttribute("opacity", String(op));
+      if (b.c) for (const k in b.c) el.lastElementChild.setAttribute(k, v[b.c[k]]);
       if (b.m) el.querySelector("path").setAttribute("d", outline(b.m, v[6]));
       if (b.l !== undefined) el.querySelector("path").setAttribute("stroke-dashoffset", String(b.l * (1 - v[6]) + (v[6] <= 0 ? 50 : 0)));
     }

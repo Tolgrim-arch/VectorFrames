@@ -9,10 +9,11 @@ SVG transform order: translate(x, y) rotate(r) scale(sx, sy) -> pivot is always 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, ClassVar
 from xml.sax.saxutils import escape
 
 from vectorframes.animation import Anim
+from vectorframes.colour import Colours
 from vectorframes.pathmath import blend, longest, matched
 
 ANIMATABLE = ("x", "y", "rotation", "scale_x", "scale_y", "opacity")
@@ -55,10 +56,13 @@ class Element:
     scale_x: Any = 1.0
     scale_y: Any = 1.0
     opacity: Any = 1.0
-    fill: str | Gradient | None = "#000000"
-    stroke: str | Gradient | None = None  # lineless by default
+    fill: str | Gradient | Colours | None = "#000000"
+    stroke: str | Gradient | Colours | None = None  # lineless by default
     stroke_width: float = 0.0
     blur: float = 0.0  # static Gaussian blur in px: haze, glow, depth of field, soft shadow
+
+    _cap: ClassVar[str] = "round"
+    _join: ClassVar[str] = "round"
 
     def __post_init__(self) -> None:
         if not self.id or not str(self.id).replace("_", "").replace("-", "").isalnum():
@@ -91,11 +95,11 @@ class Element:
                     f'<feGaussianBlur stdDeviation="{_n(self.blur)}"/></filter>')
         return f"<defs>{out}</defs>" if out else ""
 
-    def _paint(self, prefix: str = "") -> str:
-        ref = lambda paint, k: f"url(#{prefix}{self.id}_{k})" if isinstance(paint, Gradient) else paint
+    def _paint(self, prefix: str = "", t: float = 0.0) -> str:
+        ref = lambda paint, k: f"url(#{prefix}{self.id}_{k})" if isinstance(paint, Gradient) else paint.at(t) if isinstance(paint, Colours) else paint
         out = f' fill="{ref(self.fill, "fill") or "none"}"'
         if self.stroke and self.stroke_width > 0:
-            out += f' stroke="{ref(self.stroke, "stroke")}" stroke-width="{_n(self.stroke_width)}" stroke-linecap="round" stroke-linejoin="round"'
+            out += f' stroke="{ref(self.stroke, "stroke")}" stroke-width="{_n(self.stroke_width)}" stroke-linecap="{self._cap}" stroke-linejoin="{self._join}"'
         return out
 
     def _shape(self, t: float = 0.0, prefix: str = "") -> str:  # pragma: no cover - abstract
@@ -122,7 +126,7 @@ class Rect(Element):
     def _shape(self, t: float = 0.0, prefix: str = "") -> str:
         ox = {"center": -self.w / 2, "top_left": 0.0, "bottom": -self.w / 2}[self.anchor]
         oy = {"center": -self.h / 2, "top_left": 0.0, "bottom": -self.h}[self.anchor]
-        return f'<rect x="{_n(ox)}" y="{_n(oy)}" width="{_n(self.w)}" height="{_n(self.h)}" rx="{_n(self.r)}"{self._paint(prefix)}/>'
+        return f'<rect x="{_n(ox)}" y="{_n(oy)}" width="{_n(self.w)}" height="{_n(self.h)}" rx="{_n(self.r)}"{self._paint(prefix, t)}/>'
 
 
 @dataclass
@@ -132,7 +136,7 @@ class Ellipse(Element):
 
     def _shape(self, t: float = 0.0, prefix: str = "") -> str:
         ry = self.rx if self.ry is None else self.ry
-        return f'<ellipse cx="0" cy="0" rx="{_n(self.rx)}" ry="{_n(ry)}"{self._paint(prefix)}/>'
+        return f'<ellipse cx="0" cy="0" rx="{_n(self.rx)}" ry="{_n(ry)}"{self._paint(prefix, t)}/>'
 
 
 @dataclass
@@ -141,9 +145,13 @@ class Path(Element):
     draw: Any = 1.0  # visible fraction of the stroke, 0-1 (number or Anim): lines, routes and beams that draw themselves
     to: str | None = None  # a second shape; `morph` (0 = d, 1 = to, number or Anim) turns one into the other
     morph: Any = 0.0
+    rule: str = "nonzero"  # "evenodd": overlapping subpaths leave a hole
+    cap: str = "round"  # round | butt | square
+    join: str = "round"  # round | miter | bevel
 
     def __post_init__(self) -> None:
         super().__post_init__()
+        self._cap, self._join = self.cap, self.join
         if self.to is not None and self.draws():
             raise ValueError(f"{self.id!r}: a path cannot draw itself and morph at once; use two paths")
 
@@ -169,7 +177,8 @@ class Path(Element):
             n, v = self.length(), max(0.0, min(1.0, self.prop("draw", t)))
             # the extra 50 px keep the round cap of an undrawn line off screen
             dash = f' stroke-dasharray="{_n(n)} {_n(n + 100)}" stroke-dashoffset="{_n(n * (1 - v) + (50 if v <= 0 else 0))}"'
-        return f'<path d="{escape(self.d_at(t))}"{self._paint(prefix)}{dash}/>'
+        rule = ' fill-rule="evenodd" clip-rule="evenodd"' if self.rule == "evenodd" else ""
+        return f'<path d="{escape(self.d_at(t))}"{rule}{self._paint(prefix, t)}{dash}/>'
 
 
 @dataclass
@@ -185,7 +194,7 @@ class Text(Element):
         ls = f' letter-spacing="{_n(self.letter_spacing)}"' if self.letter_spacing else ""
         return (
             f'<text x="0" y="0" text-anchor="{self.align}" dominant-baseline="central" font-family="{escape(self.family)}" '
-            f'font-size="{_n(self.size)}" font-weight="{self.weight}"{ls}{self._paint(prefix)}>{escape(self.text)}</text>'
+            f'font-size="{_n(self.size)}" font-weight="{self.weight}"{ls}{self._paint(prefix, t)}>{escape(self.text)}</text>'
         )
 
 

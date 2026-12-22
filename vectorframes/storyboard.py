@@ -26,7 +26,7 @@ The rest are optional and drive the engine. Leave out the ones the scene does no
     - Camera: push-in; shake on "trueno"  push-in pull-out drift-left drift-right rise sink hold, shake/punch on "word"
     - Acting: angry; push on "empuja"     only for characters; several actors: "flower: sad on ..."
     - Text: "0 GOTAS" on "nada" (top)     top | center | bottom
-    - Transition out: match               cut match flash whip-* slide-* zoom-in zoom-out
+    - Transition out: match               cut match flash whip-* slide-* wipe-* iris zoom-in zoom-out (iris and wipe take a colour: iris #e0a030)
     - Sound: explosion on "trueno" (peak) any SFX preset; without `on` it lands on the cut into this scene
     - Music: 0 on "licencia"; 3 on "Por eso"   0 silence .. 3 full; stays until the next one. Without `on`, from the scene's start
     - Background: #101418
@@ -43,6 +43,7 @@ An indented line continues the field above it. Any other field is a note.
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -55,13 +56,14 @@ from vectorframes.animation import Anim, Key, Layered, keys, pop_in
 from vectorframes.captions import caption_elements, find_phrase, measure
 from vectorframes.composition import Composition, Scene
 from vectorframes.elements import Element, Group, Rect, Text
+from vectorframes.elements import Path as Shape
 from vectorframes.shapes import flash
 
 SHOTS = {"wide": 1.0, "medium": 1.15, "close": 1.5, "extreme": 2.2}
 MOVES = ("push-in", "pull-out", "drift-left", "drift-right", "rise", "sink", "hold")
 HITS = ("shake", "punch")
 _DIRS = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
-TRANSITIONS = ("cut", "match", "flash", "zoom-in", "zoom-out", *(f"{k}-{d}" for k in ("whip", "slide") for d in _DIRS))
+TRANSITIONS = ("cut", "match", "flash", "iris", "zoom-in", "zoom-out", *(f"{k}-{d}" for k in ("whip", "slide", "wipe") for d in _DIRS))
 CUT_LEAD = 0.08  # cut slightly before the word so the picture arrives with its consonant
 
 
@@ -367,6 +369,33 @@ class Storyboard:
         return Group("vf_trans", x=Layered(w / 2, *tx), y=Layered(h / 2, *ty), scale_x=s, scale_y=s,
                      children=[Group("vf_trans_in", x=-w / 2, y=-h / 2, children=[rig])])
 
+    def _curtains(self, k: int, w: int, h: int) -> list[Element]:
+        """iris and wipe: a sheet of colour that covers the end of a scene and uncovers the next one."""
+        b, out = self.beats[k], []
+        d = b.end - b.start
+        span = min(0.26, d * 0.4)
+        for o, leaving in ((self.beats[k - 1] if k else None, False), (b if k + 1 < len(self.beats) else None, True)):
+            kind, _, way = o.transition.partition("-") if o else ("", "", "")
+            if kind not in ("iris", "wipe"):
+                continue
+            tint = next((c for c in (o.get("transition out") or "").replace(",", " ").split() if c.startswith("#")), "#14171d")
+            name = f"vf_{kind}_{'out' if leaving else 'in'}"
+            if kind == "wipe":
+                dx, dy = _DIRS[way]
+                far = lambda s, v, n: n / 2 + s * v * n * 1.02
+                go = (lambda v, n: keys((d - span, far(-1, v, n)), (d, n / 2, "smooth"))) if leaving else (lambda v, n: keys((0, n / 2), (span, far(1, v, n), "smooth")))  # noqa: B023
+                out.append(Rect(name, x=go(dx, w) if dx else w / 2, y=go(dy, h) if dy else h / 2, w=w + 4, h=h + 4, fill=tint))
+                continue
+            fx, fy = o.focus if leaving else b.focus
+            r = math.hypot(max(fx, w - fx), max(fy, h - fy)) + 10
+            tiny, wide = 0.012, 90 * r                                         # the sheet shrinks with its hole, so it starts far larger than the frame
+            hole = f"M{-wide:.0f} {-wide:.0f}H{wide:.0f}V{wide:.0f}H{-wide:.0f}ZM{-r:.1f} 0A{r:.1f} {r:.1f} 0 0 0 {r:.1f} 0A{r:.1f} {r:.1f} 0 0 0 {-r:.1f} 0Z"
+            s = keys((d - span, 1), (d - 0.034, tiny, "in")) if leaving else keys((0, tiny), (span, 1, "out"))
+            on = Anim([Key(0, 0), Key(d - 0.035, 1, "hold")]) if leaving else Anim([Key(0, 1), Key(0.034, 0, "hold")])
+            shown = Anim([Key(0, 0), Key(d - span, 1, "hold")]) if leaving else Anim([Key(0, 1), Key(span, 0, "hold")])
+            out += [Shape(name, d=hole, x=fx, y=fy, scale_x=s, scale_y=s, fill=tint, rule="evenodd", opacity=shown), Rect(f"{name}_full", x=w / 2, y=h / 2, w=w + 4, h=h + 4, fill=tint, opacity=on)]
+        return out
+
     def _texts(self, b: Beat, style: dict[str, Any]) -> list[Element]:
         """On-screen text. `style` (look.TEXT_STYLE, and `s.text_style` for one scene): size, weight, family, color, y (centre of the
         first line), x, align, tilt, plate (None = no plate), enter ("fade" | "cut" | "pop"), width (longer text is set in several
@@ -433,6 +462,7 @@ class Storyboard:
             sc.add(self._camera(b, els, width, height), *self._texts(b, {**(text_style or {}), **shot.text_style}))
             if k and self.beats[k - 1].transition == "flash":
                 sc.add(flash("vf_flash", width, height, 0.0))
+            sc.add(*self._curtains(k, width, height))
             comp.add(sc)
         if captions and self.words:
             comp.overlay(*caption_elements(self.words, captions, until=comp.duration, **{"y": 1530, **(caption_options or {})}))

@@ -22,6 +22,11 @@ def frame_png(comp: Composition, t: float, *, scale: float = 1.0) -> bytes:
     return bytes(resvg.svg_to_bytes(svg_string=comp.frame_svg(t), zoom=scale))
 
 
+def svg_png(svg: str, zoom: float = 1.0) -> bytes:
+    """Each clip costs a pass over the whole canvas, so a picture with many `solid` is much faster at a small zoom."""
+    return bytes(_need("resvg_py").svg_to_bytes(svg_string=svg, zoom=zoom))
+
+
 def contact_sheet(comp: Composition, out: str | Path, *, count: int = 8, width: int = 240, columns: int = 8, start: float | None = None, end: float | None = None, at: list[float] | None = None) -> Path:
     """Frames at the seconds `at`, or sampled at the middle of `count` equal slices of the video (or of start-end), in rows of `columns`: one long row reaches an agent shrunk until nothing can be seen."""
     _need("PIL")
@@ -63,4 +68,69 @@ def render_mp4(comp: Composition, out: str | Path, *, scale: float = 0.5) -> Pat
     proc.stdin.close()
     if proc.wait() != 0:
         raise RuntimeError("ffmpeg failed")
+    return Path(out)
+
+
+def _alone(comp: Composition, wanted: str, t: float) -> Composition:
+    """The same frame with one element only, in its place."""
+    from dataclasses import replace
+
+    from vectorframes.composition import Scene
+    from vectorframes.elements import Element, Group
+
+    def path_to(e: Element) -> Element | None:
+        if e.id == wanted:
+            return e
+        for c in e.children if isinstance(e, Group) else ():
+            if found := path_to(c):
+                return replace(e, children=[found])
+        return None
+
+    i = comp.scene_at(t)[0]
+    for e in comp.scenes[i].elements:
+        if found := path_to(e):
+            return type(comp)(comp.width, comp.height, comp.fps, [Scene("alone", comp.scenes[i].duration, background="none", elements=[found])])
+    raise ValueError(f"no element {wanted!r} at {t:g} s; the first level has: {', '.join(e.id for e in comp.scenes[i].elements)}")
+
+
+def study(comp: Composition, out: str | Path, *, at: float = 0.0, of: list[str] | None = None, frames: int = 0) -> Path:
+    """One sheet to judge a drawing: large; in grey (does the subject separate by value?); blurred (is the focus clear?); at 120 px (is it read?);
+    the silhouette of each element in `of` (is it recognised without colour?); and `frames` moments if it moves."""
+    from PIL import Image, ImageDraw, ImageFilter
+
+    from vectorframes.svgfile import svg_text
+
+    k = min(1000 / comp.height, 1000 / comp.width)
+    shot = lambda c, t, zoom, clear=False: Image.open(io.BytesIO(svg_png(svg_text(c, t, transparent=clear), zoom))).convert("RGBA")
+    big = shot(comp, at, min(1.0, k)).convert("RGB")
+    size = lambda f: (max(1, round(comp.width * k * f)), max(1, round(comp.height * k * f)))
+    small = size(0.48)
+    cells = [("grey", big.convert("L").convert("RGB").resize(small)), ("squint", big.filter(ImageFilter.GaussianBlur(big.height / 60)).resize(small))]
+    tiny = Image.new("RGB", small, "#d0d0d0")
+    th = big.resize((120, max(1, round(120 * big.height / big.width))), Image.Resampling.LANCZOS)
+    tiny.paste(th, ((small[0] - th.width) // 2, max(0, (small[1] - th.height) // 2)))
+    cells.append(("phone thumbnail", tiny))
+    for name in of or []:
+        mask = shot(_alone(comp, name, at), comp.scene_at(at)[1], 1.0, True).getchannel("A").point(lambda v: 255 if v > 140 else 0)
+        box = mask.getbbox()
+        if not box:
+            raise ValueError(f"{name!r} is not visible at {at:g} s")
+        cut = Image.new("RGB", (box[2] - box[0], box[3] - box[1]), "#ffffff")
+        cut.paste((20, 20, 20), mask=mask.crop(box))
+        cut.thumbnail((small[0] - 30, small[1] - 60))
+        cell = Image.new("RGB", small, "#ffffff")
+        cell.paste(cut, ((small[0] - cut.width) // 2, 40 + (small[1] - 50 - cut.height) // 2))
+        cells.append((f"silhouette of {name}", cell))
+    cells += [(f"{t:.2f} s", shot(comp, t, 0.48 * k).convert("RGB").resize(small)) for t in (comp.duration * (i + 0.5) / frames for i in range(frames))]
+    main, gap = size(1), 14
+    cols = -(-len(cells) // 2)
+    sheet = Image.new("RGB", (main[0] + gap * 2 + cols * (small[0] + gap), max(main[1], 2 * small[1] + gap) + 2 * gap), "#3a3d42")
+    sheet.paste(big.resize(main, Image.Resampling.LANCZOS), (gap, gap))
+    pen = ImageDraw.Draw(sheet)
+    for i, (label, im) in enumerate(cells):
+        x, y = main[0] + 2 * gap + (i // 2) * (small[0] + gap), gap + (i % 2) * (small[1] + gap)
+        sheet.paste(im, (x, y))
+        pen.rectangle((x, y, x + 10 + 7 * len(label), y + 20), fill="#000000")
+        pen.text((x + 5, y + 4), label, fill="#ffffff")
+    sheet.save(out)
     return Path(out)

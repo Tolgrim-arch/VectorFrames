@@ -10,6 +10,7 @@ import math
 from dataclasses import dataclass
 
 from vectorframes.captions import measure
+from vectorframes.colour import Colours
 from vectorframes.composition import Composition
 from vectorframes.elements import Element, Group, Text
 
@@ -59,7 +60,7 @@ def text_boxes(elements: list[Element], t: float) -> list[Box]:
                    for x in (left, left + w) for y in (-el.size * 0.36, el.size * 0.36)]
             xs, ys = [p[0] for p in pts], [p[1] for p in pts]
             out.append(Box(el.id, el.text, min(xs), min(ys), max(xs), max(ys), el.size * math.hypot(m[2], m[3]),
-                           el.fill if isinstance(el.fill, str) else "", owner or el.id))
+                           el.fill if isinstance(el.fill, str) else el.fill.at(t) if isinstance(el.fill, Colours) else "", owner or el.id))
 
     for e in elements:
         walk(e, (1, 0, 0, 1, 0, 0), 1.0, "")

@@ -74,6 +74,25 @@ def _lessons(a: argparse.Namespace) -> int:
     return 0
 
 
+def _draw(a: argparse.Namespace) -> int:
+    from vectorframes import preview
+    from vectorframes.svgfile import moves, save_svg, svg_text
+
+    script = resolve_script(a.script)
+    comp = load(str(script))
+    out = Path(a.out).with_suffix("") if a.out else script.with_suffix("")
+    at, live = comp.duration / 2 if a.at is None else a.at, moves(comp) and not a.still
+    if not 0 <= at <= comp.duration:
+        raise ValueError(f"--at {at:g} is outside the drawing: it lasts {comp.duration:g} s")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    svg, png, sheet = out.with_suffix(".svg"), out.with_suffix(".png"), out.with_name(f"{out.name}_study.png")
+    save_svg(comp, svg, None if live else at, transparent=a.transparent)
+    png.write_bytes(preview.svg_png(svg_text(comp, at, transparent=a.transparent)))
+    preview.study(comp, sheet, at=at, of=a.of, frames=6 if live else 0)
+    print(f"{svg} ({svg.stat().st_size / 1024:.0f} KB, {'animated, ' + format(comp.duration, 'g') + ' s' if live else 'still'})\n{png}\n{sheet}: open it and judge the drawing before you deliver it")
+    return 0
+
+
 def resolve_script(arg: str) -> Path:
     """video.py of a project, or the script itself."""
     p = Path(arg)
@@ -361,6 +380,13 @@ def _main(argv: list[str] | None = None) -> int:
             p.add_argument("--skip-story-check", action="store_true", help="render even if checks or reviews are not passed (recorded in production.md)")
             p.add_argument("--allow-placeholders", action="store_true", help="render scenes that have no artwork yet")
             p.add_argument("--verbose", action="store_true", help="show HyperFrames' frame-by-frame progress")
+    dr = sub.add_parser("draw", help="an illustration or animation as .svg and .png, and a sheet to judge it (grey, blurred, tiny, silhouettes)")
+    dr.add_argument("script", help="a Python file that defines `composition` (see vectorframes.svgfile.illustration), or a project")
+    dr.add_argument("-o", "--out", help="default: next to the file, with its name")
+    dr.add_argument("--at", type=float, help="second of the still picture (default: the middle)")
+    dr.add_argument("--still", action="store_true", help="a still SVG even if it moves")
+    dr.add_argument("--transparent", action="store_true", help="without background: stickers, logos, pictures for a page")
+    dr.add_argument("--of", nargs="*", default=[], metavar="ID", help="elements whose silhouette you want to see alone")
     c = sub.add_parser("convert", help="convert audio between formats (wav, mp3, m4a, aac, ogg, opus, flac)")
     c.add_argument("src")
     c.add_argument("dst")
@@ -462,6 +488,8 @@ def _main(argv: list[str] | None = None) -> int:
     ss = sub.add_parser("status", help="where a project is in the pipeline and the exact next step (no name: all projects)")
     ss.add_argument("project", nargs="?")
     a = ap.parse_args(argv)
+    if a.cmd == "draw":
+        return _draw(a)
     if a.cmd == "setup":
         from vectorframes.tools import setup
 
