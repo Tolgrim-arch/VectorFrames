@@ -85,14 +85,20 @@ def _of(p, end, seconds=3):
     return next(e for e in p.element(seconds).iter() if e.id.endswith(end))
 
 
-def test_a_lowered_eyelid_has_no_contour():
-    """The line above the eye stayed there and looked like a second eyelid."""
-    for eyes in ("round", "cat", "almond", "sharp"):
+def test_the_eyelid_has_no_line_and_the_eye_keeps_its_contour():
+    for eyes, end in (("round", "line"), ("cat", "line"), ("almond", "line"), ("ringed", "ring")):
         p = Painted("p", face=Face(eyes=eyes, liner=2)).feel("neutral").feel("tired", at=1)
-        line = _of(p, "_e0_line")
-        assert line.prop("opacity", 0.2) == 1 and line.prop("opacity", 1.6) == 0
-        assert not [e for e in _of(p, "_e0_lid").iter() if e.id.endswith("_ll")]
-    assert _of(Painted("p", face=Face(eyes="cat")).feel("happy"), "_e0_line").prop("opacity", 0.1) == 1          # a smile keeps it
+        assert [_of(p, f"_e0_{end}").prop("opacity", t) for t in (0.2, 1.6)] == [1, 1], eyes
+        assert [type(e) for e in _of(p, "_e0_lid").children] == [Rect], eyes
+
+
+def test_only_women_have_painted_lips():
+    for m in (m for m, v in MOUTH_STYLES.items() if v["lips"]):
+        man = Painted("p", body="man", face=Face(mouth=m, lips="#c01a4e"))
+        assert not MOUTH_STYLES[man.face.mouth]["lips"]
+        assert "#c01a4e" not in ok(man.feel("laugh").element(2))
+        for n in range(6):
+            assert Painted(f"p{n}", face={"mouth": m}).body_name.startswith("woman")          # nobody said the body: the lips do
 
 
 def test_lashes_are_drawn_before_the_eye():

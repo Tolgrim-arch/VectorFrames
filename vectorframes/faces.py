@@ -72,17 +72,6 @@ class _Cycle(Anim):
         return self.f((t / self.period + self.phase) % 1.0)
 
 
-class _Under(Anim):
-    """1 while a value is below `most`, 0 when it passes it."""
-
-    def __init__(self, a: Anim, most: float) -> None:
-        super().__init__([])
-        self.a, self.most = a, most
-
-    def value(self, t: float) -> float:
-        return float(self.a.value(t) < self.most)
-
-
 def switch(rows: list[tuple[float, str]], name: str) -> Anim | float:
     """Opacity of one drawing among several that take turns: rows are (time, which one), in order."""
     ks = [Key(max(0.0, t), 1 if n == name else 0, "hold") for t, n in rows]
@@ -120,6 +109,7 @@ MOUTH_STYLES: dict[str, dict[str, float]] = {                                  #
     "line": {"w": 1.0, "t": 0.66, "lips": 0}, "brush": {"w": 1.0, "t": 1.0, "lips": 0}, "small": {"w": 0.6, "t": 0.9, "lips": 0}, "broad": {"w": 1.34, "t": 0.95, "lips": 0},
     "lips": {"w": 0.92, "t": 0.7, "lips": 0.62}, "full": {"w": 1.06, "t": 0.7, "lips": 1.0}, "pout": {"w": 0.64, "t": 0.7, "lips": 0.95},
 }
+UNPAINTED = {"lips": "brush", "full": "broad", "pout": "small"}                  # the line of a man who was given painted lips
 # the lower half of the head, from the cheekbone to the chin: (x, y, radius)
 SKULLS: dict[str, list[tuple[float, float, float]]] = {
     "oval": [(82, -14, 34), (66, 48, 30), (22, 78, 26)], "round": [(85, -6, 44), (76, 52, 36), (32, 79, 34)], "square": [(81, -14, 26), (76, 52, 18), (44, 82, 14)], "long": [(78, -14, 34), (62, 60, 30), (20, 95, 20)],
@@ -149,7 +139,7 @@ class Face:
     nose: str | None = None
     nose_color: str | None = None
     mouth: str | None = None
-    lips: str | None = None            # colour of the lips, or of the line of the mouth
+    lips: str | None = None            # colour of the lips (only women have them painted), or of the line of the mouth
     skull: str | None = None
     eye_size: float | None = None      # 0.8 to 1.2
     spacing: float | None = None       # px that each eye moves away from the nose, -6 to 6
@@ -233,7 +223,9 @@ def pick_face(face: Face | dict | None, id: str, seed: int, body: str, skin: str
     if eyes == "dot" and f.lashes is None:
         lashes = pick("lashes", ["flick", "none"]) if woman else "none"
     mouth = f.mouth or pick("mouth", ["brush", "small", "lips", "full", "pout", "lips"] if woman else ["line", "brush", "broad", "small", "line"])
-    lips = f.lips or (colour.mix(skin, pick("lips", ["#b8433f", "#c0506a", "#8f3a44", "#cf6a4a"]), 0.68) if MOUTH_STYLES[mouth]["lips"] else pick("lips", ["#a8483f", "#7d3a35", "#93454a"]))
+    if man and mouth in UNPAINTED:                                             # painted lips are for women
+        mouth, f = UNPAINTED[mouth], replace(f, lips=None)
+    lips = f.lips or (colour.mix(skin, pick("lips", ["#b8433f", "#c0506a", "#8f3a44", "#cf6a4a"]), 0.68) if MOUTH_STYLES[mouth]["lips"] else pick("lips", ["#6f3a30", "#7d4436", "#5f322c"] if man else ["#a8483f", "#7d3a35", "#93454a"]))
     r = dice("size")
     return replace(
         f, eyes=eyes, lashes=lashes, mouth=mouth, lips=lips, iris=f.iris or iris or pick("iris", IRIS_COLORS[:8]), iris_style=f.iris_style or pick("style", ["ring", "ring", "soft", "split", "bar", "pupil", "split_white"]),
@@ -413,23 +405,21 @@ def draw_face(p: Any, duration: float, *, nose_y: float = 27, mouth_y: float = 4
             upper = Group(f"{e}_lid", y=limit(scaled(fall, h * 0.96, -up - h * 0.55), -up - h * 0.55, down - h * 0.45), rotation=scaled(p._track(rows, "slant", 0, side), -s), children=[Rect(f"{e}_ls", w=rx * 4, h=h * 1.06, fill=lid_color)])
             low = 0.0 if look_.get("full") else p._track(rows, "low", 0, side)    # inside a ring the cheek does not push
             lower = Ellipse(f"{e}_low", y=scaled(low, -h, down + h * 0.5 + 1), rx=rx * 1.9, ry=h * 0.5, fill=skin(lambda c: c))
-            # the contour belongs to the open eye: over a lowered lid it would be a second eyelid
-            seen_with = lambda v, most=0.17: _Under(v, most) if isinstance(v, Anim) else float(v < most)
-            drawn, drawn_low = seen_with(fall), seen_with(total(fall, low))
+            # the contour is the eye itself and stays; the eyelid moves inside it as flat colour, with no line of its own
             whole = [Group(f"{e}_ball", clip=Path(f"{e}_c", d=outline), children=[Rect(f"{e}_w", w=rx * 5, h=h * 2.4, fill=f.white), iris, upper, lower])]
             if f.lid and f.eyes != "joined":                                   # also above the eye, as far as the crease
                 ball.append(Path(f"{e}_shade", d=curve([*top, *[(q[0] * 1.06, q[1] - 10 * (1 - 0.5 * abs(n / (len(top) - 1) * 2 - 1))) for n, q in reversed(list(enumerate(top)))]]), fill=lid_color))
             hairs, under = _lashes(f.lashes, top, bottom, s, False)
-            ball.append(Group(f"{e}_hairs", y=limit(scaled(fall, h * 0.5), 0, h * 0.5), children=[Path(f"{e}_k{n}", d=d, fill=lash) for n, d in enumerate(hairs)]))
+            ball += [Path(f"{e}_k{n}", d=d, fill=lash) for n, d in enumerate(hairs)]
             ball += [Path(f"{e}_j{n}", d=d, fill=lash) for n, d in enumerate(under)]
             if look_.get("full") and thick:                                    # a ring, behind the eye
-                ball.append(Path(f"{e}_ring", d=outline, fill=lash, stroke=lash, stroke_width=thick * 1.7, opacity=drawn))
+                ball.append(Path(f"{e}_ring", d=outline, fill=lash, stroke=lash, stroke_width=thick * 1.7))
             ball += whole
             if thick and not look_.get("full"):
                 n = len(top)
-                ball.append(Path(f"{e}_line", d=tube([q[:2] for q in top], [thick * (0.4 + 0.75 * math.sin(math.pi * min(1.0, 0.12 + 0.62 * m / (n - 1)))) for m in range(n)]), fill=lash, opacity=drawn))
+                ball.append(Path(f"{e}_line", d=tube([q[:2] for q in top], [thick * (0.4 + 0.75 * math.sin(math.pi * min(1.0, 0.12 + 0.62 * m / (n - 1)))) for m in range(n)]), fill=lash))
                 if f.liner > 1.2:
-                    ball.append(Path(f"{e}_under", d=tube([top[-1][:2], *[q[:2] for q in bottom], top[0][:2]], (thick * 0.45, thick * 0.5, thick * 0.2)), fill=lash, opacity=drawn_low))
+                    ball.append(Path(f"{e}_under", d=tube([top[-1][:2], *[q[:2] for q in bottom], top[0][:2]], (thick * 0.45, thick * 0.5, thick * 0.2)), fill=lash))
         eye = Group(f"{e}_eye", scale_x=wide, scale_y=wide, opacity=switch(modes[side], "open"), children=ball)
         others = [_other_eye(f"{e}_{m}", m, s, 16 if solid_ else rx, lash, f, switch(modes[side], m)) for m in dict.fromkeys(m for _, m in modes[side]) if m != "open"]
         g.add(Group(e, x=ex, y=ey, children=[eye, *others]))

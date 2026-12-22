@@ -39,7 +39,7 @@ ana.element(seconds)
 - iris_style: ring soft split bar slit flat, soft_white and split_white (white pupil, adorable), pupil (no iris), blank. Colours: `iris iris_ring pupil white`.
 - lashes: none flick upper lower both wing long; `lash_color`; `liner` 0 to 2 = thickness of the contour; `lid` = colour of the eyelid (without it, the skin darker and warmer), `"none"`: nothing above the open eye.
 - brows: soft thin arched round straight thick wedge bushy short, `brow_color`. nose: triangle pointed line upturned button wide aquiline plane nostrils none.
-- mouth: line brush small broad, and with painted lips: lips full pout; `lips` = colour. skull: oval round square long heart wide. `blush` 0 to 1, `blush_style`: none soft circles dots lines band, `blush_color`.
+- mouth: line brush small broad, and with painted lips, only for women: lips full pout (a man gets the line that matches); `lips` = colour. skull: oval round square long heart wide. `blush` 0 to 1, `blush_style`: none soft circles dots lines band, `blush_color`.
 - What you leave out (also skin and hair) is chosen from the id: same id, same person in all scenes. Say at least `body`. `draw`, `look`, `boards` and `critique` warn when two people look alike, or when one changes between scenes.
 
 ## `finish=`: handmade surface on a chosen element

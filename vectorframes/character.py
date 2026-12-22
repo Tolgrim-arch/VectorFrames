@@ -24,6 +24,7 @@ from vectorframes.faces import (
     MOUTHS,
     SKINS,
     SKULLS,
+    UNPAINTED,
     Body,
     Face,
     draw_effects,
@@ -137,7 +138,7 @@ class Character:
         known = self._options()
         self.extras = tuple(_one_of(e, known["extra"], "extra") for e in extras)
         self.top = _one_of(top, known["top"], "top")
-        shape, self.body_name = pick_body(body, id, seed, man="beard" in extras or "moustache" in extras, woman=top == "dress")
+        shape, self.body_name = pick_body(body, id, seed, man="beard" in extras or "moustache" in extras, woman=top == "dress" or (face.get("mouth") if isinstance(face, dict) else face and face.mouth) in UNPAINTED)
         self.body = replace(shape, **{k: getattr(shape, k) * build for k in ("shoulder", "chest", "waist", "hip")}, arm=shape.arm * (1 + build) / 2, leg=shape.leg * build)
         self.hair = _one_of(hair or pick_hair(id, seed, self.body_name, "blunt" in known["hair"]), known["hair"], "hair")
         self.id, self.x, self.y, self.size = id, x, y, size
