@@ -113,6 +113,16 @@ What it is and what each video decides: [`styles/vector-irasutoya/STYLE.md`](sty
 |---|---|---|
 | <img src="styles/vector-irasutoya/images/pelota.gif" width="260" alt="A dog runs for a ball and brings it back"> | <img src="styles/vector-irasutoya/images/gato.gif" width="260" alt="A cat jumps onto the desk and pushes a cup to the floor"> | <img src="styles/vector-irasutoya/images/carrera.gif" width="260" alt="A fox, cats, dogs and a rabbit run"> |
 
+**Birds**: grey and white pigeons, crow, gull, eagles, falcon, hawk, sparrow, hens, roosters, chick, ducks and geese. They take off, glide, dive, land on a branch, walk, peck, crow and swim: `bird("paz", "white_pigeon", air=True).fly(800, 1120, at=0.9, until=3.2)`. [Everything they do](styles/vector-irasutoya/images/bird_moves.jpg).
+
+![The nineteen birds](styles/vector-irasutoya/images/birds.jpg)
+
+**Animals of the farm**: cows, pigs and horses, which graze, gallop, rear and sleep. [All of them](styles/vector-irasutoya/images/farm.jpg).
+
+| The farm wakes up | A letter by pigeon | The eagle and the falcon | The pond |
+|---|---|---|---|
+| <img src="styles/vector-irasutoya/images/granja.gif" width="200" alt="A rooster crows on a fence and a cow, a horse, a pig and a hen wake up"> | <img src="styles/vector-irasutoya/images/palomas.gif" width="200" alt="A white pigeon lands with a letter in its beak"> | <img src="styles/vector-irasutoya/images/aguila.gif" width="200" alt="An eagle glides, a falcon dives and a sparrow watches from a branch"> | <img src="styles/vector-irasutoya/images/estanque.gif" width="200" alt="Two ducks swim, a goose beats its wings and a gull flies over"> |
+
 ![The expressions](styles/vector-irasutoya/images/expressions.jpg)
 
 ![The poses](styles/vector-irasutoya/images/poses.jpg)

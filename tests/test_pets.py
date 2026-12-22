@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 import pytest
 
 from vectorframes import irasuto_props as props
-from vectorframes.irasuto_pets import ACTS, BODIES, BREEDS, EXTRA4, POSTURES, Pet
+from vectorframes.irasuto_pets import ACTS, BODIES, BREEDS, EXTRA4, HOOFED, NOT_FOR, POSTURES, Pet
 from vectorframes.svgfile import illustration, svg_text
 
 
@@ -23,12 +23,13 @@ def ok(*els, seconds=2.0):
 
 @pytest.mark.parametrize("n,breed", list(enumerate(BREEDS)))
 def test_every_breed_posture_and_act_draws(n, breed):
+    postures, acts = ([x for x in names if x not in NOT_FOR.get(BREEDS[breed]["kind"], ())] for names in (POSTURES, ACTS))
     p = Pet("p", breed, side=(-1) ** n, young=n % 3 == 0, extras=(EXTRA4[n % len(EXTRA4)],), carry=props.ball("b", 50) if n % 4 == 0 else None)
-    getattr(p.feel(("happy", "scared", "angry", "asleep")[n % 4]).feel("curious", at=1), POSTURES[n % len(POSTURES)])()
-    ok(getattr(p, ACTS[n % len(ACTS)])(0.2).element(2))
+    getattr(p.feel(("happy", "scared", "angry", "asleep")[n % 4]).feel("curious", at=1), postures[n % len(postures)])()
+    ok(getattr(p, acts[n % len(acts)])(0.2).element(2))
 
 
-@pytest.mark.parametrize("breed", ["shiba", "dachshund", "tabby", "bunny", "red_fox"])
+@pytest.mark.parametrize("breed", ["shiba", "dachshund", "tabby", "bunny", "red_fox", "holstein", "pig", "bay"])
 @pytest.mark.parametrize("gait,speed", [("walk", None), ("trot", 380), ("run", 800), ("hop", None), ("stalk", 110)])
 def test_a_planted_foot_does_not_slide(breed, gait, speed):
     p = Pet("p", breed, x=0)
@@ -47,7 +48,10 @@ def test_a_planted_foot_does_not_slide(breed, gait, speed):
 
 @pytest.mark.parametrize("breed", list(BREEDS))
 def test_the_paws_are_on_the_floor_in_every_posture(breed):
+    kind = BREEDS[breed]["kind"]
     for name in POSTURES:
+        if name in NOT_FOR.get(kind, ()) or (kind, name) == ("horse", "beg"):  # a horse that rears has its hoofs in the air
+            continue
         p = Pet("p", breed)
         getattr(p, name)()
         p.element(1)
@@ -73,11 +77,18 @@ def test_a_walk_leaves_the_posture_and_a_crouch_becomes_a_stalk():
     assert Pet("r", "bunny", x=0).walk(500).trips[0]["gait"] == "hop"
 
 
+def test_the_big_ones_do_only_what_they_do():
+    assert set(NOT_FOR) == set(HOOFED)
+    ok(Pet("p", "bay").rear().element(1), Pet("q", "jersey", x=900).graze().element(1), seconds=1)
+
+
 def test_mistakes_are_explained():
     with pytest.raises(ValueError, match="breed"):
         Pet("p", "unicorn")
     with pytest.raises(ValueError, match="wings"):
         Pet("p", "shiba", wings=2)
+    with pytest.raises(ValueError, match="a cow does not sit"):
+        Pet("p", "holstein").sit()
     with pytest.raises(ValueError, match="already there"):
         Pet("p", x=500).walk(500)
     with pytest.raises(ValueError, match="before the movement"):

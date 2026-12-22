@@ -133,6 +133,8 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     The finish `felt` moves no edge: a displacement under 1 px does not wobble, it only leaves nicks, and without it previews are faster.
 22. **Animals on four legs in vector-irasutoya** (the user asked for quadrupeds, such as dogs, rabbits and cats): `Pet` in `irasuto_pets.py`. The state is a set of points (hips, chest, head, feet) that postures, gaits, jumps and acts mix; legs are solved between them.
     A path can only morph between two shapes, so the body is a chain of flat discs and wedges of one colour, which bends freely and shows no joints. Walk, trot, gallop and hop differ in when each foot lands and how long it stays; a test measures that planted feet do not slide.
+23. **Birds and animals of the farm in vector-irasutoya** (the user asked for pigeons, crows, gulls, eagles, sparrows, falcons, cows, pigs, chickens, ducks, geese and horses): cows, pigs and horses are rows of `Pet` with hoofs; `NOT_FOR` says what a species does not do.
+    `Bird` in `irasuto_birds.py` shares `Beast` with `Pet`. An open wing is two flat pieces, each projected by a 2 x 2 matrix written as turn, scales, turn, because a `Group` has no shear. The water cuts a bird with a still clip: when it leaves the water, the clip goes 4000 units below.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

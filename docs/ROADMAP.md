@@ -21,7 +21,7 @@ storyboards were found superficial.
 
 ## 3b. Illustration
 - Done: outlines, light, characters from the front, perspective, nature, charts, particles, SVG in and out, `draw`, `vf-illustration`; painted people; handmade finishes per element; faces and bodies by pieces; named styles (`styles/`), Vecinos and vector-irasutoya.
-- Done: dogs, cats, rabbits and foxes with their gaits, in vector-irasutoya. Birds, hoofed animals, and four-legged animals in the other styles; characters from the front that sit and walk; text as outlines in exported SVG.
+- Done: dogs, cats, rabbits, foxes, cows, pigs, horses and birds with their own movements, in vector-irasutoya. Animals in the other styles; characters from the front that sit and walk; text as outlines in exported SVG.
 
 ## 4. Sound
 - Beat detection when the user adds music: snap cuts to beats.

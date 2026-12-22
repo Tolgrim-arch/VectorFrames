@@ -15,7 +15,7 @@ from typing import Any
 
 from vectorframes import colour
 from vectorframes.animation import loop
-from vectorframes.drawing import curve, place, soft
+from vectorframes.drawing import curve, place, soft, tube
 from vectorframes.elements import Element, Ellipse, Gradient, Group, Path, Rect, Text
 from vectorframes.faces import _Cycle
 from vectorframes.irasuto import WHITE_LINE, _twinkle, ink, pale, sparkle
@@ -307,6 +307,60 @@ def flower(id: str, w: float = 90, color: str = "#f28bab", **kw: Any) -> Group:
 
 
 # ----------------------------------------------------------------------------- words and signs
+def envelope(id: str, w: float = 120, color: str = PAPER, *, seal: str = "#e8606a", **kw: Any) -> Group:
+    """A letter. In the beak of a pigeon: `carry=envelope("e", 60, y=20)`."""
+    a, b = w / 2, w * 0.33
+    return Group(id, children=[Rect(f"{id}_b", w=w, h=2 * b, r=w * 0.03, fill=color, stroke=WHITE_LINE, stroke_width=max(2.0, w * 0.025)), Path(f"{id}_f", d=f"M{-a} {-b}L0 {b * 0.24:.1f}L{a} {-b}", fill=None, stroke=WHITE_LINE, stroke_width=max(2.0, w * 0.025)), Ellipse(f"{id}_s", y=b * 0.16, rx=w * 0.085, fill=seal)], **kw)
+
+
+def egg(id: str, w: float = 60, color: str = "#fff3e2", **kw: Any) -> Group:
+    """It stands on (x, y)."""
+    d = curve([(0, -w * 1.26), (w * 0.4, -w * 0.78), (w * 0.46, -w * 0.32), (0, 0), (-w * 0.46, -w * 0.32), (-w * 0.4, -w * 0.78)])
+    return Group(id, children=[Path(f"{id}_b", d=d, fill=color, stroke=ink(color), stroke_width=max(2.0, w * 0.045))], **kw)
+
+
+def hay(id: str, w: float = 260, color: str = "#eccb6b", **kw: Any) -> Group:
+    """A heap of hay on (x, y). `eggs` in it make a nest."""
+    a = w / 2
+    d = curve([(-a, 0, Q), (-a * 0.94, -a * 0.34), (-a * 0.5, -a * 0.66), (0, -a * 0.78), (a * 0.52, -a * 0.62), (a * 0.95, -a * 0.3), (a, 0, Q)])
+    r = random.Random(len(id) + round(w))
+    straw = "".join(f"M{x:.0f} {y:.0f}l{r.uniform(-0.2, 0.2) * a:.0f} {r.uniform(-0.12, 0.12) * a:.0f}" for x, y in ((r.uniform(-0.75, 0.75) * a, -r.uniform(0.1, 0.5) * a) for _ in range(16)))
+    ends = "".join(f"M{x * a:.0f} {y * a:.0f}l{dx * a:.0f} {dy * a:.0f}" for x, y, dx, dy in ((-0.6, -0.55, -0.1, -0.12), (-0.2, -0.72, -0.05, -0.14), (0.25, -0.7, 0.08, -0.13), (0.7, -0.45, 0.13, -0.09), (-0.9, -0.2, -0.13, -0.04), (0.92, -0.18, 0.12, -0.03)))
+    return Group(id, children=[Path(f"{id}_e", d=ends, fill=None, stroke=color, stroke_width=w * 0.022), Path(f"{id}_b", d=d, fill=color), Path(f"{id}_s", d=straw, fill=None, stroke=ink(color), stroke_width=w * 0.014)], **kw)
+
+
+def fence(id: str, w: float = 1080, h: float = 190, color: str = "#fffdf8", *, gap: float = 150, **kw: Any) -> Group:
+    """Posts and two rails, on (x, y). A bird stands on the upper rail at y - 0.82 h."""
+    line = {"fill": color, "stroke": ink(color), "stroke_width": 3.5}
+    n = max(2, round(w / gap) + 1)
+    post = lambda x: soft([(x - h * 0.09, 0), (x - h * 0.09, -h * 0.9), (x, -h), (x + h * 0.09, -h * 0.9), (x + h * 0.09, 0)], h * 0.03)
+    rails = [Rect(f"{id}_r{k}", y=-h * v, w=w, h=h * 0.13, r=h * 0.03, **line) for k, v in enumerate((0.755, 0.36))]
+    return Group(id, children=[*rails, *[Path(f"{id}_p{k}", d=post(-w / 2 + w * (k + 0.5) / n), **line) for k in range(n)]], **kw)
+
+
+def branch(id: str, w: float = 700, color: str = "#a9794f", *, side: int = 1, leaf: str = GREEN, **kw: Any) -> Group:
+    """A branch that enters from one side of the frame, (x, y) its free end; birds stand on it at that height. side 1: it comes from the right."""
+    d = tube([(0, 6), (side * w * 0.3, 12), (side * w * 0.65, 8), (side * w, 30)], (w * 0.012, w * 0.022, w * 0.03, w * 0.045))
+    twigs = "".join(f"M{side * w * a:.0f} 10Q{side * w * (a - 0.03):.0f} {-s * w * 0.05:.0f} {side * w * (a - 0.09):.0f} {-s * w * 0.075:.0f}" for a, s in ((0.26, -1), (0.56, 1), (0.82, -1)))
+    leaves = [(-0.01, 0.0, 200), (0.03, 0.03, 120), (0.16, 0.085, 150), (0.19, 0.06, 95), (0.46, -0.08, 215), (0.49, -0.055, 285), (0.72, 0.085, 150), (0.76, 0.055, 80)]
+    shape = curve([(0, 0, Q), (w * 0.028, -w * 0.02), (w * 0.075, 0, Q), (w * 0.028, w * 0.02)])
+    sway = lambda a, k: loop((0, a - 4), (1.3 + 0.1 * k, a + 4, "sine_in_out"), (2.6 + 0.2 * k, a - 4, "sine_in_out"))
+    return Group(id, children=[Path(f"{id}_t", d=twigs, fill=None, stroke=color, stroke_width=w * 0.014), Path(f"{id}_b", d=d, fill=color), *[Path(f"{id}_l{k}", d=shape, x=side * w * x, y=w * y + 6, rotation=sway(a if side > 0 else 180 - a, k), fill=leaf if k % 2 else colour.shadow(leaf, 0.14)) for k, (x, y, a) in enumerate(leaves)]], **kw)
+
+
+def barn(id: str, w: float = 420, color: str = "#d6564c", *, roof: str = "#8a5a48", **kw: Any) -> Group:
+    """A red barn with its white cross door, on (x, y)."""
+    a, h = w / 2, w * 0.56
+    wall = [(-a * 0.9, 0), (-a * 0.9, -h), (-a * 0.56, -h * 1.45), (0, -h * 1.7), (a * 0.56, -h * 1.45), (a * 0.9, -h), (a * 0.9, 0)]
+    line = {"fill": None, "stroke": "#fff7ee", "stroke_width": w * 0.022}
+    top = [(-a * 1.02, -h * 0.94), (-a * 0.6, -h * 1.5), (0, -h * 1.78), (a * 0.6, -h * 1.5), (a * 1.02, -h * 0.94)]
+    d, t = w * 0.19, h * 0.86
+    planks = "".join(f"M{x * a:.0f} 0V{-h * (0.98 + 0.5 * (1 - abs(x))):.0f}" for x in (-0.7, -0.5, 0.5, 0.7))
+    return Group(id, children=[Path(f"{id}_w", d=soft(wall, 4), fill=color), Path(f"{id}_p", d=planks, fill=None, stroke=ink(color), stroke_width=w * 0.008, opacity=0.6), Rect(f"{id}_d", y=-t / 2, w=2 * d, h=t, fill=ink(color)),
+                               Path(f"{id}_x", d=f"M{-d:.1f} 0V{-t:.1f}H{d:.1f}V0M{-d:.1f} 0L{d:.1f} {-t:.1f}M{d:.1f} 0L{-d:.1f} {-t:.1f}", **line), Path(f"{id}_o", d=place("M-1 0V-1A1 1 0 0 1 1 -1V0Z", 0, -h * 1.12, sx=w * 0.075, sy=w * 0.075), fill="#5a3a38", stroke="#fff7ee", stroke_width=w * 0.018),
+                               Path(f"{id}_r", d="M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in top), fill=None, stroke=roof, stroke_width=w * 0.05)], **kw)
+
+
 def title(id: str, text: str, size: float = 110, color: str = "#e8606a", *, edge: str = "#ffffff", halo: float = 0.2, **kw: Any) -> Group:
     """Rounded letters with a wide pale border, as on a hand-made poster. One line per `\\n`."""
     rows, out = text.split("\n"), []
@@ -427,4 +481,35 @@ def town(id: str = "town", sky: str = "#cdeafa", *, y: float = 1410, w: float = 
     return Group(id, children=out)
 
 
-__all__ = ["ball", "bench", "bill", "bone", "bowl", "bubble", "bug", "building", "bulb", "carrot", "chair", "clock", "cloud", "coin", "console", "cup", "desk", "fire", "flower", "folder", "gamepad", "laptop", "lock", "magnifier", "monitor", "parcel", "petals", "phone", "plant", "room", "server", "sheet", "sparkles", "stage", "sun", "title", "town", "tree", "trophy", "yarn"]
+def field(id: str = "field", sky: str = "#dff2fb", grass: str = "#bfe0a0", *, y: float = 1410, w: float = 1080, h: float = 1920, farm: bool = True, seed: int = 1) -> Group:
+    """Sky, clouds, soft hills and grass, for the animals of the country. farm: a barn and a white fence behind."""
+    r = random.Random(seed)
+    out: list[Element] = [Rect(f"{id}_sky", x=w / 2, y=h / 2, w=w, h=h, fill=sky)]
+    out += [cloud(f"{id}_c{n}", s, x=loop((0, x), (9, x + 34, "sine_in_out"), (18, x, "sine_in_out")), y=yy) for n, (x, yy, s) in enumerate(((w * 0.2, y * 0.2, 280), (w * 0.8, y * 0.13, 340), (w * 0.52, y * 0.36, 220)))]
+    top = y - 210
+    hill = lambda pts, c, n: Path(f"{id}_h{n}", d=curve([(-60, y, Q), *pts, (w + 60, y, Q)]), fill=c)
+    out += [hill([(-60, top - 90, Q), (w * 0.2, top - 190), (w * 0.52, top - 80), (w * 0.82, top - 230), (w + 60, top - 130, Q)], colour.mix(grass, sky, 0.62), 0), hill([(-60, top - 10, Q), (w * 0.3, top - 50), (w * 0.68, top + 6), (w + 60, top - 60, Q)], colour.mix(grass, sky, 0.3), 1)]
+    if farm:
+        out += [tree(f"{id}_t", 210, x=w * 0.92, y=top + 26, seed=seed), barn(f"{id}_barn", 380, x=w * 0.24, y=top + 24)]
+    out.append(Rect(f"{id}_g", x=w / 2, y=(top + h) / 2, w=w, h=h - top, fill=grass))
+    if farm:
+        out.append(fence(f"{id}_f", w + 80, 130, x=w / 2, y=top + 62))
+    blades = "".join(f"M{bx:.0f} {by:.0f}l-7 -20M{bx + 8:.0f} {by:.0f}v-25M{bx + 16:.0f} {by:.0f}l7 -19" for bx, by in ((r.uniform(20, w - 40), top + 110 + (h - top - 130) * (k + r.random()) / 16) for k in range(16)))
+    out.append(Path(f"{id}_bl", d=blades, fill=None, stroke=colour.shadow(grass, 0.22), stroke_width=5))
+    return Group(id, children=out)
+
+
+def pond(id: str = "pond", water: str = "#a5d9ea", *, y: float = 1300, w: float = 1080, h: float = 1920, sky: str = "#e3f4fb", shore: str = "#bfe0a0") -> Group:
+    """Water from the middle of the picture to its bottom, with a green shore behind. `y` is the surface under the animal that swims: use the same `y` for it."""
+    top = y - 170
+    out: list[Element] = [Rect(f"{id}_sky", x=w / 2, y=h / 2, w=w, h=h, fill=sky), cloud(f"{id}_c0", 300, x=loop((0, w * 0.24), (9, w * 0.24 + 34, "sine_in_out"), (18, w * 0.24, "sine_in_out")), y=y * 0.2), cloud(f"{id}_c1", 230, x=loop((0, w * 0.78), (9, w * 0.78 + 28, "sine_in_out"), (18, w * 0.78, "sine_in_out")), y=y * 0.32)]
+    out += [Path(f"{id}_far", d=curve([(-60, top, Q), (-60, top - 190, Q), (w * 0.25, top - 250), (w * 0.6, top - 160), (w * 0.86, top - 230), (w + 60, top - 170, Q), (w + 60, top, Q)]), fill=colour.mix(shore, sky, 0.5)), Rect(f"{id}_sh", x=w / 2, y=top - 40, w=w, h=150, fill=shore), Rect(f"{id}_w", x=w / 2, y=(top + h) / 2, w=w, h=h - top, fill=water)]
+    reeds = [(w * a, top + 14, t) for a, t in ((0.05, 190), (0.09, 240), (0.13, 170), (0.9, 220), (0.95, 180))]
+    for k, (x, yy, tall) in enumerate(reeds):
+        out.append(Group(f"{id}_r{k}", x=x, y=yy, rotation=loop((0, -2.5), (1.6 + 0.2 * k, 2.5, "sine_in_out"), (3.2 + 0.4 * k, -2.5, "sine_in_out")), children=[Path(f"{id}_r{k}s", d=f"M0 0V{-tall}M0 -10Q-14 {-tall * 0.4:.0f} -34 {-tall * 0.62:.0f}", fill=None, stroke="#7fae6a", stroke_width=7), Rect(f"{id}_r{k}h", y=-tall + 6, w=19, h=62, r=9, fill="#96643f")]))
+    glint = lambda n, x, yy, a: Path(f"{id}_g{n}", d=f"M{-a} 0Q{-a / 2} -9 0 0T{a} 0", fill=None, stroke="#ffffff", stroke_width=6, opacity=0.6, y=yy, x=loop((0, x - 12), (1.7 + 0.2 * n, x + 12, "sine_in_out"), (3.4 + 0.4 * n, x - 12, "sine_in_out")))
+    out += [glint(n, w * x, top + (h - top) * v, 46) for n, (x, v) in enumerate(((0.22, 0.12), (0.7, 0.09), (0.86, 0.36), (0.14, 0.52), (0.55, 0.66), (0.3, 0.86), (0.82, 0.84)))]
+    return Group(id, children=out)
+
+
+__all__ = ["ball", "barn", "bench", "bill", "bone", "bowl", "branch", "bubble", "bug", "building", "bulb", "carrot", "chair", "clock", "cloud", "coin", "console", "cup", "desk", "egg", "envelope", "fence", "field", "fire", "flower", "folder", "gamepad", "hay", "laptop", "lock", "magnifier", "monitor", "parcel", "petals", "phone", "plant", "pond", "room", "server", "sheet", "sparkles", "stage", "sun", "title", "town", "tree", "trophy", "yarn"]

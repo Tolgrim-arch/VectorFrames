@@ -15,7 +15,7 @@ Ideas studied in other projects (December 2026). They were read, not run. No cod
 | [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem) | Apache-2.0 | `lessons`: a short index and the detail on demand |
 | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) | MIT | `Iso`: the object is the explanation, few tones, drawing order |
 
-The style `vector-irasutoya` (`irasuto.py`, `irasuto_props.py`) follows the visual language of [Irasutoya](https://www.irasutoya.com), by Takashi Mifune, who keeps the copyright of his drawings. They were looked at, not traced: none is in this repository, every figure here is drawn by code. It is not made, approved or sponsored by him.
+The style `vector-irasutoya` (`irasuto.py` and its `irasuto_*.py`) follows the visual language of [Irasutoya](https://www.irasutoya.com), by Takashi Mifune, who keeps the copyright of his drawings. They were looked at, not traced: none is in this repository, every figure here is drawn by code. It is not made, approved or sponsored by him.
 Its letters are M PLUS Rounded 1c (SIL Open Font License), downloaded by `setup` from [google/fonts](https://github.com/google/fonts); it is not in this repository.
 
 Sources on scriptwriting are listed at the end of `vf-scriptwriting/references/masters.md` and in `docs/research/STORYTELLING.md`.

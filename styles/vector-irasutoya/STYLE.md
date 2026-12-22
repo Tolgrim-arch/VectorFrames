@@ -20,14 +20,25 @@ What the user means by "usa el estilo vector-irasutoya". It follows the visual l
 - **Rounded letters** (M PLUS Rounded 1c, installed by `python -m vectorframes setup`): `title()` with a white or cream halo, bubbles with a grey contour.
 
 ## Animals on four legs
-`pet()` in look.py: real dogs, cats, rabbits and foxes, beside the animals who stand like people (`person(kind="cat")`). Use the first for pets, wildlife and gags where the animal does not know it is funny; the second when the animal has a job or an opinion. Do not mix both for the same animal in one video.
-- 19 breeds, in `images/pets.jpg`. Dogs: shiba retriever corgi dachshund poodle husky dalmatian. Cats: tabby grey black white calico siamese tuxedo. Rabbits: bunny hare lop dutch. Fox: red_fox. `coat="#..."` and any other colour of the breed can change; `young=True` is a puppy. `extras`: collar bell bow scarf glasses crown cap beanie. `carry=ball("b", 60)` puts a thing in its mouth.
-- With the `size` of a person it has its real scale next to them. Alone on the screen: size 2 to 3.
+`pet()` in look.py: real dogs, cats, rabbits, foxes, cows, pigs and horses, beside the animals who stand like people (`person(kind="cat")`). Use the first for pets, wildlife and gags where the animal does not know it is funny; the second when the animal has a job or an opinion. Do not mix both for the same animal in one video.
+- 26 breeds, in `images/pets.jpg` and `images/farm.jpg`. Dogs: shiba retriever corgi dachshund poodle husky dalmatian. Cats: tabby grey black white calico siamese tuxedo. Rabbits: bunny hare lop dutch. Fox: red_fox. Cows: holstein jersey. Pigs: pig black_pig. Horses: bay palomino white_horse. `coat="#..."` and any other colour of the breed can change; `young=True` is a puppy. `extras`: collar bell bow scarf glasses crown cap beanie. `carry=ball("b", 60)` puts a thing in its mouth.
+- With the `size` of a person it has its real scale next to them. Alone on the screen: size 2 to 3; a cow or a horse, 1.2 to 1.6.
 - **Each species moves in its own way**, and its feet do not slide: `.walk(800)` walks, trots or gallops with the speed (`run=True`, or `gait="trot"`), a rabbit hops, a crouching cat stalks. `.walk(until=end, speed=600)` runs on the spot for a background that goes back. If the next place is behind, it turns round by itself.
-- Postures, until the next one: `.stand .sit .lie .sleep .bow .crouch .beg .sniff` (at=). Acts: `.paw .push .wag .shake .scratch .wash .dig` (at, until), `.jump(at, to=, height=, up=, twist=)`, `.pounce(to, at)`. All in `images/pet_moves.jpg`. `up=` lands that many px higher: on a desk, on a sofa.
+- Postures, until the next one: `.stand .sit .lie .sleep .bow .crouch .beg .sniff` (at=). Acts: `.paw .push .wag .shake .scratch .wash .dig` (at, until), `.jump(at, to=, height=, up=, twist=)`, `.pounce(to, at)`. All in `images/pet_moves.jpg`. Cows and horses also `.graze`, a horse `.rear` and paws the ground (`.paw`); what a species does not do raises an error that lists what it does. `up=` lands that many px higher: on a desk, on a sofa.
 - `.feel` moves also the ears and the tail. In `.gaze(1, 0)`, 1 is ahead of the animal.
 - Read the body: a dog that wants to play bows, a cat that is happy lifts its tail, a rabbit that is happy jumps with a twist, all of them lower the ears when afraid.
 - A new breed is a row of `BREEDS` and a new species a row of `BODIES` in `vectorframes/irasuto_pets.py`.
+
+## Birds
+`bird()` in look.py, 19 breeds in `images/birds.jpg`: pigeon white_pigeon crow seagull eagle golden_eagle falcon hawk sparrow hen brown_hen rooster white_rooster chick duck mallard brown_duck goose grey_goose. Movements in `images/bird_moves.jpg`.
+- The real scale is small: at `size` 1, beside a person, a sparrow is 60 px tall, a pigeon 110, a goose 230, an eagle 260. As main characters: pigeon 2.5 to 4, sparrow 4 to 6, hen and duck 2, eagle 1.4 to 1.8.
+- (x, y) is under its feet, also in the air: an eagle at size 1.4 that flies in the middle of the sky needs y about 200 px lower than where its body has to be seen.
+- `.fly(x, y, at, until)` takes off, flies and lands there: on the floor, a fence, a roof. `perch=True` on a branch or a wire (no shadow). `land=False` to leave the frame. `bird(..., air=True)` enters flying. `.fly(until=end)` beats on the spot, for a sky that goes back.
+- `.glide(x, y, ...)` with still wings, `.dive(x, y, ...)` and then `.fly` or `.glide` to go up. Eagles, hawks and gulls beat for a while and glide for another by themselves.
+- On the floor: `.walk(x)` (a pigeon and a hen move the head, a duck and a goose waddle, a sparrow hops), `.hop`, `.peck`, `.preen`, `.call` (crows, caws, quacks), `.flap`, `.sit`, `.sleep`, `.look_back`.
+- Ducks, geese and gulls: `.swim(x)`, `.dabble(at)`. `y` is the surface of the water, that cuts them; `pond(y=...)` paints it.
+- `carry=envelope("e", 130, y=38)` in the beak, in px of the scene. `extras`: scarf bow crown cap. Feelings open the beak and move the brow; anger and fear are read better with `.flap` and `.call`.
+- A new breed is a row of `BIRDS` and a new species a row of `FRAMES` in `vectorframes/irasuto_birds.py`.
 
 ## The humour of it
 The drawing is sincere. It shows a very specific, even absurd or sad situation with the same calm sweetness as a birthday. That contrast is what makes it funny: a developer who deploys on a Friday, drawn as if for a school leaflet. So:
@@ -38,7 +49,7 @@ The drawing is sincere. It shows a very specific, even absurd or sad situation w
 ## What each video decides
 - **The visual idea**, from its topic (`vf-art-direction`).
 - **The cast**: two or three, with a role that is seen in the clothes: lab coat, suit, hoodie, cap. A company can be a person in a suit or a building with a sign.
-- **The place**: `stage()` (a pale page with a floor), `room()`, `town()`, both with `night=True`, or only `page()`. Most drawings of this kind need no background: use a place only when it says something.
+- **The place**: `stage()` (a pale page with a floor), `room()`, `town()`, both with `night=True`, `field()` (a farm; `farm=False`, only grass), `pond()`, or only `page()`. Most drawings of this kind need no background: use a place only when it says something.
 - **The accent colours**, two or three per scene, over a pale page.
 - Real logos stay exact, on an object: a screen, a sign, a parcel (`load_svg`, `screen=`).
 
@@ -73,9 +84,9 @@ ana.feel("neutral").feel("surprised", at=s.T("bug")).pose("cheeks", at=s.T("bug"
 - `extras`: glasses moustache beard cap beanie headphones bow earrings scarf backpack crown tie.
 - `.pose(name)`: rest wave point point_up explain present think hips shrug cheer banzai stop phone offer thumb despair clasp cheeks crossed type guts peace double_peace hold punch cover. `held=laptop("l", 200)` puts a thing in the hands of `hold` and `offer`. `reach(x, y, "fist")` makes a new pose.
 - `.feel(name)`: the 35 names are in `images/expressions.jpg`; also `.gaze(x, y)` and `.talk(start, end)`, as in `Painted`.
-- Things for animals: ball yarn bone carrot bowl cup.
+- Things for animals: ball yarn bone carrot bowl cup barn fence hay egg branch envelope.
 - Things: laptop monitor phone server gamepad console sheet folder parcel coin bill magnifier bulb trophy lock clock bug fire desk chair bench plant tree building cloud sun flower. All take `id, w`, and rest on their base at x, y. Screens take `screen=[elements]`.
 - `title`, `bubble(kind="speech" | "thought" | "shout", tail=(x, y))`, `sparkles`, `petals`.
 - A thing that is missing: draw it with the same rules (flat colour, rounded corners, one darker line of its own hue), two or three tones at most.
 
-Look at `images/` before drawing. Complete scenes in `examples/gifs/`: `irasutoya_bug.py`, `_repo.py`, `_juego.py`, `_fiesta.py`; with animals on four legs, `_pelota.py`, `_gato.py`, `_conejo.py`, `_carrera.py`.
+Look at `images/` before drawing. Complete scenes in `examples/gifs/`: `irasutoya_bug.py`, `_repo.py`, `_juego.py`, `_fiesta.py`; with animals on four legs, `_pelota.py`, `_gato.py`, `_conejo.py`, `_carrera.py`, `_granja.py`; with birds, `_palomas.py`, `_aguila.py`, `_estanque.py`.

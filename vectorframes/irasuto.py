@@ -144,13 +144,15 @@ def _smooth(k: float) -> float:
 
 
 class Irasuto(Painted):
+    known: Sequence[str] = KINDS                                               # what `kind` can be: the animals of the other modules have their own
+
     def __init__(self, id: str, *, x: Any = 540, y: Any = 1500, size: float = 1.0, kind: str = "person", age: str = "adult", woman: bool | None = None, skin: str | None = None, hair: str | None = None, fringe: str | None = None, hair_color: str | None = None,
                  top: str | None = None, top_color: str | None = None, bottom: str | None = None, bottom_color: str = "#4a5a78", shirt_color: str = "#ffffff", shoe_color: str = "#3a3236", eye_color: str = EYE, accent: str = "#e0566a", extras: Sequence[str] = (),
                  build: float = 1.0, head_size: float = 1.0, legs: float = 1.0, turn: float = 0.0, held: Element | None = None, upright: bool = True, shadow: bool = True, finish: str | Finish | None = "felt", seed: int = 1) -> None:
         """kind: KINDS. age: AGES. hair, fringe, top, bottom, extras: see HAIRS, FRINGES, TOPS3, BOTTOMS3, EXTRA3. woman: a lash on each eye; by default it follows from the hair and clothes.
         turn: -1 to 1, three quarters to one side. held: an element in the hand on the right of the screen, drawn around the grip; it stays upright unless `upright=False`. What is not said is chosen from the id."""
         self.id, self.x, self.y, self.size, self.seed = id, x, y, size, seed
-        self.kind, self.age = one_of(kind, KINDS, "kind"), one_of(age, AGES, "age")
+        self.kind, self.age = one_of(kind, self.known, "kind"), one_of(age, AGES, "age")
         beast = kind != "person"
         pick = lambda what, options: rng_of(id, seed, what).choice(options)
         known = {"hair": HAIRS, "fringe": FRINGES, "top": TOPS3, "bottom": BOTTOMS3}

@@ -1,4 +1,4 @@
-"""The pictures of this style, for the README and for whoever has to draw with it. Run it after changing `irasuto.py` or `irasuto_props.py`:
+"""The pictures of this style, for the README and for whoever has to draw with it. Run it after changing `irasuto.py` or one of its `irasuto_*.py`:
 python styles/vector-irasutoya/images.py"""
 
 import io
@@ -8,9 +8,10 @@ from PIL import Image
 
 from vectorframes import Text, preview
 from vectorframes import irasuto_props as props
-from vectorframes.elements import Group, Rect
+from vectorframes.elements import Ellipse, Group, Rect
 from vectorframes.irasuto import FEELINGS3, GESTURES3, HAIRS, Irasuto
-from vectorframes.irasuto_pets import BREEDS, Pet
+from vectorframes.irasuto_birds import BIRDS, FRAMES, Bird
+from vectorframes.irasuto_pets import BREEDS, HOOFED, Pet
 from vectorframes.project import project_look
 from vectorframes.svgfile import illustration, svg_text
 
@@ -67,19 +68,19 @@ def poses():
 
 
 def things():
-    stands = {"bowl", "cup", "laptop", "monitor", "server", "console", "parcel", "trophy", "fire", "desk", "chair", "bench", "plant", "tree", "building"}
+    stands = {"bowl", "cup", "laptop", "monitor", "server", "console", "parcel", "trophy", "fire", "desk", "chair", "bench", "plant", "tree", "building", "barn", "egg", "fence", "hay"}
     small, els = {"phone", "server", "tree", "chair", "plant", "trophy", "building"}, []
-    names = [n for n in props.__all__ if n not in ("bubble", "title", "petals", "room", "stage", "town", "sparkles", "cloud")]
+    names = [n for n in props.__all__ if n not in ("bubble", "title", "petals", "room", "stage", "town", "field", "pond", "sparkles", "cloud")]
     for n, name in enumerate(names):
         x, y = 170 + n % 9 * 300, 170 + n // 9 * 320
-        els += [getattr(props, name)(f"p{n}", *((130, 1.5) if name == "building" else (130 if name in small else 190,)), x=x, y=y + (110 if name in stands else 0)), label(f"t{n}", name, x, y + 150)]
-    els += [props.bubble("b1", 460, 200, "speech", x=300, y=1470, tail=(-120, 170)), props.bubble("b2", 460, 220, "thought", kind="thought", x=950, y=1470, tail=(170, 210)), props.bubble("b3", 420, 190, "shout", kind="shout", x=1600, y=1470), props.title("ti", "title()", 150, x=2250, y=1470, edge="#fff0a8")]
-    return sheet(els, 2740, 1690)
+        els += [getattr(props, name)(f"p{n}", *((130, 1.5) if name == "building" else (130 if name in small else 190,)), x=x - 95 * (name == "branch"), y=y + (110 if name in stands else 0)), label(f"t{n}", name, x, y + 150)]
+    els += [props.bubble("b1", 460, 200, "speech", x=300, y=1780, tail=(-120, 170)), props.bubble("b2", 460, 220, "thought", kind="thought", x=950, y=1780, tail=(170, 210)), props.bubble("b3", 420, 190, "shout", kind="shout", x=1600, y=1780), props.title("ti", "title()", 150, x=2250, y=1780, edge="#fff0a8")]
+    return sheet(els, 2740, 2000)
 
 
 def places():
-    each = [[props.stage("s1", floor="#f9d5da")], [props.room("r1")], [props.room("r2", night=True, wall="#dfe3f5")], [props.town("t1")], [props.town("t2", night=True)]]
-    return sheet([Group(f"g{n}", x=n * 1110, children=e, clip=Rect(f"c{n}", x=540, y=960, w=1080, h=1920)) for n, e in enumerate(each)], 5520, 1920)
+    each = [[props.stage("s1", floor="#f9d5da")], [props.room("r1")], [props.room("r2", night=True, wall="#dfe3f5")], [props.town("t1")], [props.town("t2", night=True)], [props.field("f1")], [props.pond("p1")]]
+    return sheet([Group(f"g{n}", x=n * 1110, children=e, clip=Rect(f"c{n}", x=540, y=960, w=1080, h=1920)) for n, e in enumerate(each)], 7740, 1920)
 
 
 def short(look):
@@ -92,10 +93,58 @@ def short(look):
 def pets():
     """Every breed."""
     els = []
-    for n, name in enumerate(BREEDS):
+    for n, name in enumerate(b for b, r in BREEDS.items() if r["kind"] not in HOOFED):
         x, y = 215 + n % 5 * 405, 360 + n // 5 * 410
         els += [Pet(f"b{n}", name, x=x, y=y).element(2), label(f"b{n}_t", name, x, y + 34, 26)]
     return sheet(els, 2060, 1660)
+
+
+def farm():
+    """The animals of the country: every breed, and what they do."""
+    todo = [("holstein", Pet("p", "holstein"), 1), ("jersey: graze", Pet("p", "jersey").graze(), 1), ("holstein: lie", Pet("p", "holstein").lie(), 1), ("jersey: walk", Pet("p", "jersey", x=0).walk(3000), 1.2),
+            ("bay", Pet("p", "bay"), 1), ("palomino: run", Pet("p", "palomino", x=0).walk(3000, run=True), 1.3), ("white_horse: rear", Pet("p", "white_horse").rear(), 1), ("bay: graze", Pet("p", "bay").graze(), 1),
+            ("pig", Pet("p", "pig"), 1), ("black_pig: walk", Pet("p", "black_pig", x=0).walk(3000), 1.1), ("pig: sit", Pet("p", "pig").sit(), 1), ("pig: sleep", Pet("p", "pig").sleep(), 1)]
+    els = []
+    for n, (name, p, t) in enumerate(todo):
+        p.id, x, y = f"f{n}", 330 + n % 4 * 690, (590, 1440, 1830)[n // 4]
+        g = p.element(3)
+        g.x, g.y = x - 20, y
+        els += [freeze(g, t), label(f"f{n}_t", name, x, y + 40, 28)]
+    return sheet(els, 2770, 1910)
+
+
+def bird(breed, high):
+    """Every bird at the same height in the picture, although a sparrow is much smaller than an eagle."""
+    return Bird("p", breed, x=0, size=high / FRAMES[BIRDS[breed]["kind"]].k)
+
+
+def birds():
+    """Every breed of bird."""
+    els = []
+    for n, name in enumerate(BIRDS):
+        b = bird(name, 1.0)
+        b.id, b.x, b.y = f"b{n}", 230 + n % 5 * 410, 390 + n // 5 * 440
+        els += [b.element(2), label(f"b{n}_t", name, b.x, b.y + 44, 26)]
+    return sheet(els, 2070, 1780)
+
+
+def bird_moves():
+    """One bird in each movement."""
+    go = 5000
+    todo = [("walk", bird("pigeon", 1).walk(go), 1.1), ("hop", bird("sparrow", 1).walk(go), 1.13), ("walk", bird("goose", 1).walk(go), 1.2), ("peck", bird("brown_hen", 1).peck(0.2, 3), 1.02), ("call", bird("rooster", 1).call(0.2, 2), 0.86), ("preen", bird("duck", 1).preen(0.2, 3), 1),
+            ("sit", bird("hen", 1).sit(), 1), ("sleep", bird("white_pigeon", 1).sleep(), 1), ("flap", bird("goose", 0.9).flap(0, 3), 1.14), ("swim", bird("mallard", 1).swim(), 1), ("dabble", bird("mallard", 1).dabble(), 1), ("carry=", Bird("p", "pigeon", x=0, size=1 / 0.44, carry=props.envelope("e", 100, y=30)), 1),
+            ("fly", bird("white_pigeon", 1).fly(until=3), 1.02), ("fly", bird("crow", 0.9).fly(until=3), 0.96), ("glide", bird("seagull", 0.9).glide(until=3), 1), ("glide", bird("golden_eagle", 0.8).glide(until=3), 1), ("dive", Bird("p", "falcon", x=0, size=1.5, air=True).dive(800, 2300, until=2), 1.2), ("landing", bird("eagle", 0.85).fly(900, 1500, until=2.2), 1.92)]
+    els = []
+    for n, (name, b, t) in enumerate(todo):
+        b.id, x, y = f"m{n}", 240 + n % 6 * 440, 430 + n // 6 * 490
+        g = b.element(3)
+        dy = b.place(t)[1]
+        if name in ("swim", "dabble"):
+            els.append(Ellipse(f"m{n}_w", x=x, y=y + 6, rx=190, ry=34, fill="#a5d9ea"))
+        g = freeze(g, t)
+        g.x, g.y = x - 15, y - (dy if name != "dive" else dy + 60)
+        els += [g, label(f"m{n}_t", name, x, y + 62, 28)]
+    return sheet(els, 2680, 1520)
 
 
 def pet_moves():
@@ -124,6 +173,9 @@ def freeze(e, t):
 
 if __name__ == "__main__":
     save("pets", pets(), 0.7, 1800)
+    save("farm", farm(), 0.5, 1800)
+    save("birds", birds(), 0.6, 1800)
+    save("bird_moves", bird_moves(), 0.5, 1800)
     save("pet_moves", pet_moves(), 0.5, 1800)
     save("cast", cast(), 0.6, 1800)
     save("expressions", expressions(), 0.5, 1700)

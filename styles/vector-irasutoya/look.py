@@ -3,14 +3,17 @@ Add the people, objects and places of this story below, and the frames in STYLEF
 
 from vectorframes import Rect
 from vectorframes.irasuto import Irasuto, reach  # noqa: F401 (reach: a pose that puts a hand on a point)
+from vectorframes.irasuto_birds import Bird
 from vectorframes.irasuto_pets import Pet
 from vectorframes.irasuto_props import (  # noqa: F401 (the box of pieces: use what the story needs)
     FONT,
     ball,
+    barn,
     bench,
     bill,
     bone,
     bowl,
+    branch,
     bubble,
     bug,
     building,
@@ -23,10 +26,15 @@ from vectorframes.irasuto_props import (  # noqa: F401 (the box of pieces: use w
     console,
     cup,
     desk,
+    egg,
+    envelope,
+    fence,
+    field,
     fire,
     flower,
     folder,
     gamepad,
+    hay,
     laptop,
     lock,
     magnifier,
@@ -35,6 +43,7 @@ from vectorframes.irasuto_props import (  # noqa: F401 (the box of pieces: use w
     petals,
     phone,
     plant,
+    pond,
     room,
     server,
     sheet,
@@ -65,6 +74,11 @@ def person(id, x, y=FLOOR, size=1.5, **who):
 def pet(id, breed="shiba", x=W / 2, y=FLOOR, size=1.5, **what):
     """An animal on four legs: a breed of irasuto_pets.BREEDS. Then .feel, .walk, .sit, .lie, .jump, .wag... and .element(seconds). With the same size as a person it has its real scale."""
     return Pet(id, breed, x=x, y=y, size=size, **what)
+
+
+def bird(id, breed="pigeon", x=W / 2, y=FLOOR, size=3.0, **what):
+    """A bird: a breed of irasuto_birds.BIRDS. Then .feel, .walk, .fly, .glide, .swim, .peck, .call... and .element(seconds). With the same size as a person it has its real scale, and a pigeon is small."""
+    return Bird(id, breed, x=x, y=y, size=size, **what)
 
 
 def page(id="page", color="#ffffff"):
