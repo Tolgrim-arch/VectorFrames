@@ -145,6 +145,7 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
 27. **Maps and a globe** (the user asked for tools to show countries, journeys and ways between two points of the Earth): `geo.py` has the data by name and `world.py` draws it as `WorldMap` and `Globe`, with the same orders.
     `world.dat` stores each border once, and each point with the zoom from which it matters, so one file serves the whole planet and a small country. Outlines are drawn in the coordinates of the screen at every frame, because a scaled group would also scale its lines.
     On the ball, what is behind goes along the edge, country by country; it works because no country is wider than a quarter of the Earth. While the camera runs, less detail is stored. Labels choose their side by what they would cover.
+    Their skill is `vf-maps`. Each of the six animations has a name over its GIF in README.md, in the description of the skill and in the catalogue; a test runs the recipes of the skill.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

@@ -31,7 +31,7 @@ ana.element(seconds)
 `BigHand("h", arm="top right").grab(card, at=1).move(540, 700).release(fall="back").leave()`: skill `vf-giant-props`. Pencil, eraser, magnet and magnifying glass for that hand, or alone (`BigPencil`, `BigEraser`, `BigMagnet`, `BigLens`): the same skill.
 
 ## `vectorframes.world`: maps and a globe
-`Globe("g").route(["Santiago", "Tokio"], at=1)`, `WorldMap("m").country("Chile", label=True).fly("Chile")`: real outlines, places by name. Read `maps.md` (same folder); never draw a country by hand.
+`Globe("g").route(["Santiago", "Tokio"], at=1)`, `WorldMap("m").country("Chile", label=True).fly("Chile")`: real outlines, places by name. Skill `vf-maps`; never draw a country by hand.
 
 ## `vectorframes.painted`: the second style of people, painted by hand
 `leo = Painted("leo", hair="bowl", top="coat", top_color="#a8553f", bottom="wide", shoes="boots", extras=("scarf",), stance="wide")`, then `feel`, `gaze`, `pose`, `talk`, `element` as in `Character`. Big head and eyes, thin limbs, muted colours, planes of shade, ragged brush edges; 700 px tall at size 1.

@@ -56,10 +56,10 @@ TOOLS = (
          "dates that arrive on the word, in five forms: camino, cinta, sendero, horizonte and épocas", ("vf-illustration", "timeline", "")),
     Tool("Gráficos Animados", ("animated charts", "graficos", "charts"), "vectorframes.charts", "bars, lines, shares, gauges, networks with traffic and git histories, true to the numbers",
          (*_DRAW, "`vectorframes.charts`"), True),
-    Tool("Globo Terráqueo", ("globe", "earth globe", "globo 3d", "globo del mundo", "globo"), "vectorframes.Globe", "the Earth as a ball that turns: flights that go around it, countries that light up, pins, and a camera that comes closer",
-         ("vf-illustration", "maps", "")),
-    Tool("Mapa Animado", ("animated map", "world map", "mapa del mundo", "mapamundi", "mapas animados", "mapas", "mapa"), "vectorframes.WorldMap", "a map with the real countries: it flies to any place, lights up countries, draws journeys and shows data",
-         ("vf-illustration", "maps", "")),
+    Tool("Globo Terráqueo", ("globe", "earth globe", "globo 3d", "globo del mundo", "vuelo por el globo", "giro al lugar", "globo"), "vectorframes.Globe", "the Earth as a ball that turns: flights that go around it, countries that light up, pins, and a camera that comes closer",
+         ("vf-maps", "", "")),
+    Tool("Mapa Animado", ("animated map", "world map", "mapa del mundo", "mapamundi", "mapas animados", "zoom al pais", "ruta con paradas", "travesia en barco", "mapa de datos", "mapas", "mapa"), "vectorframes.WorldMap", "a map with the real countries: it flies to any place, lights up countries, draws journeys and shows data",
+         ("vf-maps", "", "")),
     Tool("Partículas", ("particles", "confeti", "confetti"), "vectorframes.particles", "confetti, sparks, dust, shock waves, rays and snow", (*_DRAW, "`vectorframes.particles`"), True),
     Tool("Hecho a Mano", ("handmade", "acabado a mano", "gouache"), "finish=", "a painted, cut-paper, chalk or trembling surface on the element you choose", (*_DRAW, "`finish=`"), True),
     Tool("Texturas de Imprenta", ("print textures", "texturas"), "vectorframes.textures", "halftone, hatching, grain and misregistered ink", (*_KIT, "`vectorframes.textures`")),
@@ -75,10 +75,12 @@ TOOLS = (
 
 
 def pick(name: str) -> Tool:
-    """The tool called `name`, whatever its capitals, accents or hyphens."""
+    """The tool called `name`, whatever its capitals, accents or hyphens; or the only one that a whole request names."""
     for t in TOOLS:
         if words(name) in _calls(t):
             return t
+    if len(found := named_in(name)) == 1:
+        return pick(found[0])
     raise ValueError(f"no tool {name!r}: use {', '.join(t.name for t in TOOLS)} (python -m vectorframes tools)")
 
 

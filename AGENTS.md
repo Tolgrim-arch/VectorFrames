@@ -37,6 +37,7 @@ review of a stage does not open until its skills have been read.
 | Before drawing anything | `vf-art-direction` | art.md (written); later look.py, styleframes |
 | To draw anything: an SVG or illustration on its own (`python -m vectorframes draw`), or the figures, places and diagrams of a video | `vf-illustration` | .svg and .png, or pieces for look.py |
 | The user names the Mano, Lápiz, Goma, Imán or Lupa Gigante, or something is grabbed, written by hand, underlined, rubbed out, attracted or enlarged | `vf-giant-props` | a scene, or a .gif or .svg |
+| The user names the Globo Terráqueo, the Mapa Animado or one of their animations (Vuelo por el Globo, Giro al Lugar, Zoom al País, Ruta con Paradas, Travesía en Barco, Mapa de Datos), or a country, a city, a journey or data by country is shown | `vf-maps` | a scene, or a .gif or .svg |
 | To decide what is seen, **always written and reviewed before drawing** | `vf-storyboarding` | storyboard.md; later boards |
 | Whenever you write look.py or video.py | `vf-video-build` | scenes, MP4 |
 | To animate | `vf-motion-design` | video.py |

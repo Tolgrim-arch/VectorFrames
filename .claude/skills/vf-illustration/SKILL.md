@@ -41,7 +41,7 @@ Read the tool list always; the rest when the drawing has it.
 - `references/light-and-colour.md`: palettes, shadow, materials, atmosphere, night.
 - `references/moving.md`: animating a drawing so that it lives.
 - Giant hands, and a giant pencil, eraser, magnet and magnifying glass: another skill, `vf-giant-props`.
-- `references/maps.md`: a map and a globe with real countries and cities, routes, pins and a camera that travels.
+- Maps, countries, journeys and a globe: another skill, `vf-maps`.
 - `references/timeline.md`: a line of time in five forms: walked, in true time, a winding road, from the horizon, periods side by side.
 
 ## Judge it: open `_study.png`
