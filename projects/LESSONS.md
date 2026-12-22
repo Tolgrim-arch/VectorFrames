@@ -13,3 +13,7 @@ In the same evaluation a video about owning games ended asking for two-step veri
 ## L003 · script · 2026-12-22 · If the last line gives a word a new meaning, make the voice say that meaning just before it
 - Seen in: caida-bioware
 the turn of the BioWare script (the magic was the people) existed only in story.md; its author did not notice and the independent reviewer did
+
+## L004 · storyboard · 2026-12-22 · Show each new figure alone, large and small, before drawing it in the scenes
+- Seen in: caida-bioware
+seated people, a hood, chairs from above and a ship of tape were only found unreadable when the 14 scenes were drawn; each cost a review round

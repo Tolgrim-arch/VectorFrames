@@ -22,20 +22,23 @@ def frame_png(comp: Composition, t: float, *, scale: float = 1.0) -> bytes:
     return bytes(resvg.svg_to_bytes(svg_string=comp.frame_svg(t), zoom=scale))
 
 
-def contact_sheet(comp: Composition, out: str | Path, *, count: int = 8, width: int = 240, columns: int = 8, start: float | None = None, end: float | None = None) -> Path:
-    """Frames sampled at the middle of `count` equal slices of the video (or of start-end), in rows of `columns`: one long row reaches an agent shrunk until nothing can be seen."""
+def contact_sheet(comp: Composition, out: str | Path, *, count: int = 8, width: int = 240, columns: int = 8, start: float | None = None, end: float | None = None, at: list[float] | None = None) -> Path:
+    """Frames at the seconds `at`, or sampled at the middle of `count` equal slices of the video (or of start-end), in rows of `columns`: one long row reaches an agent shrunk until nothing can be seen."""
     _need("PIL")
     from PIL import Image, ImageDraw
 
     h = round(width * comp.height / comp.width)
     if count < 1:
         raise ValueError("--count must be at least 1")
-    columns = min(columns, count)
+    a, b = start or 0.0, min(comp.duration, end or comp.duration)
+    times = at or [a + (b - a) * (i + 0.5) / count for i in range(count)]
+    if beyond := [t for t in times if not 0 <= t <= comp.duration]:
+        raise ValueError(f"{beyond[0]:g} s is outside the video, which lasts {comp.duration:.2f} s")
+    count = len(times)
+    columns = max(1, min(columns, count, 1984 // (width + 8)))
     sheet = Image.new("RGB", (columns * (width + 8) + 8, -(-count // columns) * (h + 36)), "#111111")
     d = ImageDraw.Draw(sheet)
-    a, b = start or 0.0, min(comp.duration, end or comp.duration)
-    for i in range(count):
-        t = a + (b - a) * (i + 0.5) / count
+    for i, t in enumerate(times):
         im = Image.open(io.BytesIO(frame_png(comp, t, scale=width / comp.width))).convert("RGB").resize((width, h))
         x, y = 8 + i % columns * (width + 8), i // columns * (h + 36)
         sheet.paste(im, (x, y + 28))

@@ -122,6 +122,7 @@ defines `composition` (output in `./build`). `-o` changes the output folder.
 
 ## Examples
 - `examples/spot_demo.py` — 6 s brand spot (shapes, bezier pops, staggered text, wiggle).
+- `examples/people.py` — every pose and head of the jointed people, somebody walking, and seated people from above.
 - `examples/kit.py` — the ready pieces in one second each: pixel-art landscapes, isometric exploded view, dimension lines, phone, terminal, split text, morphing, textures.
 - `examples/pixelai/` — 45 s narrated spot for PixelAI-Tools: 6 scenes cut on narration words, `neon`
   captions, and `sound_design.py` with 37 SFX cues tied to words and cuts (`mix.m4a`). `storyboard.md`

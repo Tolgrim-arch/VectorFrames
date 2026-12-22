@@ -20,9 +20,10 @@ def permiso(s):                               # local time: starts at 0, s.durat
     return [look.counter("counter"), look.door("door", light=0.2), thread, disc]     # back to front
 ```
 Build in this order: background and masses → subject in its key poses → `boards` → movement of the main event → secondary → `preview --from --to`. Don't animate a composition that does not work still.
+A figure or object that will be repeated or is hard to recognise (people, vehicles, animals, hands) is drawn alone first, large and small, and shown to someone who has not read the storyboard: "what is this?" Only then place it in the scenes. Redrawing it after fourteen scenes costs a review round each time.
 
 ## Look at what you made
-You cannot judge code; open images. After each scene: `boards` (composition) or `preview <slug> --from A --to B` (movement). When something looks wrong, name what is wrong in the picture before touching numbers.
+You cannot judge code; open images. After each scene: `boards` (composition) `preview <slug> --from A --to B` (movement) or `preview <slug> --at 0.8 27.5 39` (exact moments, large). When something looks wrong, name what is wrong in the picture before touching numbers.
 `look` and `boards` also print measured problems: text out of the frame, under the platform's interface, too small, colliding or without contrast. They are facts; fix them or change the design. An empty list does not mean that the picture is good.
 
 ## Render
@@ -34,4 +35,4 @@ python -m vectorframes render <slug>     # build/video.mp4, measured with ffprob
 ```
 `render` stops when a check has errors, a review has not passed, the voice is not timed or a scene is not drawn. `--quality draft` gives a preview at any point. `--skip-story-check` exists for tests of the tool and is recorded; it is not a way to deliver.
 
-`references/api.md` has the exact signatures, and `references/kit.md` the ready pieces (relative timelines, split text, isometric solids, devices, pixel art, textures): look there before drawing one from scratch. If something is not there, look in `vectorframes/`; never guess an argument.
+`references/api.md` has the exact signatures, and `references/kit.md` the ready pieces (people with poses, relative timelines, split text, isometric solids, devices, pixel art, textures): look there before drawing one from scratch. If something is not there, look in `vectorframes/`; never guess an argument.

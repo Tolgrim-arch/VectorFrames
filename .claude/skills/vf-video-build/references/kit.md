@@ -1,6 +1,17 @@
-# Kit: timelines, split text, solids, devices, pixel art, textures
+# Kit: people, timelines, split text, solids, devices, pixel art, textures
 
 All of these return normal elements or `Anim`s: they can be moved, clipped, grouped and used in look.py. See them together: `python -m vectorframes preview examples/kit.py --count 16`.
+
+## `vectorframes.people`
+Do not build a human figure from scratch. See all the poses and heads: `python -m vectorframes preview examples/people.py --at 0.5 --width 800`.
+```python
+who = person("ana", [(0, "sit"), (t - 0.3, "sit"), (t, pose("point", head=-10), "out")], x=540, y=1400, size=1.6, color=INK, head="hood", anchor="hip")
+them = person("leo", walk(0, 0.9), x=keys((0, 150), (0.9, 150 + 2 * 165 * 1.6, "linear")), y=1400, size=1.6, color=INK, anchor="ground")
+```
+- About 400 px tall standing with `size=1`, facing right (`flip=True`: left). `anchor`: `"foot"` planted (default) · `"ground"` to walk · `"hip"` = the seat, for chairs and ledges. `far=` colour of the far limbs, `build=` width, `held=` an element in the hand.
+- Poses: `stand walk_a walk_b run sit type slump sit_floor hug_knees ledge lean_back crouch reach point push cheer clap head_in_hands phone`. `pose("sit", arm=120)` changes angles: each says where the bone points, clockwise from up (90 forward, 180 down). Heads: `round profile hood bun long cap`.
+- From above: `chair_above(id, color)` and `person_above(id, color, dark, x, y, seed=i)`. Light the floor under them in tiles: a ring around a head is read as an eye.
+- Vary height, head, colour and tilt in a group; seven equal figures are a pattern, not people.
 
 ## `vectorframes.motion`
 ```python

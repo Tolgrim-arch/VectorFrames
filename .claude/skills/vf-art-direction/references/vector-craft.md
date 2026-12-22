@@ -1,7 +1,7 @@
 # Drawing well with VectorFrames
 
 **What exists.** `Rect, Ellipse, Path, Text, Group`; solid colours and `Gradient`; `blur`; `Group(clip=shape)`; strokes that draw themselves (`Path(draw=...)`); `opacity`. `pixel_art` and `Actor` in `vectorframes.shapes` / `vectorframes.actor`.
-Morphing between two outlines, isometric solids and exploded views, dimension lines, phones, windows, terminals, pixel-art landscapes, split text, halftone and hatching: `vf-video-build/references/kit.md`.
+People with poses, morphing between two outlines, isometric solids and exploded views, dimension lines, phones, windows, terminals, pixel-art landscapes, split text, halftone and hatching: `vf-video-build/references/kit.md`.
 ```python
 sky   = Rect("sky", x=540, y=960, w=3240, h=1920, fill=Gradient(("#0c1a2e", "#5a86a8"), angle=90))
 glow  = Ellipse("glow", x=760, y=420, rx=420, fill=Gradient(((0, "#ffe9c4", 0.9), (1, "#ffe9c4", 0)), radial=True))
