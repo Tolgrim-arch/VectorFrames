@@ -49,6 +49,7 @@ python -m vectorframes music list
 python -m vectorframes music set <slug> <mood>     # then `- Music: 0 on "word"` (0 silence .. 3 full) in the scenes where the story changes
 python -m vectorframes music check <slug>
 ```
+Then `python -m vectorframes mix <slug>` joins voice, music and effects; without a recording, `music preview <slug>` gives an MP3.
 
 ## Engineering rules
 - **A friction is a bug.** If a command, check or skill misleads you or limits a video, fix it here with a test before going on.

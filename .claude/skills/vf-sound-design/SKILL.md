@@ -32,7 +32,7 @@ design.add(t + 0.03, "click", gain=0.25, pitch=-5, reverb=0.1)        # material
 
 `references/palette.md` says what each preset is useful for and how to transform it. `references/mix.md` covers layers, perspective, voice and levels.
 
-Then `python projects/<slug>/sound_design.py`, which writes mix.m4a at -14 LUFS.
+Then `python -m vectorframes mix <slug>`, which writes mix.m4a at -14 LUFS.
 
 ## Verify, and be honest about it
 You can **measure**: loudness, peak, number of cues, their time against the picture, spectrogram. You can **reason** about whether a sound corresponds to what is seen. If you cannot hear, you have not listened: never write that the mix "sounds good". Say what was measured, and that nobody has

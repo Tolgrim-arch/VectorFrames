@@ -106,6 +106,7 @@ class Review:
     weakest: str
     answers: dict[str, dict[str, str]]
     defects: list[Defect]
+    asked: list[str]                # question ids of this round: a question added to the protocol later does not reopen it
 
 
 def _fields(block: str) -> dict[str, str]:
@@ -139,7 +140,8 @@ def parse_review(path: Path) -> Review:
     head = _fields(md.split("\n## ")[0])
     answers = {t.split("]")[0].strip("[ "): _fields(b) for t, b in _blocks(_section(md, "Questions"))}
     return Review(path, int(meta.get("round", 0)), meta.get("inputs", ""), meta.get("locks", ""), meta.get("started", ""),
-                  head.get("reviewer", ""), head.get("weakest part", ""), answers, [Defect(t, _fields(b)) for t, b in _blocks(_section(md, "Defects"))])
+                  head.get("reviewer", ""), head.get("weakest part", ""), answers, [Defect(t, _fields(b)) for t, b in _blocks(_section(md, "Defects"))],
+                  [q for q in meta.get("questions", "").split(",") if q] or list(answers))
 
 
 def reviews(project: str | Path, gate: str) -> list[Review]:
@@ -190,7 +192,7 @@ def problems(project: str | Path, gate: str, r: Review) -> list[str]:
     if not _evidence(r.weakest, corpus, images):
         out.append(f"'Weakest part' must {need}: every version has one")
     seen: dict[str, str] = {}
-    for qid, _ in questions(gate):
+    for qid in r.asked or [q for q, _ in questions(gate)]:
         a = r.answers.get(qid, {})
         ans, ev = a.get("answer", ""), a.get("evidence", "")
         if len(re.findall(r"\w+", ans)) < 6:
@@ -294,7 +296,9 @@ def critique(project: str | Path, name: str, *, measured: list[str] | None = Non
         if exhausted(d, name) and not over_budget and any(x.status == "open" for x in last.defects):
             raise RuntimeError(f"the review budget of {name!r} is used: see `python -m vectorframes status {d}` (or --over-budget)")
     n = len(rs) + 1
-    lines = [f"# Review: {name}, round {n}", f"<!-- review round={n} inputs={now} locks={digest(d, spec['locks'])} started={skills.now()} -->", "",
+    asked = questions(name)
+    lines = [f"# Review: {name}, round {n}", (f"<!-- review round={n} inputs={now} locks={digest(d, spec['locks'])} started={skills.now()} "
+             f"questions={','.join(q for q, _ in asked)} -->"), "",
              f"Reviewed: {', '.join(f for f in spec['inputs'] if (d / f).is_file())}"
              + (f" and the images in {d / 'review'} (open them)" if spec["images"] else ""),
              "", "<!-- Evidence, and the weakest part: "
@@ -304,7 +308,7 @@ def critique(project: str | Path, name: str, *, measured: list[str] | None = Non
     if measured:
         lines += ["## Measured by the tool", "", *(f"- {m}" for m in measured), ""]
     lines += ["## Questions", ""]
-    for qid, q in questions(name):
+    for qid, q in asked:
         lines += [f"### [{qid}] {q}", "- Answer:", "- Evidence:", ""]
     lines += ["## Defects", "",
               "<!-- One block per defect. A quote or image as evidence; the stage where it was born; what the viewer loses; the concrete change.",

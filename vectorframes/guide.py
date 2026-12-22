@@ -224,9 +224,9 @@ def status(project: str | Path) -> Status:
     if need_voice:
         st.waiting = ""
         return stop("voice-over", f"{cmd} voice {d}, send that message if it was not sent, and wait for the recording: it is the only thing missing to time and mix. "
-                    f"For a test video: {cmd} voice {d} --test, intake, sound_design.py and render --quality draft")
+                    f"For a test video: {cmd} voice {d} --test, intake, mix and render --quality draft")
     if not (d / "mix.m4a").is_file() or mix_is_stale(d):
-        return stop("sound", f"write {d / 'sound_design.py'}, then: python {d / 'sound_design.py'}", "vf-sound-design",
+        return stop("sound", f"write {d / 'sound_design.py'}, then: {cmd} mix {d}", "vf-sound-design",
                     ["mix.m4a is older than the files it is made from"] if (d / "mix.m4a").is_file() else [])
     st.done.append("sound mix")
     if not is_fresh(d, "scenes"):

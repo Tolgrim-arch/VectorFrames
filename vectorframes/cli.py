@@ -190,7 +190,7 @@ def _measured(proj: Path, gate: str) -> list[str]:
     if gate == "final":
         mix = proj / "mix.m4a"
         if not mix.is_file():
-            raise RuntimeError(f"there is no mix yet: python {proj / 'sound_design.py'}")
+            raise RuntimeError(f"there is no mix yet: python -m vectorframes mix {proj}")
         lufs, peak = pj._ebur128(mix)
         design = runpy.run_path(str(proj / "sound_design.py"))["design"]
         names = sorted({c.sound if isinstance(c.sound, str) else "custom" for c in design.cues})
@@ -235,7 +235,7 @@ def _music(a: argparse.Namespace) -> int:
     if action == "set":
         if not a.mood:
             raise ValueError(f"say which mood: python -m vectorframes music set {proj} <{'|'.join(music.MOODS)}>, or \"none: why\"")
-        story.set_music(proj, a.mood, seed=a.seed, transpose=a.transpose, bpm=a.bpm)
+        story.set_music(proj, a.mood, seed=a.seed, transpose=a.transpose, bpm=a.bpm, volume=a.volume, ending=a.ending)
         print(f"{proj / 'storyboard.md'}: ## Music written\n")
     text, score, board = story.music_report(proj)
     print(text)
@@ -245,9 +245,31 @@ def _music(a: argparse.Namespace) -> int:
         voice = find_voice(proj) if voice_files(proj) else None
         out = Path(a.out or proj / "build" / "music_preview.mp3")
         out.parent.mkdir(parents=True, exist_ok=True)
-        from vectorframes.sound import SoundDesign
+        design = board.sound_design(narration=voice)
+        design.cues.clear()
+        print(design.export(out), "(voice and music)" if voice else "(only music: there is no recording yet)")
+    return 0
 
-        print(SoundDesign(board.duration, narration=voice, music=score).export(out), "(voice and music)" if voice else "(only music: there is no recording yet)")
+
+def _mix(a: argparse.Namespace) -> int:
+    """Voice, music and effects of sound_design.py into mix.m4a, with its measured levels."""
+    from vectorframes.project import _ebur128, voice_files
+
+    proj = resolve_project(a.project)
+    script = proj / "sound_design.py"
+    if not script.is_file():
+        raise RuntimeError(f"{script} does not exist: see vf-sound-design")
+    try:
+        design = runpy.run_path(str(script))["design"]
+    except RuntimeError as exc:
+        if voice_files(proj) or "no voice-over" not in str(exc):
+            raise
+        raise RuntimeError(f"no recording in {proj / 'audio'} yet, so there is nothing to mix. Music alone: python -m vectorframes music preview {proj}. "
+                           f"The voice: python -m vectorframes voice {proj}") from None
+    out = design.export(proj / "mix.m4a")
+    lufs, peak = _ebur128(out)
+    print(f"{out}: {design.duration:.1f} s, {lufs} LUFS, true peak {peak} dBTP, {len(design.cues)} effect(s), "
+          f"music: {design.music.name if design.music else 'none'}")
     return 0
 
 
@@ -353,6 +375,10 @@ def _main(argv: list[str] | None = None) -> int:
     mu.add_argument("--bpm", type=float, default=0.0)
     mu.add_argument("--transpose", type=int, default=0)
     mu.add_argument("--seed", type=int, default=0, help="another melody for the same mood")
+    mu.add_argument("--volume", type=float, help="set: dB, e.g. -3 quieter, 3 louder, 0 normal")
+    mu.add_argument("--ending", default="", choices=["", "resolve", "cut"], help="set: a chord that rings, or a dry stop")
+    mx = sub.add_parser("mix", help="voice, music and effects of a project into mix.m4a")
+    mx.add_argument("project")
     nw = sub.add_parser("new", help="scaffold a video project (brief, script, storyboard, video.py, sound_design.py)")
     nw.add_argument("name")
     nw.add_argument("--request", default="")
@@ -513,6 +539,8 @@ def _main(argv: list[str] | None = None) -> int:
         if comp.placeholders:
             print(f"warning: these scenes are still placeholders: {', '.join(comp.placeholders)}", file=sys.stderr)
         return 0
+    if a.cmd == "mix":
+        return _mix(a)
     if a.cmd == "music":
         return _music(a)
     if a.cmd == "sfx":
@@ -581,7 +609,7 @@ def _main(argv: list[str] | None = None) -> int:
             print("render stopped:\n- " + "\n- ".join(blockers), file=sys.stderr)
             return 1
         if not (proj / "mix.m4a").is_file() or mix_is_stale(proj):
-            print(f"warning: mix.m4a is missing or out of date; run `python {proj / 'sound_design.py'}` for the sound effects", file=sys.stderr)
+            print(f"warning: mix.m4a is missing or out of date; run `python -m vectorframes mix {proj}` for the music and the sound effects", file=sys.stderr)
     if a.cmd == "preview":
         from vectorframes.preview import contact_sheet
 

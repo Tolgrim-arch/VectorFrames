@@ -156,7 +156,7 @@ board = Storyboard.load(HERE / "storyboard.md", words)
 composition = board.build(captions=look.CAPTIONS, caption_options=look.CAPTION_OPTIONS, text_style=look.TEXT_STYLE)
 composition.audio = project_audio(HERE)  # mix.m4a, else the voice alone, else silent
 ''',
-    "sound_design.py": '''"""Sound of {name}. Skill: vf-sound-design. Run: python sound_design.py  (writes mix.m4a)."""
+    "sound_design.py": '''"""Sound of {name}. Skill: vf-sound-design. Run: python -m vectorframes mix {name}  (writes mix.m4a)."""
 
 import runpy
 from pathlib import Path

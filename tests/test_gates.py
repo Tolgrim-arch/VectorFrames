@@ -268,3 +268,20 @@ def test_a_passed_gate_does_not_open_another_round_by_accident(proj):
     with pytest.raises(RuntimeError, match="already passed"):
         gates.critique(proj, "script")
     assert gates.critique(proj, "script", over_budget=True).name == "script-2.md"
+
+
+def test_a_question_added_later_does_not_reopen_a_review(proj, monkeypatch):
+    consult(proj)
+    path = gates.critique(proj, "script")
+    fill(path)
+    assert gates.gate(proj, "script").passed
+    real = gates.questions
+    monkeypatch.setattr(gates, "questions", lambda g: [*real(g), ("brand-new", "Does it do the new thing?")])
+    assert gates.gate(proj, "script").passed
+    text = path.read_text(encoding="utf-8")
+    old = re.sub(r" questions=\S+", "", text)                                 # written before the ids were kept
+    path.write_text(old, encoding="utf-8")
+    assert gates.gate(proj, "script").passed
+    qid = real("script")[0][0]                                                # deleting a question is not answering it
+    path.write_text(re.sub(rf"### \[{qid}\].*?(?=^##)", "", text, flags=re.MULTILINE | re.DOTALL), encoding="utf-8")
+    assert any(f"[{qid}]" in p for p in gates.gate(proj, "script").problems)

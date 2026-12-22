@@ -84,6 +84,9 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     - `examples/pixelai` keeps its approved mix with `polish=False`.
     - music is asked for in storyboard.md (`## Music`, `Music:` in the scenes), with `music set/check/preview` and its own skill, `vf-music`; `status`
       does not go past the animation without a decision;
+    - an agent that had never seen the repository was asked only to add music, and did it; what slowed it down is fixed: `mix <project>` replaces
+      running sound_design.py (which ended in a traceback without a recording), `set` takes `--volume` and `--ending`, `check` questions a music that
+      changes too often, and a question added to a review protocol no longer reopens reviews that had passed.
     No agent can listen: whether it sounds good is for the user.
 
 ## User feedback

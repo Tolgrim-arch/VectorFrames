@@ -10,7 +10,8 @@ import pytest
 from vectorframes import sfx
 from vectorframes.cli import main
 from vectorframes.music import MOODS, SR, Score, loudness
-from vectorframes.project import animatic
+from vectorframes.project import TEMPLATES, animatic
+from vectorframes.sfx import write_wav
 from vectorframes.sound import EFFECT_LUFS, SoundDesign, _tonal, polish
 from vectorframes.story import music_report, music_undecided
 from vectorframes.storyboard import StoryboardError, parse_music
@@ -139,3 +140,37 @@ def test_wrong_music_in_the_storyboard_is_a_storyboard_error(proj):
             assert animatic(proj)[0].score().cues[-1][1] == 0
     md.write_text(re.sub(r"- Music: .*\n", "", text), encoding="utf-8")
     assert [k for _, k in animatic(proj)[0].score().cues] == [1, 2] and "default curve" in music_report(proj)[0]
+
+
+def test_volume_and_ending_survive_another_mood(proj, capsys):
+    md = proj / "storyboard.md"
+    assert main(["music", "set", "sky", "tension", "--volume", "-3", "--ending", "cut"]) == 0
+    assert parse_music(md.read_text(encoding="utf-8")) == {"mood": "tension", "volume": "-3", "ending": "cut"}
+    assert main(["music", "set", "sky", "drive"]) == 0
+    board = animatic(proj)[0]
+    assert board.score().ending == "cut" and board.score().name == "drive" and board.sound_design().music_db == -3
+    assert main(["music", "set", "sky", "drive", "--volume", "0", "--ending", "resolve"]) == 0
+    assert parse_music(md.read_text(encoding="utf-8")) == {"mood": "drive", "ending": "resolve"}
+
+
+def test_check_questions_a_music_that_never_settles(proj, capsys):
+    assert main(["music", "check", "sky"]) == 0 and "does each one mark" not in capsys.readouterr().out
+    md = proj / "storyboard.md"
+    text, n = re.sub(r"^- Music: .*\n", "", md.read_text(encoding="utf-8"), flags=re.MULTILINE), iter("12" * 30)
+    text = re.sub(r"^- Happens: .*$", lambda m: f"{m.group()}\n- Music: {next(n)}", text, flags=re.MULTILINE)
+    md.write_text(re.sub(r"- Music: \d(?!.*- Music:)", '- Music: 1; 3 on "te falta"', text, flags=re.DOTALL), encoding="utf-8")
+    assert main(["music", "check", "sky"]) == 0 and "does each one mark" in capsys.readouterr().out
+
+
+def test_mix_command_with_and_without_a_recording(proj, capsys):
+    shutil.rmtree(proj / "audio", ignore_errors=True)
+    (proj / "sound_design.py").write_text(TEMPLATES["sound_design.py"].replace("{name}", "sky"), encoding="utf-8")
+    assert main(["mix", "sky"]) == 2
+    err = capsys.readouterr().err
+    assert "music preview" in err and "Traceback" not in err and not (proj / "mix.m4a").exists()
+    (proj / "audio").mkdir()
+    tone = [0.2 * math.sin(i / 20) for i in range(48000)]
+    write_wav(proj / "audio" / "voice.wav", tone, tone)
+    assert main(["mix", "sky"]) == 0
+    out = capsys.readouterr().out
+    assert (proj / "mix.m4a").is_file() and "LUFS" in out and "music: wonder" in out

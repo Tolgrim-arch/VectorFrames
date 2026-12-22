@@ -111,6 +111,7 @@ python -m vectorframes convert voice.wav voice.m4a --normalize [--start S --dura
 python -m vectorframes transcribe voice.m4a --script script.txt -o words.json --srt words.srt
 python -m vectorframes music list                  # original music composed by the tool: seven moods
 python -m vectorframes music set my-video tension  # use one; then `check`, `preview` (an MP3 to listen to) or `render <mood>`
+python -m vectorframes mix my-video                # voice, music and effects into mix.m4a, with its levels
 python -m vectorframes sfx list | sfx render cinematic-hit --pitch -2 --seed 5 -o hit.wav
 python -m vectorframes models install | list | verify
 ```

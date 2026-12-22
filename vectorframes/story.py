@@ -318,17 +318,25 @@ def music_undecided(project: str | Path) -> str:
     return ""
 
 
-def set_music(project: str | Path, mood: str, *, seed: int = 0, transpose: int = 0, bpm: float = 0) -> None:
-    """Write (or replace) `## Music` in storyboard.md."""
+def set_music(project: str | Path, mood: str, *, seed: int = 0, transpose: int = 0, bpm: float = 0,
+              volume: float | None = None, ending: str = "") -> None:
+    """Write (or replace) `## Music` in storyboard.md. Volume and ending stay as they were unless given: they belong to the video, not to the mood."""
     from vectorframes.music import MOODS
+    from vectorframes.storyboard import parse_music
 
     f = Path(project) / "storyboard.md"
     if not f.is_file():
         raise FileNotFoundError(f"{f} does not exist yet")
     if mood not in MOODS and not re.match(r"none\W+\w+", mood):
         raise ValueError(f"unknown mood {mood!r}: use one of {', '.join(MOODS)}, or \"none: why\"")
-    rows = [f"- Mood: {mood}", *(f"- {k}: {v:g}" for k, v in (("Seed", seed), ("Transpose", transpose), ("Bpm", bpm)) if v)]
-    block, md = "## Music\n" + "\n".join(rows) + "\n\n", f.read_text(encoding="utf-8")
+    md = f.read_text(encoding="utf-8")
+    old = parse_music(md)
+    level, end = old.get("volume", "") if volume is None else f"{volume:g}" if volume else "", ending or old.get("ending", "")
+    rows = [f"- Mood: {mood}"]
+    if mood in MOODS:
+        rows += [f"- {k}: {v:g}" for k, v in (("Seed", seed), ("Transpose", transpose), ("Bpm", bpm)) if v]
+        rows += [f"- {k}: {v}" for k, v in (("Volume", level), ("Ending", end)) if v]
+    block = "## Music\n" + "\n".join(rows) + "\n\n"
     new, n = re.subn(r"^##[ \t]*Music[ \t]*$.*?(?=^##[ \t]|\Z)", lambda _: block, md, count=1, flags=re.MULTILINE | re.DOTALL | re.IGNORECASE)
     if not n:  # before the scenes, or at the end
         at = m.start() if (m := re.search(r"^##[ \t]*Scenes|^###[ \t]*Scene", md, flags=re.MULTILINE | re.IGNORECASE)) else len(md)
@@ -368,6 +376,8 @@ def music_report(project: str | Path):
         notes.append("the same intensity all the time: what in the story should it follow?")
     if not any(p.intensity == 0 for p in parts):
         notes.append("it never stops: is there a moment that would be stronger in silence?")
+    if len(parts) > max(4, board.duration / 10 + 1):
+        notes.append(f"{len(parts) - 1} changes in {board.duration:.0f} s: does each one mark a change in the story?")
     for other in previous_projects(d):
         g = other / "storyboard.md"
         old = parse_music(g.read_text(encoding="utf-8")) if g.is_file() else {}
