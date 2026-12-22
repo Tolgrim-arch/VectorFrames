@@ -8,8 +8,9 @@ from PIL import Image
 
 from vectorframes import Text, preview
 from vectorframes.cli import load
+from vectorframes.elements import Group, Path
 from vectorframes.faces import BLUSHES, BODIES, BROWS, EYES, IRISES, LASHES, MOUTH_STYLES, NOSES, SKULLS, Face
-from vectorframes.painted import Painted
+from vectorframes.painted import FRINGES, HAIRS, TIED, Painted
 from vectorframes.project import project_look
 from vectorframes.svgfile import illustration, svg_text
 
@@ -83,6 +84,23 @@ def bodies():
     return illustration(*els, width=2440, height=890, duration=2, background=PAPER)
 
 
+def hair():
+    """What is behind, what falls on the forehead, and some of both."""
+    w, h, els = 400, 540, []
+    who = [{"body": "woman_average", "hair_color": "#6d4a36", "skin": "#f0c0a0", "top": "tee", "top_color": "#6f8a7c", "face": Face(eyes="round", iris="#6b3f2a", iris_style="ring", lashes="upper", brows="thin", nose="button", mouth="full", skull="oval", blush_style="soft")},
+           {"body": "woman_curvy", "hair_color": "#8a4a2c", "skin": "#d99e78", "top": "dress", "top_color": "#7f9aa0", "face": Face(eyes="almond", iris="#4f7f74", iris_style="ring", lashes="both", brows="arched", nose="triangle", mouth="lips", skull="heart", blush_style="soft")},
+           {"body": "woman_slim", "hair_color": "#3a2a26", "skin": "#a8714e", "top": "sweater", "top_color": "#d9b45a", "face": Face(eyes="cat", iris="#a8662c", iris_style="ring", lashes="wing", brows="thin", nose="upturned", mouth="pout", skull="oval", blush_style="soft")}]
+    man = {"body": "man_average", "hair_color": "#54423c", "skin": "#e6ab84", "top": "tee", "top_color": "#a8553f", "face": Face(eyes="round", iris="#4f7390", iris_style="ring", brows="thick", nose="triangle", mouth="brush", skull="oval", blush_style="none")}
+    tied = [x for x in HAIRS if x in TIED]
+    mix = [("pigtails_ball", "hime"), ("braid_shoulder", "curtain"), ("ponytail", "cover_left"), ("pigtails_long", "straight"), ("curly", "messy"), ("long", "cover_right"), ("spiky", "pointed"), ("short", "swept"), ("bob", "uneven"), ("low_ponytail", "cover")]
+    cells = [*[(k, {"hair": k}) for k in tied], *[(f"fringe: {f}", {"hair": "long" if n % 2 else "short", "fringe": f}) for n, f in enumerate(FRINGES)], *[(f"{k} + {f}", {"hair": k, "fringe": f}) for k, f in mix]]
+    for n, (text, look) in enumerate(cells):
+        x, y = w * (n % 11) + w / 2, h * (n // 11)
+        p = Painted(f"h{n}", y=780, **(man if look["hair"] in ("spiky", "short") and n > 22 else who[n % 3]), **look)
+        els += [Group(f"h{n}_cell", x=x, y=y, children=[Group(f"h{n}_in", x=-540, children=[p.element(2)])], clip=Path(f"h{n}_clip", d=f"M-198 0H198V{h - 50}H-198Z")), label(f"h{n}_t", text, x, y + h - 14, 23)]
+    return illustration(*els, width=w * 11, height=h * 3 + 10, duration=2, background=PAPER)
+
+
 if __name__ == "__main__":
     look = project_look(HERE)
     examples = HERE.parent.parent / "examples" / "illustrations"
@@ -92,4 +110,5 @@ if __name__ == "__main__":
     save("expressions", expressions(), 0.5, 1600)
     save("pieces", pieces(), 0.3, 2000)
     save("bodies", bodies(), 0.4, 1800)
+    save("hair", hair(), 0.4, 2200)
     print(*sorted((HERE / "images").glob("*.jpg")), sep="\n")

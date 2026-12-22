@@ -76,6 +76,10 @@ For stories where somebody lives what is told. What it is and what each video de
 
 ![Every piece of a face](styles/vecinos/images/pieces.jpg)
 
+**Hair in two pieces**: 22 cuts, with ponytails, pigtails and braids, and 13 fringes that combine with any of them: `hair="braid_shoulder", fringe="curtain"`.
+
+![Ponytails, pigtails, braids and fringes](styles/vecinos/images/hair.jpg)
+
 **Eight bodies**, dressed in any clothes.
 
 ![The eight bodies](styles/vecinos/images/bodies.jpg)

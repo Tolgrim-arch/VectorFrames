@@ -9,7 +9,7 @@ from vectorframes import Composition, Ellipse, Group, Path, Rect, Scene, Text, c
 from vectorframes.character import FEELINGS, GESTURES, HANDS, Character, hand
 from vectorframes.drawing import solid
 from vectorframes.finish import FINISHES, VARIANTS, Finish
-from vectorframes.painted import BOTTOMS, EXTRA2, HAIRS, SHOES, STANCES, TOPS2, Painted
+from vectorframes.painted import BOTTOMS, EXTRA2, FRINGES, HAIRS, SHOES, STANCES, TOPS2, Painted
 from vectorframes.svgfile import illustration, moves, svg_text
 
 
@@ -28,8 +28,29 @@ def test_every_option_is_drawn(i):
     ok(p.feel(pick(list(FEELINGS))).feel("happy", at=0.8).pose(pick(list(GESTURES)), at=0.5).gaze(1, 0, at=0.3).talk(1, 1.5).element(2.0))
 
 
+@pytest.mark.parametrize("fringe", FRINGES)
+def test_a_fringe_goes_with_any_hair(fringe):
+    for k in range(0, len(HAIRS) - 1, 3):
+        hair = HAIRS[(k + FRINGES.index(fringe)) % (len(HAIRS) - 1)]
+        p = Painted("p", hair=hair, fringe=fringe, tips="#8f3f4a", turn=(k % 3 - 1) * 0.5)
+        ok(p.element(1))
+        assert p.traits["hair"] == f"{hair} {fringe}"
+
+
+def test_a_braid_over_the_shoulder_is_in_front_of_the_chest():
+    order = [e.id for e in Painted("p", hair="braid_shoulder").element(1).iter()]
+    assert order.index("p_chest") < order.index("p_head_fall") < order.index("p_head")
+    order = [e.id for e in Painted("p", hair="braid").element(1).iter()]
+    assert order.index("p_head_back") < order.index("p_chest")
+
+
+def test_hair_that_nobody_chose_does_not_hide_the_eyes():
+    assert not {Painted(f"p{n}").fringe for n in range(80)} & {"cover", "cover_left", "cover_right"}
+    assert Painted("p", hair="bun").fringe is None
+
+
 def test_painted_says_its_options():
-    for wrong, word in (({"hair": "mohawk"}, "bowl"), ({"top": "suit"}, "jacket"), ({"bottom": "kilt"}, "skirt"), ({"stance": "yoga"}, "easy"), ({"finish": "oil"}, "gouache")):
+    for wrong, word in (({"hair": "mohawk"}, "bowl"), ({"fringe": "mullet"}, "curtain"), ({"hair": "none", "fringe": "messy"}, "short"), ({"top": "suit"}, "jacket"), ({"bottom": "kilt"}, "skirt"), ({"stance": "yoga"}, "easy"), ({"finish": "oil"}, "gouache")):
         with pytest.raises(ValueError, match=word):
             Painted("p", **wrong)
     assert "filter" not in svg_text(ok(Painted("p", finish=None).element(2)), 0)

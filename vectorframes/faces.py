@@ -204,8 +204,16 @@ def pick_hair_color(id: str, seed: int, skin: str) -> str:
 
 def pick_hair(id: str, seed: int, body: str, extra: bool = False) -> str:
     """extra: also the cuts that only the painted style has."""
-    known = ["bob", "long", "bun", "curly", *(["blunt", "shag", "parted", "ponytail"] if extra else ["tail"])] if body.startswith("woman") else ["short", "spiky", "curly", "none", *(["quiff", "crew", "bowl"] if extra else ["side", "short"])]
+    known = ["bob", "long", "bun", "curly", *(["blunt", "shag", "parted", "ponytail", "pigtails", "pigtails_ball", "braid", "braid_shoulder"] if extra else ["tail"])] if body.startswith("woman") else ["short", "spiky", "curly", "none", *(["quiff", "crew", "bowl"] if extra else ["side", "short"])]
     return rng_of(id, seed, "hair").choice(known)
+
+
+def pick_fringe(id: str, seed: int, hair: str) -> str | None:
+    """A front for a cut that nobody chose, or None for its own. The ones that hide the eyes have to be asked for."""
+    if hair in ("none", "quiff", "crew", "bowl", "curly"):
+        return None
+    known = ["messy", "pointed", "middle", "swept"] if hair in ("short", "spiky") else ["messy", "middle", "curtain", "straight", "hime", "uneven", "swept", "wisps"]
+    return rng_of(id, seed, "fringe").choice([*known, None, None])
 
 
 def eyelid(skin: str) -> str:

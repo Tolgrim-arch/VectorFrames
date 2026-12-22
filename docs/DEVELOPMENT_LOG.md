@@ -124,6 +124,8 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     "usa el estilo Vecinos" in the request, `styles <name> --project` applies it to a video that exists, and the stages that draw do not go on until it has been read.
 18. **Silhouettes of the Vecinos** (the user found the women without a figure and the short sleeves like armour): `Body.curve` puts bust, waist, hips, thighs and calves in the outline, and every garment follows that
     profile; arms pass behind the bust; short sleeves are as wide as the arm. On the way, resvg sheared some painted pieces in previews when a filter region measured whole pixels: fixed in `finish.py`.
+19. **Hair in two pieces** (the user asked for tails, pigtails, braids and fringes, a rounder bust, sleeves that cover the arm and curls without bald gaps): `hair=` is the cut and what is behind, `fringe=` the front, and any two combine.
+    A braid over the shoulder is drawn between the chest and the head. People whose hair nobody said can get the new cuts, so some of them look different from before: say `hair=` to fix one.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

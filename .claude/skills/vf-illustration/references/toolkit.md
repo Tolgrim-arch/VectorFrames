@@ -29,7 +29,9 @@ ana.element(seconds)
 
 ## `vectorframes.painted`: the second style of people, painted by hand
 `leo = Painted("leo", hair="bowl", top="coat", top_color="#a8553f", bottom="wide", shoes="boots", extras=("scarf",), stance="wide")`, then `feel`, `gaze`, `pose`, `talk`, `element` as in `Character`. Big head and eyes, thin limbs, muted colours, planes of shade, ragged brush edges; 700 px tall at size 1.
-- hair: short bob long bun ponytail spiky bowl curly blunt shag parted quiff crew none; `tips=` colours the ends. top: shirt tee sweater hoodie jacket coat dress. bottom: trousers wide shorts skirt. shoes: flats boots sneakers. stance: easy still wide. extras: glasses beret beanie headphones scarf belt backpack beard freckles mole earrings bow headband. `held=`; `finish=` another one, or `None` for clean edges.
+- hair (the cut and what is behind): short bob long bun ponytail low_ponytail pigtails pigtails_ball pigtails_pointed pigtails_long braid braid_shoulder braids spiky bowl curly blunt shag parted quiff crew none; `tips=` colours the ends, `accent` the ties.
+- fringe (the front, combines with any hair but none; without it, the cut keeps its own): messy pointed middle curtain straight hime uneven swept wisps cover_left cover_right cover back. Left and right of the screen. The `cover` ones hide eyes, so the mouth and the pose have to carry the feeling.
+- top: shirt tee sweater hoodie jacket coat dress. bottom: trousers wide shorts skirt. shoes: flats boots sneakers. stance: easy still wide. extras: glasses beret beanie headphones scarf belt backpack beard freckles mole earrings bow headband. `held=`; `finish=` another one, or `None` for clean edges.
 - `soften(color)` brings a colour of the setting to the same paint.
 
 ## `vectorframes.faces`: who each person is, in both styles

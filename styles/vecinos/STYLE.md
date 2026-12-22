@@ -19,8 +19,9 @@ What the user means by "use the style Vecinos". They approved it piece by piece,
 
 ## The bodies, as the user corrected them
 - A woman is told by her outline, never by lines drawn on the chest: the curve of the bust, a straight waist, the curve of the hips. Clothes follow it and end at the waist, so the hips are seen.
-- Her legs are round: thigh, knee, calf. `woman_curvy` is an hourglass with thick legs; `woman_big` has much wider hips and legs, and a marked bust. A man has straighter sides and legs.
-- Short sleeves are short and as wide as the arm.
+- Her legs are round: thigh, knee, calf. `woman_curvy` is an hourglass with thick legs; `woman_big` has much wider hips and legs, and a marked bust. A bust is a wide round curve, never a peak. A man has straighter sides and legs.
+- Short sleeves are short and cover the arm whole, with a little cloth to spare: no skin beside them, no armour.
+- Hair is two pieces, `hair=` and `fringe=`. Give each person of a cast another pair.
 - These are adults in everyday clothes and ordinary poses. For a child or a schoolgirl use a straight `Body(..., bust=0, curve=0)`, smaller.
 
 ## The face, as the user corrected it

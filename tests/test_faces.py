@@ -160,7 +160,16 @@ def test_a_woman_is_told_by_her_outline():
     assert BODIES["woman_big"].hip > 1.4 * BODIES["man_big"].hip
 
 
-def test_a_short_sleeve_is_as_wide_as_the_arm():
+def test_a_short_sleeve_covers_the_arm_and_little_more():
     for name, b in BODIES.items():
-        x0, _, x1, y1 = bounds(_of(Painted("p", body=name, top="tee"), "_arm0_u_f").d)
-        assert x1 - x0 < 28 * b.arm + 12 and y1 < 50, name
+        p = Painted("p", body=name, top="tee")
+        (x0, _, x1, y1), (a0, a, a1, _) = bounds(_of(p, "_arm0_u_f").d), bounds(_of(p, "_arm0_sk").d)
+        assert x0 + 1.5 < a0 and a1 < x1 - 1.5 and x1 - x0 < 28 * b.arm + 20 and y1 < 50, name
+        assert 0 < a < y1, name          # no skin beside the shoulder of the sleeve
+
+
+def test_the_bust_is_round():
+    for name in (n for n in BODIES if n.startswith("woman")):
+        side = Painted("p", body=name)._profile()
+        top = max(side(y) for y in range(-140, -70))
+        assert sum(side(y) > top - 0.35 * (top - side(-60)) for y in range(-140, -70)) > 35, name          # a wide curve, not a peak

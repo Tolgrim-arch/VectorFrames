@@ -10,6 +10,7 @@ Use one of the two styles in a video, not both. Quiet palettes suit this one: `s
 
 from __future__ import annotations
 
+import math
 from bisect import bisect_right
 from collections.abc import Callable, Sequence
 from itertools import pairwise
@@ -20,10 +21,13 @@ from vectorframes.animation import Anim, Key, loop
 from vectorframes.character import GESTURES, Character, _one_of, _rock, _sum, _switch, hand
 from vectorframes.drawing import contact, curve, mirror, place, soft, tube
 from vectorframes.elements import Element, Group, Path, Rect
-from vectorframes.faces import SKULLS, Body, Face, draw_effects, draw_face
+from vectorframes.faces import SKULLS, Body, Face, draw_effects, draw_face, pick_fringe
 from vectorframes.finish import Finish
 
-HAIRS = ("short", "bob", "long", "bun", "ponytail", "spiky", "bowl", "curly", "blunt", "shag", "parted", "quiff", "crew", "none")
+HAIRS = ("short", "bob", "long", "bun", "ponytail", "low_ponytail", "pigtails", "pigtails_ball", "pigtails_pointed", "pigtails_long", "braid", "braid_shoulder", "braids", "spiky", "bowl", "curly", "blunt", "shag", "parted", "quiff", "crew", "none")
+FRINGES = ("messy", "pointed", "middle", "curtain", "straight", "hime", "uneven", "swept", "wisps", "cover_left", "cover_right", "cover", "back")
+TIED = {"bun", "ponytail", "low_ponytail", "pigtails", "pigtails_ball", "pigtails_pointed", "pigtails_long", "braid", "braid_shoulder", "braids"}
+LOOSE = {"bob": 74, "long": 130, "blunt": 62, "shag": 78, "parted": 126}        # how far the hair falls beside the face, in front of the ears
 TOPS2 = ("shirt", "tee", "sweater", "hoodie", "jacket", "coat", "dress")
 BOTTOMS = ("trousers", "wide", "shorts", "skirt")
 SHOES = ("flats", "boots", "sneakers")
@@ -54,14 +58,21 @@ def soften(color: str, amount: float = 0.35) -> str:
 
 
 class Painted(Character):
-    def __init__(self, id: str, *, x: Any = 540, y: Any = 1500, size: float = 1.0, body: str | Body | None = None, face: Face | dict | None = None, skin: str | None = None, hair: str | None = None, hair_color: str | None = None,
+    def __init__(self, id: str, *, x: Any = 540, y: Any = 1500, size: float = 1.0, body: str | Body | None = None, face: Face | dict | None = None, skin: str | None = None, hair: str | None = None, fringe: str | None = None, hair_color: str | None = None,
                  tips: str | None = None, top: str = "shirt", top_color: str = "#ece6dc", bottom: str = "trousers", bottom_color: str = "#4b4a50", shoes: str = "flats", shoe_color: str = "#2e2a2c", eye_color: str | None = None,
                  accent: str = "#a8743c", extras: Sequence[str] = (), stance: str = "easy", build: float = 1.0, legs: float = 1.0, head_size: float = 1.0, turn: float = 0.0, held: Element | None = None,
                  finish: str | Finish | None = "gouache", seed: int = 1) -> None:
-        """body, face: as in `Character`. hair, top, bottom, shoes, extras, stance: see HAIRS, TOPS2, BOTTOMS, SHOES, EXTRA2, STANCES. tips: another colour for the ends of the hair. finish: None leaves clean edges."""
+        """body, face: as in `Character`. hair: the cut and what is behind; fringe: what falls on the forehead, instead of the front that the cut has (HAIRS and FRINGES combine freely; left and right are those of the screen). top, bottom, shoes, extras, stance: see TOPS2, BOTTOMS, SHOES, EXTRA2, STANCES. tips: another colour for the ends of the hair. finish: None leaves clean edges."""
         super().__init__(id, x=x, y=y, size=size, body=body, face=face, skin=skin, hair=hair, hair_color=hair_color, top=top, top_color=top_color, bottom_color=bottom_color, shoe_color=shoe_color, eye_color=eye_color, accent=accent,
                          extras=extras, build=build, legs=legs, head_size=head_size, turn=turn, held=held, finish=finish, seed=seed)
         self.bottom, self.shoes, self.stance, self.tips = _one_of(bottom, BOTTOMS, "bottom"), _one_of(shoes, SHOES, "shoes"), _one_of(stance, STANCES, "stance"), tips
+        if fringe and self.hair == "none":
+            raise ValueError("hair='none' has no fringe. Give another hair, such as 'short'")
+        self.fringe = _one_of(fringe, FRINGES, "fringe") if fringe else pick_fringe(id, seed, self.hair) if hair is None else None
+
+    @property
+    def traits(self) -> dict[str, Any]:
+        return {**super().traits, "hair": f"{self.hair} {self.fringe}" if self.fringe else self.hair}
 
     def _options(self) -> dict[str, Sequence[str]]:
         return {"hair": HAIRS, "top": TOPS2, "extra": EXTRA2}
@@ -70,7 +81,7 @@ class Painted(Character):
     def _profile(self) -> Callable[[float], float]:
         """Half width of a body with `curve` at each height: bust, straight waist and hips. Every garment follows it."""
         m = self.body
-        return _through([(-150, m.chest * 0.86), (-136, m.chest * 0.87), (-106, m.chest + 13 * m.bust), (-82, m.waist + (m.chest - m.waist) * 0.36), (-64, m.waist), (-46, m.waist + 1), (-18, m.waist + (m.hip - m.waist) * 0.5), (14, m.waist + (m.hip - m.waist) * 0.86), (54, m.hip)])
+        return _through([(-150, m.chest * 0.86), (-138, m.chest * 0.88), (-122, m.chest + 8 * m.bust), (-106, m.chest + 11.5 * m.bust), (-91, m.chest + 7 * m.bust), (-76, m.waist + (m.chest - m.waist) * 0.36), (-60, m.waist), (-46, m.waist + 1), (-18, m.waist + (m.hip - m.waist) * 0.5), (14, m.waist + (m.hip - m.waist) * 0.86), (54, m.hip)])
 
     def _brush(self, k: int, fine: float = 1.0) -> Finish | None:
         """The same paint with another stroke for each part; `fine` below 1 keeps small things readable."""
@@ -97,21 +108,148 @@ class Painted(Character):
         return self._cut("hairb", d, c, *self._tips("b", 0.4)) if self.tips else self._p("hairb", d, c)
 
     def _tips(self, name: str, dark: float = 0.0) -> list[Element]:
-        at = {"bob": 34, "blunt": 24, "shag": 26, "parted": 84, "long": 84, "ponytail": 150}.get(self.hair)
+        at = {"bob": 34, "blunt": 24, "shag": 26, "parted": 84, "long": 84, "ponytail": 84, "low_ponytail": 150, "pigtails": 76, "pigtails_ball": -104, "pigtails_pointed": -20, "pigtails_long": 190}.get(self.hair)
         if not self.tips or at is None:
             return []
-        zig = "".join(f"L{x} {at + (26 if n % 2 else -4)}" for n, x in enumerate(range(-150, 151, 22)))
-        return [self._p(f"tips{name}", f"M-150 400{zig}L170 400Z", colour.shadow(self.tips, dark) if dark else self.tips)]
+        zig = "".join(f"L{x} {at + (26 if n % 2 else -4)}" for n, x in enumerate(range(-240, 245, 22)))
+        return [self._p(f"tips{name}", f"M-240 500{zig}L250 500Z", colour.shadow(self.tips, dark) if dark else self.tips)]
 
     def _locks(self, k: int, *lines: Sequence[Sequence[float]]) -> list[Element]:
         """Strokes of a darker brush along the hair."""
         c = colour.shadow(self.hair_color, 0.42) if colour.lch(self.hair_color)[0] > 0.33 else colour.light(self.hair_color, 0.2)
         return [self._p(f"lock{k}_{j}", tube(p, (3, 6, 2)), c) for j, p in enumerate(lines)]
 
-    def _hair2(self) -> tuple[list[Element], list[Element]]:
+    def _braid(self, name: str, line: Sequence[tuple[float, float]], w: float, back: bool = False) -> list[Element]:
+        """A braid along a line: two rows of strands that cross, a tie and the loose end."""
+        c = colour.shadow(self.hair_color, 0.22) if back else self.hair_color
+        way = [math.dist(a, b) for a, b in pairwise(line)]
+        n = max(4, round(sum(way) / (w * 0.62)))
+        steps = [0.0]
+        for v in way:
+            steps.append(steps[-1] + v)
+        px, py = (_through([(u, p[k]) for u, p in zip(steps, line, strict=True)]) for k in (0, 1))
+        at = [(px(u), py(u)) for u in (steps[-1] * k / n for k in range(n + 1))]
+        strands = []
+        for k, (a, b) in enumerate(pairwise(at)):
+            s, turn, r = 1 if k % 2 else -1, math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) - 90, w * (1 - 0.28 * k / n)
+            leaf = place(curve([(-r * 0.62, -r * 0.62), (r * 0.1, -r * 0.66), (r * 0.5, r * 0.1), (r * 0.2, r * 0.74, "corner"), (-r * 0.5, r * 0.3)]), s * -r * 0.16, 0, sx=-s, sy=1)
+            strands.append(self._p(f"{name}_{k}", place(leaf, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, rotation=turn), c if k % 2 else colour.light(c, 0.17)))
+        (ax, ay), (x, y) = at[-2], at[-1]
+        turn, r = math.degrees(math.atan2(y - ay, x - ax)) - 90, w * 0.72
+        end = curve([(-r * 0.4, 0, "corner"), (-r * 0.85, r * 1.1), (-r * 0.5, r * 2.3, "corner"), (-r * 0.1, r * 1.9, "corner"), (r * 0.25, r * 2.7, "corner"), (r * 0.8, r * 1.2), (r * 0.4, 0, "corner")])
+        return [self._p(f"{name}_core", tube(line, (w * 0.95, w * 0.95, w * 0.6)), colour.shadow(c, 0.5)), *strands, self._p(f"{name}_end", place(end, x, y, rotation=turn), self.tips or c),
+                self._p(f"{name}_tie", place(soft([(-r * 0.55, -r * 0.3), (r * 0.55, -r * 0.3), (r * 0.5, r * 0.35), (-r * 0.5, r * 0.35)], 3), x, y, rotation=turn), self.accent)]
+
+    def _tail(self, name: str, pts: list[tuple], color: str, *lines: Sequence[Sequence[float]]) -> Element:
+        """Hair tied at one end."""
+        dark = colour.shadow(color, 0.4)
+        return self._cut(name, curve(pts), color, *self._tips(name, 0.2), *[self._p(f"{name}_l{k}", tube(p, (3, 6, 2)), dark) for k, p in enumerate(lines)])
+
+    def _tied(self) -> tuple[list[Element], list[Element]]:
+        """What is tied, behind the head and in front of the chest. One tail or braid falls on the side that the face does not look to."""
+        c, back, q, h = self.hair_color, colour.shadow(self.hair_color, 0.4), "corner", self.hair
+        lit, side = colour.shadow(c, 0.22), -1 if self.turn > 0 else 1
+        out = max(0.0, self.body.chest - 52)                                   # it is seen beside the back, however wide
+        to = lambda s, pts: [(s * x, *r) for x, *r in pts]
+        tie = lambda k, x, y, a, r=13: self._p(f"tie{k}", place(soft([(-r, -8), (r, -8), (r, 8), (-r, 8)], 4), x, y, rotation=a), self.accent)
+        if h == "bun":
+            return [self._back(curve([(-36, -96), (-40, -132), (-14, -156), (22, -152), (44, -126), (34, -96)]), back)], []
+        if h == "low_ponytail":
+            return [self._back(curve(to(-side, [(10, 56), (62, 72), (104 + out, 124), (124 + out, 236, q), (100 + out, 212, q), (78 + out, 240, q), (58, 150), (10, 104)])), back)], []
+        if h == "ponytail":                                                    # high: it rises over the crown and falls beside the face
+            return [self._tail("tail", to(side, [(22, -96, q), (34, -138), (84, -150), (128, -108), (140, -30), (128, 60), (142, 150, q), (112, 122, q), (102, 160, q), (84, 70), (92, -20), (82, -72), (56, -92, q)]), lit,
+                               to(side, [(48, -124), (100, -104), (114, -10), (106, 84)]), to(side, [(70, -132), (122, -86), (126, 10)])), tie(0, side * 42, -106, side * 40, 15)], []
+        if h == "pigtails_ball":
+            ball = curve([(-34, 0), (-26, -28), (4, -38), (32, -22), (36, 8), (16, 33), (-16, 32)])
+            return [e for n, s in enumerate((-1, 1)) for e in (self._cut(f"ball{n}", place(ball, s * 80, -104, sx=s), lit, *self._tips(f"ball{n}", 0.2), self._p(f"ball{n}_l", place(tube([(-20, 6), (-2, -18), (20, -6), (10, 14), (-4, 6)], (3, 6, 2)), s * 80, -104, sx=s), back)), tie(n, s * 62, -80, s * 45, 17))], []
+        if h == "pigtails_pointed":
+            return [e for n, s in enumerate((-1, 1)) for e in (self._tail(f"tail{n}", to(s, [(66, -70, q), (92, -104), (136, -112), (190, -78, q), (160, -76, q), (184, -34, q), (148, -50, q), (150, -6, q), (112, -36), (76, -44, q)]), lit, to(s, [(88, -76), (124, -86), (160, -84)]), to(s, [(90, -64), (122, -62), (146, -34)])), tie(n, s * 82, -66, s * 70, 15))], []
+        if h in ("pigtails", "pigtails_long"):
+            far = h == "pigtails_long"
+            pts = [(70, -66, q), (92, -98), (134, -84), (152, -16), (150, 90), (146, 190), (160, 268, q), (134, 240, q), (118, 282, q), (100, 190), (104, 80), (108, 0), (98, -38), (78, -40, q)] if far else [(70, -66, q), (94, -98), (136, -80), (148, -10), (138, 60), (152, 130, q), (126, 108, q), (110, 140, q), (96, 60), (104, 0), (98, -38), (78, -40, q)]
+            down = 200 if far else 88
+            return [e for n, s in enumerate((-1, 1)) for e in (self._tail(f"tail{n}", to(s, pts), lit, to(s, [(94, -72), (124, -36), (122, down * 0.4), (118, down)]), to(s, [(112, -78), (138, -20), (136, down * 0.6)])), tie(n, s * 84, -62, s * 62, 15))], []
+        if h == "braid":
+            return self._braid("braid", to(side, [(20, 40), (62 + out, 88), (104 + out, 142), (118 + out, 206), (104 + out, 258)]), 38, True), []
+        if h == "braid_shoulder":
+            return [], self._braid("braid", to(-side, [(62, 34), (68, 78), (54, 122), (42, 168), (40, 212)]), 36)
+        return [], [e for n, s in enumerate((-1, 1)) for e in self._braid(f"braid{n}", to(s, [(74, 30), (80, 74), (66, 118), (58, 164)]), 31)]
+
+    def _fringe(self) -> list[Element]:
+        """The front of the hair, down to the forehead or over the eyes. Each one is the lower edge, from the right temple to the left one."""
+        c, q, f = self.hair_color, "corner", self.fringe
+        p = lambda *pts: [(x, y, q) for x, y in pts]
+        flip = lambda pts: [(-x, y, *r) for x, y, *r in reversed(pts)]
+        top = [(-88, -46), (-62, -96), (-4, -112), (60, -98), (88, -46)]
+        lock = lambda s, end, w: [(s * 84, -30), (s * (86 + w * 0.2), end * 0.5), (s * 84, end, q), (s * (84 - w), end - 5, q), (s * (82 - w), 10), (s * 66, -26, q)]
+        right, left, lines = (82, 10, q), (-82, 10, q), []
+        side = lambda: [[(-8, -104), (-52, -76), (-74, -28)], [(10, -104), (54, -78), (76, -30)]]
+        if f == "messy":
+            top = [(-90, -40), (-98, -70, q), (-76, -82), (-66, -112, q), (-34, -106), (-6, -128, q), (12, -110), (46, -120, q), (62, -96), (92, -84, q), (88, -44)]
+            edge = [(72, -20), (60, 0, q), (54, -28, q), (34, -4, q), (34, -34, q), (16, -10), (2, -4, q), (6, -40, q), (-14, -22), (-34, -2, q), (-28, -38, q), (-46, -14, q), (-56, -30, q), (-70, 2, q)]
+            lines = [[(-20, -100), (-34, -66), (-30, -26)], [(8, -100), (24, -66), (14, -24)], [(40, -94), (56, -60), (56, -20)], [(-50, -88), (-64, -54), (-66, -20)]]
+        elif f == "pointed":
+            edge = p((66, -40), (50, 4), (32, -44), (12, 6), (-8, -46), (-30, 4), (-44, -42), (-62, 0), (-70, -36))
+            lines = [[(4, -102), (12, -60), (12, -20)], [(-16, -100), (-32, -64), (-30, -20)], [(34, -96), (50, -58), (50, -20)]]
+        elif f == "middle":
+            edge = [(74, -14), (52, -50), (0, -88, q), (-52, -50), (-74, -14)]
+            lines = side()
+        elif f == "curtain":
+            half = [(84, 34, q), (62, 20), (48, -22), (28, -60), (0, -88, q)]
+            edge, right, left = [*half[1:], *flip(half[1:-1])], half[0], (-84, 34, q)
+            lines = [[(-6, -102), (-46, -66), (-68, 4)], [(6, -102), (46, -66), (68, 4)], [(-10, -98), (-32, -70), (-50, -24)], [(10, -98), (32, -70), (50, -24)]]
+        elif f in ("straight", "hime"):
+            edge = p((74, -12), (30, -10), (27, -20), (24, -10), (-22, -9), (-26, -20), (-29, -10), (-74, -13))
+            lines = [[(x * 0.4, -102), (x * 0.85, -70), (x, -26)] for x in (-56, -28, 0, 28, 56)]
+        elif f == "uneven":
+            edge = p((74, -30), (56, -34), (54, -22), (36, -26), (33, -10), (14, -18), (10, -2), (-10, -12), (-14, 6), (-34, -4), (-38, 12), (-58, 2), (-62, 18), (-76, 12))
+            lines = [[(20, -104), (-6, -70), (-12, -16)], [(30, -102), (20, -70), (12, -24)], [(10, -106), (-34, -72), (-38, -8)], [(44, -96), (42, -70), (36, -34)]]
+        elif f == "swept":
+            edge = [(76, -20), (56, -62), (40, -84, q), (24, -46), (-14, -20), (-62, 2, q), (-54, -14, q), (-78, -4)]
+            lines = [[(34, -98), (4, -56), (-44, -18)], [(24, -102), (-22, -70), (-66, -22)], [(46, -96), (66, -70), (78, -28)]]
+        elif f == "wisps":
+            edge = [(72, -36), (44, -64), (22, -72, q), (20, -40), (27, -8, q), (8, -36), (4, -74, q), (-8, -72, q), (-14, -40), (-12, -10, q), (-28, -40), (-24, -68, q), (-50, -58), (-72, -34)]
+            lines = side()
+        elif f in ("cover_left", "cover_right"):                               # one eye stays free
+            edge = [(76, -20), (58, -58), (38, -88, q), (26, -44), (4, 10), (-10, 44, q), (-22, 32, q), (-40, 58, q), (-48, 40, q), (-68, 52, q), (-78, 20)]
+            lines = [[(32, -98), (4, -50), (-14, 16)], [(22, -102), (-20, -60), (-40, 26)], [(10, -106), (-50, -70), (-66, 16)], [(46, -96), (66, -70), (78, -28)]]
+            if f == "cover_right":
+                edge, lines = flip(edge), [[(-x, y) for x, y in line] for line in lines]
+                right, left = (82, 10, q), (-82, 10, q)
+        elif f == "cover":
+            edge = p((72, 22), (62, 34), (54, 20), (40, 36), (28, 20), (16, 33), (4, 18), (-12, 35), (-22, 20), (-38, 34), (-50, 20), (-60, 36), (-72, 22))
+            lines = [[(x * 0.35, -104), (x * 0.85, -60), (x, 12)] for x in (-60, -36, -12, 14, 38, 62)]
+        else:
+            edge = [(74, -26), (48, -66), (0, -80), (-48, -66), (-74, -26)]
+            lines = [[(-4, -84), (-6, -98), (-4, -108)], [(-34, -76), (-38, -90), (-32, -102)], [(30, -76), (34, -92), (30, -104)], [(-62, -54), (-72, -64), (-68, -84)], [(60, -56), (70, -66), (66, -86)]]
+        out: list[Element] = []
+        if self.hair in LOOSE:
+            low = LOOSE[self.hair]
+            out += [self._cut(f"fall{n}", curve([(s * 70, -60, q), (s * 90, -46), (s * 98, 8), (s * 101, low, q), (s * 86, low - 8, q), (s * 74, low + 4, q), (s * 77, 14), (s * 72, -20, q)]), c, *self._tips(f"fall{n}")) for n, s in enumerate((-1, 1))]
+        if f == "hime":
+            out += [self._p(f"bang{n}", curve([(s * 60, -40, q), *lock(s, 58, 24)]), colour.light(c, 0.05)) for n, s in enumerate((-1, 1))]
+        if self.hair == "spiky":
+            top = [(-88, -44), (-104, -76, q), (-72, -92), (-62, -128, q), (-28, -112), (6, -142, q), (26, -114), (66, -128, q), (74, -92), (108, -72, q), (90, -40)]
+        return [*out, self._cut("hairf", curve([left, *top, right, *edge]), c, *self._locks(1, *lines))]
+
+    def _hair2(self) -> tuple[list[Element], list[Element], list[Element]]:
+        """The hair behind the body, the hair on the head and the hair in front of the chest."""
+        behind, over = ([], []) if self.hair in TIED else self._cut_hair()
+        fall: list[Element] = []
+        if self.hair in TIED:
+            behind, fall = self._tied()
+            if not self.fringe:
+                c, q = self.hair_color, "corner"
+                over = [self._cut("hairf", curve([(-80, -8, q), (-86, -44), (-60, -92), (-6, -106), (52, -96), (84, -48), (80, -8, q), (70, -26), (30, -66), (-2, -74, q), (-34, -62), (-70, -24)]), c, *self._locks(1, [(-4, -100), (-46, -78), (-72, -32)], [(4, -100), (46, -80), (72, -34)])),
+                        self._p("lockl", curve([(-79, -20, q), (-70, -22, q), (-70, 26), (-78, 40, q), (-82, 10)]), c), self._p("lockr", curve([(79, -20, q), (70, -22, q), (70, 26), (78, 40, q), (82, 10)]), c)]
+        if self.fringe:
+            over = self._fringe()
+        return behind, over, fall
+
+    def _cut_hair(self) -> tuple[list[Element], list[Element]]:
+        """The cuts that are not tied, each with the front of its own."""
         c, back = self.hair_color, colour.shadow(self.hair_color, 0.4)
         q = "corner"
-        crown = [(-80, -8, q), (-86, -44), (-60, -92), (-6, -106), (52, -96), (84, -48), (80, -8, q)]
         if self.hair == "none":
             return [], []
         if self.hair == "short":
@@ -131,12 +269,6 @@ class Painted(Character):
             return ([self._back(curve([(-80, -50), (-104, 60), (-126, 200, q), (-84, 186), (-60, 214, q), (0, 186), (64, 212, q), (84, 184), (122, 196, q), (102, 60), (80, -50), (0, -100)]), back)],
                     [self._cut("hairf", curve([(-84, 130, q), (-102, 50), (-92, -26), (-58, -96), (0, -110), (58, -96), (92, -26), (102, 50), (84, 130, q), (76, 14), (56, -42), (2, -86, q), (-54, -42), (-76, 14)]), c, *self._tips("f"),
                                *self._locks(1, [(-10, -100), (-56, -66), (-84, 0)], [(12, -100), (58, -66), (84, 0)], [(-88, 20), (-92, 60), (-86, 104)], [(88, 20), (92, 60), (86, 104)]))])
-        if self.hair in ("bun", "ponytail"):
-            top = self._cut("hairf", curve([*crown, (70, -26), (30, -66), (-2, -74, q), (-34, -62), (-70, -24)]), c, *self._locks(1, [(-4, -100), (-46, -78), (-72, -32)], [(4, -100), (46, -80), (72, -34)]))
-            side = [self._p("lockl", curve([(-79, -20, q), (-70, -22, q), (-70, 26), (-78, 40, q), (-82, 10)]), c), self._p("lockr", curve([(79, -20, q), (70, -22, q), (70, 26), (78, 40, q), (82, 10)]), c)]
-            if self.hair == "bun":
-                return [self._back(curve([(-36, -96), (-40, -132), (-14, -156), (22, -152), (44, -126), (34, -96)]), back)], [top, *side]
-            return [self._back(curve([(-10, 60), (-42, 84), (-46, 140), (-66, 232, q), (-24, 214), (-10, 150), (14, 100)]), back)], [top, *side]
         if self.hair == "blunt":
             return ([self._back(curve([(-86, -40), (-98, 60, q), (98, 64, q), (86, -40), (0, -100)]), back)],
                     [self._cut("hairf", curve([(-102, 64, q), (-104, -6), (-80, -76), (0, -118), (80, -76), (104, -6), (106, 60, q), (70, 64, q), (68, -16, q), (10, -14, q), (2, -38, q), (-8, -13, q), (-68, -18, q), (-64, 60, q)]), c, *self._tips("f"),
@@ -156,11 +288,12 @@ class Painted(Character):
             return [], [self._cut("hairf", curve([(-80, -8, q), (-84, -50), (-64, -98, q), (0, -107), (64, -98, q), (84, -50), (80, -8, q), (73, -36, q), (60, -68, q), (0, -74), (-60, -68, q), (-73, -36, q)]), c)]
         spots = [(-86, 22, 27), (-98, -18, 30), (-86, -62, 32), (-54, -98, 34), (-10, -116, 36), (38, -106, 35), (78, -74, 33), (98, -28, 30), (86, 16, 27)]
         puff = lambda x, y, r, k: soft([(x + r * a, y + r * b) for a, b in ((-0.9, -0.5), (0, -1.05), (0.95, -0.4), (0.8, 0.7), (-0.2, 1), (-1, 0.4))], r * 0.7 + k % 2 * 3)
-        return [self._p(f"cb{k}", puff(*s, k), back if k % 2 else c) for k, s in enumerate(spots)], [self._p(f"ct{k}", puff(*s, k), c if k % 2 else colour.light(c, 0.1)) for k, s in enumerate([(-56, -58, 25), (-22, -74, 27), (18, -76, 27), (54, -60, 25)])]
+        cap = self._cut("hairf", curve([(-84, 4, q), (-92, -46), (-62, -100), (0, -118), (62, -100), (92, -46), (84, 4, q), (66, -34), (36, -52), (0, -56), (-36, -52), (-66, -34)]), c)
+        return [self._p("cbase", soft([(-94, -70), (-50, -116), (44, -118), (92, -72), (98, 20), (78, 40), (-78, 40), (-98, 20)], 34), back), *[self._p(f"cb{k}", puff(*s, k), back if k % 2 else c) for k, s in enumerate(spots)]], [cap, *[self._p(f"ct{k}", puff(*s, k), c if k % 2 else colour.light(c, 0.1)) for k, s in enumerate([(-74, -30, 21), (74, -32, 21), (-56, -58, 25), (-22, -72, 27), (18, -74, 27), (54, -60, 25)])]]
 
-    def _head2(self, duration: float, tilt: Any) -> tuple[Group, Group | None]:
+    def _head2(self, duration: float, tilt: Any) -> tuple[Group, Group | None, Group | None]:
         i, a = f"{self.id}_head", self.accent
-        behind, over = self._hair2()
+        behind, over, fall = self._hair2()
         rows = self._rows()
         skin, dark = self._tinted(rows), self._tinted(rows, lambda c: colour.shadow(c, 0.42))
         ear = lambda s: [self._p(f"ear{s + 1}", place(curve([(0, -18), (16, -20), (22, -4), (12, 16), (0, 20)]), s * 72 - self.turn * 8, 10, sx=s, sy=1), skin), self._p(f"ein{s + 1}", place(curve([(4, -10), (13, -11), (14, -1), (6, 9)]), s * 72 - self.turn * 8, 10, sx=s, sy=1), dark)]
@@ -191,7 +324,8 @@ class Painted(Character):
         inner += draw_effects(self)
         drop = -74 - max(0.0, max(q[1] for q in jaw) - 82)                     # a long jaw does not hide the neck
         make = lambda name, kids: Group(name, y=-HIPS - 24, rotation=tilt, scale_x=k, scale_y=k, children=[Group(f"{name}_c", y=drop, children=kids)])
-        return make(i, inner), make(f"{i}_back", [Group(f"{i}_bk", children=behind, finish=self._brush(4))]) if behind else None
+        more = lambda name, kids, k: make(f"{i}_{name}", [Group(f"{i}_{name[0]}k", children=kids, finish=self._brush(k))]) if kids else None
+        return make(i, inner), more("back", behind, 4), more("fall", fall, 8)
 
     # -- body -------------------------------------------------------------------
     def _torso(self) -> list[Element]:
@@ -221,10 +355,10 @@ class Painted(Character):
                 k = 0 if s < 0 else 1.5
                 wide = lambda y: body(y) + room + slack * max(0.0, min(m.chest, m.hip) * 0.9 - body(y))
                 last = [low] if low < 60 else [48, low]
-                ys = [y for y in (-136, -106, -82, -62, -44, -18, 14) if y < last[0] - 8]
+                ys = [y for y in (-138, -122, -106, -91, -76, -60, -44, -18, 14) if y < last[0] - 8]
                 end = wide(low) if low < 60 else m.hip + room + flare * 0.4
-                bust = 9 * m.bust if self._crossed[(s + 1) // 2] else 0           # an arm that crosses in front covers it: no tip behind the arm
-                return [(s * x, *r) for x, *r in [(nw, h - 6, q), (m.shoulder + room * 0.5, h + 14, q), *[(wide(y) + k - (bust if y == -106 else 0), y) for y in ys], *[(wide(y), y) for y in last[:-1]], (end, low - k, q)]]
+                bust = m.bust if self._crossed[(s + 1) // 2] else 0           # an arm that crosses in front covers it: no tip behind the arm
+                return [(s * x, *r) for x, *r in [(nw, h - 6, q), (m.shoulder + room * 0.5, h + 14, q), *[(wide(y) + k - bust * {-122: 6, -106: 8.5, -91: 6}.get(y, 0), y) for y in ys], *[(wide(y), y) for y in last[:-1]], (end, low - k, q)]]
 
         d = curve([*outline(-1), *reversed(outline(1))])
         inside: list[Element] = [self._p("t_side", curve([(m.shoulder * 0.46, h + 40, q), (220, h, q), (220, low + 20, q), (m.hip * 0.6, low + 20, q), (m.waist * 0.46, -40)]), dark)]
@@ -378,10 +512,10 @@ class Painted(Character):
         fore = Group(f"{i}_fore", y=ARM, rotation=turn(1), children=[palm, self._cut(f"arm{n}_f", cloth, c, self._p(f"arm{n}_fs", soft([(3, -30), (60, -30), (60, end + 20), (4, end + 20)], 2), dark)) if long else self._cut(f"arm{n}_f", bone, self.skin)])
         if long:
             upper = self._cut(f"arm{n}_u", curve([(-17 * b, -8), (2, -20), (19 * b, -8), (18 * b, 50), (14 * b, ARM + 8), (0, ARM + 14), (-15 * b, ARM + 6), (-18 * b, 44)]), c, self._p(f"arm{n}_us", soft([(5, -40), (60, -40), (60, ARM + 30), (3, ARM + 30)], 2), dark))
-        else:                                                                  # as wide as the arm, and short
-            hem = 29 if self.body.curve else 42                               # above the bust, so its outline is seen against the arm
-            sleeve = curve([(-14 * b - 2, -8), (1, -17), (14 * b + 3, -8), (14 * b + 3, 16), (13 * b + 3, hem, q), (-14 * b - 3, hem + 3, q), (-14 * b - 3, 16)])
-            upper = Group(f"{i}_sl", children=[self._p(f"arm{n}_sk", curve([(-13 * b, 0), (12 * b, 0), (13 * b, 60), (11 * b, ARM + 4), (0, ARM + 3 + 8 * b), (-12 * b, ARM + 4), (-14 * b, 56)]), self.skin), self._p(f"arm{n}_sh", soft([(-13.4 * b, hem - 8), (13 * b, hem - 8), (12.6 * b, hem + 12), (-13.4 * b, hem + 8)], 2), colour.shadow(self.skin, 0.42)),
+        else:                                                                  # it covers the arm with a little cloth to spare, and is short
+            hem = 35 if self.body.curve else 42                               # above the bust, so its outline is seen against the arm
+            sleeve = curve([(-14 * b - 4, -8), (1, -18), (14 * b + 4, -8), (14 * b + 6, 14), (13 * b + 7, hem, q), (-14 * b - 7, hem + 3, q), (-14 * b - 6, 14)])
+            upper = Group(f"{i}_sl", children=[self._p(f"arm{n}_sk", curve([(-13 * b, hem - 14), (12 * b, hem - 14), (13 * b, 60), (11 * b, ARM + 4), (0, ARM + 3 + 8 * b), (-12 * b, ARM + 4), (-14 * b, 56)]), self.skin), self._p(f"arm{n}_sh", soft([(-13.4 * b, hem - 8), (13 * b, hem - 8), (12.6 * b, hem + 12), (-13.4 * b, hem + 8)], 2), colour.shadow(self.skin, 0.42)),
                                                self._cut(f"arm{n}_u", sleeve, c, self._p(f"arm{n}_us", soft([(5 * b, -40), (60, -40), (60, 90), (4 * b, 90)], 2), dark))])
         folded = any(g[n][1] < -90 for _, g in ks)
         return Group(i, x=s * (self.body.shoulder - 13 * b + 3), y=-HIPS + 24, rotation=turn(0), children=[upper, fore] if folded else [fore, upper], finish=self._brush(20 + s))
@@ -405,7 +539,7 @@ class Painted(Character):
             left, right = {"easy": (-stand - 2, stand + 16), "still": (-stand, stand), "wide": (-stand - 32, stand + 32)}[self.stance]
         rows = self._rows()
         tilt = _sum(-lean * 0.8, self._track(rows, "tilt", 0.0), loop((0, 0.0), (1.8, 1.1, "sine_in_out"), (3.6, 0.0, "sine_in_out")))
-        head, behind = self._head2(duration, tilt)
+        head, behind, fall = self._head2(duration, tilt)
         breath = loop((0, 1.0), (1.6, 1.01, "sine_in_out"), (3.2, 1.0, "sine_in_out"))
         up = Group(f"{i}_up", x=shift, rotation=lean, scale_y=breath)
         if "backpack" in self.extras:
@@ -414,7 +548,7 @@ class Painted(Character):
         self._crossed = [any(g[n][1] < -60 for _, g in ks) for n in (0, 1)]
         chest, arms = Group(f"{i}_chest", children=self._torso(), finish=self._brush(6)), [self._arm(-1, ks), self._arm(1, ks)]
         rear = [a for n, a in enumerate(arms) if self._rear[n]]
-        up.add(*([behind] if behind else []), *rear, chest, head, *[a for a in arms if a not in rear])
+        up.add(*([behind] if behind else []), *rear, chest, *([fall] if fall else []), head, *[a for a in arms if a not in rear])
         els: list[Element] = [self._leg(1, right, 14 if self.stance == "easy" else 6), self._leg(-1, left, 6)]
         if self.bottom == "skirt" and self.top != "dress":
             b, c, q, y0 = m.hip, self.bottom_color, "corner", WAISTBAND.get(self.top, -10)
@@ -425,7 +559,7 @@ class Painted(Character):
             els.append(Group(f"{i}_skirt", finish=self._brush(7), children=[self._cut("skirt_c", curve(line), c, self._p("skirt_s", curve([(16, -20, q), (28, 70), (30, 180, q), (120, 180, q), (120, -20, q)]), colour.shadow(c, 0.32)))]))
         elif self.top not in ("dress", "coat") and m.curve:
             side, c = self._profile(), self.bottom_color
-            half = lambda s: [(s * side(y), y, *r) for y, *r in ((-46, "corner"), (-18,), (14,), (48, "corner"))]
+            half = lambda s: [(s * (side(y) - (5 if y < -30 else 0)), y, *r) for y, *r in ((-40, "corner"), (-18,), (14,), (48, "corner"))]
             els.append(Group(f"{i}_hips", finish=self._brush(7), children=[self._cut("hip", curve([*half(-1), (-m.hip * 0.5, 66), (0, 54), (m.hip * 0.5, 66), *reversed(half(1))]), c, self._p("hip_s", curve([(m.waist * 0.5, -60, "corner"), (m.hip * 0.6, 10), (m.hip * 0.6, 90, "corner"), (240, 90, "corner"), (240, -60, "corner")]), colour.shadow(c, 0.32)))]))
         elif self.top not in ("dress", "coat"):
             els.append(self._p("hip", soft([(1 - m.hip, WAISTBAND[self.top] - 3), (m.hip - 1, WAISTBAND[self.top] - 3), (m.hip + 1, 28), (0, 42), (-m.hip - 1, 28)], 8), self.bottom_color))
