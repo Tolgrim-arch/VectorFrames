@@ -25,6 +25,7 @@ import shutil
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from vectorframes import styles
 from vectorframes.composition import Audio, Composition
 
 # Templates name the decisions and say where they are taught. They never contain a filled example to imitate.
@@ -33,6 +34,7 @@ TEMPLATES: dict[str, str] = {
 
 - Created: {created}
 - Request: {request}
+- Style: {style}
 - Language: {language}
 - Platform: TikTok / Reels / YouTube Shorts (9:16, 1080x1920, 30 fps)
 - Length: up to 60 s
@@ -45,7 +47,8 @@ TEMPLATES: dict[str, str] = {
 - Review rounds: 3
 - Review minutes: 45
 
-<!-- Deliver: video, or where to stop because the user asked only for that part: script, storyboard (written), boards (drawn).
+<!-- Style: own (designed for this video) or the name of one in styles/.
+Deliver: video, or where to stop because the user asked only for that part: script, storyboard (written), boards (drawn).
 Mode: autonomous (nobody approves; the agent reviews and corrects its own work), assisted (the user approves
 only the gates listed in "Ask approval at": script, plan (the written storyboard), look, storyboard, final) or supervised (every gate).
 Change it only if the user asks. Review rounds and minutes are per gate. -->
@@ -184,9 +187,11 @@ if __name__ == "__main__":
 }
 
 
-def new_project(root: str | Path, name: str, *, request: str = "", language: str = "es", ask: str = "", mode: str = "", deliver: str = "video") -> Path:
+def new_project(root: str | Path, name: str, *, request: str = "", language: str = "es", ask: str = "", mode: str = "", deliver: str = "video", style: str = "") -> Path:
+    """style: a name of styles/; without it, the one that the request names, if it names one."""
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name):
         raise ValueError(f"project name {name!r}: use lowercase letters, digits, '-' or '_', e.g. 'my-video'")
+    style = styles.pick(style) if style else styles.named_in(request)
     mode = mode or ("assisted" if ask else "autonomous")
     d = Path(root) / name
     if d.exists():
@@ -197,7 +202,9 @@ def new_project(root: str | Path, name: str, *, request: str = "", language: str
 
     created = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
     for fn, tpl in TEMPLATES.items():
-        (d / fn).write_text(tpl.format(name=name, request=request or "-", language=language, created=created, mode=mode, ask=ask, deliver=deliver), encoding="utf-8")
+        (d / fn).write_text(tpl.format(name=name, request=request or "-", language=language, created=created, mode=mode, ask=ask, deliver=deliver, style=style or "own"), encoding="utf-8")
+    if style:
+        styles.start(d, style)
     return d
 
 

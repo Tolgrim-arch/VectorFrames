@@ -1,6 +1,6 @@
 ---
 name: vf-video-workflow
-description: Use first, whenever the user asks for a short vertical video (TikTok, Reels, YouTube Shorts, ad, promo) or wants to continue one. The autonomous production loop of VectorFrames - stages, which skill each one needs, how the agent reviews and corrects its own work, and the few reasons to involve the user.
+description: Use first, whenever the user asks for a short vertical video (TikTok, Reels, YouTube Shorts, ad, promo) or wants to continue one, also when they name a style ("usa el estilo Vecinos para..."). The autonomous production loop of VectorFrames - stages, which skill each one needs, how the agent reviews and corrects its own work, and the few reasons to involve the user.
 ---
 
 # Producing a video on your own
@@ -15,6 +15,7 @@ python -m vectorframes new <slug> --request "<their words>" --language es
 python -m vectorframes status <slug>        # after every step: the stage, what to read, what is wrong, the next command
 ```
 If they asked only for a script or a storyboard, add `--deliver script` (or `storyboard`, the written one; `boards`, the drawn one): `status` then ends there.
+If they name a style ("usa el estilo Vecinos"), keep that sentence in `--request`: `new` recognises it and prints `Style:`. If it does not, add `--style <name>` (list: `python -m vectorframes styles`).
 **Nothing is drawn before the written storyboard has passed its own review.** `look` and `boards` refuse, whatever the hurry.
 `status` reads the files and decides whether the production can move on. Do what `Next:` says until it says delivery.
 

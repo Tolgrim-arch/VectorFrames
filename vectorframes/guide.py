@@ -130,7 +130,7 @@ _WRITTEN = (("research", "research.md", "vf-research"), ("story", "story.md", "v
 
 
 def status(project: str | Path) -> Status:
-    from vectorframes import gates, lessons, skills, story
+    from vectorframes import gates, lessons, skills, story, styles
     from vectorframes.project import animatic, is_fresh, timed_audio, tts_command, voice_files
     from vectorframes.storyboard import StoryboardError, parse
 
@@ -157,7 +157,11 @@ def status(project: str | Path) -> Status:
 
     if gates.mode_error(d):
         return stop("brief", "fix that line of brief.md", problems=[gates.mode_error(d)])
-    st.done.append(f"brief ({gates.mode(d)} mode)")
+    try:
+        style = styles.of(d)
+    except ValueError as exc:
+        return stop("brief", "fix the Style line of brief.md", problems=[str(exc)])
+    st.done.append(f"brief ({gates.mode(d)} mode{f', style {style}' if style else ''})")
     for stage, file, skill in _WRITTEN:
         errs = [str(f) for f in story.check_stage(d, stage) if f.level == "error"]
         if errs:

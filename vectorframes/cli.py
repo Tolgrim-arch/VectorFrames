@@ -445,6 +445,10 @@ def _main(argv: list[str] | None = None) -> int:
     nw.add_argument("--mode", default="", choices=["", "autonomous", "assisted", "supervised"], help="default: autonomous (the user approves nothing)")
     nw.add_argument("--deliver", default="video", choices=["video", "script", "storyboard", "boards"], help="where to stop: storyboard is the written one, boards the drawn one")
     nw.add_argument("--ask", default="", help="gates the user wants to approve, e.g. script,storyboard (implies assisted)")
+    nw.add_argument("--style", default="", help="a named style (see `styles`); default: the one that the request names, or a look of its own")
+    sy = sub.add_parser("styles", help="named looks that the user can ask for: list them, or print one to draw with it")
+    sy.add_argument("name", nargs="?")
+    sy.add_argument("--project", help="use it in this project: written in brief.md, its look.py put in place, and recorded")
     it = sub.add_parser("intake", help="check a delivered voice-over and write word timings next to script.md")
     it.add_argument("project")
     it.add_argument("--audio", help="audio file, or a .zip/.rar/.7z with one inside (default: the file in <project>/audio/)")
@@ -536,6 +540,15 @@ def _main(argv: list[str] | None = None) -> int:
 
         approve(resolve_project(a.project), a.gate, a.words)
         return 0
+    if a.cmd == "styles":
+        from vectorframes import styles
+
+        if a.name:
+            print(styles.read(a.name, resolve_project(a.project) if a.project else None))
+        else:
+            print("\n".join(f"{n}: {h.get('description', '')}" for n, h in styles.names().items()))
+            print("\nRead one before drawing: python -m vectorframes styles <name> [--project <slug>]\nStart a video with it: python -m vectorframes new <slug> --style <name> --request \"...\"")
+        return 0
     if a.cmd == "read":
         from vectorframes.skills import read
 
@@ -575,10 +588,13 @@ def _main(argv: list[str] | None = None) -> int:
             print(pj.voice_request(proj))
         return 0
     if a.cmd == "new":
+        from vectorframes import styles
         from vectorframes.project import new_project
 
-        d = new_project(a.root, a.name, request=a.request, language=a.language, mode=a.mode, ask=a.ask, deliver=a.deliver)
+        d = new_project(a.root, a.name, request=a.request, language=a.language, mode=a.mode, ask=a.ask, deliver=a.deliver, style=a.style)
         print(d)
+        if style := styles.of(d):
+            print(f"Style: {style} (its pieces are in look.py)")
         print(f"Next: python -m vectorframes status {d}", file=sys.stderr)
         return 0
     if a.cmd == "intake":

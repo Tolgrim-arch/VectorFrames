@@ -71,6 +71,12 @@ def record_event(project: str | Path, what: str) -> None:
     save_log(project, log)
 
 
+def record_read(project: str | Path, doc: str, path: Path) -> None:
+    log = load_log(project)
+    log["reads"] = [r for r in log["reads"] if r["doc"] != doc] + [{"doc": doc, "version": version(path), "at": now()}]
+    save_log(project, log)
+
+
 def read(name: str, ref: str | None = None, project: str | Path | None = None) -> str:
     """The document, ready to print; with a project, the consultation is recorded."""
     doc, path = locate(name, ref)
@@ -83,21 +89,21 @@ def read(name: str, ref: str | None = None, project: str | Path | None = None) -
         tail.append("\nReferences of this skill. Read each one whose condition is true for this video:")
         tail += [f"- {'ALWAYS' if r.get('always') else 'when ' + r['when']}: python -m vectorframes read {name} {Path(k).stem}{p}" for k, r in refs.items()]
     if project is not None:
-        log = load_log(project)
-        log["reads"] = [r for r in log["reads"] if r["doc"] != doc] + [{"doc": doc, "version": version(path), "at": now()}]
-        save_log(project, log)
+        record_read(project, doc, path)
     return "\n".join([text, *tail, f"\n[end of {doc}, {len(text.splitlines())} lines: if you did not see the start, open {path}]"])
 
 
 def missing_reads(project: str | Path, names: list[str]) -> list[str]:
-    """Commands still to run: the skills and their ALWAYS references that this production has not consulted."""
+    """Commands still to run: the skills and their ALWAYS references that this production has not consulted, and its style if it has one."""
+    from vectorframes import styles
+
     seen, skills, out = {r["doc"] for r in load_log(project)["reads"]}, registry()["skills"], []
     for n in names:
         if n not in seen:
             out.append(f"python -m vectorframes read {n} --project {project}")
         out += [f"python -m vectorframes read {n} {Path(k).stem} --project {project}"
                 for k, r in skills[n]["references"].items() if r.get("always") and f"{n}/{Path(k).stem}" not in seen]
-    return out
+    return [*styles.missing(project, names), *out]
 
 
 # ----------------------------------------------------------------------------- integrity

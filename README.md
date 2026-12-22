@@ -52,13 +52,43 @@ defects, corrects them and reviews again. If you want to approve something yours
 - **Agent-first.** Every step is a command or a Python file, documented in skills that teach the agent the
   craft: research, storytelling, scriptwriting, art direction, storyboarding, motion, sound and criticism.
 
+## Styles: ask for a look by its name
+A video has its own art direction by default. When you already know the look you want, say its name and any agent finds it in [`styles/`](styles):
+
+> **Usa el estilo Vecinos para crear un video de** ...
+> *(Use the style Vecinos to make a video about ...)*
+
+### Vecinos
+Painted neighbours: people with big heads, expressive eyes and bodies of every kind, brushed in gouache with ragged edges, in a quiet, warm world.
+For stories where somebody lives what is told. What it is and what each video decides: [`styles/vecinos/STYLE.md`](styles/vecinos/STYLE.md).
+
+![Eight neighbours with different bodies and faces](styles/vecinos/images/neighbours.jpg)
+
+| In a vertical short | At night |
+|---|---|
+| <img src="styles/vecinos/images/short.jpg" width="360" alt="A furious woman and an embarrassed man in the street: Did you update on a Friday?"> | <img src="styles/vecinos/images/market.jpg" width="430" alt="A painted market stall with lanterns"> |
+
+**30 expressions**, by name: `feel("furious")`.
+
+![The thirty expressions](styles/vecinos/images/expressions.jpg)
+
+**Faces by pieces**: twelve eyes, ten irises, seven kinds of lashes, nine brows, ten noses, seven mouths, six blushes and six skulls.
+
+![Every piece of a face](styles/vecinos/images/pieces.jpg)
+
+**Eight bodies**, dressed in any clothes.
+
+![The eight bodies](styles/vecinos/images/bodies.jpg)
+
+`python -m vectorframes styles` lists the styles. A new one is a folder in `styles/` with `STYLE.md`, `look.py` and its images.
+
 ## Principles
 - **Python is the single source of truth.** Every animated property is evaluated in Python and baked per frame
   (on the global frame grid). The browser runtime only applies values. No GSAP, no CDN, so the preview and the
   HyperFrames render match by construction (measured below).
 - **Stdlib-only core** (`dependencies = []`), offline and deterministic. Optional extras: `preview`
   (resvg + Pillow), `asr` (faster-whisper), `media` (ffmpeg), `voice` (edge-tts, tests only).
-- No default look: an undrawn scene is a text note, and nothing is added (sound, camera, effects) that nobody decided.
+- No default look (a named style is used only when you ask for it): an undrawn scene is a text note, and nothing is added (sound, camera, effects) that nobody decided.
 
 ## Features
 | Area | What you get |
@@ -104,6 +134,7 @@ python -m vectorframes voice my-video --test      # temporary edge-tts voice, fo
 python -m vectorframes intake my-video            # check the delivered voice-over, write words.json
 python -m vectorframes look my-video              # styleframes of look.py -> review/look.png
 python -m vectorframes boards my-video            # visual storyboard -> review/boards_*.png
+python -m vectorframes styles                     # named looks; `styles vecinos` prints one, `new --style vecinos` starts with it
 python -m vectorframes draw picture.py --of ana    # an illustration on its own: .svg (animated if it moves), .png and a sheet to judge it
 python -m vectorframes hooks my-video                     # candidate openings: what is heard by second 3, when the topic is named
 python -m vectorframes lessons                            # what past videos taught (projects/LESSONS.md); `add`, `show`

@@ -1,6 +1,6 @@
 ---
 name: vf-video-workflow
-description: Use first, whenever the user asks for a short vertical video (TikTok, Reels, YouTube Shorts, ad, promo) or wants to continue one. The autonomous production loop of VectorFrames - stages, which skill each one needs, how the agent reviews and corrects its own work, and the few reasons to involve the user.
+description: Use first, whenever the user asks for a short vertical video (TikTok, Reels, YouTube Shorts, ad, promo) or wants to continue one, also when they name a style ("usa el estilo Vecinos para..."). The autonomous production loop of VectorFrames - stages, which skill each one needs, how the agent reviews and corrects its own work, and the few reasons to involve the user.
 ---
 
 Run `python -m vectorframes read vf-video-workflow --project <slug>` from the repository root and follow it (without a project,

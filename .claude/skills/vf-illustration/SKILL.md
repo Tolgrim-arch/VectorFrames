@@ -7,6 +7,8 @@ description: Use whenever something has to be drawn well - an SVG, an illustrati
 
 A drawing is good when its silhouette is recognised, its values separate, its light is one, and its detail is where the story is. Decoration does not repair any of the four.
 
+If the user names a style ("estilo Vecinos"), read it first: `python -m vectorframes styles <name>`.
+
 ## Asked only for a picture or an animated SVG
 No video project is needed. Write one file and draw it:
 ```python

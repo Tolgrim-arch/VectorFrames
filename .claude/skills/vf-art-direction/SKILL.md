@@ -7,6 +7,10 @@ description: Use before storyboarding or drawing anything, to give a video its o
 
 Decide how this video's world looks and why it could not look otherwise. Then draw two to four frames of it before anything is animated.
 
+## When the user named a style
+brief.md says `- Style: <name>`. Then `python -m vectorframes styles <name> --project <slug>` decides how things are drawn, and its look.py is already in the project. What follows still
+decides what is seen: the idea, the staging, the motif, the places and what each colour means in this story.
+
 ## From the story to an image
 1. **Collect what the topic already looks like**: its objects, places, documents, materials, era, instruments, maps, packaging, interfaces. A video on lighthouses has charts, lenses, fog signals and logbooks.
    That vocabulary is more original than any "style".

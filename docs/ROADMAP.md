@@ -20,7 +20,7 @@ storyboards were found superficial.
 - Animated clips and mattes, soft-edged masks, motion blur.
 
 ## 3b. Illustration
-- Done: outlines, light, characters from the front, perspective, nature, charts, particles, SVG in and out, `draw`, `vf-illustration`; painted people; handmade finishes per element; faces and bodies by pieces.
+- Done: outlines, light, characters from the front, perspective, nature, charts, particles, SVG in and out, `draw`, `vf-illustration`; painted people; handmade finishes per element; faces and bodies by pieces; named styles (`styles/`), the first one Vecinos.
 - Ready animals (quadruped, bird) with their gaits; characters from the front that sit and walk; text as outlines in exported SVG.
 
 ## 4. Sound
