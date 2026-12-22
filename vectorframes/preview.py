@@ -85,8 +85,9 @@ def _frame(job: tuple[int, float, float]) -> bytes:
 _JOBS: dict[int, Composition] = {}
 
 
-def render_gif(comp: Composition, out: str | Path, *, width: int = 540, fps: float = 100 / 6, colors: int = 160, start: float = 0.0, end: float | None = None) -> tuple[Path, float]:
-    """An animated GIF that repeats, and how much it jumps when it begins again: the last step against an ordinary one (about 1 is a perfect loop)."""
+def render_gif(comp: Composition, out: str | Path, *, width: int = 540, fps: float = 100 / 6, colors: int = 160, start: float = 0.0, end: float | None = None, cover: float | None = None) -> tuple[Path, float]:
+    """An animated GIF that repeats, and how much it jumps when it begins again: the last step against an ordinary one (about 1 is a perfect loop).
+    cover: the second with which the file begins, seen while it loads or where animations are off; the loop is the same."""
     import os
     from multiprocessing import get_context
 
@@ -98,6 +99,8 @@ def render_gif(comp: Composition, out: str | Path, *, width: int = 540, fps: flo
     end = min(comp.duration, end or comp.duration)
     if not 0 <= start < end:
         raise ValueError(f"there is nothing between {start:g} and {end:g} s: the picture lasts {comp.duration:g} s")
+    if cover is not None and not start <= cover < end:
+        raise ValueError(f"the cover, {cover:g} s, is not between {start:g} and {end:g} s")
     n, h = max(1, round((end - start) * 100 / delay)), round(width * comp.height / comp.width)
     key = id(comp)
     _JOBS[key] = comp
@@ -114,6 +117,8 @@ def render_gif(comp: Composition, out: str | Path, *, width: int = 540, fps: flo
     far = lambda a, b: sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3
     steps = sorted(far(a, b) for a, b in pairwise(frames)) or [0.0]
     jump = far(frames[-1], frames[0]) / max(0.05, steps[len(steps) * 9 // 10])
+    first = min(n - 1, round((cover - start) * 100 / delay)) if cover is not None else 0
+    frames = frames[first:] + frames[:first]
     look = f"split[a][b];[a]palettegen=max_colors={colors}:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle"
     done = subprocess.run([ffmpeg, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{h}", "-framerate", f"100/{delay}", "-i", "-", "-filter_complex", look, "-loop", "0", str(out)], input=b"".join(f.tobytes() for f in frames), check=False)
     if done.returncode:

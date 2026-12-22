@@ -87,3 +87,8 @@ def test_a_gif_repeats_and_says_if_it_jumps(tmp_path):
     assert render_gif(box((0, 50), (1, 250, "linear")), tmp_path / "b.gif", width=150, fps=10)[1] > 1.5
     with pytest.raises(ValueError, match="nothing between"):
         render_gif(box((0, 50), (1, 60)), tmp_path / "c.gif", start=2)
+    covered, _ = render_gif(box((0, 50), (1, 250, "linear")), tmp_path / "d.gif", width=150, fps=10, cover=0.5)
+    with Image.open(covered) as d, Image.open(tmp_path / "b.gif") as b:
+        assert d.n_frames == b.n_frames
+        b.seek(5)
+        assert d.convert("RGB").tobytes() == b.convert("RGB").tobytes()

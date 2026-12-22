@@ -14,6 +14,7 @@ from vectorframes.cli import load
 HOME, ROOT = File(__file__).parent / "tools", File(__file__).parents[2]
 SAYS = {"relaxed": "relajada", "open": "abierta", "reach": "va a tomar", "pinch": "pinza", "spread": "va a agarrar", "grip": "agarre", "point": "señala", "fist": "puño", "thumb": "pulgar arriba", "cocked": "va a golpear"}
 
+COVER = {"mano-gigante-person": 1.6, "mano-gigante-cards": 1.4, "mano-gigante-flick": 0.8}     # the moment seen before the file moves; else at 60 %
 
 def poses():
     """The ten poses, with the name that the code uses and what it means."""
@@ -35,7 +36,7 @@ def main(only):
     jobs += [(f"mano-gigante-{s.id}", Composition(1080, 1920, 30, [s]), 240) for s in load(str(ROOT / "examples" / "bighand.py")).scenes]
     for name, comp, width in jobs:
         if not only or name in only:
-            out, _ = preview.render_gif(comp, HOME / f"{name}.gif", width=width, fps=12.5, colors=96)
+            out, _ = preview.render_gif(comp, HOME / f"{name}.gif", width=width, fps=12.5, colors=96, cover=COVER.get(name, 0.6 * comp.duration))
             print(f"{out.name}: {out.stat().st_size // 1024} KB")
     if not only or "poses" in only:
         poses()

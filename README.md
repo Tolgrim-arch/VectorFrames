@@ -272,7 +272,7 @@ python -m vectorframes look my-video              # styleframes of look.py -> re
 python -m vectorframes boards my-video            # visual storyboard -> review/boards_*.png
 python -m vectorframes styles                     # named looks; `styles vecinos` prints one, `new --style vecinos` starts with it
 python -m vectorframes tools                      # named tools; `tools mano-gigante` explains one, `--project my-video` adds it to the brief
-python -m vectorframes gif picture.py               # an animated GIF of an illustration, or of a part of a video (--from, --to)
+python -m vectorframes gif picture.py               # an animated GIF of an illustration, or of a part of a video (--from, --to); `--cover 1.5` when the first frame is empty
 python -m vectorframes draw picture.py --of ana    # an illustration on its own: .svg (animated if it moves), .png and a sheet to judge it
 python -m vectorframes hooks my-video                     # candidate openings: what is heard by second 3, when the topic is named
 python -m vectorframes lessons                            # what past videos taught (projects/LESSONS.md); `add`, `show`

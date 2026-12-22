@@ -103,7 +103,7 @@ def _gif(a: argparse.Namespace) -> int:
     comp = load(str(script))
     out = Path(a.out) if a.out else script.with_suffix(".gif")
     out.parent.mkdir(parents=True, exist_ok=True)
-    _, jump = preview.render_gif(comp, out, width=a.width, fps=a.fps, colors=a.colors, start=a.start or 0.0, end=a.end)
+    _, jump = preview.render_gif(comp, out, width=a.width, fps=a.fps, colors=a.colors, start=a.start or 0.0, end=a.end, cover=a.cover)
     size = out.stat().st_size / 1e6
     print(f"{out} ({size:.1f} MB, {(a.end or comp.duration) - (a.start or 0):g} s)")
     if jump > 2.5:
@@ -411,6 +411,7 @@ def _main(argv: list[str] | None = None) -> int:
     gi.add_argument("--width", type=int, default=540)
     gi.add_argument("--fps", type=float, default=100 / 6)
     gi.add_argument("--colors", type=int, default=160)
+    gi.add_argument("--cover", type=float, help="second with which the file begins, when the first frame is empty; the loop is the same")
     gi.add_argument("--from", dest="start", type=float)
     gi.add_argument("--to", dest="end", type=float)
     dr = sub.add_parser("draw", help="an illustration or animation as .svg and .png, and a sheet to judge it (grey, blurred, tiny, silhouettes)")
