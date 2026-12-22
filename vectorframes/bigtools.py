@@ -312,6 +312,8 @@ class BigPencil(BigTool):
         """A loop around it, which does not close exactly, as when something is marked by hand."""
         x0, y0, x1, y1 = self._around(what, at)
         cx, cy, a, b = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 * 1.12 + 40, (y1 - y0) / 2 * 1.2 + 44
+        if isinstance(what, tuple):                                            # some words of a line have others beside them
+            a = (x1 - x0) / 2 + 16
         turn = lambda k: (-2.2 + 6.9 * k / 40, 1 + 0.1 * (k / 40 - 0.5))
         pts = [(cx + a * r * math.cos(q), cy + b * r * math.sin(q)) for q, r in map(turn, range(41))]
         return self.draw("M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts), at, dur, **kw)
