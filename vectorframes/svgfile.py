@@ -521,7 +521,7 @@ def _hollow(g: Group) -> tuple[Group, list[Element]]:
 
     def mark(e: Element) -> _Mark:
         inside.append(e)
-        return _Mark(len(inside) - 1)
+        return _Mark(len(inside) - 1, e)
 
     h.children = [mark(c) for c in g.children]
     for name in g._inside:
@@ -531,14 +531,14 @@ def _hollow(g: Group) -> tuple[Group, list[Element]]:
 
 
 class _Mark(Element):
-    def __init__(self, i: int) -> None:
-        self.id, self.i = f"mark{i}", i
+    def __init__(self, i: int, of: Element) -> None:
+        self.id, self.i, self.of = f"mark{i}", i, of
 
     def to_svg(self, t: float, prefix: str = "") -> str:
         return f"<!--{self.i}-->"
 
-    def _outer_box(self) -> None:
-        return None
+    def _outer_box(self) -> Any:                                               # the region of a filter or of a mask is measured on what is inside
+        return self.of._outer_box()
 
 
 def svg_text(comp: Composition, at: float | None = None, *, transparent: bool = False, repeat: bool = True, fps: int = 30) -> str:

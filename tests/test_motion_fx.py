@@ -122,6 +122,12 @@ def test_a_matte_and_a_shine_are_animated_in_an_svg_too():
     assert "<!--" not in text and text.count("<animate") > 6
 
 
+def test_the_region_of_a_filter_is_as_large_in_the_svg_as_in_the_video():
+    comp = Composition(400, 400, 30, [Scene("a", 1, elements=[Shader("s", [Rect("r", x=200, y=200, w=300, h=80)], x.glow())])])
+    region = lambda text: re.search(r'<filter id="[^"]*s_fx"[^>]*', text)[0].split("filterUnits")[1]
+    assert region(svg_text(comp)) == region(comp.scenes[0].svg(0, 400, 400))
+
+
 # ---------------------------------------------------------------- shaders
 @pytest.mark.parametrize("name", [n for n in library.GROUPS["shaders"][1] if n not in ("flicker", "Matte", "Blend", "Shine", "echo", "delayed", "zoom_blur", "vignette", "leak")])
 def test_every_effect_draws_something_of_its_own(name):
