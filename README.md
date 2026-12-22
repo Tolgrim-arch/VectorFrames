@@ -122,7 +122,7 @@ defines `composition` (output in `./build`). `-o` changes the output folder.
 - `examples/spot_demo.py` — 6 s brand spot (shapes, bezier pops, staggered text, wiggle).
 - `examples/pixelai/` — 45 s narrated spot for PixelAI-Tools: 6 scenes cut on narration words, `neon`
   captions, and `sound_design.py` with 37 SFX cues tied to words and cuts (`mix.m4a`). `storyboard.md`
-  documents the scenes; `review/` holds the per-scene sheets.
+  documents the scenes; `review/` holds the per-scene sheets. `spot_music.py` is the same spot with original music.
 
 ## Voice
 The final voice is your recording. `voice my-video --test` makes a temporary one with edge-tts (free, online) to try scripts, timing

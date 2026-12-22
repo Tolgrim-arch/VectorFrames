@@ -29,7 +29,7 @@ from vectorframes.music import Score, loudness
 
 SR = 48000
 EFFECT_LUFS, VOICE_LUFS = -12.0, -16.0  # loudest 100 ms of an effect at gain 1; the narration as a whole
-MUSIC_GAIN = 0.9          # the user listened to the first mixes and asked for the music 10 % lower
+MUSIC_GAIN = 0.9 * 0.95   # fixed by the user after listening to two mixes: 10 % lower, then 5 % more. Effects are not touched
 MAJOR = (0, 2, 4, 5, 7, 9, 11, 12, 14, 16)
 
 
