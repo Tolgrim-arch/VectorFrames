@@ -977,7 +977,7 @@ class Pet(Beast):
             crest = lambda p, u: (p["n0x"] + (p["n2x"] - p["n0x"]) * u, p["n0y"] + (p["n2y"] - p["n0y"]) * u, math.atan2(p["n2y"] - p["n0y"], p["n2x"] - p["n0x"]))
             k = self.b.r[2]
             locks = [Ellipse(f"{i}_mane{j}", x=self._is(lambda p, u=u, h=h: crest(p, u)[0] + h * math.sin(crest(p, u)[2])), y=self._is(lambda p, u=u, h=h: crest(p, u)[1] - h * math.cos(crest(p, u)[2])), rotation=self._is(lambda p, u=u: math.degrees(crest(p, u)[2]) + 14 + 5 * p["wave"]), rx=k * 0.52, ry=k * 0.3, fill=mane)
-                     for j, (u, h) in enumerate((n / 6 * 1.12 + 0.06, k * (0.84 - 0.05 * n)) for n in range(7))]
+                     for j, (u, h) in enumerate((n / 6 * 0.9 + 0.06, k * (0.84 - 0.05 * n)) for n in range(7))]
             near.insert(0, Group(f"{i}_mane", children=locks))
         body = [part("back", [*self._tail4(), self._leg4("ff"), self._leg4("bf")], 4), part("trunk", self._trunk4(), 6), part("near", near, 7), *self._collar()]
         head = self._head4(duration)
