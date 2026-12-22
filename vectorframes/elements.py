@@ -249,7 +249,9 @@ class Path(Element):
         if self.d == "M0 0":                                                   # nothing to draw
             return None
         shapes = {self.d.at(i * 0.3) for i in range(30)} if self.bends() else {d for d in (self.d, self.to) if d}
-        boxes, w = [bounds(d) for d in shapes], self.stroke_width / 2
+        boxes, w = [bounds(d) for d in shapes if d != "M0 0"], self.stroke_width / 2
+        if not boxes:
+            return None
         return min(b[0] for b in boxes) - w, min(b[1] for b in boxes) - w, max(b[2] for b in boxes) + w, max(b[3] for b in boxes) + w
 
     def _shape(self, t: float = 0.0, prefix: str = "") -> str:

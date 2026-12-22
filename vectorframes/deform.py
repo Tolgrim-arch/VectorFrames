@@ -360,19 +360,40 @@ class _Tiles(Element):
         return {f"_t{i}|transform": m for i, m in enumerate(self._tiles(t))}
 
     def _shape(self, t: float = 0.0, prefix: str = "") -> str:
-        s, name = self.src, f"{prefix}{self.id}"
-        cx, cy, cw, ch = s.crop or (0, 0, s._pw, s._ph)
-        dx, dy = s.w / self.nx, s.h / self.ny
-        ux, uy, out = cw / self.nx, ch / self.ny, []
-        how = ' style="image-rendering:pixelated"' if s.pixelated else ""
-        for k, m in enumerate(self._tiles(t)):
-            i, j = k % self.nx, k // self.nx
-            x0, y0 = max(0.0, i - 0.02) if i else 0.0, max(0.0, j - 0.02) if j else 0.0      # a hair over the next one, or the seams are seen
-            x1, y1 = min(self.nx, i + 1.02), min(self.ny, j + 1.02)
-            out.append(f'<svg x="{_n((x0 - i - 0.5) * dx)}" y="{_n((y0 - j - 0.5) * dy)}" width="{_n((x1 - x0) * dx)}" height="{_n((y1 - y0) * dy)}" viewBox="{_n(cx + x0 * ux)} {_n(cy + y0 * uy)} '
-                       f'{_n((x1 - x0) * ux)} {_n((y1 - y0) * uy)}" preserveAspectRatio="none"><use href="#{name}_img"/></svg>')
-        image = f'<defs><image id="{name}_img" width="{s._pw}" height="{s._ph}" preserveAspectRatio="none"{how} href="{s._uri}"/></defs>'
-        return image + "".join(f'<g id="{name}_t{k}" transform="{m}">{tile}</g>' for k, (m, tile) in enumerate(zip(self._tiles(t), out, strict=True)))
+        dx, dy, how = self.src.w / self.nx, self.src.h / self.ny, ' style="image-rendering:pixelated"' if self.src.pixelated else ""
+        return "".join(f'<g id="{prefix}{self.id}_t{k}" transform="{m}"><image x="{_n(x * dx)}" y="{_n(y * dy)}" width="{_n(w * dx)}" height="{_n(h * dy)}" preserveAspectRatio="none"{how} href="{uri}"/></g>'
+                       for k, (m, (x, y, w, h, uri)) in enumerate(zip(self._tiles(t), _pieces_of(self.src, self.nx, self.ny), strict=True)))
+
+
+def _pieces_of(src: Picture, nx: int, ny: int) -> list[tuple[float, float, float, float, str]]:
+    """The file cut in nx x ny little pictures, each a hair over the next one (or the seams are seen): x, y, w, h in tiles from its centre, and its data."""
+    import base64
+    import io
+
+    from vectorframes.preview import _need
+
+    if (done := getattr(src, "_cut", None)) and done[0] == (nx, ny):
+        return done[1]
+    _need("PIL")
+    from PIL import Image
+
+    im = Image.open(io.BytesIO(base64.b64decode(src._uri.split(",", 1)[1])))
+    cx, cy, cw, ch = src.crop or (0, 0, src._pw, src._ph)
+    im = im.convert("RGBA" if "A" in im.getbands() or "transparency" in im.info else "RGB").crop((round(cx), round(cy), round(cx + cw), round(cy + ch)))
+    if im.width > src.w * 2.2 and not src.pixelated:                           # more than twice what is seen only weighs
+        im = im.resize((round(src.w * 2), max(1, round(src.w * 2 * im.height / im.width))), Image.Resampling.LANCZOS)
+    out = []
+    for j in range(ny):
+        for i in range(nx):
+            x0, y0 = max(0, math.floor(i * im.width / nx)), max(0, math.floor(j * im.height / ny))
+            x1, y1 = min(im.width, math.ceil((i + 1) * im.width / nx) + 1), min(im.height, math.ceil((j + 1) * im.height / ny) + 1)
+            data = io.BytesIO()
+            tile = im.crop((x0, y0, x1, y1))
+            tile.save(data, "PNG" if im.mode == "RGBA" or src.pixelated else "JPEG", **({} if im.mode == "RGBA" or src.pixelated else {"quality": 92, "subsampling": 0}))
+            kind = "png" if im.mode == "RGBA" or src.pixelated else "jpeg"
+            out.append((x0 * nx / im.width - i - 0.5, y0 * ny / im.height - j - 0.5, (x1 - x0) * nx / im.width, (y1 - y0) * ny / im.height, f"data:image/{kind};base64,{base64.b64encode(data.getvalue()).decode()}"))
+    src._cut = ((nx, ny), out)
+    return out
 
 
 class Deform(Group):
@@ -381,11 +402,11 @@ class Deform(Group):
     detail: px of the longest piece between two calculated points (smaller = smoother and heavier). tiles: parts along the long side of a picture.
     box: (x0, y0, x1, y1) that the fractions refer to, when the drawing at second 0 is not the reference."""
 
-    def __init__(self, id: str, children: Sequence[Element], *warps: Warp, detail: float = 46, tiles: int = 10, box: Extent | None = None, **kw: Any) -> None:
+    def __init__(self, id: str, children: Sequence[Element], *warps: Warp, detail: float = 46, tiles: int = 10, box: Extent | None = None, digits: int = 1, **kw: Any) -> None:
         super().__init__(id, **kw)
         if wrong := [w for w in warps if not isinstance(w, Warp)]:
             raise ValueError(f"{id!r}: {wrong[0]!r} is not a deformation: use bend(), wave(), squash()... of vectorframes.deform")
-        self.warps, self.detail, self.tiles = list(warps), detail, tiles
+        self.warps, self.detail, self.tiles, self._num = list(warps), detail, tiles, f"{{:.{digits}f}} {{:.{digits}f}}"
         self.box = box or _box(children)
         self._maps: tuple[tuple[float, tuple[str, ...]], Map] | None = None
         self.children = [self._copy(c, (), ()) for c in children]
@@ -418,7 +439,7 @@ class Deform(Group):
             a, b, c, d, e, f = _chain(chain, t)
             go, out = self._map(t, owner), []
             for cmd, pts in pieces(still if still is not None else path_of(shape, t), step, straight):
-                out.append(cmd + " ".join("{:.1f} {:.1f}".format(*go(a * x + c * y + e, b * x + d * y + f)) for x, y in pts))
+                out.append(cmd + " ".join(self._num.format(*go(a * x + c * y + e, b * x + d * y + f)) for x, y in pts))
             return "".join(out)
 
         return Outline(draw)
