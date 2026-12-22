@@ -11,8 +11,10 @@ from vectorframes import (
     BigLens,
     BigMagnet,
     BigPencil,
+    Chronology,
     Composition,
     Ellipse,
+    Event,
     Globe,
     Group,
     Path,
@@ -101,6 +103,9 @@ chip = Group("chip", y=keys((0.4, 0), (1.1, iso.lift(42), "back_out"), (2.3, iso
 show("vista-isometrica", iso.box("base", -60, -45, 0, 120, 90, 10, "#cbbd9f", r=8), iso.cylinder("cap", 48, 20, 10, 9, 24, BLUE), chip, leader("n", iso.at(20, -10, 60), (760, 230), "Procesador", color=INK, t=1.1))
 
 show("pantallas-y-terminal", terminal("t", ["$ git push origin main", ("dim", "Friday, 17:59"), ("error", "500 en producción")], times=[0.1, 1.1, 1.5], title="deploy", x=540, y=440), Group("ph", x=850, y=900, rotation=8, children=[phone("p", 330, screen=[Rect("s", x=147, y=130, w=240, h=120, r=16, fill=RED)])]), background=BLUE)
+
+history = Chronology("tl", [Event("1989", "Game Boy", art=phone("tg", 200, screen=[Rect("tgs", x=88, y=120, w=140, h=150, r=8, fill="#9bb23c")])), Event("2004", "Nintendo DS"), Event("2017", "Switch")], form="tape", frame=SQ, color=RED, ink=INK, muted="#c9c1b0", gaps=True)
+show("linea-de-tiempo", history.play(at=[0, 0.75, 1.5], dur=0.45).whole(at=2.2).element(D))
 
 show("graficos-animados", bars("bars", {"Rust": 88, "Go": 52, "C++": 31, "PHP": 14}, focus="Rust", w=820, h=640, at=0.3, x=110, y=220))
 

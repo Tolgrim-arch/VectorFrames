@@ -217,6 +217,9 @@
     },
     "references/maps.md": {
      "when": "there is a map, a globe, a country, a city or a journey"
+    },
+    "references/timeline.md": {
+     "when": "there are dates, a history, a sequence of facts or periods to compare: a line of time"
     }
    },
    "deliverables": [

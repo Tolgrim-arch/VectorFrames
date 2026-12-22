@@ -74,6 +74,9 @@ Draw from far to near, or `stack((distance, element), ...)`.
 ## `vectorframes.charts`
 `at=` second in which it grows, `None` finished. `bars(id, {"name": value}, focus=)` · `line(id, [(x, y)], marks={x: "what happened"})` · `share(id, 0.37, label=)` · `gauge(id, 0.7)` · `pictogram(id, 3, 10, make)` · `graph(id, {"API": (x, y)}, [("App", "API", "label")])` with traffic · `git_tree(id, [("a", 0), ("b", 1, ["a"], "branch")])`. Lengths are always proportional to the data and start at zero.
 
+## `vectorframes.chronology`
+`Chronology("t", [Event("1972", "Odyssey", art=el), ...], form="road"|"tape"|"path"|"depth"|"lanes").play(at=[...]).whole(at=8)`: dates, histories, waits and periods. Read `timeline.md` (same folder).
+
 ## `vectorframes.particles`
 `confetti sparks dust ring` need the second of their cause (`at`); `rays` behind something, `drift(id, w, h, fall=90)` snow, embers (negative), dust in the light.
 

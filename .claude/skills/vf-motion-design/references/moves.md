@@ -54,6 +54,9 @@ Character → numbers: *calm* 0.6–1.2 s, sine and expo_out, no overshoot · *p
 A giant hand takes a thing away, brings the true one, puts someone in their place, presses, flicks (`BigHand`; `vf-illustration/references/giant-hand.md`). It says "somebody decides this". Trap: the hand as a transition for everything; one or two scenes, at the turn of the story.
 With a thing in the hand, or the thing alone, the gesture has a verb: write (`BigPencil`), rub out (`BigEraser`), take what is yours (`BigMagnet`), look closely (`BigLens`): `vf-illustration/references/giant-tools.md`.
 
+## Time
+Time goes by when something rolls, not when a caption says "years later": the figure on wheels, the tape that runs under a needle, the date that comes from the horizon (`Chronology`; `vf-illustration/references/timeline.md`). Rewinding it means "to understand this, back to". Trap: all the dates at the same pace; stop at the one that matters.
+
 ## The distance
 The camera leaves one place and lands on another, or the globe turns with the plane (`WorldMap`, `Globe`; `vf-illustration/references/maps.md`). It says "far", "there", "all of them". Trap: travelling for its own sake; if the place does not change the story, cut to it.
 

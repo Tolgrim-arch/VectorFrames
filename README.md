@@ -28,6 +28,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | Maps | [Globo Terráqueo · Mapa Animado](#globo-terráqueo-and-mapa-animado) |
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters) |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
+| To tell what happened | [Línea de Tiempo](#línea-de-tiempo): camino · cinta · sendero · horizonte · épocas |
 | To explain | [Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
 | Text and shapes | [Texto en Piezas · Subtítulos Vivos · Metamorfosis](#text-and-shapes) |
 | Surface and energy | [Partículas · Hecho a Mano · Texturas de Imprenta](#surface-and-energy) |
@@ -62,6 +63,22 @@ Four big objects that do what they are for. The Mano Gigante can hold them, or t
 | How to ask | *"Usa el Lápiz Gigante para escribir la palabra gratis"* | *"Usa la Mano Gigante con la Goma Gigante para borrar la mentira"* | *"Usa el Imán Gigante para llevarse las monedas"* | *"Usa la Lupa Gigante para enseñar la letra pequeña"* |
 
 Colours, sizes and the side they come from are yours. Source: [`examples/bigtools.py`](examples/bigtools.py). Everything they accept: [`giant-tools.md`](.claude/skills/vf-illustration/references/giant-tools.md).
+
+### Línea de Tiempo
+*(timeline)* Dates that arrive on the exact word, with their title, their text and their drawing. Five forms, each one with a name:
+
+> *"Usa la Línea de Tiempo en cinta para mostrar la espera entre dos juegos"*
+
+| Camino | Cinta | Sendero | Horizonte | Épocas |
+|---|---|---|---|---|
+| <img src="docs/images/tools/linea-de-tiempo-road.gif" width="180" alt="A line goes down through five consoles; each one opens with its drawing, and at the end all are seen"> | <img src="docs/images/tools/linea-de-tiempo-tape.gif" width="180" alt="A ruler runs under a needle while the year rolls from 1997 to 2026"> | <img src="docs/images/tools/linea-de-tiempo-path.gif" width="180" alt="A car travels along a winding road from Git to Copilot"> | <img src="docs/images/tools/linea-de-tiempo-depth.gif" width="180" alt="Plates with the days of Apollo 11 come from the horizon"> | <img src="docs/images/tools/linea-de-tiempo-lanes.gif" width="180" alt="The bars of three handheld consoles grow side by side as the years go by"> |
+| It is walked: each date opens when it arrives. To tell a story. | True time under a needle. To feel a long wait. | Seen whole, with your own traveller. To sum up. | What is next comes from far away as a "?". For suspense. | Periods side by side. To compare who lived when. |
+
+- **What it does**: goes to any date, goes back and rewinds, stops where the voice stops, shows them all at the end and says how much time went by.
+- **What it understands**: years, months, days, hours and years before Christ. A rumour is drawn hollow and says *por confirmar*.
+- **What you choose**: colours, drawings or real pictures for each date, who travels, and whether what is next is a secret.
+
+Source of the five: [`examples/chronology.py`](examples/chronology.py). Everything it accepts: [`timeline.md`](.claude/skills/vf-illustration/references/timeline.md).
 
 ### Globo Terráqueo and Mapa Animado
 *(globe, animated map)* The real Earth, as a ball that turns or as a flat map: 250 countries and territories and almost 5,000 cities, called by their name in Spanish or English.
@@ -328,6 +345,7 @@ defines `composition` (output in `./build`). `-o` changes the output folder.
 - `examples/tools.py` — every named tool, one scene each.
 - `examples/bighand.py` — the Mano Gigante moves a person, swaps a word, brings a card, taps and flicks.
 - `examples/world.py` — the Globo Terráqueo and the Mapa Animado: a flight, a country, a journey, a place, data and a voyage.
+- `examples/chronology.py` — the Línea de Tiempo in its five forms.
 - `examples/illustrations/` — a landscape, a night interior and a painted market, animated, saved as SVG with `draw`.
 - `examples/people.py` — every pose and head of the jointed people, somebody walking, and seated people from above.
 - `examples/kit.py` — the ready pieces in one second each: pixel-art landscapes, isometric exploded view, dimension lines, phone, terminal, split text, morphing, textures.
