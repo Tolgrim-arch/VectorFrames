@@ -21,15 +21,25 @@ ana.feel("neutral").feel("worried", at=1.2).gaze(0.8, 0.2, at=1.0).pose("explain
 ana.element(seconds)
 ```
 - (x, y) is the floor between the feet; 660 px tall at size 1. `finish=` gives the whole figure a handmade surface. Blinks and breath are included. `held=` an element in the right hand (with `offer`, `phone`).
-- hair: short bob long bun curly spiky side tail none. top: tee sweater hoodie coat suit shirt dress. extras: glasses beard moustache cap headphones freckles earrings scarf. Also `skin bottom_color eye_color accent build legs head_size sun seed`.
+- hair: short bob long bun curly spiky side tail none. top: tee sweater hoodie coat suit shirt dress. extras: glasses beard moustache cap headphones freckles earrings scarf mole. Also `skin bottom_color accent build legs head_size sun seed`, and `body` and `face`, below.
 - feel: neutral happy laugh sad worried angry surprised scared sceptic proud tired thinking determined; keywords adjust it (`feel("sad", mouth="wavy", look=(0, 1))`).
 - pose: rest wave point point_up explain present think hips shrug cheer stop phone offer thumb despair, or your own `((upper, fore, "hand"), (upper, fore, "hand"))` in degrees: 0 down, 90 outwards, 180 up, negative across the body.
 - `hand(id, "relaxed"|"open"|"fist"|"point"|"thumb"|"hold", color, size)` alone, for close-ups. Always one flat silhouette without drawn fingers. Whole bodies in profile, sitting, walking or running: `vectorframes.people`. Things with a face: `Actor`.
 
 ## `vectorframes.painted`: the second style of people, painted by hand
 `leo = Painted("leo", hair="bowl", top="coat", top_color="#a8553f", bottom="wide", shoes="boots", extras=("scarf",), stance="wide")`, then `feel`, `gaze`, `pose`, `talk`, `element` as in `Character`. Big head and eyes, thin limbs, muted colours, planes of shade, ragged brush edges; 700 px tall at size 1.
-- hair: short bob long bun ponytail spiky bowl curly none. top: shirt tee sweater hoodie jacket coat dress. bottom: trousers wide shorts skirt. shoes: flats boots sneakers. stance: easy still wide. extras: glasses beret beanie headphones scarf belt backpack beard freckles. `lashes=False` for plain eyes; `held=`; `finish=` another one, or `None` for clean edges.
+- hair: short bob long bun ponytail spiky bowl curly blunt shag parted quiff crew none; `tips=` colours the ends. top: shirt tee sweater hoodie jacket coat dress. bottom: trousers wide shorts skirt. shoes: flats boots sneakers. stance: easy still wide. extras: glasses beret beanie headphones scarf belt backpack beard freckles mole earrings bow headband. `held=`; `finish=` another one, or `None` for clean edges.
 - `soften(color)` brings a colour of the setting to the same paint.
+
+## `vectorframes.faces`: who each person is, in both styles
+`Painted("rosa", body="woman_big", face=Face(eyes="almond", iris="#6b3f2a", lashes="upper", lid="#a0584a", brows="arched", nose="button", mouth="full", lips="#a83c3c", skull="wide"))`
+- body: `man_` or `woman_` + slim, average, strong (man) or curvy (woman), big; `"man"` or `"woman"` picks one; or your own `Body(shoulder, chest, waist, hip, arm=, leg=, neck=, ...)`.
+- eyes: round small oval joined (two globes that touch) almond sharp cat droopy half angular ringed (contour all around) dot. `eye_size` 0.8 to 1.2, `spacing` px.
+- iris_style: ring soft flat split slit bar, pupil (no iris), blank. Colours: `iris iris_ring pupil white`.
+- lashes: none flick upper lower both wing long; `lash_color`; `liner` 0 to 2 = thickness of the contour; `lid` = painted eyelid, `"none"` forbids it.
+- brows: soft thin arched round straight thick wedge bushy short, `brow_color`. nose: triangle pointed line upturned button wide aquiline plane nostrils none.
+- mouth: line brush small broad, and with painted lips: lips full pout; `lips` = colour. skull: oval round square long heart wide. `blush` 0 to 1.
+- What you leave out (also skin and hair) is chosen from the id: same id, same person in all scenes. Say at least `body`. `draw`, `look`, `boards` and `critique` warn when two people look alike, or when one changes between scenes.
 
 ## `finish=`: handmade surface on a chosen element
 Any element or group accepts it; put other pieces in a `Group`: `Rect(..., finish="cutout")`, `Group("g", children=[tree("oak")], finish="gouache")`. It sticks to the object and moves with it.

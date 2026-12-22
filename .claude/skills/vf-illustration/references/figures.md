@@ -24,6 +24,8 @@ A hand that holds: thumb on one side, fingers on the other, and the object betwe
 - Fish and reptiles: one curve from nose to tail; the pattern follows it.
 - There is no ready animal in the engine. Build it: `curve` for body and head, `tube` for legs, neck and tail, `solid` for the light, each limb in a `Group` whose origin is the joint.
 
+**No two with the same face.** Decide each person before drawing: body, skull, eyes, brows, nose, mouth, hair. Two people of a scene differ in at least three pieces of the face and in the outline of the body. The pieces are also character: sharp eyes and wedge brows distrust, droopy eyes and round brows are kind, dots and a wide skull are simple and good. Exaggerate one trait per person (the nose of one, the eyes of another) and keep the rest quiet. The parts of a face are not the culture of someone: vary them inside each origin too.
+
 **Two styles of people.** `Character`: clean, bright, geometric; for technology, explanations and humour. `Painted`: brush edges, muted colours, big eyes; for stories, culture and memory. Choose one per video and keep it: mixed, they look like two borrowed pictures. If a reference picture is given, take its language (proportion, edge, colour), never its characters.
 
 **Test.** Fill it black (`draw --of <id>`). Who is it? What do they feel? What are they doing? If the outline does not answer two of the three, change the pose.

@@ -4,6 +4,7 @@ from vectorframes import Ellipse, Gradient, Group, Path, Rect
 from vectorframes.character import Character
 from vectorframes.colour import light, mix
 from vectorframes.drawing import glow, soft
+from vectorframes.faces import Face
 from vectorframes.particles import drift
 from vectorframes.space import Space
 from vectorframes.svgfile import illustration
@@ -21,7 +22,7 @@ city = Path("city", d="".join(sp.outline([wall(x, 1.05), wall(x + w, 1.05), wall
 shelf = [sp.box("shelf", 1.25, back - 0.3, 1.3, 0.06, 0.28, "#5a3c50", y=1.75), *[sp.box(f"book{i}", 0.75 + i * 0.13, back - 0.28, 0.1, h, 0.2, c, y=1.81) for i, (h, c) in enumerate(((0.34, "#d9573f"), (0.29, "#e0a030"), (0.36, "#3f7f86"), (0.31, "#8a6bb0"), (0.33, "#c9cdd2")))]]
 rug = sp.floor("rug", -1.5, 1.5, 2.1, 3.9, "#5b3f6b")
 x, y, m = sp.at(0.05, 3.25)
-dev = Character("dev", x=x, y=y, size=m * 1.62 / 660, hair="curly", hair_color="#2b1d2b", skin=mix("#a5683f", SCREEN, 0.1), top="hoodie", top_color="#c4553d", extras=("glasses", "headphones"), accent="#e8b04a", sun=90, seed=4)
+dev = Character("dev", body="man_average", face=Face(eyes="small", iris="#4a3426", brows="soft", nose="wide", mouth="brush", skull="oval"), x=x, y=y, size=m * 1.62 / 660, hair="curly", hair_color="#2b1d2b", skin=mix("#a5683f", SCREEN, 0.1), top="hoodie", top_color="#c4553d", extras=("glasses", "headphones"), accent="#e8b04a", sun=90, seed=4)
 dev.feel("tired", look=(-0.15, 0.7)).feel("surprised", at=2.0, look=(-0.15, 0.6)).feel("happy", at=3.2, look=(0, 0.3)).pose("offer").pose("cheer", at=3.2)
 desk = [sp.box("top", 0, 2.35, 2.2, 0.07, 0.72, DESK, y=0.72, shadow=False), sp.box("leg1", -1.0, 2.4, 0.08, 0.72, 0.6, DESK), sp.box("leg2", 1.0, 2.4, 0.08, 0.72, 0.6, DESK)]
 dx, dy, dm = sp.at(-0.1, 2.55, 0.79)

@@ -4,6 +4,7 @@ and the far houses stay clean. `python -m vectorframes draw examples/illustratio
 from vectorframes import Ellipse, Gradient, Group, Path, Rect, loop
 from vectorframes.colour import light, shadow
 from vectorframes.drawing import blob, contact, curve, glow, soft
+from vectorframes.faces import Face
 from vectorframes.finish import Finish
 from vectorframes.painted import Painted
 from vectorframes.svgfile import illustration
@@ -33,10 +34,10 @@ def lantern(id: str, x: float, y: float, seconds: float) -> Group:
     return Group(id, x=x, y=y, rotation=loop((0, -3), (seconds, 3, "sine_in_out"), (2 * seconds, -3, "sine_in_out")), children=[Path(f"{id}_s", d="M0 -90V56", fill=None, stroke="#2f3046", stroke_width=4), glow(f"{id}_g", 190, "#ffcf7d", y=105, strength=0.4), paper])
 
 
-vendor = Painted("vendor", x=372, y=1200, size=0.98, hair="bun", hair_color="#3a2b30", top="sweater", top_color="#6f8a7c", extras=("scarf",), accent="#d9a14a", skin="#c98d68", turn=0.45, stance="still")
+vendor = Painted("vendor", body="woman_big", face=Face(eyes="almond", iris="#6b3f2a", lashes="upper", lid="#8a5a50", brows="arched", nose="button", mouth="full", lips="#a8433f", skull="round"), x=372, y=1200, size=0.98, hair="bun", hair_color="#3a2b30", top="sweater", top_color="#6f8a7c", extras=("scarf",), accent="#d9a14a", skin="#c98d68", turn=0.45, stance="still")
 vendor.feel("neutral").feel("happy", at=1.0).feel("laugh", at=3.4).feel("happy", at=4.8).gaze(0.7, 0.1).pose("rest").pose("present", at=0.8).pose("explain", at=3.3).talk(1.2, 2.8)
 fig = Group("fig", y=26, x=-10, children=[Ellipse("fig_t", y=34, rx=5, ry=10, fill="#4e5a3a"), Path("fig_b", d=blob(30, 32, seed=3, wobble=0.06), fill="#7a4660")])
-buyer = Painted("buyer", x=840, y=1262, size=1.06, hair="bowl", hair_color="#54423c", top="coat", top_color="#a8553f", bottom_color="#3f4258", shoes="boots", shoe_color="#4a3a3c", accent="#e2c48a", turn=-0.45, lashes=False, seed=3, held=fig)
+buyer = Painted("buyer", body="man_slim", face=Face(eyes="oval", iris="#4f7f74", brows="straight", nose="aquiline", mouth="line", skull="long"), skin="#f0c0a0", x=840, y=1262, size=1.06, hair="bowl", hair_color="#54423c", top="coat", top_color="#a8553f", bottom_color="#3f4258", shoes="boots", shoe_color="#4a3a3c", accent="#e2c48a", turn=-0.45, seed=3, held=fig)
 buyer.feel("thinking", look=(-0.7, 0.2)).feel("surprised", at=3.0).feel("happy", at=4.2).gaze(-0.7, 0.1).pose("offer").pose("think", at=1.6).pose("offer", at=3.2)
 composition = illustration(sky, houses, panes, floor, contact("shade", 640, x=380, y=1220), back, vendor.element(SECONDS), stall, goods, awning, lantern("l1", 720, 60, 1.5), lantern("l2", 905, 5, 3.0), lantern("l3", 70, 20, 1.5),
                            buyer.element(SECONDS), width=W, height=H, background=DUSK, duration=SECONDS)

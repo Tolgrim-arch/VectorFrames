@@ -114,6 +114,11 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     - found: resvg 0.5.0 applies the scale of a displacement twice, so previews came out shattered; `preview.svg_png` corrects its copy. Other viewers built on resvg will show exported SVGs with a finish wrongly; browsers are right;
     - measured in Chromium against the preview: ten painted people, MAE 0.008; the HTML runtime with finishes, 0.003 or less.
     Not checked: render time of a whole video full of finishes.
+15. **Faces and bodies by pieces** (the user saw "same face syndrome" in the painted people and sent ten pictures):
+    - `faces`: eyes, iris, lashes, brows, nose, mouth, skull and blush are independent, with their colours; one drawing of the face for both styles; eight bodies change torso, arms, legs and neck under every garment;
+    - what is not said is chosen from the id, so a scene has different people without effort and each one is the same in all scenes;
+    - `check_people` compares pieces, body, hair and colours; `draw`, `look`, `boards` and `critique` print its warnings;
+    - the default eyes of `Character` are no longer one fixed pair: `Face(eyes="small", ...)` gives the previous ones; `lashes=` of `Painted` moved to `Face`.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

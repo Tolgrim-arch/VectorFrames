@@ -12,12 +12,18 @@ from __future__ import annotations
 
 import random
 from collections.abc import Sequence
+from dataclasses import replace
+from itertools import pairwise
 from typing import Any
 
 from vectorframes import colour
-from vectorframes.animation import Anim, Key, Layered, keys, loop
+from vectorframes.animation import Anim, Key, keys, loop
 from vectorframes.drawing import contact, curve, mirror, place, soft, solid, symmetric, tube
 from vectorframes.elements import Element, Ellipse, Group, Path, Rect
+from vectorframes.faces import MOUTHS, SKINS, SKULLS, Body, Face, draw_face, pick_body, pick_face, pick_hair, pick_hair_color, rng_of
+from vectorframes.faces import one_of as _one_of
+from vectorframes.faces import switch as _switch
+from vectorframes.faces import total as _sum
 from vectorframes.finish import Finish, as_finish
 
 # lid: how closed the eye is. low: how much the cheek pushes it from below. slant: + is anger, - is sorrow.
@@ -58,16 +64,9 @@ GESTURES: dict[str, tuple[tuple[float, float, str], tuple[float, float, str]]] =
 }
 HAIR = ("short", "bob", "long", "bun", "curly", "spiky", "side", "tail", "none")
 TOPS = ("tee", "sweater", "hoodie", "coat", "suit", "shirt", "dress")
-EXTRAS = ("glasses", "beard", "moustache", "cap", "headphones", "freckles", "earrings", "scarf")
+EXTRAS = ("glasses", "beard", "moustache", "cap", "headphones", "freckles", "earrings", "scarf", "mole")
 HANDS = ("relaxed", "open", "fist", "point", "thumb", "hold")
-MOUTHS = ("calm", "smile", "laugh", "frown", "wavy", "snarl", "o", "teeth", "side", "smirk", "flat", "a", "e", "m")
 UPPER, FORE = 104, 92
-
-
-def _one_of(v: str, known: Sequence[str], what: str) -> str:
-    if v not in known:
-        raise ValueError(f"no {what} {v!r}: use {', '.join(known)}")
-    return v
 
 
 # ----------------------------------------------------------------------------- hands
@@ -93,70 +92,34 @@ def hand(id: str, shape: str = "relaxed", color: str = "#e9b08a", size: float = 
     return Group(id, children=[Group(f"{id}_in", children=els, scale_x=-size if thumb > 0 else size, scale_y=size)], **kw)
 
 
-# ----------------------------------------------------------------------------- the face
-def _mouth(id: str, kind: str, w: float, ink: str, inside: str, lip: float) -> Element:
-    """w: half its width. Lines are drawn as shapes with thin ends, open mouths with teeth and tongue."""
-    line = lambda *pts, t=1.0: Path(id, d=tube(pts, (2.2 * t, lip * t, 2.2 * t)), fill=ink)
-    if kind == "calm":
-        return line((-w * 0.62, -1), (0, 3.5), (w * 0.62, -1))
-    if kind == "smile":
-        return line((-w, -6), (0, 9), (w, -6))
-    if kind == "frown":
-        return line((-w * 0.8, 8), (0, -4), (w * 0.8, 8))
-    if kind == "wavy":
-        return line((-w * 0.85, 5), (-w * 0.3, -2), (w * 0.25, 4), (w * 0.85, 0))
-    if kind == "side":
-        return line((-w * 0.45, 4), (w * 0.2, 2), (w * 0.85, -5))
-    if kind == "smirk":
-        return line((-w * 0.7, 2), (w * 0.15, 6), (w * 0.95, -8))
-    if kind in ("flat", "m"):
-        return line((-w * 0.6, 1), (0, 0), (w * 0.6, 1))
-    k = {"laugh": (1.0, -8, 32), "o": (0.42, -11, 17), "teeth": (0.95, -9, 11), "a": (0.6, -8, 21), "e": (0.85, -6, 12), "snarl": (0.8, -7, 10)}[kind]
-    hw, top, low = w * k[0], k[1], k[2]
-    if kind == "laugh":
-        d = curve([(-hw, top, "corner"), (0, top + 5), (hw, top, "corner"), (hw * 0.62, low * 0.72), (0, low), (-hw * 0.62, low * 0.72)])
-    elif kind == "snarl":
-        d = curve([(-hw, low, "corner"), (-hw * 0.6, top), (0, top + 2), (hw * 0.6, top), (hw, low, "corner"), (0, low - 5)])
-    elif kind == "teeth":
-        d = soft([(-hw, top), (hw, top), (hw * 0.92, low), (-hw * 0.92, low)], 7)
-    else:
-        d = curve([(-hw, (top + low) / 2 - 2), (0, top), (hw, (top + low) / 2 - 2), (0, low)])
-    parts: list[Element] = [Rect(f"{id}_in", y=(top + low) / 2, w=2.4 * w, h=90, fill=inside)]
-    if kind in ("laugh", "a"):
-        parts.append(Ellipse(f"{id}_to", y=low + 1, rx=hw * 0.62, ry=(low - top) * 0.34, fill="#e2746c"))
-    if kind in ("laugh", "e", "a"):
-        parts.append(Rect(f"{id}_te", y=top + (4 if kind == "laugh" else 0), w=2.4 * w, h=13 if kind == "laugh" else 9, fill="#fffaf2"))
-    if kind in ("teeth", "snarl"):
-        parts += [Rect(f"{id}_te", y=(top + low) / 2, w=2.4 * w, h=60, fill="#fffaf2"), Rect(f"{id}_tl", y=(top + low) / 2, w=2.4 * w, h=2.4, fill=colour.mix("#fffaf2", ink, 0.45))]
-    return Group(id, children=parts, clip=Path(f"{id}_c", d=d))
-
-
-def _switch(rows: list[tuple[float, str]], name: str) -> Anim | float:
-    """Opacity of one drawing among several that take turns: rows are (time, which one), in order."""
-    ks = [Key(max(0.0, t), 1 if n == name else 0, "hold") for t, n in rows]
-    return Anim(ks) if len({k.value for k in ks}) > 1 else ks[0].value
-
-
-HEAD = symmetric([(0, -92), (46, -82), (75, -40), (77, 8), (64, 52), (36, 84), (0, 95)])
-
-
 class Character:
-    def __init__(self, id: str, *, x: Any = 540, y: Any = 1500, size: float = 1.0, skin: str = "#eeb890", hair: str = "short", hair_color: str = "#3b2723", top: str = "sweater",
-                 top_color: str = "#3f7f86", bottom_color: str = "#2d3a55", shoe_color: str = "#2a2430", shirt_color: str = "#f5efe2", eye_color: str = "#4a3426", ink: str = "#33202a",
+    def __init__(self, id: str, *, x: Any = 540, y: Any = 1500, size: float = 1.0, body: str | Body | None = None, face: Face | dict | None = None, skin: str | None = None, hair: str | None = None, hair_color: str | None = None, top: str = "sweater",
+                 top_color: str = "#3f7f86", bottom_color: str = "#2d3a55", shoe_color: str = "#2a2430", shirt_color: str = "#f5efe2", eye_color: str | None = None, ink: str = "#33202a",
                  extras: Sequence[str] = (), accent: str = "#d9573f", build: float = 1.0, legs: float = 1.0, head_size: float = 1.0, turn: float = 0.0, sun: float = -125,
                  held: Element | None = None, finish: str | Finish | None = None, seed: int = 1) -> None:
-        """turn: -1 to 1, the face looks to one side. sun: as in `drawing.solid`. held: an element in the hand on the right of the screen, drawn around the grip.
+        """body: "man", "woman" or a name of faces.BODIES. face: a faces.Face; what is not given is chosen from the id, so it is the same in every scene.
+        turn: -1 to 1, the face looks to one side. sun: as in `drawing.solid`. held: an element in the hand on the right of the screen, drawn around the grip.
         finish: a handmade one, such as "gouache", over the whole figure."""
         self.finish = as_finish(finish)
-        self.id, self.x, self.y, self.size, self.skin, self.hair_color = id, x, y, size, skin, hair_color
-        self.hair, self.top = _one_of(hair, HAIR, "hair"), _one_of(top, TOPS, "top")
-        self.extras = tuple(_one_of(e, EXTRAS, "extra") for e in extras)
-        self.top_color, self.bottom_color, self.shoe_color, self.shirt_color, self.eye_color, self.ink, self.accent = top_color, bottom_color, shoe_color, shirt_color, eye_color, ink, accent
-        self.build, self.legs, self.head_size, self.turn, self.sun, self.held, self.seed = build, legs, head_size, max(-1.0, min(1.0, turn)), sun, held, seed
+        known = self._options()
+        self.extras = tuple(_one_of(e, known["extra"], "extra") for e in extras)
+        self.top = _one_of(top, known["top"], "top")
+        shape, self.body_name = pick_body(body, id, seed, man="beard" in extras or "moustache" in extras, woman=top == "dress")
+        self.body = replace(shape, **{k: getattr(shape, k) * build for k in ("shoulder", "chest", "waist", "hip")}, arm=shape.arm * (1 + build) / 2, leg=shape.leg * build)
+        self.hair = _one_of(hair or pick_hair(id, seed, self.body_name, "blunt" in known["hair"]), known["hair"], "hair")
+        self.id, self.x, self.y, self.size = id, x, y, size
+        self.skin = skin or rng_of(id, seed, "skin").choice(SKINS)
+        self.hair_color = hair_color or pick_hair_color(id, seed, self.skin)
+        self.face = pick_face(face, id, seed, self.body_name, self.skin, iris=eye_color)
+        self.top_color, self.bottom_color, self.shoe_color, self.shirt_color, self.ink, self.accent = top_color, bottom_color, shoe_color, shirt_color, ink, accent
+        self.build, self.legs, self.head_size, self.turn, self.sun, self.held, self.seed = build, legs * shape.tall, head_size, max(-1.0, min(1.0, turn)), sun, held, seed
         self.feelings: list[tuple[float, dict[str, Any]]] = []
         self.gestures: list[tuple[float, tuple]] = []
         self.looks: list[tuple[float, float, float]] = []
         self.speech: list[tuple[float, float]] = []
+
+    def _options(self) -> dict[str, Sequence[str]]:
+        return {"hair": HAIR, "top": TOPS, "extra": EXTRAS}
 
     # -- direction --------------------------------------------------------------
     def feel(self, name: str, at: float = 0.0, **changes: Any) -> Character:
@@ -246,51 +209,13 @@ class Character:
         return says
 
     def _face(self, duration: float) -> Group:
-        i, turn = f"{self.id}_face", self.turn
-        rows = self._rows()
-        skin_dark, lash = colour.shadow(self.skin, 0.5), self.ink
-        g = Group(i, x=turn * 17)
+        return draw_face(self, duration, nose_y=22, mouth_y=51, mouth_w=24, glint=True)
 
-        shut, gx, gy = self._eyes(rows, duration)
-        for s, side in ((-1, 0), (1, 1)):
-            far = 1 - 0.22 * max(0.0, turn * s)
-            rx, ry, ex = 15.5 * far, 19.0, s * 33 * (1 - 0.1 * max(0.0, turn * s)) - turn * 1.5
-            e = f"{i}_e{side}"
-            look = [(t, {"x": f.get("look", (0, 0))[0], "y": f.get("look", (0, 0))[1]}) for t, f in rows]
-            px = _sum(turn * 3, _sum(0, *[_scaled(a, rx * 0.44) for a in (gx, self._track(look, "x", 0))]))
-            py = _sum(1, _sum(0, *[_scaled(a, ry * 0.36) for a in (gy, self._track(look, "y", 0))]))
-            ir = 11.6
-            iris = Group(f"{e}_iris", x=px, y=py, children=[Ellipse(f"{e}_i", rx=ir * far, ry=ir * 1.12, fill=self.eye_color), Ellipse(f"{e}_pu", rx=ir * 0.58 * far, ry=ir * 0.68, fill="#17101a"),
-                                                            Ellipse(f"{e}_g", x=-3.8, y=-4.6, rx=3.4, ry=3.8, fill="#ffffff"), Ellipse(f"{e}_g2", x=4.2, y=5, rx=1.7, ry=1.7, fill="#ffffff", opacity=0.7)])
-            iris.scale(self._track(rows, "iris", 1.0))
-            lid = _sum(-ry * 2.12, _scaled(self._track(rows, "lid", 0.06, side), ry * 2), *([_scaled(shut, ry * 2.1)] if shut else []))
-            slant = self._track(rows, "slant", 0, side)
-            top = Group(f"{e}_lid", y=_limit(lid, -ry * 2.12, ry * 0.12), rotation=_scaled(slant, -s), children=[
-                Rect(f"{e}_ls", y=0, w=rx * 4, h=ry * 2.2, fill=skin_dark), Rect(f"{e}_ll", y=ry * 1.1, w=rx * 4, h=4.6, r=2, fill=lash)])
-            low = Ellipse(f"{e}_low", y=_scaled(self._track(rows, "low", 0, side), -ry * 2, ry * 2.02), rx=rx * 1.9, ry=ry, fill=self.skin)
-            white = curve([(-rx, 1), (-rx * 0.6, -ry * 0.86), (0, -ry), (rx * 0.66, -ry * 0.84), (rx, 1), (rx * 0.62, ry * 0.84), (0, ry), (-rx * 0.62, ry * 0.84)])
-            closed = [(t, "shut" if f.get("closed") else "open") for t, f in rows]
-            wide = self._track(rows, "open", 1.0)
-            eye = Group(f"{e}_eye", scale_y=wide, scale_x=wide, opacity=_switch(closed, "open"), children=[Group(f"{e}_ball", clip=Path(f"{e}_c", d=white), children=[
-                Rect(f"{e}_w", w=rx * 4, h=ry * 4, fill="#fffdf8"), Rect(f"{e}_sh", y=-ry, w=rx * 4, h=11, fill="#d9d3dc"), iris, top, low])])
-            lashes = curve([(-rx * 1.12, 0), (-rx * 0.62, -ry * 0.9), (0, -ry * 1.08), (rx * 0.62, -ry * 0.9), (rx * 1.12, 0)], closed=False)
-            eye.add(Path(f"{e}_line", d=lashes, fill=None, stroke=lash, stroke_width=4.2))
-            g.add(Group(f"{e}", x=ex, children=[eye, Path(f"{e}_arc", d=tube([(-rx * 1.05, 5), (0, -11), (rx * 1.05, 5)], (3, 6, 3)), fill=lash, opacity=_switch(closed, "shut"))]))
-            brow = Path(f"{e}_brow", x=ex + s * 1.5, y=_sum(-36, self._track(rows, "brow", 0, side)), rotation=_scaled(self._track(rows, "angle", 0, side), -s if s > 0 else 1),
-                        d=tube([(-s * 17 * far, 2.5), (s * 1, -3.6), (s * 18 * far, 2)], (8.4, 7.6, 3)), fill=colour.mix(self.hair_color, self.ink, 0.25) if self.hair != "none" else self.ink)
-            g.add(brow)
-            if "beard" not in self.extras:
-                g.add(Ellipse(f"{e}_ck", x=ex + s * 14, y=33, rx=15 * far, ry=9, fill=colour.mix(self.skin, "#e2473c", 0.42), opacity=self._track(rows, "blush", 0.0)))
-        nose = colour.shadow(self.skin, 0.5)
-        g.add(Path(f"{i}_nose", x=turn * 6, y=22, d=curve([(-8, 3), (0, -2), (8, 3), (4, 8), (0, 9), (-4, 8)]), fill=nose))
-
-        says = self._says(rows)
-        beard = "beard" in self.extras
-        for m in dict.fromkeys(n for _, n in says):
-            g.add(Group(f"{i}_m_{m}", x=turn * 4, y=52, opacity=_switch(says, m), children=[_mouth(f"{i}_mm_{m}", m, 25, self.ink if not beard else "#1f1216", "#5d1f2a", 5.4)]))
-        if "freckles" in self.extras:
-            g.add(*[Ellipse(f"{i}_fr{k}", x=x, y=y, rx=2.1, fill=colour.shadow(self.skin, 0.55)) for k, (x, y) in enumerate([(-45, 27), (-36, 32), (-27, 26), (45, 27), (36, 32), (27, 26)])])
-        return g
+    @property
+    def traits(self) -> dict[str, Any]:
+        """What this person looks like, to compare with the others of the scene."""
+        f = self.face
+        return {"style": type(self).__name__, "eyes": f.eyes, "brows": f.brows, "nose": f.nose, "mouth": f.mouth, "skull": f.skull, "body": self.body_name, "hair": self.hair, "hair_color": self.hair_color, "skin": self.skin}
 
     def _hair(self) -> tuple[list[Element], list[Element]]:
         """What goes behind the body and what goes over the head."""
@@ -326,9 +251,11 @@ class Character:
 
     def _body(self, name: str) -> list[Element]:
         """The torso with its clothes, around (0, 0) = the middle of the hips, upwards."""
-        b, c, i = self.build, self.top_color, f"{self.id}_{name}"
+        c, i, m = self.top_color, f"{self.id}_{name}", self.body
         dark, fold = colour.shadow(c, 0.5), colour.shadow(c, 0.38)
-        w = lambda pts: symmetric([(p[0] * (b if p[1] > -196 else (1 + b) / 2), *p[1:]) for p in pts])
+        d_at = [(-190, m.shoulder / 62), (-150, m.chest / 57), (-76, m.waist / 49), (14, m.hip / 47)]    # the garments are drawn for an ordinary man
+        wide = lambda y: 1 + 0.72 * (next((v + (v2 - v) * (y - a) / (b - a) for (a, v), (b, v2) in pairwise(d_at) if a <= y <= b), d_at[0][1] if y < -190 else d_at[-1][1]) - 1)
+        w = lambda pts: symmetric([(p[0] * (wide(p[1]) if p[1] > -200 else (1 + m.neck) / 2), *p[1:]) for p in pts])
         base = {"tee": [(0, -208), (30, -206), (76, -190), (88, -150), (70, -80), (70, 14, "corner")], "shirt": [(0, -208), (30, -206), (76, -190), (88, -150), (68, -80), (70, 10, "corner")],
                 "sweater": [(0, -210), (32, -208), (80, -188), (92, -146), (78, -70), (76, 8), (66, 20, "corner")], "hoodie": [(0, -212), (36, -208), (84, -186), (96, -140), (84, -60), (80, 14), (68, 26, "corner")],
                 "coat": [(0, -210), (32, -208), (82, -188), (92, -146), (76, -78), (92, 30), (104, 104, "corner")], "suit": [(0, -208), (32, -206), (88, -192), (98, -150), (76, -70), (84, 36, "corner")],
@@ -361,16 +288,25 @@ class Character:
             inside += [Rect(f"{i}_belt", y=-80, w=260, h=14, fill=self.accent), *[Path(f"{i}_pl{k}", d=f"M{x * 0.5} -70Q{x * 0.8} 10 {x} 120", fill=None, stroke=dark, stroke_width=3) for k, x in enumerate((-60, 8, 66))]]
         if self.top in ("tee", "sweater", "dress"):
             over.append(Path(f"{i}_ne", d=neck, fill=self.skin))
+        if m.bust:                                                             # a fold under the chest, nothing more
+            x = 72 * wide(-150)
+            inside.append(Path(f"{i}_bust", d="".join(tube([(s * x * 0.9, -130), (s * x * 0.52, -114 + 6 * m.bust), (s * x * 0.14, -122)], (1, 5, 1)) for s in (-1, 1)), fill=fold, opacity=0.3 + 0.5 * m.bust))
         out: list[Element] = [self._solid(name, d, c, shade=0.16, inside=inside), *over]
-        out.append(Path(f"{i}_neck", d=tube([(0, -186), (0, -250)], (46, 48), "flat"), fill=colour.shadow(self.skin, 0.4)))
+        neck = 0.62 + 0.36 * m.neck
+        out.append(Path(f"{i}_neck", d=tube([(0, -186), (0, -250)], (46 * neck, 48 * neck), "flat"), fill=colour.shadow(self.skin, 0.4)))
         if "scarf" in self.extras:
             a = self.accent
             out += [Path(f"{i}_s2", d=tube([(26, -204), (36, -150), (30, -96)], (30, 34, 32), "flat"), fill=colour.shadow(a, 0.4)), Path(f"{i}_s1", d=tube([(-52, -214), (0, -194), (52, -214)], (34, 44, 34)), fill=a)]
         return out
 
+    def _spread(self, ks: list[tuple[float, tuple]]) -> list[tuple[float, tuple]]:
+        """The arms of a broad body hang further out."""
+        away = lambda a: (a[0] + self.body.open, a[1] + self.body.open * 0.6, a[2]) if abs(a[0]) < 30 and abs(a[1]) < 20 else a
+        return [(t, (away(g[0]), away(g[1]))) for t, g in ks]
+
     def _arm(self, s: int, ks: list[tuple[float, tuple]]) -> Group:
         n = 0 if s < 0 else 1
-        i, c, b = f"{self.id}_arm{n}", self.top_color, (1 + self.build) / 2
+        i, c, b = f"{self.id}_arm{n}", self.top_color, 0.4 + 0.58 * self.body.arm
         long = self.top not in ("tee", "dress")
 
         def turn(k: int) -> Any:
@@ -388,7 +324,7 @@ class Character:
         palm = Group(f"{i}_hand", y=FORE - 4, rotation=_rock([t for t, _ in waves], s, [t for t, _ in ks]) if waves and s > 0 else 0)
         for h in dict.fromkeys(x for _, x in hands):
             shape, _, up = h.partition("_")
-            palm.add(Group(f"{i}_h_{h}", opacity=_switch(hands, h), children=[hand(f"{i}_hh_{h}", shape, self.skin, 0.66, thumb=(s if up else -s))]))
+            palm.add(Group(f"{i}_h_{h}", opacity=_switch(hands, h), children=[hand(f"{i}_hh_{h}", shape, self.skin, 0.5 + 0.16 * b, thumb=(s if up else -s))]))
         if self.held is not None and s > 0:
             palm.children.insert(0, Group(f"{i}_held", y=24, rotation=0, children=[self.held]))
         cuff = [Path(f"{i}_cuff", d=tube([(0, FORE - 13), (0, FORE + 1)], (33 * b, 31 * b), "flat"), fill=colour.shadow(c, 0.38) if self.top != "suit" else self.shirt_color)] if long else []
@@ -396,16 +332,17 @@ class Character:
         sleeve = solid(f"{i}_ub", tube([(0, 6), (0, UPPER)], (52 * b, 39 * b)), c, sun=self.sun, shade=0.14) if long else \
             Group(f"{i}_us", children=[Path(f"{i}_sk", d=tube([(0, 10), (0, UPPER)], (34 * b, 30 * b)), fill=self.skin), solid(f"{i}_ub", soft([(-24 * b, -16, 20), (24 * b, -16, 20), (27 * b, 56), (-27 * b, 56)], 6), c, sun=self.sun, shade=0.16)])
         folded = any(g[n][1] < -90 for _, g in ks)                              # a forearm folded back to the chin comes in front of the sleeve
-        return Group(i, x=s * 74 * b, y=-172, rotation=turn(0), children=[sleeve, fore] if folded else [fore, sleeve])
+        return Group(i, x=s * (74 * (1 + 0.72 * (self.body.shoulder / 62 - 1)) - 14 * (b - 1)), y=-172, rotation=turn(0), children=[sleeve, fore] if folded else [fore, sleeve])
 
     def _head(self, duration: float) -> tuple[Group, list[Element]]:
         i = f"{self.id}_head"
         behind, over = self._hair()
         dark = colour.shadow(self.skin, 0.4)
+        jaw = [(q[0] * 0.96, q[1] + 6) for q in SKULLS[self.face.skull]]
         ears = [e for s in (-1, 1) for e in (Ellipse(f"{i}_ear{s + 1}", x=s * 77 - self.turn * 9, y=8, rx=14, ry=20, fill=self.skin), Ellipse(f"{i}_ei{s + 1}", x=s * 78 - self.turn * 9, y=9, rx=7, ry=11, fill=dark))]
-        els: list[Element] = [*ears, self._solid("skull", HEAD, self.skin, shade=0.13)]
+        els: list[Element] = [*ears, self._solid("skull", symmetric([(0, -92), (46, -82), (77, -40), *jaw, (0, jaw[-1][1] + 9)]), self.skin, shade=0.13)]
         if "beard" in self.extras:
-            els.append(self._solid("beard", curve([(-78, -6, "corner"), (-74, 44), (-46, 92), (0, 112), (46, 92), (74, 44), (78, -6, "corner"), (62, 26), (36, 30), (0, 28), (-36, 30), (-62, 26)]), self.hair_color, shade=0.1))
+            els.append(self._solid("beard", curve([(-78, -6, "corner"), (-jaw[1][0] - 7, jaw[1][1] - 4), (-jaw[2][0] - 14, jaw[2][1] + 8), (0, jaw[2][1] + 28), (jaw[2][0] + 14, jaw[2][1] + 8), (jaw[1][0] + 7, jaw[1][1] - 4), (78, -6, "corner"), (62, 26), (36, 30), (0, 28), (-36, 30), (-62, 26)]), self.hair_color, shade=0.1))
         face = self._face(duration)
         if "beard" in self.extras:                                             # room for the mouth
             face.children.insert(0, Ellipse(f"{i}_lip", x=self.turn * 4, y=54, rx=31, ry=13, fill=colour.shadow(self.skin, 0.2)))
@@ -436,56 +373,27 @@ class Character:
         """The finished character, in local time of the scene."""
         i, leg = self.id, 236 * self.legs
         ks = sorted(self.gestures or [(0.0, GESTURES["rest"])], key=lambda r: r[0])
-        ks = ks if ks[0][0] <= 0 else [(0.0, GESTURES["rest"]), *ks]
+        ks = self._spread(ks if ks[0][0] <= 0 else [(0.0, GESTURES["rest"]), *ks])
         head, behind = self._head(duration)
         skirt = self.top == "dress"
         legs: list[Element] = []
+        g_, hip = 0.45 + 0.52 * self.body.leg, 68 * (1 + 0.72 * (self.body.hip / 47 - 1))
+        mid = max(hip - 33 * g_, 26)
+        foot = max(41, mid + 3)
         for s in (-1, 1):
             n = s + 1
-            pants = tube([(s * 34 * self.build, 0), (s * 39 * self.build, leg * 0.5), (s * 41 * self.build, leg - 18)], (66 * self.build, 50 * self.build, 42 * self.build) if not skirt else (34, 32, 24), "flat")
+            pants = tube([(s * mid, 0), (s * (mid + 3), leg * 0.5), (s * foot, leg - 18)], (66 * g_, 50 * g_, 38 + 6 * g_) if not skirt else (36 * g_, 32 * g_, 24), "flat")
             legs += [solid(f"{i}_leg{n}", pants, self.bottom_color if not skirt else self.skin, sun=self.sun, shade=0.2),
-                     solid(f"{i}_shoe{n}", curve([(s * 20, leg - 22, "corner"), (s * 58, leg - 22, "corner"), (s * 82, leg - 5), (s * 80, leg, "corner"), (s * 18, leg, "corner")]), self.shoe_color, sun=self.sun, shade=0.2)]
-        hips = Path(f"{i}_hips", d=soft([(-68 * self.build, -30), (68 * self.build, -30), (66 * self.build, 34), (0, 48), (-66 * self.build, 34)], 14), fill=self.bottom_color)
+                     solid(f"{i}_shoe{n}", place(curve([(-21, leg - 22, "corner"), (19, leg - 22, "corner"), (41, leg - 5), (39, leg, "corner"), (-23, leg, "corner")]), s * foot, 0, sx=s, sy=1), self.shoe_color, sun=self.sun, shade=0.2)]
+        hips = Path(f"{i}_hips", d=soft([(-hip, -2), (hip, -2), (hip - 2, 34), (0, 48), (2 - hip, 34)], 14), fill=self.bottom_color)
         breath = loop((0, 1.0), (1.5, 1.012, "sine_in_out"), (3.0, 1.0, "sine_in_out"))
         arms = [self._arm(-1, ks), self._arm(1, ks)]
         up = Group(f"{i}_up", scale_y=breath, children=[*behind, *self._body("torso"), head, *arms])
         # a hand that goes to the head passes in front of it; the others hang beside the body
         body = Group(f"{i}_body", y=-leg, children=[*legs, *([] if skirt else [hips]), up])
-        g = Group(i, x=self.x, y=self.y, finish=self.finish, children=[contact(f"{i}_floor", 230 * self.build, y=1), body])
+        g = Group(i, x=self.x, y=self.y, finish=self.finish, children=[contact(f"{i}_floor", 150 + 2 * foot, y=1), body])
+        g.person = self.traits
         return g.scale(self.size)
-
-
-def _scaled(a: Any, k: float, plus: float = 0.0) -> Any:
-    return _Scaled(a, k, plus) if isinstance(a, Anim) else a * k + plus
-
-
-def _sum(base: Any, *more: Any) -> Any:
-    """Add numbers and animations; it stays a plain number when nothing moves."""
-    moving = [a for a in (base, *more) if isinstance(a, Anim)]
-    still = sum(a for a in (base, *more) if not isinstance(a, Anim))
-    return Layered(still, *moving) if moving else still
-
-
-class _Scaled(Anim):
-    def __init__(self, a: Anim, k: float, plus: float) -> None:
-        super().__init__([])
-        self.a, self.k, self.plus = a, k, plus
-
-    def value(self, t: float) -> float:
-        return self.a.value(t) * self.k + self.plus
-
-
-class _Limit(Anim):
-    def __init__(self, a: Anim, lo: float, hi: float) -> None:
-        super().__init__([])
-        self.a, self.lo, self.hi = a, lo, hi
-
-    def value(self, t: float) -> float:
-        return max(self.lo, min(self.hi, self.a.value(t)))
-
-
-def _limit(a: Any, lo: float, hi: float) -> Any:
-    return _Limit(a, lo, hi) if isinstance(a, Anim) else max(lo, min(hi, a))
 
 
 def _rock(starts: list[float], s: int, changes: list[float]) -> Anim:

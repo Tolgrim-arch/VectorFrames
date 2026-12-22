@@ -24,7 +24,7 @@ def ok(*els, seconds=2.0):
 @pytest.mark.parametrize("i", range(max(len(GESTURES), len(HAIRS) + len(TOPS2))))
 def test_every_option_is_drawn(i):
     pick = lambda options: options[i % len(options)]
-    p = Painted("p", hair=pick(HAIRS), top=pick(TOPS2), bottom=pick(BOTTOMS), shoes=pick(SHOES), stance=pick(STANCES), extras=(pick(EXTRA2), EXTRA2[(i + 4) % len(EXTRA2)]), turn=(i % 3 - 1) * 0.6, lashes=i % 2 == 0)
+    p = Painted("p", hair=pick(HAIRS), top=pick(TOPS2), bottom=pick(BOTTOMS), shoes=pick(SHOES), stance=pick(STANCES), extras=(pick(EXTRA2), EXTRA2[(i + 4) % len(EXTRA2)]), turn=(i % 3 - 1) * 0.6)
     ok(p.feel(pick(list(FEELINGS))).feel("happy", at=0.8).pose(pick(list(GESTURES)), at=0.5).gaze(1, 0, at=0.3).talk(1, 1.5).element(2.0))
 
 

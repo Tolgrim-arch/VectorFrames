@@ -64,7 +64,7 @@ defects, corrects them and reviews again. If you want to approve something yours
 | Area | What you get |
 |---|---|
 | Vector elements | `Rect`, `Ellipse`, `Path`, `Text`, `Group` (nesting, clipping); gradients, blur, strokes that draw themselves; `pixel_art`, `iso_box`, `camera`, `flash` |
-| Illustration | characters with faces, hands, 13 expressions and 15 gestures; organic outlines with planes of light; perspective rooms, streets and buildings; trees, hills, water; charts, graphs and git histories; particles; a second, painted style of people; handmade finishes (gouache, cut paper, chalk, trembling) on the elements you choose; palettes and shadows computed in OKLab |
+| Illustration | characters with faces, hands, 13 expressions and 15 gestures; organic outlines with planes of light; perspective rooms, streets and buildings; trees, hills, water; charts, graphs and git histories; particles; a second, painted style of people; 12 eyes, 9 brows, 10 noses, 7 mouths, 6 skulls and 8 bodies to combine, and a warning when two people look alike; handmade finishes (gouache, cut paper, chalk, trembling) on the elements you choose; palettes and shadows computed in OKLab |
 | SVG in and out | real logos and drawings become movable elements; any composition is saved as a still or animated SVG (no scripts) |
 | Animation (After Effects style) | keyframes with cubic-bezier eases (`snappy`, `punch`, `smooth`, `anticipate`, `back_out`, ...), `wiggle`, `loop` (cycle/pingpong), `pop_in`, `stagger`, `along` a path |
 | Composition | scenes with local time, global overlays (captions, logos), audio track, HyperFrames compiler |

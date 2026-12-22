@@ -76,6 +76,7 @@ def _lessons(a: argparse.Namespace) -> int:
 
 def _draw(a: argparse.Namespace) -> int:
     from vectorframes import preview
+    from vectorframes.faces import check_people
     from vectorframes.svgfile import moves, save_svg, svg_text
 
     script = resolve_script(a.script)
@@ -90,6 +91,8 @@ def _draw(a: argparse.Namespace) -> int:
     png.write_bytes(preview.svg_png(svg_text(comp, at, transparent=a.transparent)))
     preview.study(comp, sheet, at=at, of=a.of, frames=6 if live else 0)
     print(f"{svg} ({svg.stat().st_size / 1024:.0f} KB, {'animated, ' + format(comp.duration, 'g') + ' s' if live else 'still'})\n{png}\n{sheet}: open it and judge the drawing before you deliver it")
+    for line in check_people(*[sc.elements for sc in comp.scenes]):
+        print(f"warning: {line}")
     return 0
 
 
@@ -208,7 +211,9 @@ def _images(a: argparse.Namespace) -> int:
     for p in paths:
         print(p)
     pj.stamp(proj, a.cmd)
-    print("\n".join(check_layout(comp)) or "layout: no measured problems")
+    from vectorframes.faces import check_people
+
+    print("\n".join([*check_layout(comp), *(f"people: {p}" for p in check_people(*[sc.elements for sc in comp.scenes]))]) or "layout: no measured problems")
     print("Now open the image(s) above and look at them before going on.")
     return 0
 
@@ -227,7 +232,10 @@ def _measured(proj: Path, gate: str) -> list[str]:
         comp = pj.look_sheet(pj.project_look(proj), proj / "review" / "look.png")[1]
     else:
         comp = load(str(proj / "video.py"))
-    out = check_layout(comp) or ["layout: text is inside the safe area, readable in size and contrast, and does not collide"]
+    from vectorframes.faces import check_people
+
+    people = [f"people: {p}" for p in check_people(*[sc.elements for sc in comp.scenes])]
+    out = [*check_layout(comp), *people] or ["layout: text is inside the safe area, readable in size and contrast, and does not collide"]
     if gate == "final":
         mix = proj / "mix.m4a"
         if not mix.is_file():
