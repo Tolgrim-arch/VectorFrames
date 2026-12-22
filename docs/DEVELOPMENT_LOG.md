@@ -128,6 +128,9 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     A braid over the shoulder is drawn between the chest and the head. People whose hair nobody said can get the new cuts, so some of them look different from before: say `hair=` to fix one.
 20. **The Vecinos move over the floor, and GIFs** (the user asked to see them in several situations): `gait.py` solves hip, knee and ankle from where the feet are, so `walk`, `run`, `sit`, `stand`, `jump` and `dance` do not slide;
     whoever does not move keeps the legs of before, drawn in one piece. `gif` exports a loop, measures if it jumps when it repeats and warns if it is heavy. Known limit: a skirt, dress or coat does not fold when its owner sits.
+21. **vector-irasutoya, the third style of people** (the user asked for the style of Irasutoya, in vector and moving, on the base of Vecinos): `Irasuto` inherits direction and gait from `Painted` and draws everything again: one shared face, 16 cuts of hair,
+    35 feelings with their signs, 27 poses, animals and a robot, skirts that do fold when their owner sits. `irasuto_props` has 26 things, bubbles, titles and places. `alike` compares `tells` when a style gives everybody one face. `setup` installs the rounded font.
+    The finish `felt` moves no edge: a displacement under 1 px does not wobble, it only leaves nicks, and without it previews are faster.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

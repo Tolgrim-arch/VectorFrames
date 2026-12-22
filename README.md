@@ -90,6 +90,25 @@ For stories where somebody lives what is told. What it is and what each video de
 |---|---|---|
 | <img src="styles/vecinos/images/paseo.gif" width="260" alt="Two neighbours stroll and talk"> | <img src="styles/vecinos/images/viernes.gif" width="260" alt="A man publishes on a Friday and gets an error 500"> | <img src="styles/vecinos/images/bus.gif" width="260" alt="A man runs after a bus and misses it"> |
 
+### vector-irasutoya
+Friendly Japanese stock drawings, in vector and moving: wide heads with dot eyes and coral cheeks, striped hair, no black outlines, clear soft colours. For explaining anything with warmth and a straight face.
+
+> **Usa el estilo vector-irasutoya para crear un video de** ...
+
+What it is and what each video decides: [`styles/vector-irasutoya/STYLE.md`](styles/vector-irasutoya/STYLE.md). Our own drawings, inspired by the work of Takashi Mifune ([credits](docs/CREDITS.md)); not affiliated with him.
+
+![Six people, five animals and a robot](styles/vector-irasutoya/images/cast.jpg)
+
+| A bug | A repository gets stars | One more game |
+|---|---|---|
+| <img src="styles/vector-irasutoya/images/bug.gif" width="260" alt="A programmer finishes and a ladybird walks onto the desk"> | <img src="styles/vector-irasutoya/images/repo.gif" width="260" alt="A boy brings a parcel, opens it and stars come out"> | <img src="styles/vector-irasutoya/images/juego.gif" width="260" alt="A child loses a game at night"> |
+
+**35 expressions, 27 poses, 16 cuts of hair**, and [things](styles/vector-irasutoya/images/things.jpg) and [places](styles/vector-irasutoya/images/places.jpg) to match.
+
+![The expressions](styles/vector-irasutoya/images/expressions.jpg)
+
+![The poses](styles/vector-irasutoya/images/poses.jpg)
+
 `python -m vectorframes styles` lists the styles. A new one is a folder in `styles/` with `STYLE.md`, `look.py` and its images.
 
 ## Principles

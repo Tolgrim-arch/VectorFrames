@@ -15,6 +15,7 @@ ASK = "Usa el estilo Vecinos para crear un video de por qué nadie actualiza un 
 
 @pytest.mark.parametrize("request_,found", [
     (ASK, "vecinos"), ("usa el estilo [vecinos] para un short", "vecinos"), ("un video con el estilo de «Vecinos»", "vecinos"), ("make it in the Vecinos style", "vecinos"), ("style: Neighbours", "vecinos"),
+    ("Usa el estilo vector-irasutoya para crear un video de Redis", "vector-irasutoya"), ("con el estilo Vector Irasutoya", "vector-irasutoya"), ("un short en estilo de Irasutoya", "vector-irasutoya"), ("qué es Irasutoya y quién lo dibuja", ""),
     ("un video sobre los vecinos de mi calle", ""), ("un video con estilo para mis vecinos", ""), ("estilo retro", ""), ("", ""),
 ])
 def test_the_request_names_a_style(request_, found):
@@ -74,3 +75,9 @@ def test_the_backgrounds_and_people_of_vecinos_render():
     for background in (look.street(), look.room()):
         who = look.person("ana", 540, body="woman_slim").feel("happy").element(1)
         assert "<svg" in svg_text(illustration(*background, who, height=1920), 0.5)
+
+
+def test_the_places_and_people_of_vector_irasutoya_render():
+    look = project_look(styles.HOME / "vector-irasutoya")
+    for place in (look.stage(), look.room(), look.room(night=True), look.town(), look.town(night=True), look.page()):
+        assert "<svg" in svg_text(illustration(place, look.person("ana", 540).feel("happy").element(1), height=1920), 0.5)

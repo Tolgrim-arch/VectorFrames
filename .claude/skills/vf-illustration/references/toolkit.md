@@ -38,7 +38,10 @@ ana.element(seconds)
 - top: shirt tee sweater hoodie jacket coat dress. bottom: trousers wide shorts skirt. shoes: flats boots sneakers. stance: easy still wide. extras: glasses beret beanie headphones scarf belt backpack beard freckles mole earrings bow headband. `held=`; `finish=` another one, or `None` for clean edges.
 - `soften(color)` brings a colour of the setting to the same paint.
 
-## `vectorframes.faces`: who each person is, in both styles
+## `vectorframes.irasuto`: the third style, friendly stock drawings
+`ana = Irasuto("ana", hair="bob", top="sweater", bottom="skirt")` or `Irasuto("michi", kind="cat")`, then `feel`, `pose`, `walk`, `sit`... as in `Painted`. Its things, places, titles and bubbles are in `vectorframes.irasuto_props`. All the options: `python -m vectorframes styles vector-irasutoya`.
+
+## `vectorframes.faces`: who each person is, in `Character` and `Painted`
 `Painted("rosa", body="woman_big", face=Face(eyes="almond", iris="#6b3f2a", lashes="upper", lid="#a0584a", brows="arched", nose="button", mouth="full", lips="#a83c3c", skull="wide"))`
 - body: `man_` or `woman_` + slim, average, strong (man) or curvy (woman), big; `"man"` or `"woman"` picks one; or your own `Body(shoulder, chest, waist, hip, arm=, leg=, neck=, bust=, curve=, ...)`; `curve` 0 straight, 1 hourglass with round legs (adults only).
 - eyes: round small oval joined (two globes that touch) almond sharp cat droopy half angular ringed (contour all around) dot. `eye_size` 0.8 to 1.2, `spacing` px.

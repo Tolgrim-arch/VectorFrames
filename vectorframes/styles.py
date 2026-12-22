@@ -22,21 +22,26 @@ def names() -> dict[str, dict[str, str]]:
 
 
 def _calls(name: str, head: dict[str, str]) -> list[str]:
-    return [normalize(n) for n in (name, *head.get("aliases", "").split(",")) if n.strip()]
+    return [_words(n) for n in (name, *head.get("aliases", "").split(",")) if n.strip()]
+
+
+def _words(text: str) -> str:
+    """Plain words with one space between them, so "Vector-Irasutoya" and "vector irasutoya" are the same name."""
+    return " ".join(filter(None, (normalize(w) for w in re.findall(r"[^\W_]+", text))))
 
 
 def pick(name: str) -> str:
     """The style called `name`, whatever its capitals or accents."""
     known = names()
     for n, head in known.items():
-        if normalize(name) in _calls(n, head):
+        if _words(name) in _calls(n, head):
             return n
     raise ValueError(f"no style {name!r}: use {', '.join(known)} (python -m vectorframes styles)")
 
 
 def named_in(request: str) -> str:
     """The style that a request asks for, or "": the name has to come with the word style, because "vecinos" may be the topic."""
-    said = " ".join(filter(None, (normalize(w) for w in re.findall(r"\w+", request))))
+    said = _words(request)
     link = r"(?:(?:de|visual|grafico|llamado|the|called|named|of|is|es) ){0,2}"
     for n, head in names().items():
         for call in map(re.escape, _calls(n, head)):

@@ -48,7 +48,7 @@ def node_major() -> int | None:
 
 def doctor() -> list[Check]:
     from vectorframes.models import find_model
-    from vectorframes.tools import find
+    from vectorframes.tools import FONTS, find, has_font
 
     def has(mod: str) -> bool:
         return importlib.util.find_spec(mod) is not None
@@ -68,6 +68,7 @@ def doctor() -> list[Check]:
         Check("Node.js >= 22 with npx", (node or 0) >= 22 and bool(shutil.which("npx")),
               f"lint and render (found: {f'v{node}' if node else 'none'})", _install_node()),
         Check("edge-tts", has("edge_tts"), "test voice for drafts and benchmarks, never for a final video (needs internet)", setup, required=False),
+        Check("rounded font", all(map(has_font, FONTS)), "the letters of the style vector-irasutoya; without it they fall back to another font", setup, required=False),
         Check("Whisper and its model", has("faster_whisper") and find_model("small") is not None,
               "more exact word times; without it intake uses the offline aligner",
               f'{pip} ".[asr]" && python -m vectorframes models install (needs access to the GitHub repository)', required=False),

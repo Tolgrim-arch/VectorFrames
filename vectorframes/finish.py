@@ -17,6 +17,7 @@ from typing import Any
 # brush leaves them. grain: strength of the fine speckle. wash: strength of the large uneven patches of paint. boil: redraws per second, 0 = still.
 FINISHES: dict[str, dict[str, float]] = {
     "gouache": {"edge": 3.0, "scale": 15, "bristle": 2.6, "grain": 0.34, "wash": 0.5, "boil": 0},
+    "felt": {"edge": 0, "scale": 13, "bristle": 1.0, "grain": 0.15, "wash": 0.26, "boil": 0},        # soft paper, clean edge: under 1 px of wander only nicks it
     "cutout": {"edge": 7, "scale": 46, "bristle": 1.0, "grain": 0.22, "wash": 0.12, "boil": 0},
     "chalk": {"edge": 4, "scale": 6, "bristle": 1.0, "grain": 1.0, "wash": 0.3, "boil": 0},
     "handmade": {"edge": 4, "scale": 13, "bristle": 1.0, "grain": 0.5, "wash": 0.0, "boil": 3},   # the author's favourite preset of VectorAI-Tools
@@ -53,6 +54,8 @@ class Finish:
         # and it is made opaque, because browsers multiply by its alpha and would push the whole drawing up and to the left
         opaque = '<feColorMatrix in="n0" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 1" result="m0"/>'
         out = [noise(0, f, f * v["bristle"], 2), opaque, f'<feDisplacementMap in="SourceGraphic" in2="m0" scale="{v["edge"] * 2.2:.2f}" xChannelSelector="R" yChannelSelector="G" result="a"/>']
+        if not v["edge"]:
+            out = ['<feOffset in="SourceGraphic" dx="0" dy="0" result="a"/>']
         last = "a"
 
         def speckle(k: int, fx: float, fy: float, dark: float, light: float, slope: float) -> None:

@@ -14,7 +14,7 @@ python -m vectorframes read vf-video-workflow --project <slug>
 Then repeat: `status <slug>`, do what it says, `status <slug>`. If `python` does not exist, use `python3`.
 
 ## The user names a style
-"Usa el estilo Vecinos para crear un video de..." asks for a look that is already decided, in `styles/`. `new --request "<their words>"` recognises it, writes it in brief.md and
+"Usa el estilo Vecinos para crear un video de..." (or vector-irasutoya) asks for a look that is already decided, in `styles/`. `new --request "<their words>"` recognises it, writes it in brief.md and
 puts its pieces in look.py; `status` then tells you when to read it. For a project that exists: `python -m vectorframes styles vecinos --project <slug>`. For a picture without a video:
 `python -m vectorframes styles vecinos`, then draw with its rules. `python -m vectorframes styles` lists them all. A name that is not there: say so and show the list, do not invent it.
 

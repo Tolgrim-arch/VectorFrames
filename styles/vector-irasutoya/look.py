@@ -1,0 +1,63 @@
+"""The style vector-irasutoya as code: art.md and every scene of this video use these pieces. Read it first: python -m vectorframes styles vector-irasutoya
+Add the people, objects and places of this story below, and the frames in STYLEFRAMES. Colours can change; keep them clear and friendly."""
+
+from vectorframes import Rect
+from vectorframes.irasuto import Irasuto, reach  # noqa: F401 (reach: a pose that puts a hand on a point)
+from vectorframes.irasuto_props import (  # noqa: F401 (the box of pieces: use what the story needs)
+    FONT,
+    bench,
+    bill,
+    bubble,
+    bug,
+    building,
+    bulb,
+    chair,
+    clock,
+    cloud,
+    coin,
+    console,
+    desk,
+    fire,
+    flower,
+    folder,
+    gamepad,
+    laptop,
+    lock,
+    magnifier,
+    monitor,
+    parcel,
+    petals,
+    phone,
+    plant,
+    room,
+    server,
+    sheet,
+    sparkles,
+    stage,
+    sun,
+    title,
+    town,
+    tree,
+    trophy,
+)
+
+W, H, FLOOR = 1080, 1920, 1500            # FLOOR: where people stand, above the captions
+PALETTE = {"pink": "#e8808a", "sky": "#6fa8d6", "leaf": "#7fb77e", "sun": "#f0b95a", "lilac": "#a78bc4", "navy": "#46525c", "cream": "#fdf3dd", "blush": "#fdeef0", "ice": "#e6f3fb", "ink": "#4a4048"}
+INK = PALETTE["ink"]
+
+CAPTIONS = "clean"
+CAPTION_OPTIONS = {"y": 1640, "size": 66, "weight": 800, "family": FONT, "color": INK, "active": "#d9405a", "plate": "#ffffff", "plate_opacity": 0.94}
+TEXT_STYLE = {"size": 92, "weight": 800, "color": INK, "y": 330, "family": FONT}
+
+
+def person(id, x, y=FLOOR, size=1.5, **who):
+    """who: hair, top, top_color, extras, age, kind="cat"... Say them once, here, and the same person returns in every scene. Then .feel, .pose, .gaze, .talk, .walk and .element(seconds)."""
+    return Irasuto(id, x=x, y=y, size=size, **who)
+
+
+def page(id="page", color="#ffffff"):
+    """The plain page on which this kind of drawing usually lives."""
+    return Rect(id, x=W / 2, y=H / 2, w=W, h=H, fill=color)
+
+
+STYLEFRAMES = {}      # "name": function returning a list of elements (the first one covers the background). Draw 2 to 4 of this story

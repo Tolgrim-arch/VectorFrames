@@ -89,6 +89,39 @@ def install_ffprobe() -> Path:
     return target
 
 
+# family as fontconfig names it: file, sha256. Only styles that ask for it use it; it is OFL, from the repository google/fonts
+FONTS = {"Rounded Mplus 1c": ("mplusrounded1c/MPLUSRounded1c-ExtraBold.ttf", "990f04475a93ef0c7a3fadbaa3307d449172c75ca7c0f9bd754c614b93190e15")}
+
+
+def has_font(family: str) -> bool:
+    if (_fonts_dir() / Path(FONTS[family][0]).name).is_file():
+        return True
+    return bool(shutil.which("fc-list")) and bool(subprocess.run(["fc-list", family], capture_output=True, text=True, check=False).stdout.strip())
+
+
+def _fonts_dir() -> Path:
+    home = Path.home()
+    return home / "Library/Fonts" if sys.platform == "darwin" else home / "AppData/Local/Microsoft/Windows/Fonts" if sys.platform == "win32" else home / ".local/share/fonts"
+
+
+def install_font(family: str) -> Path:
+    path, want = FONTS[family]
+    url = f"https://raw.githubusercontent.com/google/fonts/main/ofl/{path}"
+    try:
+        with urllib.request.urlopen(url, timeout=60) as r:
+            data = r.read()
+    except OSError as exc:
+        raise RuntimeError(f"cannot download the font {family}: {exc}") from exc
+    if hashlib.sha256(data).hexdigest() != want:
+        raise RuntimeError(f"the font {family} changed at {url}: install it by hand from fonts.google.com")
+    target = _fonts_dir() / Path(path).name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+    if shutil.which("fc-cache"):
+        subprocess.run(["fc-cache", "-f", str(target.parent)], check=False, capture_output=True)
+    return target
+
+
 def setup() -> int:
     """Install everything Python needs (in .venv unless one is active) plus ffprobe, then run doctor there."""
     python = Path(sys.executable)
@@ -102,6 +135,12 @@ def setup() -> int:
         raise RuntimeError("pip could not install the dependencies (its message is above)")
     if not find("ffprobe"):
         print(f"ffprobe: {install_ffprobe()}")
+    for family in FONTS:
+        if not has_font(family):
+            try:
+                print(f"font {family}: {install_font(family)}")
+            except RuntimeError as exc:                                        # the drawings fall back to Inter
+                print(f"warning: {exc}")
     rc = subprocess.call([str(python), "-m", "vectorframes", "doctor"], cwd=ROOT)
     if python != Path(sys.executable):
         activate = ROOT / ".venv" / ("Scripts\\activate" if sys.platform == "win32" else "bin/activate")

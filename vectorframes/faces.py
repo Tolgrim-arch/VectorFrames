@@ -248,6 +248,9 @@ def pick_face(face: Face | dict | None, id: str, seed: int, body: str, skin: str
 # ----------------------------------------------------------------------------- telling people apart
 def alike(a: dict[str, Any], b: dict[str, Any]) -> list[str]:
     """What makes two people look the same person, or nothing if they are different enough. a, b: the `person` of what `element()` returns."""
+    if "tells" in a and "tells" in b:                                          # a style in which all have the same face: the rest has to tell them apart
+        differ = [k for k in a["tells"] if a["tells"][k] != b["tells"][k]]
+        return [] if len(differ) >= 2 or {"kind", "age", "hair"} & set(differ) else [k for k in a["tells"] if k not in differ]
     face = [k for k in ("eyes", "brows", "nose", "mouth", "skull") if a[k] == b[k]]
     near = lambda k, d: math.dist(*[(c[0], c[1] * math.cos(math.radians(c[2])), c[1] * math.sin(math.radians(c[2]))) for c in (colour.lch(a[k]), colour.lch(b[k]))]) < d
     rest = [k for k in ("body", "hair") if a[k] == b[k]] + [n for k, n, d in (("skin", "skin", 0.03), ("hair_color", "hair colour", 0.06)) if near(k, d)]
