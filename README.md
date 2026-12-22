@@ -28,7 +28,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | Maps | [Globo Terráqueo · Mapa Animado](#globo-terráqueo-and-mapa-animado) |
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters) |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
-| To tell what happened | [Línea de Tiempo](#línea-de-tiempo): camino · cinta · sendero · horizonte · épocas |
+| To tell what happened | [Línea de Tiempo en Camino · en Cinta · en Sendero · en Horizonte · en Épocas](#línea-de-tiempo) |
 | To explain | [Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
 | Text and shapes | [Texto en Piezas · Subtítulos Vivos · Metamorfosis](#text-and-shapes) |
 | Surface and energy | [Partículas · Hecho a Mano · Texturas de Imprenta](#surface-and-energy) |
@@ -77,20 +77,29 @@ Four big objects that do what they are for. **The name to say is over each GIF.*
 Colours, sizes and the side they come from are yours. Source: [`examples/bigtools.py`](examples/bigtools.py). The agent finds them in the skill [`vf-giant-props`](.claude/skills/vf-giant-props/SKILL.md).
 
 ### Línea de Tiempo
-*(timeline)* Dates that arrive on the exact word, with their title, their text and their drawing. Five forms, each one with a name:
+*(timeline)* Dates that arrive on the exact word, with their title, their text and their drawing. Five animations. **The name to say is over each GIF.** Put it in this sentence:
 
-> *"Usa la Línea de Tiempo en cinta para mostrar la espera entre dos juegos"*
+> **Utiliza** [the name] **para una animación de** [what happened]
+>
+> *"Utiliza la Línea de Tiempo en Cinta para una animación de la espera entre GTA V y GTA VI"*
 
-| Camino | Cinta | Sendero | Horizonte | Épocas |
-|---|---|---|---|---|
-| <img src="docs/images/tools/linea-de-tiempo-road.gif" width="180" alt="A line goes down through five consoles; each one opens with its drawing, and at the end all are seen"> | <img src="docs/images/tools/linea-de-tiempo-tape.gif" width="180" alt="A ruler runs under a needle while the year rolls from 1997 to 2026"> | <img src="docs/images/tools/linea-de-tiempo-path.gif" width="180" alt="A car travels along a winding road from Git to Copilot"> | <img src="docs/images/tools/linea-de-tiempo-depth.gif" width="180" alt="Plates with the days of Apollo 11 come from the horizon"> | <img src="docs/images/tools/linea-de-tiempo-lanes.gif" width="180" alt="The bars of three handheld consoles grow side by side as the years go by"> |
-| It is walked: each date opens when it arrives. To tell a story. | True time under a needle. To feel a long wait. | Seen whole, with your own traveller. To sum up. | What is next comes from far away as a "?". For suspense. | Periods side by side. To compare who lived when. |
+| Línea de Tiempo en Camino | Línea de Tiempo en Cinta | Línea de Tiempo en Sendero |
+|:---:|:---:|:---:|
+| <img src="docs/images/tools/linea-de-tiempo-road.gif" width="240" alt="A line goes down through five consoles; each one opens with its drawing, and at the end all are seen"> | <img src="docs/images/tools/linea-de-tiempo-tape.gif" width="240" alt="A ruler runs under a needle while the year rolls from 1997 to 2026"> | <img src="docs/images/tools/linea-de-tiempo-path.gif" width="240" alt="A car travels along a winding road from Git to Copilot"> |
+| It is walked: each date opens when it arrives. To tell a story. | True time under a needle, with the year rolling. To feel a long wait. | Seen whole, with your own traveller. To sum up. |
+| *"Utiliza la Línea de Tiempo en Camino para contar la historia de las consolas"* | *"Utiliza la Línea de Tiempo en Cinta para mostrar los años sin un juego nuevo"* | *"Utiliza la Línea de Tiempo en Sendero para resumir la vida de GitHub"* |
+
+| Línea de Tiempo en Horizonte | Línea de Tiempo en Épocas |
+|:---:|:---:|
+| <img src="docs/images/tools/linea-de-tiempo-depth.gif" width="240" alt="Plates with the days of Apollo 11 come from the horizon"> | <img src="docs/images/tools/linea-de-tiempo-lanes.gif" width="240" alt="The bars of three handheld consoles grow side by side as the years go by"> |
+| What is next comes from far away as a "?". For suspense. | Periods side by side. To compare who lived when. |
+| *"Utiliza la Línea de Tiempo en Horizonte para contar los días del Apolo 11"* | *"Utiliza la Línea de Tiempo en Épocas para comparar las portátiles de Sony y Nintendo"* |
 
 - **What it does**: goes to any date, goes back and rewinds, stops where the voice stops, shows them all at the end and says how much time went by.
 - **What it understands**: years, months, days, hours and years before Christ. A rumour is drawn hollow and says *por confirmar*.
 - **What you choose**: colours, drawings or real pictures for each date, who travels, and whether what is next is a secret.
 
-Source of the five: [`examples/chronology.py`](examples/chronology.py). Everything it accepts: [`timeline.md`](.claude/skills/vf-illustration/references/timeline.md).
+Source of the five: [`examples/chronology.py`](examples/chronology.py). The agent finds them in the skill [`vf-timelines`](.claude/skills/vf-timelines/SKILL.md).
 
 ### Globo Terráqueo and Mapa Animado
 *(globe, animated map)* The real Earth, as a ball that turns or as a flat map: 250 countries and territories and almost 5,000 cities, called by their name in Spanish or English.

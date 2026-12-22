@@ -211,9 +211,6 @@
     },
     "references/maps.md": {
      "when": "there is a map, a globe, a country, a city or a journey"
-    },
-    "references/timeline.md": {
-     "when": "there are dates, a history, a sequence of facts or periods to compare: a line of time"
     }
    },
    "deliverables": [
@@ -257,6 +254,30 @@
     "judged": [
      "what matters is read before and after the gesture",
      "the gesture happens where the story turns"
+    ]
+   }
+  },
+  "vf-timelines": {
+   "stage": "look",
+   "use_when": "the user names the Línea de Tiempo or one of its five forms, or there is a history in dates, a wait of years or periods to compare",
+   "depends": [],
+   "references": {
+    "references/timeline.md": {
+     "when": "always: every order, the ways of writing a date and the look"
+    }
+   },
+   "deliverables": [
+    "a scene of video.py",
+    "or a .gif or .svg on its own"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "no element is drawn twice"
+    ],
+    "judged": [
+     "each date is read before the next one arrives",
+     "the form says what the story needs: order, wait, journey, suspense or overlap"
     ]
    }
   },
