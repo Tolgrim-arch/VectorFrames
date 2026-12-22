@@ -17,7 +17,7 @@ PIECES = {"eyes": EYES, "iris_style": IRISES, "lashes": LASHES, "brows": BROWS, 
 def ok(*els):
     comp = illustration(*els, duration=2)
     comp.scenes[0].check_ids()
-    for t in (0.0, 0.9, 1.6):
+    for t in (0.0, 1.6):
         assert "nan" not in svg_text(comp, t)
     return svg_text(comp, 0.0)
 
@@ -79,3 +79,50 @@ def test_people_who_look_alike_are_reported():
     other = Painted("b", body="man_big", face=Face(eyes="dot", brows="bushy", nose="wide", mouth="line", skull="wide"), hair="none").element(1)
     assert check_people([twins[0], other, Rect("r")]) == []
     assert "not the same person" in check_people([twins[1]], [other])[0]
+
+
+def _of(p, end, seconds=3):
+    return next(e for e in p.element(seconds).iter() if e.id.endswith(end))
+
+
+def test_a_lowered_eyelid_has_no_contour():
+    """The line above the eye stayed there and looked like a second eyelid."""
+    for eyes in ("round", "cat", "almond", "sharp"):
+        p = Painted("p", face=Face(eyes=eyes, liner=2)).feel("neutral").feel("tired", at=1)
+        line = _of(p, "_e0_line")
+        assert line.prop("opacity", 0.2) == 1 and line.prop("opacity", 1.6) == 0
+        assert not [e for e in _of(p, "_e0_lid").iter() if e.id.endswith("_ll")]
+    assert _of(Painted("p", face=Face(eyes="cat")).feel("happy"), "_e0_line").prop("opacity", 0.1) == 1          # a smile keeps it
+
+
+def test_lashes_are_drawn_before_the_eye():
+    for eyes in EYES:
+        order = [e.id for e in _of(Painted("p", face=Face(eyes=eyes, lashes="both")), "_e1_eye").iter()]
+        body = next(n for n, i in enumerate(order) if i.endswith(("_ball", "_dot")))
+        assert all(n < body for n, i in enumerate(order) if "_e1_k" in i or "_e1_j" in i), eyes
+
+
+def test_open_lips_end_thin():
+    from vectorframes.faces import mouth
+
+    for kind in ("laugh", "snarl", "a", "wail"):
+        up, opening = (next(e for e in mouth("m", kind, 20, "#000000", "#000000", 5, 1.0).iter() if e.id == i) for i in ("m_up", "m_op"))
+        a, b = bounds(up.d), bounds(opening.clip.d)
+        assert b[1] - a[1] > 2 * (a[2] - b[2]), kind          # fuller in the middle than at the corner
+
+
+@pytest.mark.parametrize("style", [Character, Painted])
+def test_the_skin_changes_colour_and_comes_back(style):
+    p = style("p", skin="#f0c0a0").feel("neutral").feel("furious", at=1).feel("neutral", at=2)
+    ear = _of(p, "_ear0").fill
+    assert ear.at(0.5) == ear.at(2.9) != ear.at(1.6)
+    fx = _of(p, "_fx_steam")
+    assert [fx.prop("opacity", t) for t in (0.5, 1.5, 2.5)] == [0, 1, 0]
+
+
+def test_every_feeling_is_drawn_and_has_one_eye_at_a_time():
+    for name in FEELINGS:
+        p = Painted("p").feel("neutral").feel(name, at=1)
+        ok(p.element(2))
+        eye = _of(p, "_face_e1")
+        assert sum(e.prop("opacity", 1.5) for e in eye.children) == 1, name

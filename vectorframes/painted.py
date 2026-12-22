@@ -18,7 +18,7 @@ from vectorframes.animation import Anim, Key, loop
 from vectorframes.character import GESTURES, Character, _one_of, _rock, _sum, _switch, hand
 from vectorframes.drawing import contact, curve, mirror, place, soft, tube
 from vectorframes.elements import Element, Group, Path, Rect
-from vectorframes.faces import SKULLS, Body, Face, draw_face
+from vectorframes.faces import SKULLS, Body, Face, draw_effects, draw_face
 from vectorframes.finish import Finish
 
 HAIRS = ("short", "bob", "long", "bun", "ponytail", "spiky", "bowl", "curly", "blunt", "shag", "parted", "quiff", "crew", "none")
@@ -55,12 +55,12 @@ class Painted(Character):
         f = self.finish
         return None if f is None else Finish(f.kind, seed=f.seed + self.seed * 7 + k, **{**f.v, "edge": f.v["edge"] * fine, "wash": f.v["wash"] * (1 if fine > 0.6 else 0)})
 
-    def _cut(self, name: str, d: str, color: str, *inside: Element) -> Group:
+    def _cut(self, name: str, d: str, color: Any, *inside: Element) -> Group:
         """A flat piece with its shadows and patterns kept inside."""
         i = f"{self.id}_{name}"
         return Group(i, children=[Path(f"{i}_f", d=d, fill=color), *inside], clip=Path(f"{i}_c", d=d)) if inside else Group(i, children=[Path(f"{i}_f", d=d, fill=color)])
 
-    def _p(self, name: str, d: str, fill: str, **kw: Any) -> Path:
+    def _p(self, name: str, d: str, fill: Any, **kw: Any) -> Path:
         return Path(f"{self.id}_{name}", d=d, fill=fill, **kw)
 
     # -- head -------------------------------------------------------------------
@@ -139,12 +139,13 @@ class Painted(Character):
     def _head2(self, duration: float, tilt: Any) -> tuple[Group, Group | None]:
         i, a = f"{self.id}_head", self.accent
         behind, over = self._hair2()
-        dark = colour.shadow(self.skin, 0.42)
-        ear = lambda s: [self._p(f"ear{s + 1}", place(curve([(0, -18), (16, -20), (22, -4), (12, 16), (0, 20)]), s * 72 - self.turn * 8, 10, sx=s, sy=1), self.skin), self._p(f"ein{s + 1}", place(curve([(4, -10), (13, -11), (14, -1), (6, 9)]), s * 72 - self.turn * 8, 10, sx=s, sy=1), dark)]
+        rows = self._rows()
+        skin, dark = self._tinted(rows), self._tinted(rows, lambda c: colour.shadow(c, 0.42))
+        ear = lambda s: [self._p(f"ear{s + 1}", place(curve([(0, -18), (16, -20), (22, -4), (12, 16), (0, 20)]), s * 72 - self.turn * 8, 10, sx=s, sy=1), skin), self._p(f"ein{s + 1}", place(curve([(4, -10), (13, -11), (14, -1), (6, 9)]), s * 72 - self.turn * 8, 10, sx=s, sy=1), dark)]
         jaw = SKULLS[self.face.skull]
         skull = soft([(-60, -90, 40), (60, -90, 40), *jaw, *[(-q[0], *q[1:]) for q in reversed(jaw)]], 30)
         fringe = [Group(f"{i}_fs", y=9, children=[Path(f"{i}_fsp", d=c.children[0].d, fill=dark)]) for c in over if c.id.endswith("_hairf")]        # the hair throws a hard shadow on the forehead
-        mass: list[Element] = [*ear(-1), *ear(1), self._cut("skull", skull, self.skin, *fringe)]
+        mass: list[Element] = [*ear(-1), *ear(1), self._cut("skull", skull, skin, *fringe)]
         if "beard" in self.extras:
             mass.append(self._p("beard", curve([(-80, 0, "corner"), (-jaw[1][0] - 4, jaw[1][1] + 2), (-jaw[2][0] - 12, jaw[2][1] + 14, "corner"), (0, jaw[2][1] + 20), (jaw[2][0] + 12, jaw[2][1] + 14, "corner"), (jaw[1][0] + 4, jaw[1][1] + 2), (80, 0, "corner"), (58, 32), (24, 34), (0, 38), (-24, 34), (-58, 32)]), self.hair_color))
         hat: list[Element] = []
@@ -165,6 +166,7 @@ class Painted(Character):
         inner = [Group(f"{i}_mass", children=mass, finish=self._brush(1)), Group(f"{i}_feat", children=[self._face(duration)], finish=self._brush(2, 0.32))]
         if over or hat:
             inner.append(Group(f"{i}_top", children=[*over, *hat], finish=self._brush(3)))
+        inner += draw_effects(self)
         drop = -74 - max(0.0, max(q[1] for q in jaw) - 82)                     # a long jaw does not hide the neck
         make = lambda name, kids: Group(name, y=-HIPS - 24, rotation=tilt, scale_x=k, scale_y=k, children=[Group(f"{name}_c", y=drop, children=kids)])
         return make(i, inner), make(f"{i}_back", [Group(f"{i}_bk", children=behind, finish=self._brush(4))]) if behind else None

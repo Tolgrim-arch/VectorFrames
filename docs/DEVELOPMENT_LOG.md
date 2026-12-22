@@ -119,6 +119,7 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     - what is not said is chosen from the id, so a scene has different people without effort and each one is the same in all scenes;
     - `check_people` compares pieces, body, hair and colours; `draw`, `look`, `boards` and `critique` print its warnings;
     - the default eyes of `Character` are no longer one fixed pair: `Face(eyes="small", ...)` gives the previous ones; `lashes=` of `Painted` moved to `Face`.
+16. **Corrections to the faces and 17 expressions** (the user reviewed the pieces one by one): `joined` and `ringed` smaller; lashes under the eye; flat eyelids that hide the contour when they fall, which ended the double lid; pupils in `bar`, `soft`, `split` and white ones; lips thin at the corners; `wide` nose turned over; six kinds of blush; eyes that become arcs, crosses or spirals, skin that turns red or green, and signs around the head.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

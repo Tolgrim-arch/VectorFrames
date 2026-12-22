@@ -20,8 +20,22 @@ from vectorframes import colour
 from vectorframes.animation import Anim, Key, keys, loop
 from vectorframes.drawing import contact, curve, mirror, place, soft, solid, symmetric, tube
 from vectorframes.elements import Element, Ellipse, Group, Path, Rect
-from vectorframes.faces import MOUTHS, SKINS, SKULLS, Body, Face, draw_face, pick_body, pick_face, pick_hair, pick_hair_color, rng_of
+from vectorframes.faces import (
+    MOUTHS,
+    SKINS,
+    SKULLS,
+    Body,
+    Face,
+    draw_effects,
+    draw_face,
+    pick_body,
+    pick_face,
+    pick_hair,
+    pick_hair_color,
+    rng_of,
+)
 from vectorframes.faces import one_of as _one_of
+from vectorframes.faces import scaled as _scaled
 from vectorframes.faces import switch as _switch
 from vectorframes.faces import total as _sum
 from vectorframes.finish import Finish, as_finish
@@ -42,6 +56,24 @@ FEELINGS: dict[str, dict[str, Any]] = {
     "tired": {"mouth": "flat", "lid": 0.54, "brow": 1, "angle": -7, "look": (0, 0.3), "tilt": 4},
     "thinking": {"mouth": "side", "lid": 0.14, "brow": (2, -7), "angle": (8, 0), "look": (0.6, -0.7), "tilt": 5},
     "determined": {"mouth": "flat", "lid": 0.2, "slant": 8, "brow": 5, "angle": 12},
+    # eyes: open, happy, asleep, tight, cross, spiral (a pair: one for each). flush: how much `tint` (red) covers the skin. fx: a sign around the head
+    "joyful": {"mouth": "laugh", "low": 0.2, "brow": -9, "blush": 0.5, "open": 1.05, "tilt": -3},
+    "serious": {"mouth": "flat", "lid": 0.12, "brow": 5, "angle": 3},
+    "curious": {"mouth": "side", "open": 1.06, "brow": (-13, -4), "angle": (-6, 0), "look": (0.55, -0.3), "tilt": 8},
+    "confused": {"mouth": "wavy", "brow": (5, -13), "angle": (10, -8), "look": (0.3, -0.5), "tilt": 8, "fx": "question"},
+    "embarrassed": {"mouth": "wavy", "lid": 0.1, "brow": -5, "angle": -18, "look": (-0.75, 0.5), "blush": 0.8, "tilt": 5, "fx": "sweat"},
+    "blushing": {"mouth": "smile", "lid": 0.08, "low": 0.12, "brow": -6, "angle": -10, "look": (0.5, 0.45), "blush": 1.0, "tilt": 6},
+    "flustered": {"mouth": "wavy", "open": 1.12, "iris": 0.72, "brow": -12, "angle": -16, "flush": 1.0, "fx": "sweat"},
+    "furious": {"mouth": "snarl", "lid": 0.24, "slant": 18, "brow": 8, "angle": 24, "iris": 0.85, "flush": 1.0, "fx": "steam"},
+    "annoyed": {"mouth": "side", "lid": 0.38, "brow": (6, 3), "angle": (12, 6), "look": (0.8, 0)},
+    "disgusted": {"mouth": "yuck", "lid": 0.3, "low": 0.24, "brow": (7, 0), "angle": (14, 8), "look": (-0.6, 0.2), "tilt": -6, "flush": 0.5, "tint": "#93a04e"},
+    "crying": {"mouth": "wail", "eyes": "tight", "brow": -4, "angle": -20, "blush": 0.5, "fx": "tears"},
+    "asleep": {"mouth": "calm", "eyes": "asleep", "brow": -1, "angle": -4, "tilt": 9, "fx": "zzz"},
+    "dizzy": {"mouth": "wavy", "eyes": "spiral", "brow": -8, "angle": -12, "tilt": 7},
+    "knocked_out": {"mouth": "tongue", "eyes": "cross", "brow": -6, "angle": -8, "tilt": 12, "fx": "stars"},
+    "blerp": {"mouth": "tongue", "eyes": ("open", "tight"), "brow": (-11, 2), "blush": 0.4, "tilt": -7},
+    "flirty": {"mouth": "smirk", "lid": 0.36, "brow": (-9, -1), "look": (0.55, 0.05), "blush": 0.35, "tilt": -7},
+    "arrogant": {"mouth": "smirk", "lid": 0.5, "brow": (-11, -5), "angle": (-3, 6), "look": (0.25, 0.7), "tilt": -9},
 }
 
 # each arm: (upper arm, forearm, hand). 0 hangs down, 90 points outwards, 180 up; negative goes across the body. First the arm on the left of the screen.
@@ -67,6 +99,7 @@ TOPS = ("tee", "sweater", "hoodie", "coat", "suit", "shirt", "dress")
 EXTRAS = ("glasses", "beard", "moustache", "cap", "headphones", "freckles", "earrings", "scarf", "mole")
 HANDS = ("relaxed", "open", "fist", "point", "thumb", "hold")
 UPPER, FORE = 104, 92
+RED = "#d8382b"
 
 
 # ----------------------------------------------------------------------------- hands
@@ -165,6 +198,17 @@ class Character:
         for t, f in rows[1:]:
             ks += [Key(max(ks[-1].t + 0.001, t - 0.02), ks[-1].value, "hold"), Key(max(ks[-1].t + 0.05, t + 0.16), val(f), (0.3, 1.25, 0.5, 1.0))]
         return Anim(ks) if len({k.value for k in ks}) > 1 else ks[0].value
+
+    def _tinted(self, rows: list[tuple[float, dict]], change: Any = lambda c: c) -> Any:
+        """A colour made from the skin (`change`), that follows it when an expression turns the face red or green."""
+        at = [change(colour.mix(self.skin, f.get("tint", RED), 0.62 * f["flush"]) if f.get("flush") else self.skin) for _, f in rows]
+        if len(set(at)) == 1:
+            return at[0]
+        ks: list[tuple] = [(0.0, at[0])]
+        for (t, _), before, now in zip(rows[1:], at, at[1:], strict=False):
+            start = max(ks[-1][0] + 0.001, t - 0.02)
+            ks += [(start, before, "hold"), (start + 0.35, now)]
+        return colour.colours(*ks)
 
     def _rows(self) -> list[tuple[float, dict]]:
         rows = sorted(self.feelings or [(0.0, FEELINGS["neutral"])], key=lambda r: r[0])
@@ -337,10 +381,14 @@ class Character:
     def _head(self, duration: float) -> tuple[Group, list[Element]]:
         i = f"{self.id}_head"
         behind, over = self._hair()
-        dark = colour.shadow(self.skin, 0.4)
+        rows = self._rows()
+        flushed = lambda change: self._tinted(rows, change)
         jaw = [(q[0] * 0.96, q[1] + 6) for q in SKULLS[self.face.skull]]
-        ears = [e for s in (-1, 1) for e in (Ellipse(f"{i}_ear{s + 1}", x=s * 77 - self.turn * 9, y=8, rx=14, ry=20, fill=self.skin), Ellipse(f"{i}_ei{s + 1}", x=s * 78 - self.turn * 9, y=9, rx=7, ry=11, fill=dark))]
-        els: list[Element] = [*ears, self._solid("skull", symmetric([(0, -92), (46, -82), (77, -40), *jaw, (0, jaw[-1][1] + 9)]), self.skin, shade=0.13)]
+        ears = [e for s in (-1, 1) for e in (Ellipse(f"{i}_ear{s + 1}", x=s * 77 - self.turn * 9, y=8, rx=14, ry=20, fill=flushed(lambda c: c)), Ellipse(f"{i}_ei{s + 1}", x=s * 78 - self.turn * 9, y=9, rx=7, ry=11, fill=flushed(lambda c: colour.shadow(c, 0.4))))]
+        skull = symmetric([(0, -92), (46, -82), (77, -40), *jaw, (0, jaw[-1][1] + 9)])
+        els: list[Element] = [*ears, self._solid("skull", skull, self.skin, shade=0.13)]
+        if tint := next((f.get("tint", RED) for _, f in rows if f.get("flush")), None):
+            els.append(Path(f"{i}_flush", d=skull, fill=tint, opacity=_scaled(self._track(rows, "flush", 0.0), 0.62)))
         if "beard" in self.extras:
             els.append(self._solid("beard", curve([(-78, -6, "corner"), (-jaw[1][0] - 7, jaw[1][1] - 4), (-jaw[2][0] - 14, jaw[2][1] + 8), (0, jaw[2][1] + 28), (jaw[2][0] + 14, jaw[2][1] + 8), (jaw[1][0] + 7, jaw[1][1] - 4), (78, -6, "corner"), (62, 26), (36, 30), (0, 28), (-36, 30), (-62, 26)]), self.hair_color, shade=0.1))
         face = self._face(duration)
@@ -362,8 +410,7 @@ class Character:
             els += [Path(f"{i}_hb", d=tube([(-90, -4), (-78, -88), (0, -126), (78, -88), (90, -4)], (12, 15, 12)), fill=self.ink), *[Path(f"{i}_hp{s + 1}", d=place(soft([(-15, -30), (15, -30), (15, 30), (-15, 30)], 13), s * 91, 10), fill=self.accent) for s in (-1, 1)]]
         if "earrings" in self.extras:
             els += [Ellipse(f"{i}_er{s + 1}", x=s * 79, y=36, rx=6, fill=self.accent) for s in (-1, 1)]
-        rows = sorted(self.feelings or [(0.0, {})], key=lambda r: r[0])
-        rows = rows if rows[0][0] <= 0 else [(0.0, {}), *rows]
+        els += draw_effects(self)
         tilt = _sum(0, self._track(rows, "tilt", 0.0) if len(rows) > 1 else Anim([Key(0, rows[0][1].get("tilt", 0.0))]), loop((0, 0.0), (1.7, 0.9, "sine_in_out"), (3.4, 0.0, "sine_in_out")))
         k = self.head_size
         make = lambda name, kids: Group(name, y=-216, rotation=tilt, scale_x=k, scale_y=k, children=[Group(f"{name}_c", y=-96, children=kids)])
