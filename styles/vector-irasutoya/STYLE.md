@@ -13,7 +13,7 @@ What the user means by "usa el estilo vector-irasutoya". It follows the visual l
 - **One face for all.** (The rule of other styles, that no two share a face, does not apply here.) Two black dots set wide, a tiny nose, thin brown brows, a thin crimson mouth. An open mouth is one flat crimson shape. One lash for women. Large diffuse coral cheeks, always. People differ in hair, clothes, extras, age and skin, never in the features.
 - **No black outlines.** Shapes are told by colour. Inside, only a few lines in a darker tone of the same colour, where an arm crosses the body or cloth folds. White things have a grey contour.
 - **Hair is one colour with soft vertical stripes**, cut in a few sharp locks. Ears go over it.
-- **Fists and closed hands** may have two or three short finger lines in the darker skin tone; an open hand is a flat silhouette. The poses already do it.
+- **Hands are flat silhouettes**, open or closed: no lines for the fingers inside (the user had them removed). The contour where a hand crosses the body or the face stays.
 - **A fine chalk edge** on every person, pet, bird and their signs (finish `soft_chalk`, already on): seen up close, hardly noticed from afar. Each one has a grain of their own, of the same width on the screen at any `size`, that moves with them. Leave it on; never put a finish on a whole scene. More or less: `finish=Finish("soft_chalk", edge=1)`; `"felt"` has a clean edge. Objects are flat, without texture or shadow.
 - **Clear, friendly colours** of middle saturation on white or on one pale tone. Never dark, neon or gradients. A night is lilac and navy.
 - **Feelings are told with small signs**: a drop of sweat, sparkles, hearts, the red mark of anger, gloom lines, zzz. `feel("angry")` brings its sign.

@@ -9,7 +9,7 @@ from vectorframes import irasuto_props as props
 from vectorframes.elements import Group
 from vectorframes.faces import alike
 from vectorframes.finish import Finish
-from vectorframes.irasuto import AGES, BOTTOMS3, EXTRA3, FEELINGS3, FRINGES, GESTURES3, HAIRS, KINDS, TOPS3, Irasuto
+from vectorframes.irasuto import AGES, BOTTOMS3, EXTRA3, FEELINGS3, FRINGES, GESTURES3, HAIRS, HANDS3, KINDS, TOPS3, Irasuto
 from vectorframes.irasuto_birds import Bird
 from vectorframes.irasuto_pets import Pet
 from vectorframes.painted import Painted
@@ -113,3 +113,8 @@ def test_the_chalk_rides_on_a_body_that_moves(animal):
         assert (undo.prop("x", t), undo.prop("y", t)) == pytest.approx((-x, -y))
         places.append((round(x, 2), round(y, 2), round(a, 2)))
     assert len(set(places)) == 3
+
+
+@pytest.mark.parametrize("shape", HANDS3)
+def test_hands_have_no_lines_inside(shape):
+    assert all(e.fill and not e.stroke for e in Irasuto("p")._hand("h", shape, 1, False))

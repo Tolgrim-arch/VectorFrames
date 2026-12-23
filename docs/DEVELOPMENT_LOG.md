@@ -184,6 +184,7 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     The only visible difference left is a correction: resvg sheared some hills with a finish and left a thin crack across them.
 39. **Chalk on the figures of vector-irasutoya** (the user asked for the chalk, a little smaller and subtle, on each figure by itself): the finish `soft_chalk` replaces `felt` in `Irasuto`, `Pet` and `Bird`. Its marks measure the same on the screen at any `size`
     (`Irasuto._brush`), each id has its own seed, and limbs have no patches of paint, which drew a disc on every knee. A filter belongs to its group: in animals, whose groups stand still while the body moves inside, the outline boiled, so `Beast._part` makes the filter ride on the body.
+    With the chalk on, the user found the short finger lines of closed hands ugly and unnecessary: `Irasuto._hand` no longer draws them, and a test keeps every hand flat.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

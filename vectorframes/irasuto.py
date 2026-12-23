@@ -487,16 +487,15 @@ class Irasuto(Painted):
         p = lambda n, d: Path(f"{name}_{n}", d=d, fill=line if out else c, **({"stroke": line, "stroke_width": out} if out else {}))
         t = lambda n, pts, w: p(n, tube([(side * x, y) for x, y in pts], w))
         ball = curve([(0, -4), (-22, 4), (-27, 24), (-18, 43), (0, 48), (18, 43), (27, 24), (22, 4)])
-        creases = [] if out else [Path(f"{name}_l{k}", d=f"M{side * -18} {y}Q{side * -4} {y - 5} {side * 7} {y + 1}", fill=None, stroke=line, stroke_width=3.4) for k, y in enumerate((14, 24, 34))]
         mitten = curve([(-15, -6), (-21, 14), (-17, 36), (0, 46), (17, 36), (21, 14), (15, -6)])
         return {
             "relaxed": lambda: [p("p", mitten), t("t", [(12, 8), (22, 18), (22, 30)], (14, 14, 11))],
             "open": lambda: [p("p", curve([(-14, -6), (-23, 18), (-16, 38), (0, 42), (16, 38), (23, 18), (14, -6)])), *[t(f"f{k}", [(x * 0.7, 26), (x, y)], (17, 15)) for k, (x, y) in enumerate(((-24, 44), (-9, 54), (8, 54), (23, 45)))], t("t", [(10, 14), (26, 17), (35, 13)], (17, 16, 14))],
-            "fist": lambda: [p("p", ball), *creases],
-            "hold": lambda: [p("p", ball), *creases],
-            "thumb": lambda: [p("p", ball), t("t", [(10, 12), (30, 8), (46, 6)], (20, 17, 14)), *creases],
-            "point": lambda: [p("p", ball), t("f", [(9, 30), (11, 54), (12, 74)], (17, 15, 13)), *creases[:2]],
-            "peace": lambda: [p("p", ball), t("f", [(8, 30), (15, 56), (21, 76)], (16, 15, 13)), t("g", [(-6, 30), (-9, 58), (-12, 78)], (16, 15, 13)), *creases[:1]],
+            "fist": lambda: [p("p", ball)],
+            "hold": lambda: [p("p", ball)],
+            "thumb": lambda: [p("p", ball), t("t", [(10, 12), (30, 8), (46, 6)], (20, 17, 14))],
+            "point": lambda: [p("p", ball), t("f", [(9, 30), (11, 54), (12, 74)], (17, 15, 13))],
+            "peace": lambda: [p("p", ball), t("f", [(8, 30), (15, 56), (21, 76)], (16, 15, 13)), t("g", [(-6, 30), (-9, 58), (-12, 78)], (16, 15, 13))],
         }[shape]()
 
     def _arm3(self, s: int, ks: list[tuple[float, tuple]], out: float = 0.0) -> Group:
