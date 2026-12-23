@@ -30,7 +30,7 @@ Do not reuse the palette of `look.py` as it is if the topic has colours of its o
 
 ## Pieces
 `look.py`: `MATERIALS` (steel, gold, copper, flesh, bone, glass...), `SKIES`, `THEME` for the signs and `LINE`. From `vectorframes.pulse`: solids with a camera, soft bodies with light, faces, plates, labels, counters, sparks, waves.
-**Máquinas** (gears, chains, engines, pistons, electric motors, with their real movement) and **Cortes y Rayos X** (cuts, layers that open one per beat, X-rays) are ready: `references/machines.md` of the skill, `examples/machines.py`.
+**Máquinas** (gears, chains, engines, pistons, electric motors, with their real movement) and **Cortes y Rayos X** (cuts, layers that open one per beat, X-rays with a glass shell and the inside cut in half) are ready: `references/machines.md` of the skill, `examples/machines.py`.
 A finished video to read before writing one: `projects/disco-duro/` (its `beats.md` and `video.py`). A second one, with an engine, a clutch, a chain, shavings and a clear body: `projects/motosierra/`.
 
 ## With a voice, or over another style

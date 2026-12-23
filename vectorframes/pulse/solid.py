@@ -28,6 +28,7 @@ class Paint:
     flat: float = 0.0
     line: str = ""                       # colour of the outline ("" = the one of the canvas)
     dense: float = 1.0                   # how much it stops X-rays (`Canvas.radiograph`): 0.1 flesh or plastic, 1 metal, 3 lead
+    veil: float = 0.0                    # 0 solid .. 1 the shell of an X-ray (`xray.see`): almost invisible, with a bright edge; what is inside keeps its colours. In between it dissolves
 
 
 @dataclass(frozen=True)

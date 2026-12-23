@@ -9,15 +9,16 @@ between parts and soft light added on top is the look; a filter over a finished 
 
 from __future__ import annotations
 
-import dataclasses
 import functools
 import math
+from dataclasses import replace
 
 import numpy as np
 
 from vectorframes.pulse.solid import Camera, Mesh
 
 W, H, SCALE = 360, 640, 3
+GLASS = "#b8cfec"                                                              # the edge of a shell in X-rays (`Paint.veil`)
 RAYS = ("#04101f", "#0a2540", "#134a6e", "#2a7fa3", "#63bfd0", "#b4ecec", "#f4ffff")     # a radiograph, from nothing to solid metal
 _B2 = np.array([[0, 2], [3, 1]])
 _B4 = np.block([[4 * _B2, 4 * _B2 + 2], [4 * _B2 + 3, 4 * _B2 + 1]])
@@ -72,23 +73,38 @@ class Canvas:
 
     # ------------------------------------------------------------------------- solids
     def solids(self, mesh: Mesh, cam: Camera, *, light: tuple[float, float, float] = (-0.45, 0.75, 0.6), outline: bool = True, inside: str = "") -> Canvas:
-        """Draw a mesh seen by a camera. Paints with `ghost` are drawn last, as a clear shell with a bright edge.
+        """Draw a mesh seen by a camera. Paints with `ghost` are drawn last, as a clear shell with a bright edge;
+        those with `veil`, as the shell of an X-ray: what is inside is solid and in full colour.
 
         inside: colour of the line between two parts ("" = the outline of the canvas).
         """
-        ghost = np.array([p.ghost > 0 for p in mesh.paint])[mesh.m] if len(mesh.f) else np.zeros(0, bool)
+        veil = max((p.veil for p in mesh.paint), default=0)
+        if 0 < veil < 1:                                                         # on its way: the solid thing dissolves into its X-ray, pixel by pixel
+            turned, before = self.bayer < veil, self.px.copy()
+            Canvas.solids(self, replace(mesh, paint=tuple(replace(p, veil=0.0) for p in mesh.paint)), cam, light=light, outline=outline, inside=inside)
+            whole, self.px = self.px, before
+            Canvas.solids(self, replace(mesh, paint=tuple(replace(p, veil=1.0) if p.veil else p for p in mesh.paint)), cam, light=light, outline=outline, inside=inside)
+            self.px[~turned] = whole[~turned]
+            return self
+        veiled = np.array([p.veil > 0 for p in mesh.paint])[mesh.m] if len(mesh.f) else np.zeros(0, bool)
+        ghost = np.array([p.ghost > 0 for p in mesh.paint])[mesh.m] & ~veiled if len(mesh.f) else veiled
         view = cam._view()
         lit = np.array(light, float)
         lit /= np.linalg.norm(lit)
         depth = np.full((self.h, self.w), -1e9, np.float32)
-        if (~ghost).any():
-            hit, depth, face, nx, shade = self._raster(mesh, ~ghost, cam, view, lit)
+        self.section = np.zeros((self.h, self.w), bool)
+        if (~ghost & ~veiled).any():
+            hit, depth, face, nx, shade = self._raster(mesh, ~ghost & ~veiled, cam, view, lit)
             if hit.any():
                 self._paint(mesh, hit, depth, face, nx, shade, outline, inside, tuple(round(q) for q in cam.point(0, 0, 0)))
         if ghost.any():
             hit, _d2, face, nx, shade = self._raster(mesh, ghost, cam, view, lit, behind=depth)
             if hit.any():
                 self._shell(mesh, hit, face, nx, shade)
+        if veiled.any():
+            hit, near, face, nx, shade = self._raster(mesh, veiled, cam, view, lit)
+            if hit.any():
+                self._veil(mesh, hit, near, face, nx, depth)
         return self
 
     def _fragments(self, p: np.ndarray, both: np.ndarray, at: float = 0.5):
@@ -282,6 +298,36 @@ class Canvas:
             for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
                 edge |= where & ~np.roll(where, (dy, dx), (0, 1))
             self.px[edge] = self.px[edge] * 0.25 + line * 0.75
+
+    def _veil(self, mesh, hit, near, face, nz, depth) -> None:
+        """The shell of an X-ray: a breath of light that grows towards its silhouette, and a bright line there. Solid things inside it are hardly veiled."""
+        k = self.w / 360
+        light = np.zeros_like(near)
+        for r, much in ((round(7 * k), 0.22), (max(1, round(1.5 * k)), 0.16)):    # measured in a reference: a wide soft light and a narrow one
+            pad = 3 * r + 2
+            z = np.pad(hit.astype(np.float32), pad, mode="edge")                 # a thing that leaves the frame has no edge there
+            for _ in range(3):
+                z = _blur(z, r)
+            light += much * np.clip(2 * (1 - z[pad:-pad, pad:-pad]), 0, 1)
+        light += 0.09 + 0.14 * np.clip(1 - np.abs(nz), 0, 1) ** 2 + 0.30 * (self._cap > 0)
+        part, rim, fold = mesh.g[face], np.zeros_like(hit), np.zeros_like(hit)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            q = lambda a, dy=dy, dx=dx: np.roll(a, (dy, dx), (0, 1))
+            other = q(hit)
+            if dx:
+                other[:, 0 if dx > 0 else -1] = True
+            else:
+                other[0 if dy > 0 else -1] = True
+            rim |= hit & ~other
+            fold |= hit & q(hit) & (((q(part) != part) & (q(near) > near)) | (q(near) - near > self.k * 0.03 + 0.05 * (1 - np.abs(nz))) | ((dx + dy > 0) & (q(part) == part) & ((self._n * q(self._n)).sum(2) < 0.5)))
+        solid = depth > -1e8
+        light = np.where(fold, np.maximum(light, 0.34), light) * np.where(solid, 0.45, 1.0)
+        light = np.where(rim, 0.95, light) * (hit & (near >= depth))             # what comes out of the shell is in front of it
+        for i, p in enumerate(mesh.paint):
+            where = hit & (mesh.m[face] == i)
+            if where.any():
+                c = np.array(rgb(p.line or GLASS), np.float32)
+                self.px[where] += (c - self.px[where]) * light[where][:, None]
 
     def lit_section(self, colour: str = "#ffffff", amount: float = 1.0) -> Canvas:
         """Light the edge of what the last `solids` shows cut: call it on the beat of the cut, with `v.glow(name, t)`."""
@@ -509,7 +555,7 @@ class Coarse(Canvas):
         return c
 
     def _cam(self, cam: Camera) -> Camera:
-        return dataclasses.replace(cam, zoom=cam.zoom / self.k, lens=cam.lens / self.k, centre=(cam.centre[0] / self.k, cam.centre[1] / self.k))
+        return replace(cam, zoom=cam.zoom / self.k, lens=cam.lens / self.k, centre=(cam.centre[0] / self.k, cam.centre[1] / self.k))
 
     def sky(self, ramp, *, centre=None, radius=400, **kw):
         return super().sky(ramp, centre=centre and (centre[0] / self.k, centre[1] / self.k), radius=radius / self.k, **kw)
@@ -607,4 +653,4 @@ def to_palette(img: np.ndarray, pal: np.ndarray, threshold: np.ndarray, mix: flo
     return out
 
 
-__all__ = ["RAYS", "SCALE", "Canvas", "Coarse", "H", "W", "bayer", "choose", "palette_of", "rgb", "to_palette"]
+__all__ = ["GLASS", "RAYS", "SCALE", "Canvas", "Coarse", "H", "W", "bayer", "choose", "palette_of", "rgb", "to_palette"]

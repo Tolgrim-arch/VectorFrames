@@ -31,7 +31,7 @@ Outlines: `circle`, `sector(r, inner, a0, a1)`, `rounded(w, h, r)`, `smooth_path
 - `Paint(ramp, shine=0, ghost=0, glow=0, flat=0)`: 3 to 6 colours from shadow to light. `ghost=0.9` is clear: a case that shows its inside. `brushed(mesh)` puts the reflections of a polished disc.
 - `Camera(target, yaw, pitch, zoom, roll, lens=900, centre=(180, 330))`: zoom is pixels per unit; pitch negative looks from below the front, as at a table seen from above; `cam.point(x, y, z)` says where a point falls on the canvas.
 - `c.solids(mesh, cam)`. Build what does not change once, outside the function: only moving it is cheap.
-- `mesh.cut("z>0")` opens any closed piece and shows it solid inside; `c.radiograph(mesh, cam)` sees through it. Gears that mesh, engines, motors: references/machines.md.
+- `mesh.cut("z>0")` opens any closed piece and shows it solid inside; `xray.see(c, shell, inside, cam)` turns the shell to glass. Gears that mesh, engines, motors: references/machines.md.
 
 ## Canvas (pixels of 360x640, y down)
 **Size of the pixels**: `Pulse(..., pixel=6, mix=0.75)`. pixel: 3 (fine, the default), 4, 5, 6 (plainly pixelated, it can be seen on a phone), 8. mix: how much of each surface is dithered (0.5 by default). Nothing else changes: you always draw

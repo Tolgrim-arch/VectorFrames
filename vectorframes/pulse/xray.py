@@ -5,8 +5,7 @@
     c.solids(body.mesh(t), camera(t)); body.light(c, t)
 
 Three ways to look inside, from the simplest: `mesh.cut("z>0")` is one cut that stays or moves; `Layers` opens an object from outside to inside, each layer on its beat, with its
-sound and its name; `lens` and `sweep` are X-rays (`Canvas.radiograph`): the brightness is the thickness of material that the ray goes through, so whatever is inside is seen without
-opening anything. Give flesh or plastic a `Paint(..., dense=0.15)` and bones or metal 1, as in life.
+sound and its name; `see`, `lens` and `sweep` are X-rays: the shell is a dark glass with a bright edge, and what is inside is solid, in its colours, and can be cut in half too.
 """
 
 from __future__ import annotations
@@ -18,12 +17,11 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from vectorframes.pulse.canvas import RAYS, Canvas, rgb
+from vectorframes.pulse.canvas import Canvas, rgb
 from vectorframes.pulse.clock import smooth
 from vectorframes.pulse.solid import Camera, Mesh, _plane, join
 
 WAYS = ("cut", "lift", "clear", "stay")
-HOT = ("#3a0d1f", "#8a1f33", "#e8433f", "#ff9a5c", "#fff0c0")                       # a second ramp for `radiograph`: the piece that matters inside the rest
 
 
 @dataclass(frozen=True)
@@ -31,7 +29,7 @@ class Layer:
     """One layer of an object, and how it lets see what is behind.
 
     mesh: a mesh, or a function of the seconds if it moves (also while it is open).
-    how: "cut" (a cut enters until `cut`), "lift" (it leaves by `by`, first along z and then aside, and stays there, as in an exploded view), "clear" (it turns to glass), "stay" (it is only presented: the heart of the thing).
+    how: "cut" (a cut enters until `cut`), "lift" (it leaves by `by`, first along z and then aside, and stays there, as in an exploded view), "clear" (it turns into the shell of an X-ray), "stay" (it is only presented: the heart of the thing).
     cut: what is taken away, a text or several: "z>0", or ("x>0", "z>0") for a corner. The first one is the one that travels.
     at: the point of the thing that its name shows; to: where the name is written (pixels). Without `at` it has no label.
     """
@@ -114,7 +112,7 @@ class Layers:
         if layer.how == "lift":
             return m.move(*self._shift(i, t))
         if layer.how == "clear":
-            return replace(m, paint=tuple(p if p.ghost else replace(p, ghost=0.93 * u) if u > 0.02 else p for p in m.paint))
+            return veil(m, u) if u > 0.02 else m
         first, *rest = layer.conditions
         n, d = _plane(first)
         if i not in self._far or callable(layer.mesh):
@@ -131,41 +129,59 @@ class Layers:
 
 
 # ----------------------------------------------------------------------------- X-rays
-def lens(c: Canvas, mesh: Mesh, cam: Camera, x: float, y: float, r: float, *, ramp: tuple[str, ...] = RAYS, hot: Mesh | None = None, power: float = 1.0, frame: str = "#ffd166", line: str = "#150d2c") -> None:
-    """A round window of X-rays that goes over the thing. Draw the thing first with `solids`, then this with the same mesh and camera.
+def veil(mesh: Mesh, amount: float = 1.0) -> Mesh:
+    """The same thing as the shell of an X-ray: almost invisible, with a bright edge. Between 0 and 1 it dissolves. For `solids`, together with what it has inside."""
+    a = min(max(amount, 0.0), 1.0)
+    return replace(mesh, paint=tuple(replace(p, veil=a) for p in mesh.paint))
 
-    hot: a part of it that must stand out in warm colours. Move x and y with `track`, so that it ARRIVES at each part on a beat."""
+
+def see(c: Canvas, shell: Mesh, inside: Mesh, cam: Camera, *, amount: float = 1.0, cut: str | tuple = "", whole: Mesh | None = None, window: np.ndarray | None = None) -> None:
+    """The thing in X-rays: its shell is a dark glass with a bright edge, and what is inside is solid, with its colours. It draws all of it: call it instead of `solids`.
+
+    amount: 0 the closed thing .. 1 X-rays (`track` it, so that it ARRIVES on a beat). cut: also cuts the inside parts, "z>0" or f"z>{depth}" to let the cut enter; the shell stays whole.
+    whole: parts that the cut respects (a shaft, a bolt, as in technical drawings). window: a mask outside of which the thing is closed (`lens` and `sweep` use it)."""
+    parts = inside
+    if cut:
+        parts = inside.cut(*((cut,) if isinstance(cut, str) else cut))
+    more = [] if whole is None else [whole]
+    if window is not None:
+        before = c.px.copy()
+        c.solids(join([shell, inside, *more]), cam)
+        closed, c.px = c.px, before
+        if window.any():
+            c.solids(join([veil(shell, amount), parts, *more]), cam)
+            c.section &= window
+        else:
+            c.section = np.zeros((c.h, c.w), bool)
+        c.px[~window] = closed[~window]
+        return
+    c.solids(join([veil(shell, amount), parts, *more]), cam)
+
+
+def lens(c: Canvas, shell: Mesh, inside: Mesh, cam: Camera, x: float, y: float, r: float, *, cut: str | tuple = "", whole: Mesh | None = None, frame: str = "#ffd166", line: str = "#150d2c") -> None:
+    """The closed thing, and a round window of X-rays that goes over it. It draws all of it, like `see`. Move x and y with `track`, so that it ARRIVES at each part on a beat."""
+    see(c, shell, inside, cam, cut=cut, whole=whole, window=c.disc_mask(x, y, max(r, 0)))
     if r < 2:
         return
-    w = c.disc_mask(x, y, r)
-    c.radiograph(mesh, cam, ramp, power=power, window=w)
-    if hot is not None:
-        c.radiograph(hot, cam, HOT, power=power * 1.5, window=w, clear=True)
     c.circle(x, y, r + 1, line, width=5).circle(x, y, r + 1, frame, width=3)
     for k in range(4):                                                         # four marks, as in a viewfinder
         a = k * math.pi / 2
         c.stroke([(x + (r - 7) * math.cos(a), y + (r - 7) * math.sin(a)), (x + (r - 2) * math.cos(a), y + (r - 2) * math.sin(a))], frame)
 
 
-def sweep(c: Canvas, mesh: Mesh, cam: Camera, u: float, *, top: float = 120, bottom: float = 500, band: float = 0, ramp: tuple[str, ...] = RAYS, hot: Mesh | None = None, power: float = 1.0, colour: str = "#8ff0ff") -> None:
+def sweep(c: Canvas, shell: Mesh, inside: Mesh, cam: Camera, u: float, *, top: float = 120, bottom: float = 500, band: float = 0, cut: str | tuple = "", whole: Mesh | None = None, colour: str = "#8ff0ff") -> None:
     """A scanner that goes down the thing: u from 0 (at `top`) to 1 (at `bottom`), in pixels of the canvas. What it has passed stays in X-rays;
-    with `band` only that many pixels behind the line do. `u=track(b, [(8, 0), (9, 0.25), (10, 0.5)], over=0.4)` makes it advance by hits."""
-    if u <= 0:
-        return
-    y = top + (bottom - top) * min(u, 1)
+    with `band` only that many pixels behind the line do. It draws all of it, like `see`. `u=track(b, [(8, 0), (9, 0.25), (10, 0.5)], over=0.4)` makes it advance by hits."""
+    y = top + (bottom - top) * min(max(u, 0), 1)
     w = np.zeros((c.h, c.w), bool)
-    w[max(0, round((max(top, y - band) if band else top) / c.k)):max(0, round(y / c.k))] = True
-    c.radiograph(mesh, cam, ramp, power=power, window=w)
-    if hot is not None:
-        c.radiograph(hot, cam, HOT, power=power * 1.5, window=w, clear=True)
-    for k in range(int(top) // 20 + 1, int(y) // 20 + 1):                        # the ruler of the machine
-        if w[min(round(k * 20 / c.k), c.h - 1), 0]:
-            c.rect(0, k * 20, 9 if k % 5 == 0 else 5, 1, colour, 0.6)
-    if u < 1:
+    if u > 0:
+        w[max(0, round((max(top, y - band) if band else top) / c.k)):max(0, round(y / c.k))] = True
+    see(c, shell, inside, cam, cut=cut, whole=whole, window=None if w.all() else w)
+    if 0 < u < 1:
         glow = np.clip(1 - np.abs((np.arange(c.h) + 0.5) * c.k - y) / 16, 0, 1)[:, None] ** 2
         lit = np.floor(glow * 5 + c.bayer * 0.9) / 5
         c.px = c.px + (np.array(rgb(colour), np.float32) - c.px) * np.clip(lit * 0.7, 0, 1)[..., None]
         c.rect(0, y - 1, c.w * c.k, 2, "#ffffff")
 
 
-__all__ = ["HOT", "RAYS", "Layer", "Layers", "lens", "sweep"]
+__all__ = ["Layer", "Layers", "lens", "see", "sweep", "veil"]

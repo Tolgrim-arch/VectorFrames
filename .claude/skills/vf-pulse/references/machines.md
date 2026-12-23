@@ -21,7 +21,7 @@ c.solids(engine.mesh(crank.turns(t), "x>0"), Camera((0, 5, 0), 1.0, 0.16, 13))  
 | `Engine(n, layout="inline", strokes=4)` | n = 1 to 6 in line, `"v"` 2, 6, 8, `"boxer"` 2, 4, 6; `strokes=2` for saws and scooters. Valves, cams, sparks, and gas coloured by its moment. `stroke_of(i, turns)` with `STROKES["es"]`, `spark(i)`, `height(i, turns)` | `fires(spin, beat, beat)` |
 | `Ram(bore, stroke)` | hydraulic piston: `mesh(0..1, "z>0")` shows its oil. `tip(out)` is the eye that pushes | when it arrives |
 | `ElectricMotor(coils)` | 3, 6, 9 or 12 coils that light in turns and pull the magnets | `spin.hits(motor.steps)` |
-| `wheel`, `piston`, `rod`, `bearing`, `bolt` | loose parts | |
+| `wheel`, `piston`, `rod`, `bearing`, `bolt`, `battery` | loose parts; a battery in half shows its rolled sheets | |
 
 - `parts(turns)` (engine, motor, planetary) gives a dict from outside to inside, to colour, hide, cut or open one of them.
 - Paints: `block=`, `paints=`, `case=`... accept those of look.py.
@@ -37,24 +37,31 @@ c.solids(engine.mesh(crank.turns(t), "x>0"), Camera((0, 5, 0), 1.0, 0.16, 13))  
 
 ## Layers, one per beat
 ```python
-from vectorframes.pulse.xray import Layer, Layers, lens, sweep
+from vectorframes.pulse.xray import Layer, Layers
 p = motor.parts(0)
 body = Layers(v, [Layer("TAPA", p["cover"], "lift", by=(-3, -7, 4), at=(3, -1, 2), to=(236, 482)), Layer("CARCASA", p["case"], cut="x>1"),
                   Layer("BOBINAS", lambda t: join([p["stator"], motor.windings(spin.turns(t))]), "stay"), Layer("IMANES", lambda t: motor.rotor(spin.turns(t)), "stay")],
               beats=[8, 10, 12, 14], close=28, camera=camera)
 c.solids(body.mesh(t), camera(t)); body.light(c, t)                    # in the drawing
 ```
-- Ways: `cut` (a cut enters), `lift` (straight out along z and then aside), `clear` (turns to glass), `stay` (only its name and its sound: the heart). Each one ARRIVES on its beat and has its own sound (`sound=` changes it).
+- Ways: `cut` (a cut enters), `lift` (straight out along z and then aside), `clear` (turns into the shell of an X-ray), `stay` (only its name and its sound: the heart). Each one ARRIVES on its beat and has its own sound (`sound=` changes it).
 - `at` and `to` give it a label. `close=` puts it together again, for the loop; `until=` is where the scene ends if there is another after it.
 - One layer every 2 beats at least: one per beat is a hit, but nobody reads its name. Leave the most surprising one for the end.
 
 ## X-rays
-`c.radiograph(mesh, cam)` measures how much material each ray goes through: what is inside shows by itself. What matters is `Paint(..., dense=)`: 0.1 plastic or flesh, 0.5 glass or water, 1 metal or bone, 3 lead. A thing in which everything has 1 is a white stain.
-- `lens(c, mesh, cam, x, y, r)`: a round window. Draw first the thing with `solids`; move x and y with `track`, so that it arrives at each part on a beat.
-- `sweep(c, mesh, cam, u)`: the bar of a scanner; `u=track(b, [(34, 0), (35, 0.28), (36, 0.52)], over=0.6)` goes down by hits. `band=80` leaves only a strip.
-- `hot=` is a part that shines in warm colours inside the rest: the piece that the video is about. `power=` is the exposure.
-- It works for a body too: `lathe`, `tube` and `ball` in flesh of 0.1 with bones of 1 inside.
-- It is a drawing of X-rays, not a real radiograph: do not present it as a photograph of the object.
+The shell becomes a dark glass with a bright edge; what is inside stays solid, in its colours, and `cut` opens it in half too. Give the outside and the inside apart, and these draw all of the thing (instead of `solids`):
+```python
+from vectorframes.pulse.xray import lens, see, sweep
+see(c, shell, inside, cam, amount=track(b, [(8, 0), (9, 1)]), cut=f"z>{track(b, [(11, 4.0), (12, 0.0)])}", whole=shaft)
+sweep(c, shell, inside, cam, track(b, [(8, 0), (9, 0.3), (10, 0.6), (11, 1)], over=0.6), top=0, bottom=640)     # a scanner that goes down by hits
+lens(c, shell, inside, cam, x, y, 60, cut="z>0")                                                                # a round window; move x and y with `track`
+```
+- First the shell turns to glass, some beats later the parts are cut (`"snip"`), and then the camera goes near: three discoveries, not one. At work: `part_drill` of the example.
+- The inside must be worth it: parts with something in them (`ElectricMotor`, `Planetary`, `bearing`, `battery`), in different colours. A plain box in half is a plain rectangle.
+- `whole=` is what the cut respects: shafts, bolts and wires.
+- The background goes dark (`SKY`, "deep"): the glass is almost invisible, and over a light sky it does not read.
+- In your own `solids`: `veil(mesh)`, or `Paint(..., veil=1)`. In `Layers`, the way `clear` does it. `Paint(ghost=)` is another thing: real glass or a plastic case, lighter.
+- A film of a hospital, in which brightness is thickness: `c.radiograph(mesh, cam)`, with `Paint(..., dense=)` 0.1 for flesh and 1 for bone.
 
 ## A machine that is missing
 Add it to `vectorframes/pulse/machines.py` with `mesh(turns)`, `period` and what sounds, and a test in `tests/test_machines.py` that measures its movement. The next video will need it.

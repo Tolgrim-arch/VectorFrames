@@ -25,6 +25,7 @@ STEEL = Paint(("#2a2850", "#565a8c", "#8f97c4", "#c9d0ee", "#ffffff"), shine=0.8
 IRON = Paint(("#1c1f3a", "#343a60", "#525b88", "#7c86b2", "#aeb7da"), shine=0.25)
 GOLD = Paint(("#6e3410", "#b06a18", "#e29a2a", "#ffc02e", "#ffd35c"), shine=0.3)
 COPPER = Paint(("#6b2413", "#a8441c", "#dc6f2e", "#f98a42", "#ffb070"), shine=0.3)
+GREEN = Paint(("#123c34", "#1f6a48", "#3a9a50", "#7cc95a", "#d2f08a"))
 RED = Paint(("#6b1030", "#b1233f", "#e8433f", "#ff6a55", "#ff9a86"))
 BLUE = Paint(("#1a2a6e", "#2450a8", "#2b7fc4", "#58b2ec", "#a6dcff"))
 TEAL = Paint(("#10203c", "#17395a", "#1f5a78", "#2f8296", "#6cc3c0"), shine=0.15)
@@ -769,6 +770,16 @@ def bearing(r: float, inner: float, depth: float, *, balls: int = 9, turns: floa
                  copies(ball(size, paint, seg=12, name="ball"), [(mid * math.cos(a), mid * math.sin(a), 0) for a in np.arange(balls) * math.tau / balls + slow * math.tau])])
 
 
+def battery(r: float = 0.9, length: float = 6.5, *, case: Paint = GREEN) -> Mesh:
+    """A round lithium cell, along z, its positive pole at +z. Cut in half (`cut("x>0")`) it shows what it is: two metal sheets, copper and aluminium, rolled together around a pin."""
+    body = length - 0.16 * r
+    n, a, b = 4, 0.14 * r, 0.9 * r
+    step = (b - a) / n
+    rolls = [cylinder(a + (k + 1) * step, body - 0.5 * r, (COPPER, IRON)[k % 2], inner=a + k * step, seg=24, name=f"sheet{k}") for k in range(n)]
+    return join([cylinder(r, body, case, inner=0.9 * r, seg=28, name="can"), cylinder(0.9 * r, 0.1 * r, STEEL, seg=28, name="floor").move(0, 0, -body / 2 + 0.05 * r), cylinder(0.9 * r, 0.12 * r, STEEL, seg=28, name="lid").move(0, 0, body / 2 - 0.06 * r),
+                 cylinder(0.42 * r, 0.16 * r, STEEL, seg=20, bevel=0.04 * r, name="pole").move(0, 0, body / 2 + 0.08 * r), cylinder(0.1 * r, body - 0.3 * r, STEEL, seg=10, name="pin"), *rolls])
+
+
 def bolt(r: float = 0.5, length: float = 3.0, paint: Paint = STEEL) -> Mesh:
     """A screw with a hexagonal head, along z, its head towards the viewer at z = 0. Its thread is rings: at this size nobody sees the helix."""
     n = max(4, round(length / (0.5 * r)))
@@ -780,4 +791,4 @@ def bolt(r: float = 0.5, length: float = 3.0, paint: Paint = STEEL) -> Mesh:
     return join([lathe(prof, paint, seg=16, name="thread"), cylinder(1.75 * r, 1.1 * r, paint, bevel=0.15 * r, seg=6, name="hexagon").move(0, 0, 0.55 * r)])
 
 
-__all__ = ["FIRE", "FRESH", "SMOKE", "STROKES", "Chain", "ElectricMotor", "Engine", "GearTrain", "Planetary", "Rack", "Ram", "bearing", "bolt", "involute", "piston", "rod", "wheel"]
+__all__ = ["FIRE", "FRESH", "SMOKE", "STROKES", "Chain", "ElectricMotor", "Engine", "GearTrain", "Planetary", "Rack", "Ram", "battery", "bearing", "bolt", "involute", "piston", "rod", "wheel"]
