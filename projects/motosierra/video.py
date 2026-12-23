@@ -276,7 +276,7 @@ def whole(c, t):
 # ----------------------------------------------------------------------------- opening and close
 v.sign(63, 64 + 7.75, ["¿CÓMO CORTA UNA", "*MOTOSIERRA*?"], note="TODO PASA EN *CADA DIENTE*", note_at=3)
 v.on("ride", 8.5, "servo", length=1.6, step=0, gain=0.6)
-v.sign(8, 11.75, ["HASTA", "*100 KM/H*"], note="ASÍ PASA *LA CADENA*", note_at=9)
+v.sign(8, 11.75, ["HASTA", "*100 KM/H*"], note="ASÍ VA *LA CADENA*", note_at=9)
 v.sign(48, 55.75, ["TODO *JUNTO*"], sound="boom")
 v.sign(56, 59.5, ["MÁS DE *700*", "*DIENTES* POR SEGUNDO"], size="bold", sound="bell")
 v.sign(59.75, 62.75, ["CADA UNO,", "UN *DELFÍN*"])
@@ -299,7 +299,7 @@ v.on("fire", HITS, "bang", seconds=True, gain=1.0)
 v.on("fire", HITS, "zap", seconds=True, gain=0.22)
 v.on("smoke", [12.5, 13.5, 14.5, 15.5, *[16.25 + i / 2 for i in range(8)]], "scratch", length=0.14, gain=0.45, pan=0.5)
 v.sign(12, 19.75, ["¿QUÉ LA *EMPUJA*?"], number=1, note="UNA EXPLOSIÓN *EN CADA VUELTA*", note_at=14)
-v.shout(16, "×2", (62, 300))
+v.shout(16, "×2", (276, 440))
 
 upright = -math.pi / 2                                       # what is built around z stands up
 fins = [(BORE, HEAD + 1.15), (4.3, HEAD + 1.15), (4.3, HEAD + 0.75), (3.35, HEAD + 0.6)]
@@ -588,7 +588,7 @@ def sea(c, t: float, b: float) -> None:
     if b >= 36:
         dip, lean = swim(b)
         k = dip / HOP if dip > 0 else dip / BITE
-        dx, dy = x + 128 + 10 * math.sin(b * math.tau), level - 2 - (30 * k if k > 0 else 24 * k)
+        dx, dy = x + 128 + 10 * math.sin(b * math.tau), level - 2 - (22 * k if k > 0 else 24 * k)
         dolphin(c, dx, dy, -4.6 * lean, 1.25)
     c.shape([(q, wave_(q, 5, 1)) for q in range(int(x), int(x + w) + 4, 4)] + [(x + w, y + h), (x, y + h)], "#1f7485", outline=None)
     c.shape([(q, wave_(q, 17, 1.5)) for q in range(int(x), int(x + w) + 4, 4)] + [(x + w, y + h), (x, y + h)], "#175a6e", outline=None)
