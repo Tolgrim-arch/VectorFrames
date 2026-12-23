@@ -1,5 +1,5 @@
-"""Pieces of the style Pulso: materials, skies and signs for `vectorframes.pulse`. Change them for this video: a palette that means something here is
-better than this one. What each piece is for: styles/pulso/STYLE.md."""
+"""Pieces of the style pixelbeat: materials, skies and signs for `vectorframes.pulse`. Change them for this video: a palette that means something here is
+better than this one. What each piece is for: styles/pixelbeat/STYLE.md."""
 
 from vectorframes.pulse import Paint, Theme
 

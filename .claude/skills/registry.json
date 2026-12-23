@@ -539,7 +539,7 @@
   },
   "vf-pulse": {
    "stage": "all",
-   "use_when": "the user asks for the style Pulso (dithering), or for a video without a voice whose every action falls on the music",
+   "use_when": "the user asks for the style pixelbeat (dithering), or for a video without a voice whose every action falls on the music",
    "depends": [
     "vf-research"
    ],

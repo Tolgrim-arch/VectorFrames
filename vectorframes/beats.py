@@ -1,6 +1,6 @@
 """Projects without a voice, made on the beat: `vectorframes.pulse` inside the usual commands.
 
-`new --request "... estilo Pulso ..."` scaffolds one (brief.md says `Format: pulse`). Then the same words as in any project: `status`, `check`, `boards`, `preview`,
+`new --request "... estilo pixelbeat ..."` scaffolds one (brief.md says `Format: pulse`). Then the same words as in any project: `status`, `check`, `boards`, `preview`,
 `mix`, `critique <slug> pulse` and `render`. There is no narration, so story.md, script.md, storyboard.md and the voice do not exist here: `beats.md` replaces them.
 
 This module works before anything is installed; numpy is needed only to draw and to sound.
