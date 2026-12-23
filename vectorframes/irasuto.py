@@ -329,11 +329,12 @@ class Irasuto(Painted):
         """Behind the head and over the hair."""
         t = self.turn
         if self.kind == "person":
-            at = lambda s: s * (120 - (20 if s * t < 0 else 12) * abs(t))
+            under = HAIRS[self.hair][2] == "low_tail"                           # the locks fall in front of the ears: what shows is the outer half
+            at = lambda s: s * ((132 if under else 120) - (20 if s * t < 0 else 12) * abs(t))
             out: list[Element] = []
             for s in (-1, 1):
                 out.append(Ellipse(f"{self.id}_ear{s + 1}", x=at(s), y=26, rx=24, ry=27, fill=skin))
-                if s * t < -0.2:                                               # seen on the side of the head
+                if s * t < -0.2 and not under:                                               # seen on the side of the head
                     out.append(self._line(f"earl{s + 1}", f"M{at(s) - s * 5:.1f} 14Q{at(s) - s * 14:.1f} 22 {at(s) - s * 4:.1f} 34", line, 4))
             return [], out
         x, back = t * -10, colour.shadow(self.skin, 0.12)
@@ -375,6 +376,8 @@ class Irasuto(Painted):
             m = "#fff6ea" if self.kind != "rabbit" else colour.light(self.skin, 0.5)
             mass.append(self._p("muzzle", place(curve([(0, 22), (40, 34), (52, 66), (32, 96), (0, 102), (-32, 96), (-52, 66), (-40, 34)]), fx, 0), m))
         top: list[Element] = [Group(f"{i}_over", x=self.turn * 5, children=over)] if over else []
+        if HAIRS[self.hair][2] == "low_tail":                                  # the tail, the ears and, over them, the fringe and the locks
+            top, high = [Group(f"{i}_tail", x=self.turn * 5, children=over[:1]), *high, Group(f"{i}_over", x=self.turn * 5, children=over[1:])], []
         x: list[Element] = []
         if "beard" in self.extras:
             mass.append(self._p("beard", curve([(-119, 16, Q), (-118, 62), (-92, 112), (0, 142), (92, 112), (118, 62), (119, 16, Q), (84, 50), (40, 42), (0, 38), (-40, 42), (-84, 50)]), self.hair_color))

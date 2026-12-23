@@ -127,6 +127,8 @@ def test_sidelocks_fall_over_the_shoulders_and_move_with_the_head():
     assert names[-1] == "p_low" and names.index("p_head") < names.index("p_arm0")
     head, low = (next(e for e in upper.children if e.id == n) for n in ("p_head", "p_low"))
     assert all(head.prop("rotation", t) == low.prop("rotation", t) for t in (0, 0.7, 1.6))
+    drawn = [e.id for e in p.element(2).iter()]
+    assert drawn.index("p_hairt") < drawn.index("p_ear0") < drawn.index("p_ear2") < drawn.index("p_hairf") < drawn.index("p_lock0")
     show = lambda pose: [e.prop("opacity", 1) for e in Irasuto("p", hair="sidelocks").pose(pose).element(2).iter() if e.id in ("p_lock0_low", "p_lock2_low")]
     assert show("rest") == show("think") == [1, 1] and show("cheer") == show("cheeks") == [0, 0] and show("phone") == [1, 0]
     assert p.vivid and not Irasuto("q", hair_color="#6d4a2c").vivid
