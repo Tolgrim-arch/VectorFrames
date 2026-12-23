@@ -220,7 +220,8 @@ class Score:
                 length = steps * step
                 for k, midi in enumerate(before):
                     if m.chords in _HELD:
-                        out += [Note(t0, m.chords, midi, length, 0.55, side * 0.75) for side in (-1, 1)]
+                        level = 0.35 if m.chords == "chip_soft" else 0.55     # a square chord at full strength buries the arpeggio
+                        out += [Note(t0, m.chords, midi, length, level, side * 0.75) for side in (-1, 1)]
                     else:                                                  # rolled, and played again in the middle of the bar when there is pulse
                         pan = (-0.35, -0.1, 0.15, 0.35)[k % 4]
                         out.append(Note(t0 + k * 0.014, m.chords, midi, length, human(0.55), pan))
@@ -242,7 +243,7 @@ class Score:
                     arp = [*tones, *(t + 12 for t in tones)]
                     order = ((0, 2, 1, 3, 2, 1), (0, 1, 2, 3, 4, 3), (0, 2, 4, 2, 3, 1))[(self.seed + phrase) % 3]
                     fixed = m.pulse == "bass_pluck"                         # an ostinato insists on one note
-                    lift = 12 if m.pulse in ("bell", "pluck", "chip") else 0
+                    lift = 12 if m.pulse in ("bell", "pluck", "chip", "chip_soft") else 0
                     for j, i in enumerate(i for i in range(steps) if m.pulse_steps[i] != "."):
                         midi = root + 12 if fixed else arp[order[j % 6] % len(arp)] + lift
                         out.append(Note(t0 + i * step + late(i), m.pulse, midi, step * (6 if m.pulse in ("bell", "epiano") else 2),

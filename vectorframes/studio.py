@@ -132,7 +132,7 @@ VOICES = {
     "pad": (_pad, 0.30, 0.35, 0.0, True), "strings": (_strings, 0.28, 0.28, 0.0, True), "epiano": (_epiano, 0.42, 0.2, 0.06, False),
     "marimba": (_marimba, 0.68, 0.18, 0.1, False), "bell": (_bell, 0.30, 0.4, 0.16, False), "pluck": (_pluck, 0.72, 0.18, 0.18, False),
     "bass": (_bass, 0.23, 0.0, 0.0, False), "bass_pluck": (_bass_pluck, 0.30, 0.02, 0.0, False), "chip": (_chip, 0.30, 0.08, 0.14, False),
-    "chip_soft": (_chip_soft, 0.42, 0.1, 0.0, True), "whistle": (_whistle, 0.26, 0.3, 0.2, False),
+    "chip_soft": (_chip_soft, 0.28, 0.1, 0.0, True), "whistle": (_whistle, 0.26, 0.3, 0.2, False),
 }
 
 
