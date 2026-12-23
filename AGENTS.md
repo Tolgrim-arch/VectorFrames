@@ -62,11 +62,13 @@ Never use a paid or online voice service for a final video; a local engine is us
 `voice <slug> --test` (edge-tts, online) exists for tests and benchmarks: timing a script, trying boards or animation, draft renders.
 
 ## Music in three commands
-The tool composes original music offline: never look for tracks or services.
+The tool composes and synthesizes original music offline (needs numpy, installed by `setup`): never look for tracks or services.
 ```bash
 python -m vectorframes music list
 python -m vectorframes music set <slug> <mood>     # then `- Music: 0 on "word"` (0 silence .. 3 full) in the scenes where the story changes
 python -m vectorframes music check <slug>
+python -m vectorframes music analyze <slug>              # you cannot hear: figures and a picture of the music
+python -m vectorframes music new <slug> --like <mood>    # no mood fits: write chords, melody and drums in song.md
 ```
 Then `python -m vectorframes mix <slug>` joins voice, music and effects; without a recording, `music preview <slug>` gives an MP3.
 

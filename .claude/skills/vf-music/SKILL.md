@@ -22,6 +22,24 @@ Between `set` and `check`, write the curve in the scenes that change it:
 0 silence, 1 harmony and bass, 2 adds the pulse, 3 adds melody and full rhythm. A value stays until the next one. That is all: `python -m vectorframes mix <slug>` puts it under the voice once
 there is a recording. `set`, `check` and `preview` work before that, with estimated times, and the changes move to the real words when the recording arrives. Music fields do not reopen the storyboard review: change them freely.
 
+## When no mood fits: write the song
+```bash
+python -m vectorframes music new <slug> --like tension     # <slug>/song.md: the mood written out, and `Mood: song` in the storyboard
+```
+Change in it the key, the tempo, one chord per bar, the melody note by note (`E5:4 -:2 G5:2 A5:8 | ...`, sixteenths, each bar adds 16), the bass and arpeggio patterns, the drums and three instruments. A line you delete comes from the mood;
+a mistake says what to write instead. The curve of intensities works as with any mood: the written melody is heard at 3.
+Write a song when the video has its own world (a game, a country, a decade), when a series needs one theme, or when the user asks for something that the seven do not give. Keep the chords simple and repeat the tune: a viewer remembers
+four bars, not sixteen.
+
+## You cannot listen: measure and look
+```bash
+python -m vectorframes music analyze <slug>                # figures, what is wrong, and build/music.png (spectrum, written notes, level): open it
+python -m vectorframes music analyze file.mp3              # any audio, also the user's reference
+python -m vectorframes music audition <slug> --seeds 4     # the same song with other melodies, each measured, as files
+```
+Fix every line it points out (notes a semitone apart, much of it under what a phone plays, cancelling in mono, flat peaks, no change from start to end). In the picture check that each change of intensity is where the story turns, that the silence is black
+and that the melody stands apart from the arpeggio. A clean report means no measurable fault, not a good tune: when it matters, send the user two or three auditions.
+
 ## Decide it from the story
 1. **What should be felt that is not said?** Choose the mood from that, not from the topic: a video about games does not need `arcade`. The music may agree with the story or contradict it (a playful tune under an absurd policy is irony).
 2. **Where does the story change?** Read `Progression` in story.md. Two or three changes in forty seconds, each on the word that causes it. A change of music with no change in the story is noise.
@@ -40,7 +58,7 @@ Strong: `Mood: tension`. 1 while the player tells it calmly; 2 on "avisó a Micr
 |---|---|
 | It covers the voice | `music set <slug> <mood> --volume -3` (or `Volume: -3` under `## Music`); 2 instead of 3 |
 | It is hardly noticed | `--volume 3`; more contrast between parts before more volume |
-| The melody does not suit | another `Seed` |
+| The melody does not suit | `music audition`, or another `Seed`, or write it (`music new`) |
 | Too dark or too bright | `Transpose: 2` or `-2`, or another mood |
 | Too slow or too fast | `Bpm:` within 10 % of the mood's |
 | The user wants to hear it now | `music preview <slug>` writes build/music_preview.mp3, with the voice if there is one |

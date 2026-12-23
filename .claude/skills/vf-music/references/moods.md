@@ -3,11 +3,11 @@
 | Mood | Feels like | Made of | Suits | Betrays |
 |---|---|---|---|---|
 | `tension` | something is about to be known | low insistent ostinato, strings, ticks, electric piano | controversies, breaches, deadlines | topics with nothing at stake: it sounds like a trailer for nothing |
-| `curious` | leaning in to look | marimba, electric piano, snaps, shaker | how it works, discoveries, light irony | anger or loss |
-| `wonder` | looking up | wide pads, bells, slow | science, history, scale, reveals | lists and fast instructions |
-| `drive` | moving forward | plucked arpeggios, steady kick, off-beat bass | tools, repositories, launches, demos | delicate stories; it is also the most common sound of tech videos |
+| `curious` | leaning in to look | electric piano in sevenths, marimba arpeggio, bell tune, snaps, shaker, a little swing | how it works, discoveries, light irony | anger or loss |
+| `wonder` | looking up | wide pads in ninths, bell arpeggio, electric piano tune, slow | science, history, scale, reveals | lists and fast instructions |
+| `drive` | moving forward | plucked arpeggios, bell tune, steady kick, off-beat bass | tools, repositories, launches, demos | delicate stories; it is also the most common sound of tech videos |
 | `arcade` | play, memory | chip waves, quick drums | games as subject, humour about them | a lawsuit about games, unless as irony |
-| `melancholy` | what is gone | slow pads, electric piano, almost no drums | closures, forgotten people, farewells | calls to act with energy: finish in another intensity, or silence |
+| `melancholy` | what is gone | slow pads in sevenths, electric piano, bell tune, almost no drums | closures, forgotten people, farewells | calls to act with energy: finish in another intensity, or silence |
 | `playful` | a raised eyebrow | whistle, marimba, snaps | absurd stories, everyday jokes | real victims |
 
 One mood per video. The story changes through intensity, silence and ending, not by jumping to another piece.

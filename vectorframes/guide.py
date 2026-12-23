@@ -124,7 +124,7 @@ def words_match_script(project: Path) -> bool:
 def mix_is_stale(project: Path) -> bool:
     """mix.m4a is clearly older than something it was made from (5 s slack: a git clone writes files in any order)."""
     mix = project / "mix.m4a"
-    sources = [project / n for n in ("words.json", "storyboard.md", "sound_design.py", "video.py")]
+    sources = [project / n for n in ("words.json", "storyboard.md", "sound_design.py", "video.py", "song.md")]
     return mix.is_file() and any(s.is_file() and s.stat().st_mtime > mix.stat().st_mtime + 5 for s in sources)
 
 

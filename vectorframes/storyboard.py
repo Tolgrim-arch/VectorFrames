@@ -225,8 +225,9 @@ class Shot:
 
 class Storyboard:
     def __init__(self, beats: list[Beat], words: list[Word], *, tail: float = 0.8, lead_actor: str | None = None,
-                 music: dict[str, str] | None = None) -> None:
+                 music: dict[str, str] | None = None, folder: Path | None = None) -> None:
         self.beats, self.words = beats, words
+        self.folder = folder                                  # of storyboard.md, where a written song lives
         self.music = music or {}
         self.lead = lead_actor
         self.draw: dict[str, Callable[[Shot], Any]] = {}
@@ -237,7 +238,7 @@ class Storyboard:
     @classmethod
     def load(cls, path: str | Path, words: list[Word], **kw: Any) -> Storyboard:
         md = Path(path).read_text(encoding="utf-8")
-        return cls(parse(md), words, **{"music": parse_music(md), **kw})
+        return cls(parse(md), words, **{"music": parse_music(md), "folder": Path(path).parent, **kw})
 
     # -- timing and validation --------------------------------------------------
     def _resolve(self) -> None:
@@ -493,7 +494,12 @@ class Storyboard:
         rows = sorted(parts.items())
         curve = [(t, k) for i, (t, k) in enumerate(rows) if not i or rows[i - 1][1] != k]
         ending = re.split(r"\W", f.get("ending", "resolve").lower(), maxsplit=1)[0]
-        return Score(mood, curve, bpm=number("bpm"), transpose=int(number("transpose")), seed=int(number("seed")) or 1, ending=ending)
+        name = ""
+        if mood == "song":                                    # written by hand: song.md beside the storyboard
+            from vectorframes import songfile
+
+            mood, name = songfile.load((self.folder or Path()) / "song.md"), "song"
+        return Score(mood, curve, bpm=number("bpm"), transpose=int(number("transpose")), seed=int(number("seed")) or 1, ending=ending, name=name)
 
     def sound_design(self, *, narration: str | Path | None = None, ambience: Any = None, **kw: Any):
         """SoundDesign with the storyboard's `Sound:` cues and its music (`music=None` leaves it out). Nothing else is added on its own: silence is a decision too."""

@@ -354,13 +354,13 @@ def set_music(project: str | Path, mood: str, *, seed: int = 0, transpose: int =
     f = Path(project) / "storyboard.md"
     if not f.is_file():
         raise FileNotFoundError(f"{f} does not exist yet")
-    if mood not in MOODS and not re.match(r"none\W+\w+", mood):
+    if mood not in (*MOODS, "song") and not re.match(r"none\W+\w+", mood):
         raise ValueError(f"unknown mood {mood!r}: use one of {', '.join(MOODS)}, or \"none: why\"")
     md = f.read_text(encoding="utf-8")
     old = parse_music(md)
     level, end = old.get("volume", "") if volume is None else f"{volume:g}" if volume else "", ending or old.get("ending", "")
     rows = [f"- Mood: {mood}"]
-    if mood in MOODS:
+    if mood in (*MOODS, "song"):
         rows += [f"- {k}: {v:g}" for k, v in (("Seed", seed), ("Transpose", transpose), ("Bpm", bpm)) if v]
         rows += [f"- {k}: {v}" for k, v in (("Volume", level), ("Ending", end)) if v]
     block = "## Music\n" + "\n".join(rows) + "\n\n"
@@ -408,7 +408,7 @@ def music_report(project: str | Path):
     for other in previous_projects(d):
         g = other / "storyboard.md"
         old = parse_music(g.read_text(encoding="utf-8")) if g.is_file() else {}
-        if old.get("mood", "").lower().startswith(score.name) and (old.get("seed") or "1") == str(score.seed):
+        if score.name != "song" and old.get("mood", "").lower().startswith(score.name) and (old.get("seed") or "1") == str(score.seed):
             notes.append(f"{other.name} uses the same mood and seed: change Seed")
     return "\n".join([*lines, "", *(f"- {n}" for n in notes or ["nothing to point out"])]), score, board
 

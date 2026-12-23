@@ -202,7 +202,7 @@ The agent finds them in the skill [`vf-motion-fx`](.claude/skills/vf-motion-fx/S
 ### Sound
 | Tool | What it does | How to ask |
 |---|---|---|
-| **Música Original** | A score composed for the video in seven moods. It rises and stops with the story, and steps back under the voice. | *"Usa Música Original, tensa al principio"* |
+| **Música Original** | A score composed for the video, in seven moods or written note by note. Synthesized instruments and drums; it announces each rise, stops with the story and steps back under the voice. | *"Usa Música Original, tensa al principio"* |
 | **Efectos de Sonido** | 49 synthesized effects, each on the exact word. | *"Usa Efectos de Sonido solo en los golpes"* |
 
 `python -m vectorframes tools` lists the names, and `tools mano-gigante` explains one. The pictures come from [`examples/tools.py`](examples/tools.py), one scene for each tool.
@@ -414,6 +414,8 @@ python -m vectorframes convert voice.wav voice.m4a --normalize [--start S --dura
 python -m vectorframes transcribe voice.m4a --script script.txt -o words.json --srt words.srt
 python -m vectorframes music list                  # original music composed by the tool: seven moods
 python -m vectorframes music set my-video tension  # use one; then `check`, `preview` (an MP3 to listen to) or `render <mood>`
+python -m vectorframes music new my-video --like tension   # your own song: chords, melody and drums in song.md
+python -m vectorframes music analyze my-video      # figures and a picture of the music; `audition` compares melodies
 python -m vectorframes mix my-video                # voice, music and effects into mix.m4a, with its levels
 python -m vectorframes sfx list | sfx render cinematic-hit --pitch -2 --seed 5 -o hit.wav
 python -m vectorframes models install | list | verify

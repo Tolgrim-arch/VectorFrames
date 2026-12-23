@@ -282,13 +282,16 @@ def _music(a: argparse.Namespace) -> int:
     from vectorframes.audio import convert
 
     action, name = a.action, a.name
-    if action not in ("list", "set", "check", "preview", "render"):  # `music tension`, `music my-video`, `music my-video tension`
+    if action not in ("list", "set", "check", "preview", "render", "new", "analyze", "audition"):  # `music tension`, `music my-video`, `music my-video tension`
         action, name, a.mood = ("render", a.action, a.mood) if a.action in music.MOODS else ("set" if a.name else "check", a.action, a.name)
     if action == "list":
         for k, m in music.MOODS.items():
             print(f"{k:12s} {m.bpm:4.0f} bpm  {m.use}")
-        print("\nUse one: python -m vectorframes music set <project> <mood>\nHear one: python -m vectorframes music render <mood> -o sample.mp3")
+        print("\nUse one: python -m vectorframes music set <project> <mood>\nHear one: python -m vectorframes music render <mood> -o sample.mp3\n"
+              "Write your own: python -m vectorframes music new <project> --like <mood>   (chords, melody and drums in song.md)")
         return 0
+    if action in ("new", "analyze", "audition"):
+        return _music_lab(a, action, name)
     if not name:
         raise ValueError(f"music {action} needs a {'mood: see `python -m vectorframes music list`' if action == 'render' else 'project'}")
     if action == "render":
@@ -296,8 +299,8 @@ def _music(a: argparse.Namespace) -> int:
             parts = [(float(t), int(k)) for t, k in (x.split(":") for x in a.parts.split(","))]
         except ValueError:
             raise ValueError(f"--parts {a.parts!r}: write start:intensity pairs, as in 0:1,8:0,9.5:3") from None
-        score = music.Score(name, parts, bpm=a.bpm, transpose=a.transpose, seed=a.seed or 1)
-        out = Path(a.out or f"{name}.wav")
+        score = music.Score(_mood(name), parts, bpm=a.bpm, transpose=a.transpose, seed=a.seed or 1)
+        out = Path(a.out or f"{Path(name).stem}.wav")
         wav = out if out.suffix.lower() == ".wav" else out.with_suffix(".tmp.wav")
         sfx.write_wav(wav, *score.render(a.duration))
         if wav != out:
@@ -322,6 +325,75 @@ def _music(a: argparse.Namespace) -> int:
         design = board.sound_design(narration=voice)
         design.cues.clear()
         print(design.export(out), "(voice and music)" if voice else "(only music: there is no recording yet)")
+    return 0
+
+
+def _mood(name: str):
+    """A mood by name, or the song written in a file."""
+    from vectorframes import songfile
+
+    return songfile.load(name) if name.endswith(".md") else name
+
+
+def _music_lab(a: argparse.Namespace, action: str, name: str | None) -> int:
+    from vectorframes import music, sfx, songfile, story
+
+    if not name:
+        raise ValueError(f"music {action} needs a project, a mood or a file")
+    path = Path(name)
+    if action == "new":
+        like = a.like or "curious"
+        if path.suffix == ".md":
+            song, proj = path, None
+        else:
+            proj = resolve_project(name)
+            song = proj / "song.md"
+        if song.exists():
+            raise ValueError(f"{song} exists already: edit it, or delete it to start again")
+        song.parent.mkdir(parents=True, exist_ok=True)
+        song.write_text(songfile.template(like), encoding="utf-8")
+        if proj and (proj / "storyboard.md").is_file():
+            story.set_music(proj, "song")
+            print(f"{proj / 'storyboard.md'}: ## Music now says song")
+        print(f"{song}: written like {like}. Change its chords and melody, then: python -m vectorframes music analyze {proj or song}")
+        return 0
+    from vectorframes import musiclab
+
+    try:
+        parts = [(float(t), int(k)) for t, k in (x.split(":") for x in a.parts.split(","))]
+    except ValueError:
+        raise ValueError(f"--parts {a.parts!r}: write start:intensity pairs, as in 0:1,8:0,9.5:3") from None
+    if action == "analyze" and path.suffix.lower() in (".wav", ".mp3", ".m4a", ".ogg", ".opus", ".flac", ".mp4"):
+        print(musiclab.analyze(path).text())
+        if a.out:
+            print(musiclab.sheet(path, a.out))
+        return 0
+    duration, score, proj = a.duration, None, None
+    if name in music.MOODS or path.suffix == ".md":
+        score = music.Score(_mood(name), parts, bpm=a.bpm, transpose=a.transpose, seed=a.seed or 1)
+        out_dir = Path(".")
+    else:
+        proj = resolve_project(name)
+        out_dir = proj / "build"
+        _, score, board = story.music_report(proj)
+        if score is None:
+            raise ValueError(f"{proj} has no music to measure: python -m vectorframes music set {proj} <mood>")
+        duration = board.duration
+    if action == "analyze":
+        report, _ = musiclab.of_score(score, duration, a.out or out_dir / "music.png")
+        print(report.text())
+        print(a.out or out_dir / "music.png", "(open it: spectrum, the written notes and the level)")
+        return 0
+    out_dir = Path(a.out) if a.out else out_dir / "audition"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for seed in range(1, a.seeds + 1):
+        take = music.Score(score.mood, score.cues, bpm=score.bpm, transpose=score.transpose, seed=seed, ending=score.ending, name=score.name)
+        report, audio = musiclab.of_score(take, duration)
+        file = out_dir / f"{Path(score.name).stem}_seed{seed}.wav"
+        sfx.write_wav(file, *audio)
+        points = len(report.clashes) + len(report.notes)
+        print(f"seed {seed}: variety {report.change:.2f}, crest {report.crest_db:.1f} dB, loses {report.phone_loss_db:.1f} dB on a phone, {points} things to look at -> {file}")
+    print("The figures rule out faults; they do not choose the tune. Send the user two or three and let them pick by ear.")
     return 0
 
 
@@ -468,7 +540,7 @@ def _main(argv: list[str] | None = None) -> int:
     sx.add_argument("--seed", type=int)
     sx.add_argument("--pitch", type=float, default=0.0)
     sx.add_argument("--length", type=float, default=1.0)
-    mu = sub.add_parser("music", help="original music for a project: list | set <project> <mood> | check <project> | preview <project> | render <mood>")
+    mu = sub.add_parser("music", help="original music: list | set <project> <mood> | check | preview | render <mood|song.md> | new | analyze | audition")
     mu.add_argument("action", nargs="?", default="list", help="list, set, check, preview or render; a project alone means check, a mood alone means render")
     mu.add_argument("name", nargs="?", help="project, or mood for render")
     mu.add_argument("mood", nargs="?", help="for set: the mood, or \"none: why\"")
@@ -480,6 +552,8 @@ def _main(argv: list[str] | None = None) -> int:
     mu.add_argument("--seed", type=int, default=0, help="another melody for the same mood")
     mu.add_argument("--volume", type=float, help="set: dB, e.g. -3 quieter, 3 louder, 0 normal")
     mu.add_argument("--ending", default="", choices=["", "resolve", "cut"], help="set: a chord that rings, or a dry stop")
+    mu.add_argument("--like", default="", help="new: the mood the song starts from")
+    mu.add_argument("--seeds", type=int, default=4, help="audition: how many melodies")
     mx = sub.add_parser("mix", help="voice, music and effects of a project into mix.m4a")
     mx.add_argument("project")
     nw = sub.add_parser("new", help="scaffold a video project (brief, script, storyboard, video.py, sound_design.py)")

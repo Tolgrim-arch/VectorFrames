@@ -53,12 +53,13 @@ class Song:
     stops: beats of total silence before a hit: [(beat, beats)].
     """
 
-    def __init__(self, clock: Clock, style: str, sections: list[tuple[float, str]], *, root: float = 110.0, seed: int = 1, stops: list[tuple[float, float]] | None = None,
+    def __init__(self, clock: Clock, style: str | Style, sections: list[tuple[float, str]], *, root: float = 110.0, seed: int = 1, stops: list[tuple[float, float]] | None = None,
                  fills: bool = True, volume: float = 1.0) -> None:
-        if style not in STYLES:
+        if isinstance(style, str) and style not in STYLES:
             raise ValueError(f"no style of song {style!r}: use {', '.join(STYLES)}")
-        self.clock, self.style, self.seed, self.stops, self.fills, self.volume = clock, STYLES[style], seed, stops or [], fills, volume
-        self.name = style
+        self.clock, self.seed, self.stops, self.fills, self.volume = clock, seed, stops or [], fills, volume
+        self.style = STYLES[style] if isinstance(style, str) else style      # a Style of its own: dataclasses.replace(STYLES["engine"], chords=..., lead=...)
+        self.name = style if isinstance(style, str) else "custom"
         while root >= 98:
             root /= 2
         while root < 49:

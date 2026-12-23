@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from vectorframes import sfx
+from vectorframes import musiclab, sfx, songfile
 from vectorframes.cli import main
-from vectorframes.music import MOODS, SR, Score, loudness
+from vectorframes.music import MOODS, SR, Note, Score, loudness
 from vectorframes.project import TEMPLATES, animatic
 from vectorframes.sfx import write_wav
 from vectorframes.sound import EFFECT_LUFS, MUSIC_GAIN, SoundDesign, _tonal, polish
@@ -30,9 +30,8 @@ def level(x, a, b):
 def test_every_mood_stays_in_key_and_inside_its_parts(mood):
     s = Score(mood, CURVE, transpose=2)
     key = {(MOODS[mood].root + 2 + k) % 12 for k in MOODS[mood].scale}
-    drums = {*MOODS[mood].drums, *MOODS[mood].light}
     notes = s.notes(16)
-    tuned = [x for x in notes if x.inst not in drums]
+    tuned = [x for x in notes if x.midi]
     assert {x.midi % 12 for x in tuned} <= key and all(24 < x.midi < 100 for x in tuned)
     assert not [x for x in notes if 7.3 <= x.t < 8.4]
     assert {round(x.t, 6) for x in notes} >= {0, 3.1, 8.45}  # the changes land exactly where they were asked
@@ -174,3 +173,58 @@ def test_mix_command_with_and_without_a_recording(proj, capsys):
     assert main(["mix", "sky"]) == 0
     out = capsys.readouterr().out
     assert (proj / "mix.m4a").is_file() and "LUFS" in out and "music: wonder" in out
+
+
+# ---------------------------------------------------------------- composition, written songs and the meter
+def test_a_part_that_grows_is_announced_and_never_out_of_a_silence():
+    notes = Score("drive", [(0, 1), (8, 3), (16, 0), (18, 3)]).notes(28)
+    rise = [n for n in notes if n.inst == "riser"]
+    assert len(rise) == 1 and rise[0].t + rise[0].dur == pytest.approx(8)
+    assert [n.t for n in notes if n.inst == "crash"] == [8]
+
+
+@pytest.mark.parametrize("mood", MOODS)
+def test_the_melody_has_its_own_voice(mood):
+    assert MOODS[mood].melody != MOODS[mood].pulse
+
+
+@pytest.mark.parametrize("mood", MOODS)
+def test_the_template_of_every_mood_is_a_song_that_plays(mood):
+    s = Score(songfile.parse(songfile.template(mood)), [(0, 3)], name="song")
+    assert {n.inst for n in s.notes(12)} >= {MOODS[mood].melody, "bass", *(["kick"] if "kick" in MOODS[mood].drums else [])} - ({"bass"} if MOODS[mood].pulse == "bass_pluck" else set())
+
+
+def test_a_written_song_plays_what_is_written():
+    mood = songfile.parse("Mood: drive\nKey: C major\nBpm: 120\nChords: C G/B | Am7 F\nMelody: C5:4 -:4 E5:8 |\n  G5:16\nKick: 9...9...9...9...\n")
+    notes = Score(mood, [(0, 3)], ending="cut").notes(8)
+    tune = [(n.t, n.midi) for n in notes if n.inst == mood.melody]
+    assert tune[:3] == [(0, 72), (1.0, 76), (2.0, 79)]
+    bass = {round(n.t, 3): n.midi % 12 for n in notes if n.inst == "bass"}
+    assert bass[min(bass)] == 0 and bass[min(t for t in bass if t >= 2)] == 11
+
+
+@pytest.mark.parametrize("text,hint", [
+    ("Chords: Am H", "start with a note"), ("Chords: Amx", "after the note"), ("Melody: C5:4", "a bar has 16"), ("Melody: C5", "needs its length"),
+    ("Melody: C9:16", "too low or too high"), ("Kick: 9...", "16 characters"), ("Tempo: 90", "no field"), ("Key: H minor", "start with a note"),
+    ("Melody instrument: oboe", "is not one of"), ("Bpm: fast", "not a number"), ("Mood: epic", "is not one of")])
+def test_mistakes_in_a_song_say_what_to_write(text, hint):
+    with pytest.raises(ValueError, match=hint):
+        songfile.parse(text)
+
+
+def test_a_project_writes_its_own_song(proj, capsys):
+    assert main(["music", "new", "sky", "--like", "tension"]) == 0
+    assert animatic(proj)[0].score().name == "song"
+    (proj / "song.md").write_text("Mood: tension\nChords: Dm Gm\n", encoding="utf-8")
+    assert animatic(proj)[0].score().mood.custom[1][1] == (7, 10, 2)
+    assert main(["music", "new", "sky"]) == 2 and "exists already" in capsys.readouterr().err
+
+
+def test_the_meter_sees_what_is_wrong(tmp_path):
+    n = 4 * SR
+    low = [0.9 * math.sin(math.tau * 55 * i / SR) for i in range(n)]
+    said = "\n".join(musiclab.analyze((low, [-v for v in low])).notes)
+    assert "phone" in said and "cancel" in said and "muffled" in said
+    assert musiclab.clashes([Note(0, "pad", 64, 2, 1), Note(0.5, "bell", 65, 1, 1)]) and not musiclab.clashes([Note(0, "pad", 64, 2, 1), Note(0.5, "bell", 67, 1, 1)])
+    r, _ = musiclab.of_score(Score("curious", [(0, 3)]), 8, tmp_path / "m.png")
+    assert (tmp_path / "m.png").is_file() and r.lufs == pytest.approx(-20, abs=0.5) and not r.clashes and r.phone_loss_db < 4.5

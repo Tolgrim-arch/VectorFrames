@@ -157,6 +157,9 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     Bones: weights by distance made elbows collapse; rigid moving least squares over points along each bone keeps the thickness. Preview (resvg) and Chrome were compared effect by effect: tiles and rotated blurs are avoided because they differ.
     The catalogue is the code: `python -m vectorframes moves` reads signatures and docstrings, so an agent finds a name, its arguments and its import in one command. The skill is `vf-motion-fx`; the six names are in README.md. The rule "no wiggle by default" became "alive, with a reason", because the author wants lively videos.
     Found on the way: `preview` did not notice repeated ids, and `render -o film.mp4` made a folder with that name. Both fixed.
+29. **Music** (the user asked to improve how it is made): `studio.py` replaces the thin additive instruments with synthesized ones, real drums, room, echo, side-chain and a soft master; it needs numpy. The composition gained sevenths and ninths,
+    a melody in phrases of four bars on its own instrument, a walking note into the next chord and announced arrivals. `songfile.py` lets an agent write the song, and `musiclab.py` measures and draws it: an agent cannot hear, and the meter showed
+    in the first try that the new bass was too heavy for a phone and the top too dull. Pulse keeps its sound, which the user had approved.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

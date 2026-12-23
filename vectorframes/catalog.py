@@ -84,7 +84,7 @@ TOOLS = (
     Tool("Subtítulos Vivos", ("live captions", "subtitulos animados", "kinetic captions"), "CAPTIONS in look.py", "captions word by word on the voice, with emphasis: `bold_pop`, `clean`, `neon`", (*_API, "")),
     Tool("Imágenes Reales", ("real pictures", "real images"), "vectorframes.Picture, vectorframes.sprite", "screenshots, photographs and sprites inside the video", (*_API, ""), True),
     Tool("Logo Vectorial", ("vector logo", "logo svg"), "vectorframes.svgfile.load_svg", "a real SVG logo whose parts move, change colour or come apart", (*_DRAW, "`vectorframes.svgfile`")),
-    Tool("Música Original", ("original music",), "python -m vectorframes music", "a score composed for the video in seven moods, which rises and stops with the story", ("vf-music", "", ""), True),
+    Tool("Música Original", ("original music",), "python -m vectorframes music", "a score composed for the video, in seven moods or a song written by hand, which rises and stops with the story", ("vf-music", "", ""), True),
     Tool("Efectos de Sonido", ("sound effects", "sfx"), "vectorframes.sound", "49 synthesized effects placed on the exact word", ("vf-sound-design", "", ""), True),
 )
 
