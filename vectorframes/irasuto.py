@@ -13,6 +13,7 @@ The drawings are our own. Nothing here is a copy of an existing illustration.
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Callable, Sequence
 from typing import Any
 
@@ -35,12 +36,13 @@ HAIRS: dict[str, tuple[str, str, str | None]] = {                              #
     "sidelocks": ("smooth", "jagged", "low_tail"),
 }
 FRINGES = ("parted", "straight", "zigzag", "swept", "side", "open", "lock", "jagged")
-TOPS3 = ("sweater", "tee", "shirt", "suit", "jacket", "hoodie", "coat", "dress", "none")
+TOPS3 = ("sweater", "tee", "polo", "shirt", "suit", "jacket", "hoodie", "coat", "dress", "none")
 BOTTOMS3 = ("trousers", "shorts", "skirt", "none")
-EXTRA3 = ("glasses", "moustache", "beard", "cap", "beanie", "headphones", "bow", "earrings", "scarf", "backpack", "crown", "tie")
+EXTRA3 = ("glasses", "moustache", "beard", "cap", "beanie", "headphones", "bow", "earrings", "scarf", "backpack", "crown", "tie", "messy")
+NOSES3 = ("dot", "triangle")
 KINDS = ("person", "cat", "dog", "rabbit", "bear", "fox", "robot")
 AGES = {"adult": (0.92, 1.0), "child": (1.02, 0.72), "elder": (0.94, 0.88), "baby": (1.14, 0.5)}      # size of the head, length of the legs
-HANDS3 = ("relaxed", "open", "fist", "point", "thumb", "hold", "peace")
+HANDS3 = ("relaxed", "open", "fist", "point", "thumb", "hold", "peace", "palm", "chin", "mouth", "like", "nape")          # nape: a fist that goes behind the head
 SKINS3 = ("#ffd2ab", "#fcc99c", "#f3b27c", "#dc9a5f", "#b8743f", "#8f5a31")
 HAIR_COLORS3 = ("#231a1d", "#231a1d", "#3b2620", "#6d4a2c", "#8a6238")
 FUR = {"cat": "#a9a3a0", "dog": "#e0b27a", "rabbit": "#f7b6cb", "bear": "#a9713c", "fox": "#ec9a4a", "robot": "#b9c6d0"}
@@ -48,7 +50,8 @@ CRIMSON, LIP, EYE, WHITE_LINE, WATER = "#b8183f", "#c4405a", "#1c1416", "#a9afb5
 STICK = 1.5                                                                    # the size at which a finish has the px that it says
 LEG, UPPER, FORE, SHOULDER, HAND = 218, 72, 60, (50, -166), 20                 # px at size 1; HAND: from the wrist to the middle of the hand
 
-# eyes: dot arc closed line wide tight shiny half cross swirl heart star, or a pair. brow, angle: as in `character.FEELINGS`. fx: see EFFECTS3
+# eyes: a name of EYES3, or a pair. brow, angle: as in `character.FEELINGS`. fx: a name of EFFECTS3, or several in a tuple. What else can be drawn on a face, all from 0 to 1:
+# bold (thick black brows), shade (the forehead goes blue), crease (wrinkles between the brows), hatch (two strokes on each cheek), bags (2: heavy ones), stray (loose hairs), browless
 FEELINGS3: dict[str, dict[str, Any]] = {
     "neutral": {"mouth": "smile"},
     "happy": {"mouth": "smile", "eyes": "arc", "brow": -4, "blush": 0.2},
@@ -86,6 +89,16 @@ FEELINGS3: dict[str, dict[str, Any]] = {
     "dizzy": {"mouth": "wavy", "eyes": "swirl", "brow": -5, "angle": -14, "tilt": 8, "fx": "stars"},
     "knocked_out": {"mouth": "wail", "eyes": "cross", "brow": -4, "angle": -10, "tilt": 11, "fx": "stars"},
     "blerp": {"mouth": "tongue", "eyes": ("dot", "tight"), "brow": (-6, 0), "tilt": -7},
+    "delighted": {"mouth": "guffaw", "eyes": "arc", "brow": -10, "angle": -4, "bold": 1, "blush": 0.15, "tilt": -4, "fx": "call"},
+    "wink": {"mouth": "smile", "eyes": ("dot", "tight"), "brow": (-2, 0), "angle": 8, "bold": 1, "blush": 0.15, "tilt": 3},
+    "smug": {"mouth": "grin", "eyes": "smug", "browless": 1, "blush": 0.15, "tilt": -4, "fx": "gleam"},
+    "awestruck": {"mouth": "awe", "eyes": "awed", "brow": -11, "angle": -10, "bold": 1, "blush": 0.1},
+    "pleading": {"mouth": "pout", "eyes": "pleading", "brow": -7, "angle": -24, "bold": 1, "blush": 0.2, "tilt": 4},
+    "sheepish": {"mouth": "laugh", "eyes": "line", "brow": -7, "angle": -28, "bold": 1, "blush": 0.5, "tilt": 6},
+    "stern": {"mouth": "peak", "brow": 7, "angle": 28, "bold": 1, "hatch": 1, "blush": -0.1},
+    "exhausted": {"mouth": "e", "eyes": "lidded", "brow": 0, "bags": 2, "blush": -0.05, "tilt": 4, "stray": 1},
+    "dejected": {"mouth": "droop", "eyes": "line", "brow": 8, "angle": 32, "bold": 1, "shade": 1, "crease": 1, "blush": -0.32, "tilt": 5, "fx": ("ellipsis", "chill")},
+    "queasy": {"mouth": "wavy", "eyes": "swirl", "brow": 1, "angle": 20, "bold": 1, "shade": 1, "crease": 1, "blush": -0.44, "fx": ("scribble", "chill")},
 }
 
 
@@ -122,7 +135,15 @@ GESTURES3: dict[str, tuple[tuple[float, float, str], tuple[float, float, str]]] 
     "stop": (_REST, (62, 164, "open")), "phone": (_REST, _reach(100, -262, "hold")), "offer": _both(_reach(16, -104, "hold")), "thumb": (_REST, (30, 100, "thumb")), "despair": _both(_reach(112, -300, "open")),
     "clasp": _both(_reach(9, -118, "fist")), "cheeks": _both(_reach(78, -232, "relaxed")), "crossed": (_reach(-38, -96, "relaxed"), _reach(-34, -112, "relaxed")), "type": _both(_reach(34, -70, "relaxed")),
     "guts": _both((40, 164, "fist")), "peace": (_REST, (60, 160, "peace")), "double_peace": _both((60, 160, "peace")), "hold": _both(_reach(40, -100, "hold")), "punch": ((40, 150, "fist"), (138, 150, "fist")), "cover": _both(_reach(40, -292, "relaxed")),
+    "invite": (_REST, (50, 102, "palm")), "ponder": (_reach(-54, -82, "relaxed"), _reach(2, -178, "chin")), "chin": (_REST, _reach(2, -178, "chin")), "cover_mouth": (_REST, _reach(6, -206, "mouth")),
+    "scratch_head": (_REST, (98, 176, "nape")), "like": (_REST, (50, 184, "like")),
 }
+
+
+def _fxs(row: dict) -> tuple[str, ...]:
+    """The signs of an expression: none, one or several."""
+    v = row.get("fx") or ()
+    return (v,) if isinstance(v, str) else tuple(v)
 
 
 def ink(c: str) -> str:
@@ -159,9 +180,9 @@ class Irasuto(Painted):
 
     def __init__(self, id: str, *, x: Any = 540, y: Any = 1500, size: float = 1.0, kind: str = "person", age: str = "adult", woman: bool | None = None, skin: str | None = None, hair: str | None = None, fringe: str | None = None, hair_color: str | None = None,
                  top: str | None = None, top_color: str | None = None, bottom: str | None = None, bottom_color: str = "#4a5a78", shirt_color: str = "#ffffff", shoe_color: str = "#3a3236", eye_color: str = EYE, accent: str = "#e0566a", extras: Sequence[str] = (),
-                 build: float = 1.0, head_size: float = 1.0, legs: float = 1.0, turn: float = 0.0, held: Element | None = None, upright: bool = True, shadow: bool = True, finish: str | Finish | None = "soft_chalk", seed: int = 1) -> None:
+                 build: float = 1.0, head_size: float = 1.0, legs: float = 1.0, turn: float = 0.0, nose: str = "dot", held: Element | None = None, upright: bool = True, shadow: bool = True, finish: str | Finish | None = "soft_chalk", seed: int = 1) -> None:
         """kind: KINDS. age: AGES. hair, fringe, top, bottom, extras: see HAIRS, FRINGES, TOPS3, BOTTOMS3, EXTRA3. woman: a lash on each eye; by default it follows from the hair and clothes.
-        turn: -1 to 1, three quarters to one side. held: an element in the hand on the right of the screen, drawn around the grip; it stays upright unless `upright=False`. What is not said is chosen from the id."""
+        turn: -1 to 1, three quarters to one side. nose: NOSES3. held: an element in the hand on the right of the screen, drawn around the grip; it stays upright unless `upright=False`. What is not said is chosen from the id."""
         self.id, self.x, self.y, self.size, self.seed = id, x, y, size, seed
         self.kind, self.age = one_of(kind, self.known, "kind"), one_of(age, AGES, "age")
         beast = kind != "person"
@@ -186,6 +207,7 @@ class Irasuto(Painted):
             grow, short = grow * 1.06, short * 0.68
         self.build, self.head_size, self.turn = build, grow * head_size, max(-1.0, min(1.0, turn))
         self.legs, self.leg_px = LEG * short * legs / 330, LEG * short * legs
+        self.nose = one_of(nose, NOSES3, "nose")
         self.body = Body(58, 60, 58, 60)                                       # only the thickness of the leg is read, when somebody sits
         self.held, self.upright, self.shadow = held, upright, shadow
         self.finish, self._even = Finish(finish) if isinstance(finish, str) else finish, isinstance(finish, str)
@@ -193,13 +215,15 @@ class Irasuto(Painted):
 
     # -- direction --------------------------------------------------------------
     def feel(self, name: str, at: float = 0.0, **changes: Any) -> Irasuto:
-        """An expression from `at` seconds on; `changes` adjust its values: feel("sad", 1.2, mouth="wavy", fx="")."""
+        """An expression from `at` seconds on; `changes` adjust its values: feel("sad", 1.2, mouth="wavy", fx="", shade=1)."""
         f = {**FEELINGS3[one_of(name, FEELINGS3, "feeling")], **changes}
+        if changes.get("shade") and "blush" not in changes:                    # no red cheeks on the blue
+            f["blush"] = min(f.get("blush", 0.0), -0.4)
         one_of(f["mouth"], MOUTHS3, "mouth")
         for e in f.get("eyes", "dot") if isinstance(f.get("eyes"), tuple) else (f.get("eyes", "dot"),):
             one_of(e, EYES3, "eyes")
-        if f.get("fx"):
-            one_of(f["fx"], EFFECTS3, "fx")
+        for e in _fxs(f):
+            one_of(e, EFFECTS3, "fx")
         self.feelings.append((at, f))
         return self
 
@@ -361,6 +385,32 @@ class Irasuto(Painted):
             half = [(x, y * 0.88 if y < 0 else y) for x, y in half]
         return curve([*[(x * wide, y) for x, y in half], *[(-x * wide, y) for x, y in half[-2:0:-1]]])
 
+    def _shaded(self, rows: list, low: list[Element]) -> tuple[list[Element], list[Element]]:
+        """The forehead that goes blue, down to under the eyes, with a paler band at its edge: on the skull, and on the ears that stand beside it."""
+        if not any(r.get("shade") for _, r in rows):
+            return [], []
+        i, much = f"{self.id}_head", self._track(rows, "shade", 0.0)
+        blue, band = (colour.mix(self.skin, "#5f97d8", k) for k in (0.72, 0.4))
+        edge = lambda y: f"M-190 -240H190V{y + 2}C120 {y + 20} 84 {y + 12} 52 {y + 3}S-26 {y - 7} -58 {y + 5}S-130 {y + 18} -190 {y + 2}Z"
+        on = [Group(f"{i}_shade", opacity=much, clip=Path(f"{i}_shadec", d=self._skull()), children=[self._p("shade1", edge(29), band), self._p("shade2", edge(18), blue)])]
+        if self.kind != "person":                                              # ears on top of the head go blue whole
+            for e in low:
+                for ear in (c for c in e.iter() if re.search(r"_ear\d$", c.id)):
+                    ear.fill = self._tinted([(t, {"tint": "#5f97d8", "flush": 1.16 * r.get("shade", 0)}) for t, r in rows])
+            return on, []
+        return on, [Group(f"{i}_shade_e{k}", opacity=much, clip=Ellipse(f"{i}_shade_c{k}", x=e.x, y=e.y, rx=e.rx, ry=e.ry), children=[self._p(f"shade_e{k}{n}", edge(y), c) for n, (y, c) in enumerate(((29, band), (18, blue)))]) for k, e in enumerate(low) if isinstance(e, Ellipse)]
+
+    def _strays(self, rows: list) -> list[list[Element]]:
+        """Loose hairs: one on the forehead and one that sticks out, over the head; and another behind it, or lower down in long hair."""
+        cap, _, back = HAIRS[self.hair]
+        if cap in ("none", "sides", "buzz") or not ("messy" in self.extras or any(r.get("stray") for _, r in rows)):
+            return [[], []]
+        on = 1.0 if "messy" in self.extras else switch([(t, "y" if r.get("stray") else "n") for t, r in rows], "y")
+        low = 112 if back in ("bob", "long", "wolf", "curly") else -8
+        ways = ([(-40, -92), (-34, -66), (-16, -46)], [(-116, -52), (-132, -26), (-154, -16)], [(114, low - 26), (132, low), (156, low + 4)])
+        hair = [self._p(f"loose{k}", tube(w, (9, 7, 5)), self.hair_color) for k, w in enumerate(ways)]
+        return [[Group(f"{self.id}_stray{n}", opacity=on, children=part)] for n, part in enumerate((hair[:2], hair[2:]))]
+
     def _head3(self, duration: float, tilt: Any) -> tuple[Group, Group | None]:
         i, a, k, rows = f"{self.id}_head", self.accent, self.head_size, self._rows()
         behind, over = self._hair3()
@@ -375,6 +425,11 @@ class Irasuto(Painted):
         elif self.kind != "person":
             m = "#fff6ea" if self.kind != "rabbit" else colour.light(self.skin, 0.5)
             mass.append(self._p("muzzle", place(curve([(0, 22), (40, 34), (52, 66), (32, 96), (0, 102), (-32, 96), (-52, 66), (-40, 34)]), fx, 0), m))
+        dusk, dusk_ears = self._shaded(rows, high if self.kind == "person" else low)
+        mass += dusk
+        high = [*high, *dusk_ears]
+        loose = self._strays(rows)
+        over, behind = [*over, *loose[0]], [*behind, *loose[1]]
         top: list[Element] = [Group(f"{i}_over", x=self.turn * 5, children=over)] if over else []
         if HAIRS[self.hair][2] == "low_tail":                                  # the tail, the ears and, over them, the fringe and the locks
             top, high = [Group(f"{i}_tail", x=self.turn * 5, children=over[:1]), *high, Group(f"{i}_over", x=self.turn * 5, children=over[1:])], []
@@ -410,8 +465,14 @@ class Irasuto(Painted):
         locks = HAIRS[self.hair][2] == "low_tail"                               # they leave less face for the cheeks
         for s in (-1, 1):
             g.add(Ellipse(f"{i}_ck{s + 1}", x=s * (58 if locks else 82) - self.turn * (24 if locks else 4), y=34, rx=30 if locks else 43, ry=36, fill=Gradient(((0, red, 0.95), (0.45, red, 0.6), (1, red, 0)), radial=True), opacity=much))
-        if any(r.get("bags") for _, r in rows):
-            on = switch([(t, "y" if r.get("bags") else "n") for t, r in rows], "y")
+        for s in (-1, 1) if any(r.get("hatch") for _, r in rows) else ():
+            on = switch([(t, "y" if r.get("hatch") else "n") for t, r in rows], "y")
+            g.add(*[self._line(f"hc{s + 1}{k}", f"M{s * (58 if locks else 76) + 9 * k} 22L{s * (58 if locks else 76) + 9 * k + 1} 42", colour.mix(self.skin, "#d2563f", 0.55), 6, opacity=on) for k in (-1, 1)])
+        if any(r.get("bags", 0) > 1 for _, r in rows):
+            on = switch([(t, "y" if r.get("bags", 0) > 1 else "n") for t, r in rows], "y")
+            g.add(*[self._line(f"bagb{s + 1}", f"M{s * 44 - 20} 20Q{s * 44} 35 {s * 44 + 20} 20", colour.mix(self.skin, "#6d5648", 0.62), 8, opacity=on) for s in (-1, 1)])
+        if any(r.get("bags") == 1 for _, r in rows):
+            on = switch([(t, "y" if r.get("bags") == 1 else "n") for t, r in rows], "y")
             g.add(*[self._line(f"bag{s + 1}", f"M{s * 44 - 15} 21Q{s * 44} 29 {s * 44 + 15} 21", colour.mix(self.skin, "#8a5a5a", 0.5), 4, opacity=on) for s in (-1, 1)])
         if self.age == "elder":
             g.add(*[self._line(f"wr{s + 1}", f"M{s * 40} 42Q{s * 54} 56 {s * 48} 74", line, 4) for s in (-1, 1)], self._line("wrf", "M-26 -78Q0 -84 26 -78", line, 4))
@@ -421,17 +482,23 @@ class Irasuto(Painted):
             eye = Group(f"{i}_e{side}", x=total(s * 44, scaled(lx, 5.0)), y=scaled(ly, 4.0))
             for m in dict.fromkeys(m for _, m in modes):
                 one = Group(f"{i}_e{side}_{m}", opacity=switch(modes, m), children=EYES3[m](f"{i}_e{side}_{m}", s, self.eye_color, self.woman))
-                if shut is not None and m in ("dot", "wide", "shiny", "half"):
+                if shut is not None and m in ("dot", "wide", "shiny", "half", "lidded", "awed", "pleading"):
                     one.scale_y = scaled(shut, -0.88, 1.0)
                 eye.add(one)
             g.add(eye)
-            says_ = switch([(t, "y" if not beast or r.get("angle") else "n") for t, r in rows], "y")
+            says_ = switch([(t, "n" if r.get("bold") or r.get("browless") or beast and not r.get("angle") else "y") for t, r in rows], "y")
+            if any(r.get("bold") for _, r in rows):                            # as thick and as black as the eyes
+                g.add(Path(f"{i}_bb{side}", opacity=switch([(t, "y" if r.get("bold") else "n") for t, r in rows], "y"), x=s * 45, y=total(-37, self._track(rows, "brow", 0.0, side)), rotation=scaled(self._track(rows, "angle", 0.0, side), -s), d=tube([(-s * 15, 1), (0, -2.5), (s * 15, 1)], (8, 9, 8)), fill=self.eye_color))
             if self.kind != "robot":
                 g.add(Path(f"{i}_b{side}", opacity=says_, x=s * 45, y=total(-39, self._track(rows, "brow", 0.0, side)), rotation=scaled(self._track(rows, "angle", 0.0, side), -s), d=tube([(-s * 15, 1), (0, -3.5), (s * 16, 2)], (5.5, 6.5, 3.5)), fill=brow))
         if "glasses" in self.extras:
             c = "#4a4a52" if self.accent == "#e0566a" else self.accent
             g.add(*[Path(f"{i}_gl{s + 1}", x=s * 45, y=2, d=soft([(-34, -26), (34, -26), (34, 27), (-34, 27)], 22), fill="#ffffff2e", stroke=c, stroke_width=5.5) for s in (-1, 1)], self._line("glb", "M-11 -2Q0 -8 11 -2", c, 5.5), *[self._line(f"gls{s + 1}", f"M{s * 79} -4L{s * 108 - fx} -6", c, 5) for s in (-1, 1)])
-        if self.kind == "person":
+        if any(r.get("crease") for _, r in rows):
+            g.add(*[self._line(f"cr{k + 1}", f"M{k * 8} {-42 + 3 * abs(k)}V{-28 - 2 * abs(k)}", colour.mix(self.skin, "#3f5674", 0.72), 4.5, opacity=switch([(t, "y" if r.get("crease") else "n") for t, r in rows], "y")) for k in (-1, 0, 1)])
+        if self.kind == "person" and self.nose == "triangle":
+            g.add(self._p("nose", soft([(0, 25), (8.5, 38), (-8.5, 38)], 3), "#c93350"))
+        elif self.kind == "person":
             g.add(Ellipse(f"{i}_n", y=32, rx=4.2, ry=3.6, fill=colour.mix(self.skin, "#8a2f22", 0.68)))
         elif self.kind != "robot":
             g.add(self._p("nose", place(curve([(-13, -6), (0, -9), (13, -6), (8, 4), (0, 9), (-8, 4)]), 0, 38), "#4a302b" if self.kind != "rabbit" else "#d9607e"))
@@ -443,8 +510,7 @@ class Irasuto(Painted):
         return g
 
     def _effects(self, rows: list) -> list[Element]:
-        said = [(t, r.get("fx", "")) for t, r in rows]
-        out = [Group(f"{self.id}_fx_{n}", opacity=switch(said, n), children=EFFECTS3[n](f"{self.id}_fx_{n}", self.turn * 24)) for n in dict.fromkeys(n for _, n in said if n)]
+        out = [Group(f"{self.id}_fx_{n}", opacity=switch([(t, n if n in _fxs(r) else "") for t, r in rows], n), children=EFFECTS3[n](f"{self.id}_fx_{n}", self.turn * 24)) for n in dict.fromkeys(n for _, r in rows for n in _fxs(r))]
         if self._even:                                                         # each mark by itself, so that its grain travels with it
             for e in (e for g in out for e in g.iter() if not isinstance(e, Group)):
                 e.finish = self._brush(50, 0.5)
@@ -454,7 +520,7 @@ class Irasuto(Painted):
     def _trunk(self) -> tuple[str, float]:
         """Outline of what covers the chest, and where it ends."""
         b, robot = self.build, self.kind == "robot"
-        low = {"suit": 34, "jacket": 30, "coat": 118, "hoodie": 26, "sweater": 18, "tee": 16, "dress": -26}.get(self.top, 6 if self.top == "shirt" else 30)
+        low = {"suit": 34, "jacket": 30, "coat": 118, "hoodie": 26, "sweater": 18, "tee": 16, "polo": 16, "dress": -26}.get(self.top, 6 if self.top == "shirt" else 30)
         waist, hem = (50 if self.woman else 57) * b, {"coat": 80, "dress": 52, "suit": 62}.get(self.top, 59) * b
         if self.kind != "person" and not robot:
             waist, hem = 62 * b, 60 * b
@@ -479,6 +545,8 @@ class Irasuto(Painted):
             over = [*collar("co", white, WHITE_LINE), s("t_vl", "M-37 -205L0 -152L37 -205", 5)]
         elif self.top == "tee":
             over = [self._p("t_n", curve([(-32, -212, Q), (0, -174), (32, -212, Q)]), self.skin), s("t_nl", "M-34 -203Q0 -158 34 -203", 5)]
+        elif self.top == "polo":                                               # the collar is one line, up and down
+            over = [s("t_nl", "M-46 -196L-24 -166L0 -184L24 -166L46 -196", 5.5)]
         elif self.top in ("shirt",):
             inside = [s("t_f", f"M0 -186V{low}", 4), *[Ellipse(f"{self.id}_t_b{k}", x=9, y=-150 + 42 * k, rx=4, fill=line) for k in range(4) if "tie" not in self.extras]]
             over = collar("co", colour.light(c, 0.35) if not pale(c) else c, line)
@@ -528,14 +596,23 @@ class Irasuto(Painted):
             "thumb": lambda: [p("p", ball), t("t", [(10, 12), (30, 8), (46, 6)], (20, 17, 14))],
             "point": lambda: [p("p", ball), t("f", [(9, 30), (11, 54), (12, 74)], (17, 15, 13))],
             "peace": lambda: [p("p", ball), t("f", [(8, 30), (15, 56), (21, 76)], (16, 15, 13)), t("g", [(-6, 30), (-9, 58), (-12, 78)], (16, 15, 13))],
+            "nape": lambda: [p("p", ball)],
+            # the open hand that invites: larger, with fat fingers together at the root
+            "palm": lambda: [p("p", curve([(-15, -6), (-29, 16), (-26, 42), (0, 50), (25, 42), (28, 16), (15, -6)])), *[t(f"f{k}", [(x * 0.62, 32), (x, y)], (22, 17)) for k, (x, y) in enumerate(((-29, 58), (-11, 69), (9, 69), (26, 58)))], t("t", [(8, 14), (32, 16), (42, 32)], (24, 21, 16))],
+            # under a chin: the thumb to one side and the first finger, longer, to the other; the folded ones bulge below it
+            "chin": lambda: [p("p", curve([(-15, -6), (-30, 2), (-36, 14), (-33, 22), (-42, 32), (-34, 50), (0, 50), (32, 52), (34, 24), (16, -6)])), t("t", [(8, 34), (34, 48), (50, 62)], (36, 28, 20)), t("f", [(-4, 38), (-36, 50), (-66, 58)], (36, 26, 19))],
+            # on a mouth: three fingers go to one side, one over another, and the thumb to the other
+            "mouth": lambda: [p("p", curve([(-15, -6), (-18, 14), (-36, 34), (-34, 64), (-4, 92), (30, 74), (36, 40), (18, 14), (16, -6)])), *[t(f"f{k}", [(-6, y0), (x, y)], (32, 25, 20)) for k, (y0, x, y) in enumerate(((76, -50, 101), (62, -65, 77), (48, -60, 52)))], t("t", [(8, 58), (38, 72), (54, 87)], (38, 29, 21))],
+            # the thumb goes on where the arm ends, and the folded fingers bulge to one side
+            "like": lambda: [p("p", curve([(-14, -6), (-28, 4), (-41, 12), (-37, 25), (-44, 35), (-36, 47), (-34, 58), (0, 62), (26, 55), (32, 26), (15, -6)])), t("t", [(12, 40), (17, 70), (28, 98)], (36, 28, 22))],
         }[shape]()
 
-    def _arm3(self, s: int, ks: list[tuple[float, tuple]], out: float = 0.0) -> Group:
-        """The rig of an arm. out: its contour alone, to be cut with what is behind it."""
+    def _arm3(self, s: int, ks: list[tuple[float, tuple]], out: float = 0.0, tag: str = "") -> Group:
+        """The rig of an arm. out: its contour alone, to be cut with what is behind it. tag: another copy of it, which holds nothing."""
         n = 0 if s < 0 else 1
-        i, c, b = f"{self.id}_{'ln' if out else 'arm'}{n}", self.top_color, 0.5 + self.build / 2
+        i, c, b = f"{self.id}_{'ln' if out else 'arm'}{tag}{n}", self.top_color, 0.5 + self.build / 2
         line = ink(c) if self.top != "none" else skin_ink(self.skin)
-        bare, stroke = self.top in ("tee", "dress"), {"stroke": line, "stroke_width": out} if out else {}
+        bare, stroke = self.top in ("tee", "polo", "dress"), {"stroke": line, "stroke_width": out} if out else {}
 
         def turn(k: int) -> Any:
             rows = [(t, -s * (g[n][k] - (g[n][0] if k else 0))) for t, g in ks]
@@ -559,7 +636,7 @@ class Irasuto(Painted):
         for h in dict.fromkeys(x for _, x in hands):
             shape, _, up = h.partition("_")
             palm.add(Group(f"{i}_h_{h}", opacity=switch(hands, h), children=self._hand(f"{i}_h_{h}", shape, -s if not up else s, bool(up), out)))
-        if self.held is not None and s > 0 and not out:
+        if self.held is not None and s > 0 and not out and not tag:
             spin = Fn(lambda t: -at(swing, t) - at(bend, t) - at(palm.rotation, t)) if self.upright else 0
             palm.children.insert(0, Group(f"{i}_held", y=HAND, rotation=spin, children=[self.held]))
         wide = 22 * b
@@ -582,9 +659,27 @@ class Irasuto(Painted):
         fore = Group(f"{i}_fore", y=UPPER, rotation=bend, children=[palm, *lower], finish=None if out else self._brush(20 + n))
         kids: list[Element] = [Group(f"{i}_up", children=upper, finish=None if out else self._brush(22 + n))]
         if not out and any(abs(g[n][1] - g[n][0]) > 40 for _, g in ks):         # the line of the fold, only while it is folded
-            crease = Path(f"{i}_cr", d=thin(fore_d) if bare else fore_d, fill=fold, stroke=fold, stroke_width=8)
-            kids.append(Group(f"{i}_fold", clip=Path(f"{i}_foldc", d=full_d), opacity=Fn(lambda t: _smooth((abs(at(bend, t)) - 50) / 30)), children=[Group(f"{i}_foldr", y=UPPER, rotation=bend, children=[crease])]))
+            crease = [Path(f"{i}_cr", d=fore_d, fill=fold, stroke=fold, stroke_width=8)]
+            if bare:                                                           # only on the side that folds: round the elbow there is no line
+                crease = [Path(f"{i}_cr{k + 1}", d=f"M{k * wide * 0.78:.1f} 0L{k * wide * 0.67:.1f} {FORE}", fill=None, stroke=fold, stroke_width=8, opacity=Fn(lambda t, k=k: 1.0 if at(bend, t) * k < 0 else 0.0)) for k in (-1, 1)]
+            kids.append(Group(f"{i}_fold", clip=Path(f"{i}_foldc", d=full_d), opacity=Fn(lambda t: _smooth((abs(at(bend, t)) - 50) / 30)), children=[Group(f"{i}_foldr", y=UPPER, rotation=bend, children=crease)]))
         return Group(i, x=s * SHOULDER[0] * self.build, y=SHOULDER[1], rotation=swing, children=[*kids, fore])
+
+    def _napes(self, ks: list, tilt: Any) -> tuple[list[Element], set[int]]:
+        """The arms whose hand goes behind the head: a copy under it, with the line of the ear and the jaw where they cross, seen while the hand is there."""
+        out: list[Element] = []
+        who = {n for n in (0, 1) if any(g[n][2] == "nape" for _, g in ks)}
+        i, h = f"{self.id}_nape", self.head_size
+        for n in sorted(who):
+            s = 1 if n else -1
+            at = switch([(t, "y" if g[n][2] == "nape" else "n") for t, g in ks], "y")
+            ear = self._ears(self.skin, self.skin)[1] if self.kind == "person" else []
+            rim = [Path(f"{i}_rs{n}", d=self._skull()), *[Ellipse(f"{i}_re{n}{k}", x=e.x, y=e.y, rx=e.rx, ry=e.ry) for k, e in enumerate(ear) if isinstance(e, Ellipse)]]
+            for e in rim:
+                e.fill, e.stroke, e.stroke_width = skin_ink(self.skin), skin_ink(self.skin), 9
+            over = Group(f"{i}_rim{n}", mask=self._arm3(s, ks, tag="m"), children=[Group(f"{i}_rt{n}", y=-196, rotation=tilt, children=[Group(f"{i}_ri{n}", y=-121 * h, children=rim).scale(h)])])
+            out.append(Group(f"{i}{n}", opacity=at, children=[self._arm3(s, ks, tag="b"), over]))
+        return out, who
 
     def _leg3(self, s: int, gait: Gait, side: int, far: bool) -> Group:
         n = 0 if s < 0 else 1
@@ -664,13 +759,18 @@ class Irasuto(Painted):
         front = [n for n in (0, 1) if not rear[n]]
         lines = [Group(f"{i}_lines{n}", clip=Path(f"{i}_linec{n}", d=ground), children=[self._arm3(1 if n else -1, ks, 8)]) for n in front]
         arms = [self._arm3(-1, ks), self._arm3(1, ks)]
+        nape, hidden = self._napes(ks, tilt)
+        for e in (*arms, *lines):
+            n = int(e.id[-1])
+            if n in hidden:
+                e.opacity = switch([(t, "n" if g[n][2] == "nape" else "y") for t, g in ks], "y")
         if "backpack" in self.extras:
             up.add(Group(f"{i}_bag_box", finish=self._brush(5), children=[self._p("bag", soft([(-84, -176), (84, -176), (92, -20), (-92, -20)], 30), ink(self.accent))]))
         tail = {"cat": [(40, 10), (100, 6), (118, -50), (100, -86)], "dog": [(44, 0), (92, -18), (104, -60)], "fox": [(40, 10), (110, 14), (140, -40), (120, -96)]}.get(self.kind)
         if tail:
             way = -1 if (aim or self.turn) > 0 else 1
             up.add(Group(f"{i}_tail", rotation=loop((0, -4), (0.7, 5, "sine_in_out"), (1.4, -4, "sine_in_out")), finish=self._brush(9), children=[self._p("tail_", tube([(way * x, y) for x, y in tail], (20, 20, 18) if self.kind != "fox" else (22, 50, 40, 12)), colour.shadow(self.skin, 0.2))]))
-        up.add(*([behind] if behind else []), *[a for n, a in enumerate(arms) if rear[n]], Group(f"{i}_chest", children=self._torso3(), finish=self._brush(6)), head)
+        up.add(*([behind] if behind else []), *[a for n, a in enumerate(arms) if rear[n]], Group(f"{i}_chest", children=self._torso3(), finish=self._brush(6)), *nape, head)
         for n, line in zip(front, lines, strict=True):
             up.add(line, arms[n])
         if HAIRS[self.hair][2] == "low_tail":                                  # under the chin, the locks fall over the shoulders
@@ -734,6 +834,12 @@ EYES3: dict[str, Callable[[str, int, str, bool], list[Element]]] = {
     "swirl": lambda i, s, c, w: [_stroke(f"{i}_d", "M0 1C3 -4 8 1 5 6C1 13 -10 9 -11 0C-12 -12 1 -18 11 -12C20 -6 21 8 13 16", c, 4.5, rotation=loop((0, 0), (1.6, 360 * s, "linear")))],
     "heart": lambda i, s, c, w: [Path(f"{i}_d", d="M0 20C-30 0 -22 -20 -9 -19C-3 -18 0 -13 0 -10C0 -13 3 -18 9 -19C22 -20 30 0 0 20Z", fill="#ee4b6a").scale(loop((0, 1), (0.25, 1.14, "out"), (0.7, 1, "sine_in_out")))],
     "star": lambda i, s, c, w: [Path(f"{i}_d", d=soft([(math.sin(k * math.pi / 5) * (23 if k % 2 == 0 else 11), -math.cos(k * math.pi / 5) * (23 if k % 2 == 0 else 11)) for k in range(10)], 3), fill="#f3b72e")],
+    # a white half under a heavy lid, and the pupil that hangs from it
+    "lidded": lambda i, s, c, w: [Path(f"{i}_w", d="M-23 -7H23C23 9 13 17 0 17C-13 17 -23 9 -23 -7Z", fill="#ffffff"), Path(f"{i}_d", d="M-9 -7H9V0A9 9.5 0 0 1 -9 0Z", fill=c), _stroke(f"{i}_u", "M-23 -8H23", c, 4), *_lash(i, s, c, w, -8)],
+    # a flat lid and a brow that falls on it; the pupil looks from below
+    "smug": lambda i, s, c, w: [Ellipse(f"{i}_d", x=s * -1, y=7, rx=9, ry=11, fill=c), _stroke(f"{i}_l", f"M{s * 25} 1L{s * -18} 3L{s * 11} -20", c, 8.5)],
+    "awed": lambda i, s, c, w: [Ellipse(f"{i}_w", rx=24, ry=25, fill="#ffffff"), Ellipse(f"{i}_d", x=4, y=-10, rx=12, ry=13, fill=c), *_lash(i, s, c, w, -24)],
+    "pleading": lambda i, s, c, w: [Ellipse(f"{i}_d", rx=27, ry=28, fill=c), Ellipse(f"{i}_h1", x=-6, y=-9, rx=13, ry=12, fill="#ffffff"), Ellipse(f"{i}_h2", x=15, y=4, rx=5, ry=6, fill="#ffffff"), Ellipse(f"{i}_h3", x=0, y=15, rx=9, ry=6, fill="#ffffff"), *_lash(i, s, c, w, -26)],
 }
 # the mouths, around their middle. Open ones are one flat crimson, without teeth or tongue
 _fill = lambda i, d, c=CRIMSON: [Path(f"{i}_o", d=d, fill=c)]
@@ -752,6 +858,12 @@ MOUTHS3: dict[str, Callable[[str], list[Element]]] = {
     "wail": lambda i: _fill(i, curve([(-22, 16), (-14, -8), (0, -13), (14, -8), (22, 16), (0, 20)])),
     "teeth": lambda i: [Path(f"{i}_o", d=soft([(-25, -11), (25, -11), (25, 13), (-25, 13)], 9), fill="#ffffff", stroke=LIP, stroke_width=5), _stroke(f"{i}_l", "M-24 1H24M-9 -10V12M9 -10V12", LIP, 3)],
     "tongue": lambda i: [Path(f"{i}_t", d=curve([(-2, 1, Q), (-1, 17), (9, 22), (17, 14), (15, -2, Q)]), fill="#f0707e"), _stroke(f"{i}_l", "M-17 -4C-9 9 9 9 17 -4", LIP, 5)],
+    "guffaw": lambda i: _fill(i, curve([(-37, -19, Q), (0, -17), (37, -19, Q), (30, 15), (0, 37), (-30, 15)])),
+    "awe": lambda i: _fill(i, curve([(-22, -19, Q), (0, -17), (23, -19, Q), (20, 18), (3, 38), (-15, 22)])),
+    "grin": lambda i: [_stroke(f"{i}_l", "M-23 -7C-15 8 2 7 22 0", CRIMSON, 8)],
+    "peak": lambda i: [_stroke(f"{i}_l", "M-18 10C-12 0 -7 -7 0 -6C7 -7 12 0 18 10", LIP, 7)],
+    "droop": lambda i: _fill(i, curve([(-21, 7, Q), (-9, -5), (6, -8), (22, 2, Q), (4, 7)])),
+    "pout": lambda i: [_stroke(f"{i}_l", "M-11 3C-6 -4 6 -4 11 3", LIP, 5.5)],
     "a": lambda i: _fill(i, curve([(-19, -9, Q), (0, -8), (19, -9, Q), (15, 11), (0, 20), (-15, 11)])),
     "e": lambda i: _fill(i, curve([(-21, -5, Q), (0, -5), (21, -5, Q), (13, 8), (0, 11), (-13, 8)])),
     "m": lambda i: [_stroke(f"{i}_l", "M-11 -1C-5 4 5 4 11 -1", LIP, 5)],
@@ -793,8 +905,14 @@ EFFECTS3: dict[str, Callable[[str, float], list[Element]]] = {
     "gloom": lambda i, x: [_stroke(f"{i}_g{k}", f"M{x + 26 + 17 * k} -104V{-62 + (k % 2) * 12}", "#7d8fb5", 5, opacity=0.75) for k in range(4)],
     "zzz": lambda i, x: [Path(f"{i}_z{k}", x=_Cycle(3, k / 3, lambda u: 112 + 70 * u + 6 * math.sin(9 * u)), y=_Cycle(3, k / 3, lambda u: -96 - 120 * u), d="M-14 -15H14L-14 15H14", fill=None, stroke="#8a78c2", stroke_width=8, opacity=_Cycle(3, k / 3, _fade)).scale(_Cycle(3, k / 3, lambda u: 0.6 + 0.8 * u)) for k in range(3)],
     "stars": lambda i, x: [Path(f"{i}_s{k}", x=_Cycle(2.0, k / 3, lambda u: 104 * math.cos(2 * math.pi * u)), y=_Cycle(2.0, k / 3, lambda u: -196 + 22 * math.sin(2 * math.pi * u)), d=EYES3["star"]("s", 1, "", False)[0].d, fill="#fbc93d") for k in range(3)],
+    # beside the head: the voice that comes out, one gleam, the silence, a mind in knots; and cold sweat on the forehead
+    "call": lambda i, x: [Group(f"{i}_g", x=-158, y=22, children=[_stroke(f"{i}_l{k}", f"M{-2 - 4 * (k in (1, 2))} {-42 + 29 * k}L{-40 - 4 * (k in (1, 2))} {(-56, -16, 24, 63)[k]}", "#f39c12", 10) for k in range(4)]).scale(loop((0, 1), (0.25, 1.12, "out"), (0.7, 1, "sine_in_out")))],
+    "gleam": lambda i, x: [Path(f"{i}_s", x=176, y=-22, d=sparkle(40), fill="#f6b21a", rotation=loop((0, -6), (0.9, 8, "sine_in_out"), (1.8, -6, "sine_in_out"))).scale(loop((0, 1), (0.9, 0.78, "sine_in_out"), (1.8, 1, "sine_in_out")))],
+    "ellipsis": lambda i, x: [Ellipse(f"{i}_p{k}", x=-172, y=-104 + 46 * k, rx=8.5, fill=EYE).scale(_Cycle(2.4, 0.0, lambda u, k=k: 1 + 0.45 * max(0.0, math.sin(math.pi * min(1.0, max(0.0, (u - 0.16 * k) / 0.24)))))) for k in range(4)],
+    "scribble": lambda i, x: [_stroke(f"{i}_k", "M-34 -42C-44 -62 -12 -74 14 -66C44 -56 44 -24 18 -16C-8 -10 -34 -26 -26 -40C-16 -54 18 -38 14 -18C8 4 -30 14 -34 -6C-34 -24 -4 -22 2 -4C6 12 -20 26 -12 32C-2 38 8 12 20 16C32 22 6 38 12 46C18 52 26 44 22 56C18 66 4 60 0 72", EYE, 7.5, x=150, y=-122, rotation=loop((0, -4), (0.5, 5, "sine_in_out"), (1.0, -4, "sine_in_out")))],
+    "chill": lambda i, x: [Path(f"{i}_d{s + 1}", x=x + s * 86, y=_Cycle(2.2, 0.35 + s * 0.2, lambda u, s=s: -36 + 5 * s + 26 * u * u), d=DROP, fill="#ffffff", opacity=_Cycle(2.2, 0.35 + s * 0.2, _fade)).scale(0.85) for s in (-1, 1)],
     "notes": lambda i, x: [Group(f"{i}_n{k}", x=_Cycle(2.0, k / 2, lambda u, k=k: (1 if k else -1) * (150 + 14 * math.sin(6 * u))), y=_Cycle(2.0, k / 2, lambda u: -40 - 110 * u), opacity=_Cycle(2.0, k / 2, _fade), children=[Ellipse(f"{i}_n{k}h", x=-6, y=16, rx=11, ry=8, rotation=-20, fill=("#5b9bd5", "#ee7a9a")[k]), _stroke(f"{i}_n{k}s", "M4 14V-22Q8 -8 20 -8", ("#5b9bd5", "#ee7a9a")[k], 6)]) for k in range(2)],
 }
 
 reach = _reach
-__all__ = ["AGES", "BOTTOMS3", "EFFECTS3", "EXTRA3", "EYES3", "FEELINGS3", "FRINGES", "GESTURES3", "HAIRS", "KINDS", "MOUTHS3", "TOPS3", "Irasuto", "ink", "pale", "reach", "sparkle"]
+__all__ = ["AGES", "BOTTOMS3", "EFFECTS3", "EXTRA3", "EYES3", "FEELINGS3", "FRINGES", "GESTURES3", "HAIRS", "KINDS", "MOUTHS3", "NOSES3", "TOPS3", "Irasuto", "ink", "pale", "reach", "sparkle"]

@@ -103,9 +103,9 @@ ACTS = ("paw", "push", "wag", "shake", "scratch", "wash", "dig")
 GAITS = ("walk", "trot", "run", "hop", "stalk")
 # rotation of the ears (positive: back and down), and how the tail feels: lift in degrees, times per second and size of its swing
 MOODS: dict[str, tuple[float, float, float, float]] = {
-    **dict.fromkeys(("happy", "joyful", "laugh", "excited", "dazzled", "in_love", "flirty", "moved", "blerp"), (-4, 14, 3.2, 1.0)),
-    **dict.fromkeys(("curious", "surprised", "determined"), (-8, 10, 0.8, 0.4)), **dict.fromkeys(("sad", "worried", "crying", "embarrassed", "gloomy", "tired", "blushing"), (30, -42, 0.5, 0.25)),
-    "scared": (46, -70, 6, 0.12), **dict.fromkeys(("angry", "furious", "annoyed", "disgusted"), (38, 0, 1.6, 0.8)), "asleep": (14, -20, 0.3, 0.1),
+    **dict.fromkeys(("happy", "joyful", "laugh", "excited", "dazzled", "in_love", "flirty", "moved", "blerp", "delighted", "wink", "smug", "sheepish"), (-4, 14, 3.2, 1.0)),
+    **dict.fromkeys(("curious", "surprised", "determined", "awestruck"), (-8, 10, 0.8, 0.4)), **dict.fromkeys(("sad", "worried", "crying", "embarrassed", "gloomy", "tired", "blushing", "pleading", "exhausted", "dejected", "queasy"), (30, -42, 0.5, 0.25)),
+    "scared": (46, -70, 6, 0.12), **dict.fromkeys(("angry", "furious", "annoyed", "disgusted", "stern"), (38, 0, 1.6, 0.8)), "asleep": (14, -20, 0.3, 0.1),
 }
 
 
@@ -177,6 +177,8 @@ class Beast(Irasuto):
 
     def feel(self, name: str, at: float = 0.0, **changes: Any) -> Any:
         self.__dict__.setdefault("_names", {})[at] = name
+        if changes.get("shade", FEELINGS3.get(name, {}).get("shade")):         # a coat goes blue whole: it has marks that a band would cross
+            changes = {"tint": "#5f97d8", "flush": 1.0, **changes}
         super().feel(name, at, **changes)
         return self
 

@@ -188,6 +188,8 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
 40. **A character from a picture** (the user sent a drawing and asked for its red-haired woman). What was missing went into `Irasuto`, not into one drawing: hair `sidelocks`, fringe `jagged`, feeling `sly`, a tie with a knot for shirts, and brows and stripes that keep the hue of dyed hair.
     Locks that fall over the shoulders are drawn twice, with the head and, under the chin, over the arms, so a hand on the cheek stays in front. New cuts stay out of the random choice: an id without `hair=` must keep the hair it had.
     The user named her Makima and asked to keep her: `irasuto_cast.py` holds the characters with a name, and `catalog.TOOLS` recognises them in a request ("usa a Makima").
+41. **Faces, hands and signs from eight pictures** (the user sent them to have their vocabulary native in vector-irasutoya; redrawn, not traced). Ten feelings, five hands, six poses. What a face adds (blue forehead, thick brows, bags, cheek strokes, signs) are keys that any `feel` takes, and `fx` takes several.
+    A hand at the nape needs the arm under the head: `_napes` draws it twice and switches, with the line of the ear masked by the arm. An elbow without a sleeve had a stray arc round it; the fold is now drawn on one side only.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

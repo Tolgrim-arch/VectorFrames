@@ -111,7 +111,7 @@ BEAKS: dict[str, tuple[list, list]] = {                                        #
     "flat": ([(66, -26), (112, -6), (164, -4), (194, 6), (190, 24), (134, 26), (68, 30)], [(70, 22, Q), (180, 22, Q), (150, 42), (72, 48)]),
     "goose": ([(62, -46), (112, -26), (164, 6), (166, 26), (110, 30), (66, 30)], [(70, 24, Q), (156, 26, Q), (120, 48), (72, 50)]),
 }
-GAPE = {"laugh": 20, "gasp": 24, "shout": 32, "wail": 28, "teeth": 12, "tongue": 16, "o": 10, "a": 22, "e": 12, "m": 0}   # how much each mouth opens a beak
+GAPE = {"laugh": 20, "gasp": 24, "shout": 32, "wail": 28, "teeth": 12, "tongue": 16, "guffaw": 26, "awe": 28, "droop": 6, "o": 10, "a": 22, "e": 12, "m": 0}   # how much each mouth opens a beak
 
 
 def _affine(ux: float, uy: float, vx: float, vy: float) -> tuple[float, float, float, float]:
@@ -822,7 +822,7 @@ class Bird(Beast):
                 else:
                     kids.insert(0, Ellipse(f"{i}_ir_{m}", rx=17, ry=18, fill=l["iris"]))
             one = Group(f"{i}_e_{m}", opacity=switch(modes, m), children=kids).scale(1.45)
-            if shut is not None and m in ("dot", "wide", "shiny", "half"):
+            if shut is not None and m in ("dot", "wide", "shiny", "half", "lidded", "awed", "pleading"):
                 blink = read(shut)
                 one.scale_y = Fn(lambda t, b=blink: 1.45 * (1 - 0.88 * b(t)))
             eye.add(one)

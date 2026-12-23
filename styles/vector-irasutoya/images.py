@@ -9,7 +9,7 @@ from PIL import Image
 from vectorframes import Text, preview
 from vectorframes import irasuto_props as props
 from vectorframes.elements import Ellipse, Group, Rect
-from vectorframes.irasuto import FEELINGS3, GESTURES3, HAIRS, Irasuto
+from vectorframes.irasuto import EFFECTS3, FEELINGS3, GESTURES3, HAIRS, Irasuto
 from vectorframes.irasuto_birds import BIRDS, FRAMES, Bird
 from vectorframes.irasuto_pets import BREEDS, HOOFED, Pet
 from vectorframes.project import project_look
@@ -42,13 +42,25 @@ def cast():
 
 
 def expressions():
-    w, h, els, row = 330, 410, [], 9
+    w, h, els, row = 345, 410, [], 9
     for n, name in enumerate(FEELINGS3):
         p = Irasuto(f"f{n}", **CAST[(n, n + 1, n + 2)[n // 7 % 3] % 7]).feel(name)
         head = p._head3(2, 0)[0]
-        head.x, head.y = w * (n % row) + w / 2, h * (n // row) + h - 60
-        els += [Group(f"f{n}_g", children=[head]), label(f"f{n}_t", name, w * (n % row) + w / 2, h * (n // row) + h - 8)]
-    return sheet(els, w * row, h * -(-len(FEELINGS3) // row) + 30)
+        head.x, head.y = w * (n % row) + w / 2 + 35, h * (n // row) + h - 60
+        els += [Group(f"f{n}_g", children=[head]), label(f"f{n}_t", name, w * (n % row) + w / 2 + 35, h * (n // row) + h - 8)]
+    return sheet(els, w * row + 70, h * -(-len(FEELINGS3) // row) + 30)
+
+
+def details():
+    """What can be added to any face, and every sign (`fx`)."""
+    boy = {**CAST[1], "hair": "short"}
+    todo = [("nose=\"triangle\"", {"nose": "triangle"}, {}), ("extras: messy", {"extras": ("messy",), "hair": "long"}, {}), *[(f"{k}={v}", {}, {k: v}) for k, v in (("bold", 1), ("shade", 1), ("crease", 1), ("hatch", 1), ("bags", 1), ("bags", 2))], *[(n, {}, {"fx": n}) for n in EFFECTS3]]
+    els, row = [], 7
+    for n, (name, who, change) in enumerate(todo):
+        head = Irasuto(f"d{n}", **{**boy, **who}).feel("neutral", **change)._head3(2, 0)[0]
+        head.x, head.y = 420 * (n % row) + 210, 440 * (n // row) + 380
+        els += [Group(f"d{n}_g", children=[head]), label(f"d{n}_t", name, 420 * (n % row) + 210, 440 * (n // row) + 432, 30)]
+    return sheet(els, 420 * row, 440 * -(-len(todo) // row) + 30)
 
 
 def hair():
@@ -62,9 +74,9 @@ def hair():
 def poses():
     els = []
     for n, name in enumerate(GESTURES3):
-        x, y = 200 + n % 9 * 400, 740 + n // 9 * 790
+        x, y = 230 + n % 9 * 400, 740 + n // 9 * 790
         els += [Irasuto(f"g{n}", x=x, y=y, **CAST[n % 4]).pose(name).element(2), label(f"g{n}_t", name, x, y + 42, 30)]
-    return sheet(els, 3600, 2420)
+    return sheet(els, 3680, 790 * -(-len(GESTURES3) // 9) + 50)
 
 
 def things():
@@ -179,6 +191,7 @@ if __name__ == "__main__":
     save("pet_moves", pet_moves(), 0.5, 1800)
     save("cast", cast(), 0.6, 1800)
     save("expressions", expressions(), 0.5, 1700)
+    save("details", details(), 0.5, 1700)
     save("hair", hair(), 0.5, 1800)
     save("poses", poses(), 0.5, 1800)
     save("things", things(), 0.7, 1800)

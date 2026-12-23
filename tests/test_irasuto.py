@@ -63,6 +63,28 @@ def test_bubbles_titles_and_signs_draw(kind):
     ok(props.bubble("b", 500, 220, "¿Un bug?", kind=kind, tail=(-200, 180), x=540, y=400), props.title("t", "Dos\nlíneas", x=540, y=200), props.sparkles("s", x=540, y=800), props.petals("p"))
 
 
+def test_an_expression_can_have_several_signs_and_the_wrong_one_is_named():
+    ok(Irasuto("p", nose="triangle").feel("happy", fx=("notes", "gleam")).feel("tired", at=1, bags=2, shade=1, hatch=1, stray=1).element(2))
+    with pytest.raises(ValueError, match="fx"):
+        Irasuto("p").feel("happy", fx=("notes", "confetti"))
+    with pytest.raises(ValueError, match="nose"):
+        Irasuto("p", nose="roman")
+
+
+def test_a_hand_on_the_nape_goes_behind_the_head_and_comes_back():
+    p = Irasuto("p").pose("scratch_head", at=1).pose("rest", at=2)
+    up = next(e for e in p.element(3).iter() if e.id == "p_upper")
+    names = [e.id for e in up.children]
+    behind, front = (next(e for e in up.children if e.id == n) for n in ("p_nape1", "p_arm1"))
+    assert names.index("p_nape1") < names.index("p_head") < names.index("p_arm1")
+    assert [(behind.prop("opacity", t), front.prop("opacity", t)) for t in (0.5, 1.5, 2.5)] == [(0, 1), (1, 0), (0, 1)]
+
+
+@pytest.mark.parametrize("name", ["dejected", "queasy", "smug", "stern", "awestruck", "exhausted"])
+def test_new_faces_work_in_animals_too(name):
+    ok(*[Irasuto(k, kind=k).feel("happy").feel(name, at=1).element(2) for k in KINDS], Pet("pet").feel(name).element(2), Bird("bird").feel(name).element(2))
+
+
 def test_wrong_names_say_the_right_ones():
     for wrong in ({"hair": "mullet"}, {"kind": "dragon"}, {"extras": ("monocle",)}):
         with pytest.raises(ValueError):

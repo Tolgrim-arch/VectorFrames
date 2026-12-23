@@ -10,13 +10,13 @@ What the user means by "usa el estilo vector-irasutoya". It follows the visual l
 
 ## What never changes
 - **People, and animals who behave like people.** `person()` in look.py: a wide head about a third of the height, a dome on top and a broad chin, a small straight body, chubby hands. Pets, a robot, a grandfather: everybody has the same kind face.
-- **One face for all.** (The rule of other styles, that no two share a face, does not apply here.) Two black dots set wide, a tiny nose, thin brown brows, a thin crimson mouth. An open mouth is one flat crimson shape. One lash for women. Large diffuse coral cheeks, always. People differ in hair, clothes, extras, age and skin, never in the features.
+- **One face for all.** (The rule of other styles, that no two share a face, does not apply here.) Two black dots set wide, a tiny nose, thin brown brows, a thin crimson mouth. An open mouth is one flat crimson shape. Strong feelings have thick black brows. One lash for women. Large diffuse coral cheeks, always. People differ in hair, clothes, extras, age and skin, never in the features.
 - **No black outlines.** Shapes are told by colour. Inside, only a few lines in a darker tone of the same colour, where an arm crosses the body or cloth folds. White things have a grey contour.
 - **Hair is one colour with soft vertical stripes**, cut in a few sharp locks. Ears go over it, except under `sidelocks`.
 - **Hands are flat silhouettes**, open or closed: no lines for the fingers inside (the user had them removed). The contour where a hand crosses the body or the face stays.
 - **A fine chalk edge** on every person, pet, bird and their signs (finish `soft_chalk`, already on): seen up close, hardly noticed from afar. Each one has a grain of their own, of the same width on the screen at any `size`, that moves with them. Leave it on; never put a finish on a whole scene. More or less: `finish=Finish("soft_chalk", edge=1)`; `"felt"` has a clean edge. Objects are flat, without texture or shadow.
 - **Clear, friendly colours** of middle saturation on white or on one pale tone. Never dark, neon or gradients. A night is lilac and navy.
-- **Feelings are told with small signs**: a drop of sweat, sparkles, hearts, the red mark of anger, gloom lines, zzz. `feel("angry")` brings its sign.
+- **Feelings are told with small signs**: a drop of sweat, sparkles, hearts, the red mark of anger, a blue forehead, zzz. `feel("angry")` brings its sign.
 - **Rounded letters** (M PLUS Rounded 1c, installed by `python -m vectorframes setup`): `title()` with a white or cream halo, bubbles with a grey contour.
 
 ## Animals on four legs
@@ -59,14 +59,14 @@ The drawing is sincere. It shows a very specific, even absurd or sad situation w
 - Draw behind a desk: the person first, then `desk()`, then `laptop(back=True)`.
 
 ## How it moves
-- Like a paper drawing that came alive: a gesture changes, a head tilts, a sign pops up. Then it holds, so that the drawing is read. Change `.feel` and `.pose` on the same word.
+- Like a paper drawing that came alive: a gesture changes, a sign pops up. Then it holds, to be read. Change `.feel` and `.pose` on the same word.
 - They walk, run, sit, jump and dance (`.walk(700)`, `.sit(at=3).stand(at=5)`, `.jump`, `.dance`). Legs are short, so steps are many and small.
 - Things pop in with `scale=pop_in(t)`. The chalk does not tremble.
 - A cut to a new drawing is as good as a transition: each scene is another sheet.
 
 ## Our own drawings only
 - Never download, trace or embed an original illustration, and do not copy a known one figure by figure. Do not write "Irasutoya" in the video as if it were official or by its author.
-- If the user wants to add original images themselves: his terms allow up to 20 in one work, thumbnail included, also in a monetised video; more is paid. They cannot be used to attack a person or a company, which matters for videos about controversies. Terms: https://www.irasutoya.com/p/terms.html (read in December 2026, check them again).
+- If the user adds original images: up to 20 in one work, also monetised; more is paid; never to attack a person or a company. Check https://www.irasutoya.com/p/terms.html.
 - In a controversy, draw the facts and the people affected, never a caricature of a real person.
 
 ## Wrong for this style
@@ -81,13 +81,13 @@ ana.feel("neutral").feel("surprised", at=s.T("bug")).pose("cheeks", at=s.T("bug"
 - `kind`: person cat dog rabbit bear fox robot. `age`: adult child elder baby. `woman=True` follows from most long hair.
 - Saved characters: `cast("Makima", x)`.
 - `hair`: short neat spiky boyish bob long hime ponytail twintails bun wolf curly quiff buzz bald none sidelocks (two long locks, a low tail). `fringe`: parted straight zigzag swept side open lock jagged.
-- `top`: sweater tee shirt suit jacket hoodie coat dress none. `bottom`: trousers shorts skirt none. Every garment has its `_color`; `accent` is the tie or the inside.
-- `extras`: glasses moustache beard cap beanie headphones bow earrings scarf backpack crown tie (with `shirt`, an office one).
-- `.pose(name)`: rest wave point point_up explain present think hips shrug cheer banzai stop phone offer thumb despair clasp cheeks crossed type guts peace double_peace hold punch cover. `held=laptop("l", 200)` puts a thing in the hands of `hold` and `offer`. `reach(x, y, "fist")` makes a new pose.
-- `.feel(name)`: the 36 names are in `images/expressions.jpg`; also `.gaze(x, y)` and `.talk(start, end)`, as in `Painted`.
+- `top`: sweater tee polo shirt suit jacket hoodie coat dress none. `bottom`: trousers shorts skirt none. Every garment has its `_color`; `accent` is the tie or the inside.
+- `extras`: glasses moustache beard cap beanie headphones bow earrings scarf backpack crown tie (with `shirt`, an office one) messy (loose hairs). `nose="triangle"`: a red one.
+- `.pose(name)`: rest wave point point_up explain present think hips shrug cheer banzai stop phone offer thumb despair clasp cheeks crossed type guts peace double_peace hold punch cover, and on the face: chin ponder cover_mouth scratch_head like; invite. `held=laptop("l", 200)` puts a thing in the hands of `hold` and `offer`. `reach(x, y, "fist")` makes a new pose.
+- `.feel(name)`: the 46 names are in `images/expressions.jpg`. Add to any of them what is in `images/details.jpg`: `feel("sad", shade=1, fx=("ellipsis", "chill"))`. Pairs: stern ponder, smug chin, queasy cover_mouth, sheepish scratch_head, wink like, delighted invite. Also `.gaze(x, y)` and `.talk(start, end)`, as in `Painted`.
 - Things for animals: ball yarn bone carrot bowl cup barn fence hay egg branch envelope.
 - Things: laptop monitor phone server gamepad console sheet folder parcel coin bill magnifier bulb trophy lock clock bug fire desk chair bench plant tree building cloud sun flower. All take `id, w`, and rest on their base at x, y. Screens take `screen=[elements]`.
 - `title`, `bubble(kind="speech" | "thought" | "shout", tail=(x, y))`, `sparkles`, `petals`.
 - A thing that is missing: draw it with the same rules (flat colour, rounded corners, one darker line of its own hue), two or three tones at most.
 
-Look at `images/` before drawing. Complete scenes in `examples/gifs/`: `irasutoya_bug.py`, `_repo.py`, `_juego.py`, `_fiesta.py`, `_makima.py`; with animals on four legs, `_pelota.py`, `_gato.py`, `_conejo.py`, `_carrera.py`, `_granja.py`; with birds, `_palomas.py`, `_aguila.py`, `_estanque.py`.
+Look at `images/` before drawing. Scenes in `examples/gifs/`: `irasutoya_bug.py`, `_gestos.py`, `_repo.py`, `_juego.py`, `_fiesta.py`, `_makima.py`; with pets, `_pelota.py`, `_gato.py`, `_conejo.py`, `_carrera.py`, `_granja.py`; with birds, `_palomas.py`, `_aguila.py`, `_estanque.py`.
