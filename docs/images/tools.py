@@ -40,15 +40,15 @@ def poses():
 
 def shapeguys():
     """Every body and every mood of the ShapeGuys, with the names that the code uses."""
-    paints = ("#ff6a3d", "#2f7bf6", "#ffc22e", "#19b98a", "#ff7ab8", "#9b5cf6")
+    paints = ("#f08a3c", "#5f9bd1", "#fbc93d", "#8cc474", "#f28bab", "#a78bc4")
     moods = [("circle" if k % 2 else "square", m, paints[(k * 5 + k // 9) % 6]) for k, m in enumerate(MOODS)]
     for name, rows, columns in (("moods", moods, 9), ("bodies", [(b, "neutral", None) for b in BODIES], 10)):
         cells = []
         for k, (body, mood, color) in enumerate(rows):
             x, y = 135 + k % columns * 260, 250 + k // columns * 300
             guy = ShapeGuy(f"g{k}", body, x=x, y=y, size=180, color=color, idle=0, shadow=0, hover=0).feel(mood, 0, sign=name == "moods")
-            cells += [guy.element(1), Text(f"t{k}", text=mood if name == "moods" else body, x=x, y=y + 32, size=30, fill="#22304a", weight=700)]
-        comp = Composition(columns * 260 + 10, 300 * -(-len(rows) // columns) + 20, 30, [Scene(name, 1, background="#f4efe6", elements=cells)])
+            cells += [guy.element(1), Text(f"t{k}", text=mood if name == "moods" else body, x=x, y=y + 32, size=30, fill="#4a4048", weight=700)]
+        comp = Composition(columns * 260 + 10, 300 * -(-len(rows) // columns) + 20, 30, [Scene(name, 1, background="#ffffff", elements=cells)])
         im = Image.open(io.BytesIO(preview.frame_png(comp, 0.9))).convert("RGB")
         im.resize((1300, round(1300 * im.height / im.width)), Image.LANCZOS).save(HOME / f"shapeguys-{name}.jpg", quality=88, optimize=True)
 

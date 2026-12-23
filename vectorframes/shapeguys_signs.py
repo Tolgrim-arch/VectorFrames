@@ -11,10 +11,12 @@ from collections.abc import Callable
 from vectorframes.animation import Anim
 from vectorframes.elements import Element, Group, Path
 from vectorframes.gait import Fn, ease
+from vectorframes.irasuto import WATER, WHITE_LINE
 from vectorframes.pathmath import place
 from vectorframes.shapeguys_face import heart, star
 
-INK, BLUE, RED, GOLD, CYAN = "#17161c", "#4fc3ff", "#ff3b4e", "#ffc928", "#7fe3ff"
+# those of the signs of vector-irasutoya
+INK, BLUE, RED, GOLD, AMBER, ASK, ROSE, SLEEP = "#4a4048", WATER, "#e2453c", "#fbc93d", "#f2a33a", "#5b9bd5", "#f2738c", "#8a78c2"
 
 
 def _drop(r: float) -> str:
@@ -58,7 +60,7 @@ def _idea(i, at, end, s, w):
     for k, a in enumerate((-56, -20, 20, 56)):
         v = math.radians(a - 90)
         reach = lambda t, k=k: 0.3 + 0.7 * ease((t - at - 0.03 * k) / 0.2) + 0.05 * math.sin((t - at) * 9 + k)
-        out.append(Path(f"{i}_{k}", d=f"M0 0L{s * 0.095 * math.cos(v):.1f} {s * 0.095 * math.sin(v):.1f}", fill=None, stroke=GOLD, stroke_width=s * 0.036, x=Fn(lambda t, v=v, reach=reach: r0 * math.cos(v) * reach(t)), y=Fn(lambda t, v=v, reach=reach: s * 0.1 + r0 * math.sin(v) * reach(t)),
+        out.append(Path(f"{i}_{k}", d=f"M0 0L{s * 0.095 * math.cos(v):.1f} {s * 0.095 * math.sin(v):.1f}", fill=None, stroke=AMBER, stroke_width=s * 0.036, x=Fn(lambda t, v=v, reach=reach: r0 * math.cos(v) * reach(t)), y=Fn(lambda t, v=v, reach=reach: s * 0.1 + r0 * math.sin(v) * reach(t)),
                         opacity=Fn(lambda t, k=k: 1.0 if at + 0.03 * k < t < end else 0.0)))
     return out
 
@@ -76,7 +78,7 @@ def _steam(i, at, end, s, w):
         u = lambda t, t0=t0: ((t - t0) / 0.66) % 1.0
         size = lambda t, u=u, t0=t0: (math.sin(math.pi * u(t)) ** 0.7 * (0.5 + 0.6 * u(t))) if t0 < t < end else 0.0
         r = s * 0.055
-        out.append(Path(f"{i}_{k}", d=f"M{-r:.1f} 0A{r:.1f} {r:.1f} 0 1 1 {r:.1f} 0A{r:.1f} {r:.1f} 0 1 1 {-r:.1f} 0Z", fill="#c9d2e3", x=Fn(lambda t, u=u, side=side: side * (w * 0.7 + s * 0.24 * u(t))), y=Fn(lambda t, u=u: s * (0.02 - 0.2 * u(t))), scale_x=Fn(size), scale_y=Fn(size)))
+        out.append(Path(f"{i}_{k}", d=f"M{-r:.1f} 0A{r:.1f} {r:.1f} 0 1 1 {r:.1f} 0A{r:.1f} {r:.1f} 0 1 1 {-r:.1f} 0Z", fill="#ffffff", stroke=WHITE_LINE, stroke_width=s * 0.014, x=Fn(lambda t, u=u, side=side: side * (w * 0.7 + s * 0.24 * u(t))), y=Fn(lambda t, u=u: s * (0.02 - 0.2 * u(t))), scale_x=Fn(size), scale_y=Fn(size)))
     return out
 
 
@@ -86,7 +88,7 @@ def _zzz(i, at, end, s, w):
         t0, z = at + 0.7 * k, s * (0.042 + 0.01 * k)
         u = lambda t, t0=t0: ((t - t0) / 2.1) % 1.0
         size = lambda t, u=u, t0=t0: ease(u(t) / 0.2) * (0.6 + 0.7 * u(t)) * (1 - ease((u(t) - 0.8) / 0.2)) if t0 < t < end else 0.0
-        out.append(Path(f"{i}_{k}", d=f"M{-z:.1f} {-z:.1f}H{z:.1f}L{-z:.1f} {z:.1f}H{z:.1f}", fill=None, stroke="#5b6cff", stroke_width=s * 0.03, join="round", x=Fn(lambda t, u=u: w * 0.5 + s * (0.05 + 0.4 * u(t) + 0.02 * math.sin(u(t) * 9))), y=Fn(lambda t, u=u: s * (0.02 - 0.52 * u(t))),
+        out.append(Path(f"{i}_{k}", d=f"M{-z:.1f} {-z:.1f}H{z:.1f}L{-z:.1f} {z:.1f}H{z:.1f}", fill=None, stroke=SLEEP, stroke_width=s * 0.03, join="round", x=Fn(lambda t, u=u: w * 0.5 + s * (0.05 + 0.4 * u(t) + 0.02 * math.sin(u(t) * 9))), y=Fn(lambda t, u=u: s * (0.02 - 0.52 * u(t))),
                         rotation=Fn(lambda t, u=u: 12 * math.sin(u(t) * 8)), scale_x=Fn(size), scale_y=Fn(size)))
     return out
 
@@ -97,7 +99,7 @@ def _hearts(i, at, end, s, w):
         t0, side = at + 0.2 * k, (1, -1, 0.35, -0.6, 0.8)[k]
         u = lambda t, t0=t0: ((t - t0) / 1.1) % 1.0
         size = lambda t, u=u, t0=t0: ease(u(t) / 0.2) * (1 - ease((u(t) - 0.75) / 0.25)) if t0 < t < end else 0.0
-        out.append(Path(f"{i}_{k}", d=heart(s * (0.05 + 0.014 * (k % 3))), fill="#ff4d78", x=Fn(lambda t, u=u, side=side: side * (w * 0.8 + s * 0.05) + s * 0.03 * math.sin(u(t) * 7)), y=Fn(lambda t, u=u: s * (0.05 - 0.4 * u(t))), rotation=Fn(lambda t, u=u, side=side: 14 * side * math.cos(u(t) * 6)),
+        out.append(Path(f"{i}_{k}", d=heart(s * (0.05 + 0.014 * (k % 3))), fill=ROSE, x=Fn(lambda t, u=u, side=side: side * (w * 0.8 + s * 0.05) + s * 0.03 * math.sin(u(t) * 7)), y=Fn(lambda t, u=u: s * (0.05 - 0.4 * u(t))), rotation=Fn(lambda t, u=u, side=side: 14 * side * math.cos(u(t) * 6)),
                         scale_x=Fn(size), scale_y=Fn(size)))
     return out
 
@@ -115,12 +117,12 @@ def _stars(i, at, end, s, w):
 def _question(i, at, end, s, w):
     k = s * 0.075
     d = f"M{-k * .62:.1f} {-k * .75:.1f}C{-k * .6:.1f} {-k * 1.75:.1f} {k * .85:.1f} {-k * 1.7:.1f} {k * .78:.1f} {-k * .75:.1f}C{k * .72:.1f} {-k * .15:.1f} {k * .02:.1f} {-k * .1:.1f} 0 {k * .5:.1f}M0 {k * 1.32:.1f}V{k * 1.36:.1f}"
-    return [_put(f"{i}_a", Path(f"{i}_a1", d=d, fill=None, stroke=GOLD, stroke_width=s * 0.046), w * 0.66 + s * 0.12, -s * 0.16, at, end, 12, lambda u: (0, s * 0.012 * math.sin(u * 5), 6 * math.sin(u * 4)))]
+    return [_put(f"{i}_a", Path(f"{i}_a1", d=d, fill=None, stroke=ASK, stroke_width=s * 0.046), w * 0.66 + s * 0.12, -s * 0.16, at, end, 12, lambda u: (0, s * 0.012 * math.sin(u * 5), 6 * math.sin(u * 4)))]
 
 
 def _exclaim(i, at, end, s, w):
     k = s * 0.08
-    one = lambda n: Path(f"{i}_{n}", d=f"M0 {-k * 1.5:.1f}V{k * .35:.1f}M0 {k * 1.28:.1f}V{k * 1.32:.1f}", fill=None, stroke=RED, stroke_width=s * 0.05)
+    one = lambda n: Path(f"{i}_{n}", d=f"M0 {-k * 1.5:.1f}V{k * .35:.1f}M0 {k * 1.28:.1f}V{k * 1.32:.1f}", fill=None, stroke=AMBER, stroke_width=s * 0.05)
     return [_put(f"{i}_a", one("a1"), w * 0.6 + s * 0.12, -s * 0.16, at, end, 14), _put(f"{i}_b", one("b1"), w * 0.6 + s * 0.23, -s * 0.11, at + 0.05, end, 24)]
 
 
@@ -151,7 +153,7 @@ def _notes(i, at, end, s, w):
         size = lambda t, u=u, t0=t0: ease(u(t) / 0.2) * (1 - ease((u(t) - 0.75) / 0.25)) if t0 < t < end else 0.0
         head = f"M{-q * 1.3:.1f} {q:.1f}A{q * .56:.1f} {q * .45:.1f} -18 1 1 {-q * .2:.1f} {q:.1f}A{q * .56:.1f} {q * .45:.1f} -18 1 1 {-q * 1.3:.1f} {q:.1f}Z"
         out.append(Group(f"{i}_{k}", x=Fn(lambda t, u=u, side=side: side * (w * 0.75 + s * (0.05 + 0.12 * u(t)))), y=Fn(lambda t, u=u: s * (0.04 - 0.38 * u(t))), rotation=Fn(lambda t, u=u: 14 * math.sin(u(t) * 9)), scale_x=Fn(size), scale_y=Fn(size),
-                         children=[Path(f"{i}_{k}s", d=d, fill=None, stroke=INK, stroke_width=q * 0.32), Path(f"{i}_{k}h", d=head, fill=INK)]))
+                         children=[Path(f"{i}_{k}s", d=d, fill=None, stroke=(ASK, ROSE)[k % 2], stroke_width=q * 0.32), Path(f"{i}_{k}h", d=head, fill=(ASK, ROSE)[k % 2])]))
     return out
 
 

@@ -19,22 +19,26 @@ composition = Composition(scenes=[Scene("s", D, "#c9efe2", [Rect("floor", x=540,
 ```
 `element(D)` once, after the last order. In a video: `at=s.T("word")`, `s.duration`. See it: `python -m vectorframes preview file.py --count 16`; a GIF: `gif file.py`. All of it moving: `examples/shapeguys.py`.
 
+**They are drawn like `vector-irasutoya`**: flat soft colours, a few lines in a darker tone, a grey contour on what is white, fine chalk. They live well beside its people, pets and things (`irasuto_props`), on pale pages, with its rounded `title()`. `finish=None` gives a clean edge, for other flat styles.
+
 ## The body: `ShapeGuy(id, body, x=, y=, size=)`
 `y` is always the **floor under it**, also when it floats or flies. `size` is its height without the legs.
 - **Shapes**: circle square triangle star hexagon diamond pill dome drop heart cloud flower burst bolt plus bean.
 - **Things**: carrot bag tree pine pencil book mug phone bulb gift cactus document folder battery coin gamepad cartridge cursor rocket apple clock milk pizza mushroom. Spanish names work too ("zanahoria", "bolso").
 - `color=` the main colour; `colors={"leaf": "#..."}` the others (an unknown name lists them).
 - `legs=True` (or their length, 0.34 by default). Without legs it floats; `hover=0` rests on the floor.
-- `eyes="white"` (default), `"tone"` (a tint of the body: one-colour drawings, elegant brands), `"square"` (robots, pixels, games). `count=1` a cyclops. `eye_size=`, `brows=False`, `ink=`.
+- `eyes="white"` (default), `"tone"` (a tint of the body: one-colour drawings, elegant brands), `"square"` (robots, pixels, games). `count=1` a cyclops. `eye_size=`, `brows=False`.
+- **The brows choose their colour**: the one by which the thing is known, 20 % darker (a green cube, dark green; a white rocket with red fins, dark red; what is almost black, lighter). Do not set it; only for a brand, `brow_color=`.
 - `shadow=0` when there is no floor. `idle=0..1` how much it moves by itself.
 
 **A thing that is not there** (a product, a logo, a letter): its outline, or its parts from back to front. Any size and position: it is scaled and stood on the floor.
 ```python
 from vectorframes.shapeguys_bodies import Part, own
-bottle = own([Part("M-20 -300H20V-220H-20Z", "cap"), Part("M-60 -220H60V0H-60Z", shade=14)], face=(0, -130, 24), color="#19b98a", cap="#ffffff")   # face: middle of the eyes, radius of one
+bottle = own([Part("M-20 -300H20V-220H-20Z", "cap"), Part("M-60 -220H60V0H-60Z"), Part("M-40 -30H40", "ink", line=6)], face=(0, -130, 24), color="#19b98a", cap="#ffffff")   # face: middle of the eyes, radius of one
 ShapeGuy("b", bottle)
 ShapeGuy("logo", drawing, box=(0, 0, 400, 400), face=(200, 180, 40))    # a finished element (load_svg, Picture, Group): box is what it covers
 ```
+Paints: `"main"`, a name of yours, `"ink"` (the darker line of main), `"ink:cap"`, `"light"`. Colours of middle saturation; no gradients, no shadow on the body.
 A part with `sway=0.5, pivot=(x, y)` hangs or grows from there and swings late: straps, leaves, antennas. If a thing will be asked for again, add it to `BODIES`.
 
 ## The feeling: `feel(mood, at=)`

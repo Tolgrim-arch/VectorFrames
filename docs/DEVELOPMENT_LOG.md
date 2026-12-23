@@ -198,6 +198,10 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     A face is a set of numbers and not a list of drawings, as in `Actor`: any mood turns into any other, and lids are circles cut by lines, stored as arcs. A lid that slopes used to hide the whole pupil when the eye looked towards the nose; `pupil` now looks for the nearest place where half of it is seen.
     The orders say where it goes; lean, jelly and what hangs are springs solved once at 120 steps per second, so each stop has its overshoot without keys. Feet are planted from the distance walked, and a test measures that they do not slide.
     `sounds()` places steps, landings and flights in a `SoundDesign`: writing those cues by hand for eleven characters was most of the work of the first video.
+44. **The ShapeGuys take the look of vector-irasutoya** (the user asked for its colours, texture and style, with the same eyes, and for brows that are never black by default but the most characteristic colour of the figure, 20 % darker).
+    The dark edge on the right of each body is gone: flat colour, `ink` lines and `soft_chalk`. The chalk is on each piece, inside its movement; a leg is now drawn from its hip along its own axis, because a leg redrawn under a still grain boils.
+    `known_by` finds the colour: `main` when it is a colour; for white or grey things, the most vivid one by area. `brow_tone` measures lightness in OKLCH and goes further only when the brow would not be read on what is under it, which includes the parts that it crosses when it goes up (`crossed`): the first bag lost its brows on a flap of the same tone, and only the finished video showed it.
+    Found on the way: who enters from below the floor already had its shadow on it.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

@@ -162,7 +162,7 @@ show("makima", Ellipse("mk_halo", x=540, y=560, rx=430, fill="#ffffff"), saved("
 
 walks = ShapeGuy("carrot", "carrot", x=300, y=930, size=520, legs=True, frame=SQ).enter("left", at=-0.5, how="strut", dur=1.6).feel("in_love", at=1.35, sign="hearts").act("hops", at=1.6)
 flies = ShapeGuy("star", "star", x=790, y=800, size=360, frame=SQ).enter("right", at=0.1).look(walks, at=0.7).feel("sceptical", at=1.75).act("no", at=1.95)
-show("shapeguys", Rect("sgf", x=540, y=970, w=W, h=220, fill="#9bdcc7"), flies.element(D), walks.element(D), background="#c9efe2")
+show("shapeguys", Rect("sgf", x=540, y=970, w=W, h=220, fill="#c5e3c4"), flies.element(D), walks.element(D), background="#eaf6ee")
 
 globe = Globe("globe", y=540, r=400, view="Madrid", tilt=-10, frame=(W, W)).route(["Madrid", "Nueva York"], at=0.2, dur=1.8, follow=True, size=1.4)
 show("globo-terraqueo", globe.element(D), background="#101b33")

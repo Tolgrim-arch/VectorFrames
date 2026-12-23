@@ -5,10 +5,10 @@ import re
 
 import pytest
 
-from vectorframes import Composition, Rect, Scene, ShapeGuy, compile_hyperframes
+from vectorframes import Composition, Group, Rect, Scene, ShapeGuy, colour, compile_hyperframes
 from vectorframes.pathmath import bounds, segments
 from vectorframes.shapeguys import ACTS, HEARD, WALKS
-from vectorframes.shapeguys_bodies import BODIES, SPANISH, Part, own, pick
+from vectorframes.shapeguys_bodies import BODIES, SPANISH, Part, brow_tone, crossed, known_by, own, pick, tone
 from vectorframes.shapeguys_face import MOODS, MOUTHS, Eye, disc, pupil, still, white
 from vectorframes.shapeguys_signs import SIGNS
 from vectorframes.svgfile import svg_text
@@ -27,8 +27,7 @@ def test_every_body_stands_on_the_floor_with_its_eyes_on_it(name):
     assert min(q[1] for q in boxes) > -240 and -12 < max(q[3] for q in boxes) < 14
     x, _, r = b.face
     assert min(q[0] for q in boxes) - 6 < x - 2.1 * r and x + 2.1 * r < max(q[2] for q in boxes) + 6
-    assert b.skin in b.colors and all(p.paint in b.colors or p.paint.startswith("#") for p in b.parts)
-    assert not b.limbs or b.limbs in b.colors or b.limbs.startswith("#")
+    assert b.skin in b.colors and all(re.fullmatch("#[0-9a-f]{6}", tone(c, b.colors)) for c in (*(p.paint for p in b.parts), b.limbs or "main"))
     _, el = ready(ShapeGuy("g", name, legs=True), 1)
     Scene("s", 1, elements=[el]).check_ids()
 
@@ -165,11 +164,64 @@ def test_a_body_of_your_own_is_scaled_and_stood_on_the_floor():
         ShapeGuy("logo", Rect("r"))
 
 
-def test_white_bodies_have_a_ring_round_the_eyes_and_dark_ones_white_brows():
+def _paint(svg, id):
+    return re.search(rf'id="{id}".*?<path [^>]*>', svg)[0]
+
+
+@pytest.mark.parametrize("name", BODIES)
+def test_the_brows_are_a_darker_tone_of_the_colour_by_which_it_is_known(name):
+    b = BODIES[name]
+    c, skin = known_by(b, b.colors), b.colors[b.skin]
+    (light, _, hue), (l2, c2, h2) = colour.lch(c), colour.lch(brow_tone(c, skin, crossed(b, b.colors)))
+    assert abs(l2 - colour.grey(skin)) > 0.1                                   # they are read
+    if name in ("cursor", "document"):                                         # nearly black, and white: there is no darker tone, or no colour
+        return
+    assert c2 > 0.03 and abs((hue - h2 + 180) % 360 - 180) < 8 and 0.68 < l2 / light < 0.81
+
+
+def test_a_green_cube_has_dark_green_brows_and_a_white_thing_those_of_its_colour():
+    known = lambda n: known_by(BODIES[n], BODIES[n].colors)
+    assert known("rocket") == BODIES["rocket"].colors["fin"] and known("milk") == BODIES["milk"].colors["blue"] and known("mushroom") == BODIES["mushroom"].colors["main"]
+    cube = ShapeGuy("g", "square", color="#6fae62").element(1).to_svg(0)
+    r, g, b = colour.rgb(re.search(r'stroke="(#\w+)"', _paint(cube, "g_0_l_brow"))[1])
+    assert g > r and g > b and g < colour.rgb("#6fae62")[1]
+    assert 'stroke="#123456"' in _paint(ShapeGuy("g", "square", brow_color="#123456").element(1).to_svg(0), "g_0_l_brow")
+    logo = Group("l", children=[Rect("w", w=200, h=200, fill="#ffffff"), Rect("v", w=100, h=100, fill="#e8606a")])
+    assert ShapeGuy("g", logo, box=(-100, -100, 100, 100)).looks[0][2]["main"] == "#e8606a"
+
+
+def test_brows_are_not_lost_on_a_part_of_their_own_tone():
+    flap = own([Part("M-80 -200H80V0H-80Z"), Part("M-80 -200H80V-140H-80Z", "ink")], face=(0, -110, 24), color="#e8606a")
+    behind = crossed(flap, flap.colors)
+    brow = brow_tone(known_by(flap, flap.colors), flap.colors["main"], behind)
+    assert len(behind) == 2 and all(math.dist(colour.oklab(brow), colour.oklab(c)) > 0.08 for c in behind)
+    for b in BODIES.values():
+        brow = brow_tone(known_by(b, b.colors), b.colors[b.skin], crossed(b, b.colors))
+        assert all(math.dist(colour.oklab(brow), colour.oklab(c)) > 0.08 for c in crossed(b, b.colors))
+
+
+def test_its_chalk_rides_on_each_piece_and_can_be_left_out():
+    guy = ShapeGuy("g", "carrot", x=100, size=400, legs=True).walk(900, at=0.2)
+    el = guy.element(3)
+    found = {e.id: e for e in el.iter()}
+    assert all(found[i].finish.kind == "soft_chalk" for i in ("g_0_p0", "g_0_g3", "g_leg0", "g_shoe1", "g_0_l_brow")) and not found["g_0_l_white"].finish and not found["g_0_l_pupil"].finish
+    x, y, r = guy._leg_at(1, 1.0)                                              # the leg turns with its hip, and ends in its ankle
+    end = [float(v) for v in guy._leg_d(1, 1.0).split()[-2:]]
+    c, s = math.cos(math.radians(r)), math.sin(math.radians(r))
+    assert end[0] == 0 and (x - end[1] * s, y + end[1] * c) == pytest.approx(guy._ankle(1, 1.0), abs=0.1)
+    assert "feTurbulence" not in ShapeGuy("g", "carrot", legs=True, finish=None).feel("crying", sign=True).element(1).to_svg(0.5)
+
+
+def test_who_comes_from_below_the_floor_has_no_shadow_yet():
+    _, el = ready(ShapeGuy("g", "circle", y=1000, size=300).enter("bottom", at=1), 3)
+    shadow = next(e for e in el.iter() if e.id == "g_shadow")
+    assert shadow.prop("opacity", 0.5) == 0 < shadow.prop("opacity", 2.9)
+
+
+def test_white_bodies_have_a_ring_round_the_eyes_and_dark_ones_lighter_brows():
     svg = lambda **k: ShapeGuy("g", "square", **k).element(1).to_svg(0)
-    of = lambda text, id: re.search(rf'id="{id}".*?<path [^>]*>', text)[0]
-    assert "stroke=" in of(svg(color="#fbfbff"), "g_0_l_white") and "stroke=" not in of(svg(color="#ff6a3d"), "g_0_l_white")
-    assert 'stroke="#ffffff"' in of(svg(color="#16161e"), "g_0_l_brow")
+    assert "stroke=" in _paint(svg(color="#fbfbff"), "g_0_l_white") and "stroke=" not in _paint(svg(color="#ff6a3d"), "g_0_l_white")
+    assert colour.grey(brow_tone("#16161e", "#16161e")) > colour.grey("#16161e") + 0.2
 
 
 def test_it_becomes_another_and_only_one_is_seen():

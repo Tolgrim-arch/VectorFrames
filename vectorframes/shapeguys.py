@@ -21,9 +21,11 @@ from vectorframes import colour
 from vectorframes.animation import Anim, keys
 from vectorframes.easing import cubic_bezier, spring
 from vectorframes.elements import Element, Ellipse, Group, Outline, Path
+from vectorframes.finish import Finish, as_finish
 from vectorframes.gait import Fn, ease
+from vectorframes.irasuto import CRIMSON, STICK, ink
 from vectorframes.pathmath import bounds, point_at
-from vectorframes.shapeguys_bodies import BODIES, Body, draw, pick
+from vectorframes.shapeguys_bodies import BODIES, Body, brow_tone, crossed, draw, known_by, pick, seen_in, signature, tone
 from vectorframes.shapeguys_face import (
     KINDS,
     MOODS,
@@ -99,12 +101,12 @@ class _Trip:
 
 class ShapeGuy:
     def __init__(self, id: str, body: str | Body | Element = "circle", *, x: float = 540, y: float = 1200, size: float = 420, color: str | None = None, colors: dict[str, str] | None = None, legs: bool | float = False, hover: float | None = None,
-                 eyes: str = "white", count: int = 2, brows: bool = True, eye_size: float = 1.0, ink: str = "#17161c", leg_color: str | None = None, shoe_color: str | None = None, shadow: float = 0.16, floor: float | None = None,
+                 eyes: str = "white", count: int = 2, brows: bool = True, eye_size: float = 1.0, ink: str = "#17161c", brow_color: str | None = None, leg_color: str | None = None, shoe_color: str | None = None, shadow: float = 0.13, floor: float | None = None, finish: str | Finish | None = "soft_chalk",
                  box: tuple[float, float, float, float] | None = None, face: tuple[float, float, float] | None = None, idle: float = 1.0, frame: tuple[float, float] = (1080, 1920), seed: int | None = None) -> None:
         """body: a name of `shapeguys_bodies.BODIES`, `own(...)`, or any finished element with its `box` (and `face`) in its own coordinates.
         y: the floor under it. size: its height in px without the legs. legs: True, or their length in sizes. hover: how far it floats over y, in sizes (0 = it rests on the floor).
         eyes: "white" (white with a dark pupil), "tone" (a light tint of the body, for one-colour drawings) or "square". count: 2, or 1 for a cyclops. shadow: its darkness, 0 for none; floor: where it falls, if it is not y.
-        idle: how much it moves by itself, 0 for none."""
+        brow_color: without it, the colour by which the body is known, 20 % darker. finish: its chalk, as in vector-irasutoya; None for a clean edge. idle: how much it moves by itself, 0 for none."""
         if eyes not in ("white", "tone", "square"):
             raise ValueError(f"unknown eyes {eyes!r}; choose from white, tone, square")
         if count not in (1, 2):
@@ -114,7 +116,7 @@ class ShapeGuy:
         if isinstance(body, Element):
             if box is None:
                 raise ValueError(f"{id!r}: a finished element needs box=(x0, y0, x1, y1), what it covers in its own coordinates")
-            self.made, body = body, self._around(box, face)
+            self.made, body = body, self._around(box, face, signature(seen_in(body)))
             self.box = box
         elif face is not None or box is not None:
             raise ValueError(f"{id!r}: face= and box= are for a finished element; for an outline use own(d, face=...)")
@@ -123,7 +125,7 @@ class ShapeGuy:
         self.leg = (0.34 if legs is True else float(legs)) * size
         self.hover, self._floats = (0.0 if self.leg else 0.2) if hover is None else hover, hover is None
         self.leg_color, self.shoe_color, self.shadow, self.floor = leg_color, shoe_color, shadow, y if floor is None else floor
-        self.idle, self.frame = idle, frame
+        self.idle, self.frame, self.brow_color, self.finish = idle, frame, brow_color, as_finish(finish)
         self.seed = sum(ord(c) * (i + 3) for i, c in enumerate(id)) if seed is None else seed
         self.moods: list[tuple[float, float, Face]] = []
         self.gazes: list[tuple[float, Any, float, bool]] = []
@@ -141,12 +143,12 @@ class ShapeGuy:
         self._cache: dict[str, tuple[float, Any]] = {}
 
     @staticmethod
-    def _around(box: tuple[float, float, float, float], face: tuple[float, float, float] | None) -> Body:
+    def _around(box: tuple[float, float, float, float], face: tuple[float, float, float] | None, main: str) -> Body:
         x0, y0, x1, y1 = box
         k = 200 / (y1 - y0)
         fx, fy, fr = face or ((x0 + x1) / 2, y0 + (y1 - y0) * 0.42, min((y1 - y0) * 0.13, (x1 - x0) * 0.17))
         w = (x1 - x0) * k
-        return Body((), {"main": "#ff6a3d"}, ((fx - (x0 + x1) / 2) * k, (fy - y1) * k, fr * k), (w * 0.1, 12), w * 0.16)
+        return Body((), {"main": main}, ((fx - (x0 + x1) / 2) * k, (fy - y1) * k, fr * k), (w * 0.1, 12), w * 0.16)
 
     @staticmethod
     def _dressed(body: str | Body, color: str | None, colors: dict[str, str] | None) -> tuple[Body, dict[str, str]]:
@@ -648,21 +650,26 @@ class ShapeGuy:
         dx = p["x"] - self.where(t)[0]
         return dx + x * math.cos(r) - y * math.sin(r), -p["low"] + x * math.sin(r) + y * math.cos(r)
 
+    def _leg_at(self, k: int, t: float) -> tuple[float, float, float]:
+        """Its hip and the angle from there to the ankle: the leg is drawn from them, so that its chalk goes with it."""
+        (hx, hy), (ax, ay) = self._hip(k, t), self._ankle(k, t)
+        return hx, hy, math.degrees(math.atan2(ay - hy, ax - hx)) - 90
+
+    def _ankle(self, k: int, t: float) -> tuple[float, float]:
+        fx, fy, tip = self._foot(k, t)
+        a, up = math.radians(tip), self.size * 0.05
+        return fx + up * math.sin(a), fy - up * math.cos(a)
+
     def _leg_d(self, k: int, t: float) -> str:
-        (hx, hy), (fx, fy, tip) = self._hip(k, t), self._foot(k, t)
-        a = math.radians(tip)
-        up = self.size * 0.05
-        ax, ay = fx + up * math.sin(a), fy - up * math.cos(a)
-        far, long = math.dist((hx, hy), (ax, ay)), self.leg * 1.0 - self._body(t).seat * self.size / 200 * 1.0
+        """From the hip at (0, 0) straight down to the ankle, with the knee to a side."""
+        (hx, hy), (ax, ay) = self._hip(k, t), self._ankle(k, t)
+        far, long = math.dist((hx, hy), (ax, ay)), self.leg - self._body(t).seat * self.size / 200
         out = math.sqrt(max(0.0, (long * 0.5) ** 2 - (min(far, long) * 0.5) ** 2))
         side = self._step(t)["face"] or (0.8 if k else -0.8)
-        nx, ny = (ay - hy) / max(far, 1e-6), -(ax - hx) / max(far, 1e-6)
-        if nx * side < 0:
-            nx, ny = -nx, -ny
-        out *= abs(side)
-        mx, my = (hx + ax) / 2 + nx * out * 1.25, (hy + ay) / 2 + ny * out * 1.25
-        q = lambda p1, p2, u: p1 + (p2 - p1) * u
-        return f"M{hx:.1f} {hy:.1f}C{q(hx, mx, 0.9):.1f} {q(hy, my, 0.9):.1f} {q(ax, mx, 0.9):.1f} {q(ay, my, 0.9):.1f} {ax:.1f} {ay:.1f}"
+        if ay < hy:                                               # the knee bends to where it goes, also when the leg is upside down
+            side = -side
+        mx = side * out * 1.25
+        return f"M0 0C{mx * 0.9:.1f} {far * 0.45:.1f} {mx * 0.9:.1f} {far * 0.55:.1f} 0 {far:.1f}"
 
     def _shoe_d(self, k: int, t: float) -> str:
         """A half dome with the sole flat. It turns by changing how long it is on each side of the ankle."""
@@ -675,6 +682,11 @@ class ShapeGuy:
         return f"M{-a:.1f} 0C{-a:.1f} {-h * 0.8:.1f} {-a * 0.62:.1f} {-h:.1f} 0 {-h * 1.04:.1f}C{b * 0.62:.1f} {-h:.1f} {b:.1f} {-h * 0.8:.1f} {b:.1f} 0Q{b:.1f} {h * 0.07:.1f} {b * 0.9:.1f} {h * 0.07:.1f}H{-a * 0.9:.1f}Q{-a:.1f} {h * 0.07:.1f} {-a:.1f} 0Z"
 
     # -- the drawing ------------------------------------------------------------
+    def _chalk(self, n: int, thin: bool = False) -> Finish | None:
+        """The grain of one piece, with the same stick for all: its marks measure the same on the screen whatever the size. thin: a leg or a brow, without patches of paint."""
+        f = self.finish
+        return f and Finish(f.kind, seed=f.seed + self.seed % 5000 + 31 * n, **{**f.v, **{k: f.v[k] * STICK for k in ("edge", "scale", "speck")}, "wash": 0.0 if thin else f.v["wash"]})
+
     def _eye(self, k: int, t: float) -> Eye:
         return self._once(f"eye{k}", t, lambda t: self._eye_now(k, t))
 
@@ -700,11 +712,13 @@ class ShapeGuy:
         """The colours of the face over the nth body: whites, pupils and lines that are seen."""
         main = self.looks[n][2][self.looks[n][1].skin]
         g = colour.grey(main)
+        brow = self.brow_color or brow_tone(known_by(*self.looks[n][1:]), main, crossed(*self.looks[n][1:]))
+        lips = CRIMSON if _apart(main, CRIMSON) > 0.2 else colour.adjust(CRIMSON, -0.2)
         if self.eyes == "tone":
             tint = colour.mix(main, "#ffffff", 0.74) if g < 0.62 else colour.shadow(main, 0.85)
-            return {"white": tint, "pupil": main, "line": tint, "ring": "", "heart": tint, "star": tint}
+            return {"white": tint, "pupil": main, "line": tint, "ring": "", "heart": tint, "star": tint, "brow": brow, "lips": tint}
         first = lambda far, *options: next((c for c in options if _apart(c, main) > far), options[-1])
-        return {"white": "#ffffff", "pupil": self.ink, "line": "#ffffff" if g < 0.3 else self.ink, "ring": self.ink if g > 0.9 else "", "heart": first(0.16, "#ff2f55", "#ffffff"), "star": first(0.24, "#ffe14d", "#ffffff", "#f5317f")}
+        return {"white": "#ffffff", "pupil": self.ink, "line": "#ffffff" if g < 0.3 else self.ink, "ring": self.ink if g > 0.9 else "", "heart": first(0.16, "#ff2f55", "#ffffff"), "star": first(0.24, "#ffe14d", "#ffffff", "#f5317f"), "brow": brow, "lips": lips}
 
     def _drawn_face(self, n: int, duration: float) -> Group:
         i, c, square = f"{self.id}_{n}", self._colour_of(n), self.eyes == "square"
@@ -734,10 +748,10 @@ class ShapeGuy:
                 eye.add(Path(f"{p}_{name}", d=d, fill=None if line else c[name], stroke=c["line"] if line else None, stroke_width=r * 0.3 if line else 0, scale_x=Fn(beat), scale_y=Fn(beat), rotation=Fn(lambda t, name=name: 9 * math.sin(t * 5) if name == "star" else 0.0),
                              opacity=Fn(lambda t, name=name: 1.0 if self.face_at(t).kinds.get(name, 0.0) > 0.5 else 0.0)))
             if self.brows:
-                eye.add(Path(f"{p}_brow", d=Outline(lambda t, k=k, m=m: brow_line(self._eye(k, t), r, m)), fill=None, stroke=c["line"], stroke_width=r * 0.4))
+                eye.add(Path(f"{p}_brow", d=Outline(lambda t, k=k, m=m: brow_line(self._eye(k, t), r, m)), fill=None, stroke=c["brow"], stroke_width=r * 0.4, finish=self._chalk(90 + k, thin=True)))
             face.add(eye)
         if any(q for _, q in self.mouths) or any(q for *_, q in self.talks):
-            face.add(Path(f"{i}_mouth", y=r * 1.75, d=Outline(lambda t: self._mouth_d(t, r)), fill=c["line"], stroke=c["line"], stroke_width=r * 0.26, scale_x=Fn(lambda t: _swell(self._lips_at(t)[1])), scale_y=Fn(lambda t: _swell(self._lips_at(t)[1])),
+            face.add(Path(f"{i}_mouth", y=r * 1.75, d=Outline(lambda t: self._mouth_d(t, r)), fill=c["lips"], stroke=c["lips"], stroke_width=r * 0.26, scale_x=Fn(lambda t: _swell(self._lips_at(t)[1])), scale_y=Fn(lambda t: _swell(self._lips_at(t)[1])),
                           opacity=Fn(lambda t: 1.0 if self._lips_at(t)[1] > 0.05 else 0.0)))
         return face
 
@@ -818,21 +832,22 @@ class ShapeGuy:
             wide = max(wide, self.size * 0.2 + (self.looks[0][1].hips * s if self.leg else 0))
             high = lambda t: max(0.0, self.floor - self.where(t)[1] + self.pose(t)["h"]) / self.size
             out.add(Ellipse(f"{i}_shadow", x=here("x"), y=self.floor, rx=wide, ry=wide * 0.14, fill="#0b0b1a", scale_x=Fn(lambda t: self.pose(t)["k"] * max(0.35, 1 - 0.45 * high(t))), scale_y=Fn(lambda t: self.pose(t)["k"] * max(0.35, 1 - 0.45 * high(t))),
-                            opacity=Fn(lambda t: self.shadow * max(0.0, 1 - 0.75 * high(t)))))
+                            opacity=Fn(lambda t: self.shadow * max(0.0, 1 - 0.75 * high(t)) * max(0.0, 1 - 2 * max(0.0, self.where(t)[1] - self.floor) / self.size))))
         for n, (a, z) in enumerate(self.trails):
             out.add(Path(f"{i}_wake{n}", d=Outline(lambda t, a=a, z=z: self._wake(t, a, z)), fill=first, opacity=0.24))
         if self.leg:
             limbs = self.looks[0][1].limbs
-            tone = self.leg_color or (self.looks[0][2].get(limbs, limbs) if limbs else colour.shadow(first, 0.42))
-            shoe = self.shoe_color or tone
+            tone_ = self.leg_color or (tone(limbs, self.looks[0][2]) if limbs else colour.adjust(ink(first), light=-0.03))
+            shoe = self.shoe_color or tone_
             legs = Group(f"{i}_legs", x=Fn(lambda t: self.where(t)[0]), y=here("floor"), opacity=Fn(lambda t: 1.0 if self.pose(t)["k"] > 0.12 else 0.0))
+            def limb(k: int, name: str, c: str, sole: str) -> list[Element]:
+                at = lambda f, j: Fn(lambda t: f(k, t)[j])
+                return [Path(f"{i}_{name}leg{k}", d=Outline(lambda t: self._leg_d(k, t)), fill=None, stroke=c, stroke_width=self.size * 0.085, cap="butt", x=at(self._leg_at, 0), y=at(self._leg_at, 1), rotation=at(self._leg_at, 2), finish=self._chalk(80 + k, thin=True)),
+                        Path(f"{i}_{name}shoe{k}", d=Outline(lambda t: self._shoe_d(k, t)), x=at(self._foot, 0), y=at(self._foot, 1), rotation=at(self._foot, 2), fill=sole, finish=self._chalk(82 + k, thin=True))]
             for k in (0, 1):
-                legs.add(Path(f"{i}_leg{k}", d=Outline(lambda t, k=k: self._leg_d(k, t)), fill=None, stroke=tone, stroke_width=self.size * 0.085, cap="butt"),
-                         Path(f"{i}_shoe{k}", d=Outline(lambda t, k=k: self._shoe_d(k, t)), x=Fn(lambda t, k=k: self._foot(k, t)[0]), y=Fn(lambda t, k=k: self._foot(k, t)[1]), rotation=Fn(lambda t, k=k: self._foot(k, t)[2]), fill=shoe))
+                legs.add(*limb(k, "", tone_, shoe))
                 if k == 0 and any(m.kind == "walk" for m in self.trips):        # seen from the side, the far leg is in shadow: that keeps the two apart when they cross
-                    far = Fn(lambda t: 0.26 * abs(self._step(t)["face"]))
-                    legs.add(Group(f"{i}_shade", opacity=far, children=[Path(f"{i}_far", d=Outline(lambda t: self._leg_d(0, t)), fill=None, stroke="#0b0b1a", stroke_width=self.size * 0.085, cap="butt"),
-                             Path(f"{i}_farshoe", d=Outline(lambda t: self._shoe_d(0, t)), x=Fn(lambda t: self._foot(0, t)[0]), y=Fn(lambda t: self._foot(0, t)[1]), rotation=Fn(lambda t: self._foot(0, t)[2]), fill="#0b0b1a")]))
+                    legs.add(Group(f"{i}_shade", opacity=Fn(lambda t: 0.2 * abs(self._step(t)["face"])), children=limb(0, "far", "#0b0b1a", "#0b0b1a")))
             out.add(legs)
         half = 0.5 * self.size if self.hover and not self.leg else 0.0          # what floats turns around its middle; what stands, around its base
         rig = Group(f"{i}_rig", x=here("x"), y=Fn(lambda t: self.pose(t)["floor"] - self.pose(t)["low"] - half), rotation=here("r"), scale_x=here("sx"), scale_y=here("sy"))
@@ -846,7 +861,7 @@ class ShapeGuy:
                 wear.add(Group(f"{i}_made", scale_x=k, scale_y=k, x=-(x0 + x1) / 2 * k, y=-y1 * k, children=[self.made]))
             else:
                 swing = lambda amount, _pivot, q: Fn(lambda t: amount * self._spring(max(0.0, t - 0.02 * q))[2])
-                wear.add(Group(f"{i}_body{n}", scale_x=s, scale_y=s, children=draw(f"{i}_{n}", body, lambda c, colors=colors: colors.get(c, c), swing)))
+                wear.add(Group(f"{i}_body{n}", children=draw(f"{i}_{n}", body, colors, s, swing, lambda q, n=n: self._chalk(20 * n + q))))
             rig.add(wear.add(self._drawn_face(n, duration)))
         out.add(rig)
         for n, (name, at, dur) in enumerate(self.signs):
@@ -857,7 +872,9 @@ class ShapeGuy:
             else:
                 up = -0.95 * (self._height(b))
             spot = lambda axis, up=up, at_face=at_face: Fn(lambda t: self._spot(t, up, at_face)[axis])
-            out.add(Group(f"{i}_sign{n}", x=spot(0), y=spot(1), children=[sign(f"{i}_s{n}", name, at, dur, self.size, wide)]))
+            out.add(Group(f"{i}_sign{n}", x=spot(0), y=spot(1), children=[drawn := sign(f"{i}_s{n}", name, at, dur, self.size, wide)]))
+            for q, e in enumerate(e for e in drawn.iter() if not isinstance(e, Group)):
+                e.finish = self._chalk(100 + 10 * n + q, thin=True)
         return out
 
     def _spot(self, t: float, up: float, turned: bool) -> tuple[float, float]:
