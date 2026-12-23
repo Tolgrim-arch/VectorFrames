@@ -21,7 +21,7 @@ The figure on screen is real: `spin.shown_rpm(t)` for the counter, `spin.divider
 `Song(ck, style, sections, root=, stops=)`. Styles: `engine` (machines), `arcade` (games, repositories, lists), `curious` (body, nature), `tension` (disputes, countdowns).
 - `sections`: from which bar, which instruments: `[(0, "kick hat bass"), (4, "bass pad"), (12, "all")]`. Instruments: kick, snare, hat, shaker, bass, arp, pad, lead, bell. Take away before you add: a part with only `pad bass` makes the next one large.
 - `root`: the hits per second of the machine (7,200 rpm is 120 Hz: `root=60`), and song and machine are in tune.
-- `stops=[(47.5, 0.5)]`: beats of real silence. One is an event; four are a habit.
+- No silences (the user's rule): do not give `stops` or bars without instruments. Before a big hit, thin the song to `pad bass` instead. After `mix` or `render`, open `build/music.png`: no black columns.
 - No style fits: give `Song` your own, `dataclasses.replace(STYLES["engine"], chords=(0, 5, 3, 4), lead=((0, 7, 1), (2, 9, 1)))` (from `vectorframes.pulse.song`); measure the render with `python -m vectorframes music analyze video.mp4`.
 - `lead` competes with the sounds of the action: keep it for the end.
 

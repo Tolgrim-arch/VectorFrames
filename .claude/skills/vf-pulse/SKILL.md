@@ -35,14 +35,14 @@ If it does not, choose: 90 to 105 for the body and nature, 110 to 125 for machin
 | 0..8 | the thing at full strength, with the question already written | the feed gives you one second |
 | 8..12 | it stops, slows down or opens | a promise: now you will see |
 | 12..48 | three or four numbered parts, each one a question of two words, each with its own action and its own sound | something new every 4 seconds |
-| one beat inside it | nothing: no music, no movement | the next hit weighs double |
+| one beat inside it | it thins out: only pad and bass, a held picture that still drifts | the next hit weighs double |
 | 48..56 | everything together, faster at every beat (×2, ×2, ×2) | the payoff is felt before it is understood |
 | 56..63 | one sentence that is remembered, on the picture of the start | it stays with them |
 | 63..64 | the question opens again (`v.sign(63, 64 + 7.75, ...)`) | the loop has no seam |
 
 It is not a law. Change it when the topic has a better one (a countdown, a race, a list that fills), and write why.
 
-**In each part ask: what is the smallest action here that deserves a sound?** A bit read, a tooth that passes, a commit that arrives. Those small ones, many and exact, are what satisfies. Then ask which one is the big one, and leave the beat before it empty.
+**In each part ask: what is the smallest action here that deserves a sound?** A bit read, a tooth that passes, a commit that arrives. Those small ones, many and exact, are what satisfies. Then ask which one is the big one, and leave the beat before it almost empty, never silent.
 
 ## 3. Draw and sound, part by part
 Write events first, then draw with their names:
@@ -54,7 +54,7 @@ angle = track(ck.to_beat(t), [(12, 0.0), (14, 0.6)], over=0.25)        # it trav
 - **Arrive on the beat, do not leave on it.** The eye accepts a hit when the piece stops, not when it starts to move.
 - The hit is seen in one frame: a piece that stops, a light, a jump of one or two pixels, a ring. Four things for the big ones, one for the small ones.
 - The same action always has the same sound. A row of equal ones climbs (`climb=True`) or walks through the chord (`step=[0, 4, 7]`).
-- Between hits something continues: the camera drifts, the disc turns, the light moves. Never a frozen frame, except in the silence that you chose.
+- Between hits something continues: the camera drifts, the disc turns, the light moves. Never a frozen frame, the music included: it never goes silent. Open `build/music.png` after every mix.
 - Look at each part as soon as it draws: `preview --beats`. At full size at least once: big pixels hide errors in a small sheet.
 - What moves too fast to be seen needs `@v.blur`.
 
@@ -66,4 +66,4 @@ Then the review. **You cannot hear it**: say that the sound was measured (grid, 
 Weak: a gear that turns to a beat while signs explain it. The picture is a background and the music is glued on. Cover the text and nothing is learned.
 Strong: a head passes over a row of magnets; each change of direction clicks and lights a 1; eight clicks write an H; by the fourth letter the viewer is reading HOLA from the rhythm. The information IS the rhythm.
 
-Weak: everything hits on every beat with the same strength. Strong: ticks on the quarters, a thump per bar, silence, and one boom.
+Weak: everything hits on every beat with the same strength. Strong: ticks on the quarters, a thump per bar, a beat with only the pad, and one boom.

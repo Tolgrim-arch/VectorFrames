@@ -416,6 +416,9 @@ def _mix(a: argparse.Namespace) -> int:
     lufs, peak = _ebur128(out)
     print(f"{out}: {design.duration:.1f} s, {lufs} LUFS, true peak {peak} dBTP, {len(design.cues)} effect(s), "
           f"music: {design.music.name if design.music else 'none'}")
+    from vectorframes import musiclab
+
+    print(musiclab.report(out, proj / "build" / "music.png", score=design.music, duration=design.duration))
     return 0
 
 

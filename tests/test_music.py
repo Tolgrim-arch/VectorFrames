@@ -92,7 +92,10 @@ def test_music_steps_back_for_the_voice(tmp_path):
 @pytest.fixture
 def proj(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    return Path(shutil.copytree(CASES / "sky-good", "projects/sky"))
+    d = Path(shutil.copytree(CASES / "sky-good", "projects/sky"))
+    md = d / "storyboard.md"                                              # this case uses silences, which have to be asked for
+    md.write_text(md.read_text(encoding="utf-8").replace("- Seed: 2\n", "- Seed: 2\n- Silence: yes\n"), encoding="utf-8")
+    return d
 
 
 def test_the_storyboard_writes_the_music(proj):
@@ -111,7 +114,7 @@ def test_music_set_and_check_need_nothing_else(proj, capsys):
     text = md.read_text(encoding="utf-8")
     assert text.count("## Music") == 1 and "- Mood: tension\n- Seed: 4\n" in text and text.split("## Scenes")[1] == before.split("## Scenes")[1]
     assert "silence" in capsys.readouterr().out
-    md.write_text(before.replace("## Music\n- Mood: wonder\n- Seed: 2\n\n", ""), encoding="utf-8")
+    md.write_text(before.replace("## Music\n- Mood: wonder\n- Seed: 2\n- Silence: yes\n\n", ""), encoding="utf-8")
     assert main(["music", "sky"]) == 0 and "does not decide the music" in capsys.readouterr().out
     assert main(["music", "sky", "drive"]) == 0 and "drive, seed 1" in capsys.readouterr().out  # the short form
     assert parse_music(md.read_text(encoding="utf-8")) == {"mood": "drive"}
@@ -144,12 +147,12 @@ def test_wrong_music_in_the_storyboard_is_a_storyboard_error(proj):
 def test_volume_and_ending_survive_another_mood(proj, capsys):
     md = proj / "storyboard.md"
     assert main(["music", "set", "sky", "tension", "--volume", "-3", "--ending", "cut"]) == 0
-    assert parse_music(md.read_text(encoding="utf-8")) == {"mood": "tension", "volume": "-3", "ending": "cut"}
+    assert parse_music(md.read_text(encoding="utf-8")) == {"mood": "tension", "volume": "-3", "ending": "cut", "silence": "yes"}
     assert main(["music", "set", "sky", "drive"]) == 0
     board = animatic(proj)[0]
     assert board.score().ending == "cut" and board.score().name == "drive" and board.sound_design().music_db == -3
     assert main(["music", "set", "sky", "drive", "--volume", "0", "--ending", "resolve"]) == 0
-    assert parse_music(md.read_text(encoding="utf-8")) == {"mood": "drive", "ending": "resolve"}
+    assert parse_music(md.read_text(encoding="utf-8")) == {"mood": "drive", "ending": "resolve", "silence": "yes"}
 
 
 def test_check_questions_a_music_that_never_settles(proj, capsys):
@@ -228,3 +231,18 @@ def test_the_meter_sees_what_is_wrong(tmp_path):
     assert musiclab.clashes([Note(0, "pad", 64, 2, 1), Note(0.5, "bell", 65, 1, 1)]) and not musiclab.clashes([Note(0, "pad", 64, 2, 1), Note(0.5, "bell", 67, 1, 1)])
     r, _ = musiclab.of_score(Score("curious", [(0, 3)]), 8, tmp_path / "m.png")
     assert (tmp_path / "m.png").is_file() and r.lufs == pytest.approx(-20, abs=0.5) and not r.clashes and r.phone_loss_db < 4.5
+
+
+def test_the_music_only_stops_when_the_video_asks_for_it(proj):
+    md = proj / "storyboard.md"
+    assert min(k for _, k in animatic(proj)[0].score().cues) == 0
+    md.write_text(md.read_text(encoding="utf-8").replace("- Silence: yes\n", ""), encoding="utf-8")
+    assert min(k for _, k in animatic(proj)[0].score().cues) == 1
+
+
+def test_a_hole_in_the_sound_is_found_and_the_moods_have_none():
+    stopped = Score("drive", [(0, 2), (4, 0), (6, 2)]).render(10)
+    (a, b), = musiclab.analyze(stopped).gaps
+    assert 3.8 < a < 4.6 and b == pytest.approx(6, abs=0.15) and any("must not stop" in n for n in musiclab.analyze(stopped).notes)
+    for mood in MOODS:
+        assert not musiclab.analyze(Score(mood, [(0, 1), (5, 3)]).render(10)).gaps, mood

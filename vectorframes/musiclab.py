@@ -31,6 +31,7 @@ class Report:
     mono_loss_db: float
     silent_seconds: float
     change: float                          # 0: every two-second block sounds like the others; 1: none does
+    gaps: list[tuple[float, float]] = field(default_factory=list)   # stretches where it goes silent
     clashes: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -66,6 +67,25 @@ def clashes(notes: list[Note], limit: int = 6) -> list[str]:
                 found.append(f"at {b.t:.1f} s {a.inst} and {b.inst} hold notes a semitone apart ({a.midi}, {b.midi}): change the melody note or the chord")
     found = list(dict.fromkeys(found))                           # the two sides of a pad are one note
     return found[:limit] + ([f"and {len(found) - limit} more clashes"] if len(found) > limit else [])
+
+
+def gaps(x, shortest: float = 0.25) -> list[tuple[float, float]]:
+    """(from, to) of every stretch 30 dB under the usual level: a hole that a listener hears. The last fade does not count."""
+    import numpy as np
+
+    block = SR // 20
+    level = np.sqrt(np.array([(x[i:i + block] ** 2).mean() for i in range(0, len(x) - block + 1, block)]))
+    quiet = level < max(np.median(level) * 10 ** (-30 / 20), 10 ** (-55 / 20))
+    out, start = [], None
+    for i, q in enumerate([*quiet, False]):
+        if q and start is None:
+            start = i
+        elif not q and start is not None:
+            a, b = start * block / SR, i * block / SR
+            if b - a >= shortest - 1e-9 and a < len(x) / SR - 0.5:
+                out.append((round(a, 2), round(b, 2)))
+            start = None
+    return out
 
 
 def analyze(audio, notes: list[Note] | None = None) -> Report:
@@ -104,7 +124,8 @@ def analyze(audio, notes: list[Note] | None = None) -> Report:
             shapes.append(v / np.linalg.norm(v))
     change = float(np.mean([1 - max(float(a @ b) for j, b in enumerate(shapes) if j != i) for i, a in enumerate(shapes)]) * 4) if len(shapes) > 2 else 0.0
     r = Report(len(x) / SR, loudness(x[:, 0].tolist(), x[:, 1].tolist()), 20 * math.log10(peak + 1e-9), 20 * math.log10(peak / rms + 1e-9), bands, phone, mono,
-               silent, min(change, 1.0), clashes(notes) if notes else [])
+               silent, min(change, 1.0), gaps(x), clashes(notes) if notes else [])
+    r.notes += [f"silence from {a:.2f} to {b:.2f} s: the sound must not stop" for a, b in r.gaps]
     if r.peak_db > -0.2:
         r.notes.append("it reaches full scale: lower it, the upload will distort it")
     if r.crest_db < 8:
@@ -171,6 +192,18 @@ def sheet(audio, out: str | Path, *, notes: list[Note] | None = None, parts=None
     return out
 
 
+def report(audio: str | Path, out: str | Path, *, score: Score | None = None, duration: float = 0.0) -> str:
+    """What is printed after every mix: the figures of the finished sound, the holes in the music, and the picture to open."""
+    mixed = analyze(audio)
+    lines = [mixed.text()]
+    if score:
+        stem, _ = of_score(score, duration or mixed.seconds)
+        lines += [f"music alone: {n}" for n in (*stem.clashes, *stem.notes) if "phone" not in n]
+    sheet(audio, out, notes=score.notes(duration or mixed.seconds) if score else None, parts=score.parts(duration or mixed.seconds) if score else None)
+    lines.append(f"{out}: OPEN IT before going on. No black columns (silences), and the changes of the music where the story turns.")
+    return "\n".join(lines)
+
+
 def of_score(score: Score, duration: float, out: str | Path | None = None) -> tuple[Report, tuple]:
     """Render a score, measure it and (with `out`) draw it."""
     audio = score.render(duration)
@@ -181,4 +214,4 @@ def of_score(score: Score, duration: float, out: str | Path | None = None) -> tu
     return report, audio
 
 
-__all__ = ["BANDS", "Report", "analyze", "clashes", "of_score", "read", "sheet"]
+__all__ = ["BANDS", "Report", "analyze", "clashes", "gaps", "of_score", "read", "report", "sheet"]
