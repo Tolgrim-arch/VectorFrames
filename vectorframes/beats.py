@@ -30,7 +30,7 @@ TEMPLATES = {
 
 ## Map
 <!-- One line per part, in order, covering all the beats: - 0..8: what is seen | what is heard
-Say which action falls on which beat, and what the music does. Something happens on nearly every beat; one place stops. -->
+Say which action falls on which beat, and what the music does. Something happens on nearly every beat; the music never goes silent. -->
 
 ## Loop
 <!-- Why the last frame leads into the first. -->
@@ -254,6 +254,9 @@ def run(a: argparse.Namespace, script: Path) -> int:
         out = v.export_audio(d / "mix.m4a")
         lufs, peak = pj._ebur128(out)
         print(f"{out}: {v.clock.duration:.2f} s, {lufs} LUFS, true peak {peak} dBTP. {v.facts()}")
+        from vectorframes import musiclab
+
+        print(musiclab.report(out, d / "build" / "music.png"))
         return 0
     if cmd == "critique":
         return _critique(a, d, v)
@@ -295,6 +298,9 @@ def _render(a, d: Path, script: Path, v, is_project: bool) -> int:
     print(f"{v.facts()}\nrendering {v.clock.frames} frames...", flush=True)
     v.render(out)
     print(f"{out} ({out.stat().st_size / 1e6:.1f} MB)\n{rhythm.measure(out).report()}")
+    from vectorframes import musiclab
+
+    print(musiclab.report(out, out.with_name("music.png")))
     if is_project:
         skills.record_event(d, f"rendered, quality {a.quality}" + (", checks and reviews skipped" if a.skip_story_check else ""))
     return 0

@@ -8,7 +8,7 @@ Open every `review/beats_*.png` in order, and the parts you doubt closer: `pytho
 - [same] Which two parts look most alike in framing, action and sound, and what makes them worth having both?
 - [small] Which small action satisfies most, and where does a stretch pass with nothing small to follow?
 - [cause] For each kind of sound, what exactly is seen in that frame? Which sound has the weakest cause?
-- [rest] Where does everything stop, and what does the next hit gain from it?
+- [rest] Where does it thin out without going silent, and what does the next hit gain? (build/music.png has no black column)
 - [reading] Which sign or tag asks to be read while something more interesting moves?
 - [true] Which figure or movement is not as in reality, and does the viewer have a way to know?
 - [drawing] Which piece would be hardest to name without its tag, and what would make it clear?

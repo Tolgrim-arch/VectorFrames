@@ -1,20 +1,20 @@
 ---
 name: vf-sound-design
-description: Use to design and mix the sound of a VectorFrames video - what the video sounds like, where there is silence, which events deserve a sound, recurring sonic motifs, layers, perspective, ducking under the voice, loudness - and to verify the mix without being able to listen. Produces sound_design.py and mix.m4a.
+description: Use to design and mix the sound of a VectorFrames video - what the video sounds like, where it thins out, which events deserve a sound, recurring sonic motifs, layers, perspective, ducking under the voice, loudness - and to verify the mix without being able to listen. Produces sound_design.py and mix.m4a.
 ---
 
 # Sound design
 
-Sound says what the picture cannot: weight, material, distance, danger, relief. In a narrated short the voice is the lead. Every other sound enters because something is worth hearing, and the rest is silence, which also sounds.
+Sound says what the picture cannot: weight, material, distance, danger, relief. In a narrated short the voice is the lead. Every other sound enters because something is worth hearing, and the rest stays out, which also sounds.
 
 ## Design before placing
 1. **What is this world made of?** Paper, glass, server fans, coins. Choose three to five materials from the story and stay with them. That is the video's acoustic identity.
 2. **What is the motif?** One sound tied to the visual motif, that changes with it: the thread that tightens has a pitch; when it is cut, the pitch is missing.
-3. **Where is silence?** Decide it first. Before the turn or after the hardest sentence, take away the ambience too. A hit is heard as big if there was nothing before it.
+3. **Where does it thin out?** Decide it first. Before the turn or after the hardest sentence, lower everything but never to nothing: the music keeps going. A hit is heard as big if there was little before it.
 4. **Which events deserve sound?** Go through `Happens`. Usually those with contact, change of state or consequence. A cut is not an event. Something appearing is not an event either, unless it arrives from somewhere.
 5. Write next to each cue, in the code, why it exists. If the reason is "so that it's not empty", delete it.
 
-6. **What is the music doing there?** It is already decided in the storyboard (`vf-music`) and `board.sound_design` places it. Use its silences: an effect inside one needs almost no volume.
+6. **What is the music doing there?** It never stops (the user's rule), and you open `build/music.png` after every mix. It is already decided in the storyboard (`vf-music`) and `board.sound_design` places it. In its quiet parts: an effect inside one needs almost no volume.
 
 ## Not by default
 Whoosh on a cut, pop on an appearance, riser before a revelation, sparkle on something good, rising scale on lists, ambience or the same music under everything. They are the sounds of a template. The storyboard no longer adds any on its own. The user likes sound that rewards and pulls you in, so do use

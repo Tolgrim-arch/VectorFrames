@@ -28,7 +28,7 @@ The rest are optional and drive the engine. Leave out the ones the scene does no
     - Text: "0 GOTAS" on "nada" (top)     top | center | bottom
     - Transition out: match               cut match flash whip-* slide-* wipe-* iris zoom-in zoom-out (iris and wipe take a colour: iris #e0a030)
     - Sound: explosion on "trueno" (peak) any SFX preset; without `on` it lands on the cut into this scene
-    - Music: 0 on "licencia"; 3 on "Por eso"   0 silence .. 3 full; stays until the next one. Without `on`, from the scene's start
+    - Music: 0 on "licencia"; 3 on "Por eso"   1 soft .. 3 full; stays until the next one. Without `on`, from the scene's start
     - Background: #101418
     - Hold: 2.0                           last scene only: seconds after the last word
 
@@ -277,7 +277,7 @@ class Storyboard:
 
                 known = {p["id"] for p in sfx.presets()}
                 errs += [f"{where}: unknown sound {c.what!r} (see `vectorframes sfx list`)" for c in b.sound if c.what not in known]
-            errs += [f"{where}: music {c.what!r} is not an intensity: use 0 (silence), 1, 2 or 3" for c in b.music if c.what not in ("0", "1", "2", "3")]
+            errs += [f"{where}: music {c.what!r} is not an intensity: use 1, 2 or 3 (0, silence, needs `Silence: yes` under ## Music)" for c in b.music if c.what not in ("0", "1", "2", "3")]
             for c in b.camera + b.acting + b.text + b.sound + b.music:
                 c.t = b.start
                 if c.word:
@@ -486,11 +486,13 @@ class Storyboard:
                 raise ValueError(f"{name.capitalize()} {raw!r} is not a number")
             return float(m.group())
 
-        parts = {round(c.t, 3): int(c.what) for b in self.beats for c in b.music}
+        # the user's rule: the music does not stop. A 0 plays as 1 unless the video asks for its silences in so many words
+        quiet = 0 if f.get("silence", "").lower().startswith(("yes", "s\u00ed")) else 1
+        parts = {round(c.t, 3): int(c.what) or quiet for b in self.beats for c in b.music}
         if not parts:
             parts = {0.0: 1, **{b.start: 2 for b in self.beats[1:2]}}
         elif min(parts) > 0:
-            parts[0.0] = 0                                             # it enters when the storyboard says so
+            parts[0.0] = quiet
         rows = sorted(parts.items())
         curve = [(t, k) for i, (t, k) in enumerate(rows) if not i or rows[i - 1][1] != k]
         ending = re.split(r"\W", f.get("ending", "resolve").lower(), maxsplit=1)[0]

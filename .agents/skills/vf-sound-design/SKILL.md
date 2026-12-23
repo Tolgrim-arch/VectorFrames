@@ -1,6 +1,6 @@
 ---
 name: vf-sound-design
-description: Use to design and mix the sound of a VectorFrames video - what the video sounds like, where there is silence, which events deserve a sound, recurring sonic motifs, layers, perspective, ducking under the voice, loudness - and to verify the mix without being able to listen. Produces sound_design.py and mix.m4a.
+description: Use to design and mix the sound of a VectorFrames video - what the video sounds like, where it thins out, which events deserve a sound, recurring sonic motifs, layers, perspective, ducking under the voice, loudness - and to verify the mix without being able to listen. Produces sound_design.py and mix.m4a.
 ---
 
 Run `python -m vectorframes read vf-sound-design --project <slug>` from the repository root and follow it (without a project,

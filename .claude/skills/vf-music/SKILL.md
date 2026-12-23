@@ -17,9 +17,9 @@ python -m vectorframes music check <slug>                  # the curve beside sc
 Between `set` and `check`, write the curve in the scenes that change it:
 ```
 - Music: 2                              from the start of this scene
-- Music: 0 on "licencia"; 3 on "Por eso"    at those words
+- Music: 1 on "licencia"; 3 on "Por eso"    at those words
 ```
-0 silence, 1 harmony and bass, 2 adds the pulse, 3 adds melody and full rhythm. A value stays until the next one. That is all: `python -m vectorframes mix <slug>` puts it under the voice once
+1 harmony and bass, 2 adds the pulse, 3 adds melody and full rhythm. A value stays until the next one. That is all: `python -m vectorframes mix <slug>` puts it under the voice once
 there is a recording. `set`, `check` and `preview` work before that, with estimated times, and the changes move to the real words when the recording arrives. Music fields do not reopen the storyboard review: change them freely.
 
 ## When no mood fits: write the song
@@ -31,19 +31,23 @@ a mistake says what to write instead. The curve of intensities works as with any
 Write a song when the video has its own world (a game, a country, a decade), when a series needs one theme, or when the user asks for something that the seven do not give. Keep the chords simple and repeat the tune: a viewer remembers
 four bars, not sixteen.
 
-## You cannot listen: measure and look
+## The music never stops
+The user's rule: no silences, in any video. Lower it to 1 where something has to be heard alone; never cut it. A 0 in the storyboard plays as 1 (only `Silence: yes` under `## Music`, when the user asks for one, brings it back).
+
+## You cannot listen: measure and look, always
+`mix` (and `render` of a video without a voice) prints the figures and writes `build/music.png`. **Open that picture after every mix.** A black column is a silence: fix it. Do not deliver without having looked.
 ```bash
 python -m vectorframes music analyze <slug>                # figures, what is wrong, and build/music.png (spectrum, written notes, level): open it
 python -m vectorframes music analyze file.mp3              # any audio, also the user's reference
 python -m vectorframes music audition <slug> --seeds 4     # the same song with other melodies, each measured, as files
 ```
-Fix every line it points out (notes a semitone apart, much of it under what a phone plays, cancelling in mono, flat peaks, no change from start to end). In the picture check that each change of intensity is where the story turns, that the silence is black
+Fix every line it points out (notes a semitone apart, much of it under what a phone plays, cancelling in mono, flat peaks, no change from start to end). In the picture check that each change of intensity is where the story turns, that no column is black
 and that the melody stands apart from the arpeggio. A clean report means no measurable fault, not a good tune: when it matters, send the user two or three auditions.
 
 ## Decide it from the story
 1. **What should be felt that is not said?** Choose the mood from that, not from the topic: a video about games does not need `arcade`. The music may agree with the story or contradict it (a playful tune under an absurd policy is irony).
 2. **Where does the story change?** Read `Progression` in story.md. Two or three changes in forty seconds, each on the word that causes it. A change of music with no change in the story is noise.
-3. **Where does it stop?** Cutting to 0 on the hardest fact is the strongest thing music can do. Half a second to two seconds, or a whole scene. Come back with another intensity.
+3. **Where does it breathe?** Drop to 1 on the hardest fact and come back stronger. The drop is heard as much as a cut, and the music never stops.
 4. **Where is the 3?** In the payoff, or where there is little voice: its melody competes with words. If it starts at 3, it can only go down.
 5. **How does it end?** `Ending: resolve` closes with a chord that rings. `Ending: cut` (`--ending cut`) stops dry: for an open question, or a video that loops.
 
@@ -51,7 +55,7 @@ Usually a video that should grip has music. A bare voice can be stronger for som
 
 ## Weak and strong
 Weak: `Mood: drive`, 2 from start to end. A carpet: after five seconds nobody hears it, and nothing in the story is bigger than anything else.
-Strong: `Mood: tension`. 1 while the player tells it calmly; 2 on "avisó a Microsoft"; 0 on "se la cerró a él"; two seconds with only the voice; 2 with the explanation; 3 on the call to act.
+Strong: `Mood: tension`. 1 while the player tells it calmly; 2 on "avisó a Microsoft"; 1 on "se la cerró a él"; two seconds where the voice stands out; 2 with the explanation; 3 on the call to act.
 
 ## If something is not right
 | | Do |
@@ -66,4 +70,4 @@ Strong: `Mood: tension`. 1 while the player tells it calmly; 2 on "avisó a Micr
 
 You cannot listen. You can say where it changes, its loudness and what you intended; never that it sounds good. If the user says what they feel is wrong, translate it with this table.
 
-Then `vf-sound-design`: effects are chosen knowing the music, and share its silences.
+Then `vf-sound-design`: effects are chosen knowing the music, and never ask it for silence.
