@@ -118,3 +118,19 @@ def test_the_chalk_rides_on_a_body_that_moves(animal):
 @pytest.mark.parametrize("shape", HANDS3)
 def test_hands_have_no_lines_inside(shape):
     assert all(e.fill and not e.stroke for e in Irasuto("p")._hand("h", shape, 1, False))
+
+
+def test_sidelocks_fall_over_the_shoulders_and_move_with_the_head():
+    p = Irasuto("p", hair="sidelocks", hair_color="#c71e25", top="shirt", extras=("tie",)).feel("sly").pose("cheeks")
+    upper = next(e for e in p.element(2).iter() if e.id == "p_upper")
+    names = [e.id for e in upper.children]
+    assert names[-1] == "p_low" and names.index("p_head") < names.index("p_arm0")
+    head, low = (next(e for e in upper.children if e.id == n) for n in ("p_head", "p_low"))
+    assert all(head.prop("rotation", t) == low.prop("rotation", t) for t in (0, 0.7, 1.6))
+    show = lambda pose: [e.prop("opacity", 1) for e in Irasuto("p", hair="sidelocks").pose(pose).element(2).iter() if e.id in ("p_lock0_low", "p_lock2_low")]
+    assert show("rest") == show("think") == [1, 1] and show("cheer") == show("cheeks") == [0, 0] and show("phone") == [1, 0]
+    assert p.vivid and not Irasuto("q", hair_color="#6d4a2c").vivid
+
+
+def test_a_new_cut_does_not_change_who_was_drawn_before():
+    assert "sidelocks" not in {Irasuto(f"n{k}").hair for k in range(300)}

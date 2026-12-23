@@ -32,8 +32,9 @@ HAIRS: dict[str, tuple[str, str, str | None]] = {                              #
     "short": ("tuft", "zigzag", None), "neat": ("smooth", "side", None), "spiky": ("spiky", "zigzag", None), "boyish": ("smooth", "zigzag", "nape"), "bob": ("smooth", "parted", "bob"), "long": ("smooth", "parted", "long"),
     "hime": ("smooth", "straight", "long"), "ponytail": ("smooth", "swept", "ponytail"), "twintails": ("smooth", "parted", "twintails"), "bun": ("smooth", "open", "bun"), "wolf": ("spiky", "lock", "wolf"),
     "curly": ("curly", "open", "curly"), "quiff": ("quiff", "open", None), "buzz": ("buzz", "open", None), "bald": ("sides", "none", None), "none": ("none", "none", None),
+    "sidelocks": ("smooth", "jagged", "low_tail"),
 }
-FRINGES = ("parted", "straight", "zigzag", "swept", "side", "open", "lock")
+FRINGES = ("parted", "straight", "zigzag", "swept", "side", "open", "lock", "jagged")
 TOPS3 = ("sweater", "tee", "shirt", "suit", "jacket", "hoodie", "coat", "dress", "none")
 BOTTOMS3 = ("trousers", "shorts", "skirt", "none")
 EXTRA3 = ("glasses", "moustache", "beard", "cap", "beanie", "headphones", "bow", "earrings", "scarf", "backpack", "crown", "tie")
@@ -60,6 +61,7 @@ FEELINGS3: dict[str, dict[str, Any]] = {
     "flirty": {"mouth": "smile", "eyes": ("dot", "arc"), "brow": (-6, 0), "blush": 0.4, "tilt": -6},
     "arrogant": {"mouth": "smirk", "eyes": "half", "brow": -8, "angle": 8, "tilt": -7},
     "determined": {"mouth": "laugh", "brow": 3, "angle": 24},
+    "sly": {"mouth": "smile", "brow": 6, "angle": 28, "blush": -0.2},
     "serious": {"mouth": "flat", "brow": 5, "angle": 8},
     "sceptic": {"mouth": "side", "eyes": "half", "brow": (5, -7), "angle": (12, -6)},
     "curious": {"mouth": "o", "brow": -9, "look": (0.6, -0.2), "tilt": 6},
@@ -98,6 +100,14 @@ def _reach(x: float, y: float, hand: str, elbow: int = 1) -> tuple[float, float,
     ex, ey = dx - UPPER * math.sin(math.radians(up)), dy - UPPER * math.cos(math.radians(up))
     f = math.degrees(math.atan2(ex, ey))
     return up, up + (f - up + 180) % 360 - 180, hand
+
+
+def _crosses(arm: tuple[float, float, str]) -> bool:
+    """Whether an arm covers the place, beside the chin, where a lock of hair comes down."""
+    a, b = (math.radians(v) for v in arm[:2])
+    ex, ey = SHOULDER[0] + UPPER * math.sin(a), SHOULDER[1] + UPPER * math.cos(a)
+    way = [(SHOULDER[0] + (ex - SHOULDER[0]) * k / 9, SHOULDER[1] + (ey - SHOULDER[1]) * k / 9) for k in range(10)] + [(ex + (FORE + HAND) * math.sin(b) * k / 9, ey + (FORE + HAND) * math.cos(b) * k / 9) for k in range(10)]
+    return any(45 < x < 130 and y < -190 for x, y in way)
 
 
 def _both(arm: tuple) -> tuple[tuple, tuple]:
@@ -160,7 +170,7 @@ class Irasuto(Painted):
         for what, v in (("hair", hair), ("fringe", fringe), ("top", top), ("bottom", bottom)):
             if v is not None:
                 one_of(v, known[what], what)
-        self.hair = "none" if beast else hair or pick("hair", [h for h in HAIRS if h not in ("none", "bald", "quiff", "buzz")] if woman is None else ["bob", "long", "hime", "ponytail", "twintails", "bun", "boyish"] if woman else ["short", "neat", "spiky"])
+        self.hair = "none" if beast else hair or pick("hair", [h for h in HAIRS if h not in ("none", "bald", "quiff", "buzz", "sidelocks")] if woman is None else ["bob", "long", "hime", "ponytail", "twintails", "bun", "boyish"] if woman else ["short", "neat", "spiky"])
         self.woman = woman if woman is not None else (not beast and (HAIRS[self.hair][2] not in (None, "wolf") or top == "dress" or bottom == "skirt"))
         self.top = top or ("none" if beast else pick("top", ["sweater", "tee", "shirt", "hoodie", "jacket"]))
         self.bottom = bottom or ("none" if beast and self.top != "dress" else "skirt" if self.top == "dress" else "trousers")
@@ -214,6 +224,11 @@ class Irasuto(Painted):
                 "tells": {"hair": (self.hair, self.fringe), "hair colour": self.hair_color, "clothes": (self.top, self.top_color, self.bottom), "extras": self.extras, "age": self.age, "kind": self.kind, "skin": self.skin}}
 
     # -- helpers ----------------------------------------------------------------
+    @property
+    def vivid(self) -> bool:
+        """Dyed hair, red, blue or pink: its brows and its stripes keep the hue."""
+        return colour.lch(self.hair_color)[1] > 0.16
+
     def _line(self, name: str, d: str, c: Any, width: float = 4.5, **kw: Any) -> Path:
         return Path(f"{self.id}_{name}", d=d, fill=None, stroke=c, stroke_width=width, **kw)
 
@@ -237,6 +252,7 @@ class Irasuto(Painted):
         c = self.hair_color
         l = colour.lch(c)[0]
         band = colour.adjust(colour.mix(c, "#7a3f3a", 0.12) if l < 0.35 else c, light=0.055 if l < 0.35 else -0.045)
+        band = colour.mix(c, "#ffffff", 0.08) if self.vivid else band
         band = colour.shadow(band, 0.2) if dark else band
         x0 = self.turn * 16
         return [self._p(f"{name}_b{k}", f"M{a + x0} -240L{b + x0} -240L{b + x0 + 3} 520L{a + x0 - 3} 520Z", band) for k, (a, b) in enumerate(((-196, -164), (-104, -72), (-44, -10), (14, 34), (62, 98), (160, 192)))]
@@ -272,6 +288,7 @@ class Irasuto(Painted):
             "side": [(103, -10), (98, -58, Q), (72, -98), (38, -112, Q), (-20, -88), (-72, -80), (-98, -54, Q), (-103, -10)],
             "open": [(103, -10), (92, -62), (54, -104), (0, -116), (-54, -104), (-92, -62), (-103, -10)],
             "lock": [(104, -4), (88, -52, Q), *q((56, -92), (34, -22), (4, 26), (-14, -40), (-34, -94), (-62, -38), (-80, 6)), (-98, -40, Q), (-105, -4)],
+            "jagged": [(100, -6), (90, -52), (76, -88, Q), (58, -56), (42, -24, Q), (28, -56), (18, -98, Q), (8, -50), (-10, -14, Q), (-28, -50), (-34, -78, Q), (-42, -52), (-56, -30, Q), (-64, -58), (-70, -92, Q), (-90, -52), (-100, -6)],
         }[self.fringe]
         low = 42 if back in ("bob", "long", "twintails", "wolf") else 26
         over = [self._mane("hairf", curve([(-122, low, Q), *outline, (122, low, Q), (104, low, Q), *inner, (-104, low, Q)]))]
@@ -286,6 +303,12 @@ class Irasuto(Painted):
             behind = [self._mane("hairb", curve([(-120, -60), (-128, 60), (-134, 220), (-140, 306, Q), (-112, 290, Q), (-92, 310, Q), (-60, 292, Q), (0, 300, Q), (56, 292, Q), (88, 310, Q), (110, 290, Q), (142, 304, Q), (134, 210), (128, 60), (120, -60), (0, -150)]), True)]
         elif back == "wolf":
             behind = [self._mane("hairb", curve([(-118, -60), (-126, 40), (-152, 104, Q), (-122, 100, Q), (-136, 162, Q), (-94, 136, Q), (-80, 176, Q), (0, 140), (80, 176, Q), (94, 136, Q), (138, 160, Q), (122, 100, Q), (152, 102, Q), (126, 40), (118, -60), (0, -150)]), True)]
+        elif back == "low_tail":                                               # two locks before the ears, down to the chest, and a thin tail over one shoulder
+            f = -1 if self.turn > 0 else 1
+            behind = [self._mane("hairb", curve([(-108, -60), (-112, 20), (-102, 78), (-60, 92), (60, 92), (102, 78), (112, 20), (108, -60), (0, -150)]), True)]
+            tail = [(92, 66, Q), (124, 48), (129, 88), (108, 126), (125, 156), (120, 186), (134, 220), (137, 268, Q), (112, 232), (100, 192), (86, 152), (84, 110)]
+            over.insert(0, self._mane("hairt", curve([(f * x, y, *r) for x, y, *r in tail])))
+            over += self._locks()
         elif back == "ponytail":
             f = -1 if self.turn > 0 else 1                                     # on the side that the face does not look to
             tail = [(56, -116, Q), (112, -158), (176, -124), (190, -20), (176, 90), (194, 168, Q), (152, 146, Q), (126, 60), (128, -30), (108, -78, Q)]
@@ -298,6 +321,9 @@ class Irasuto(Painted):
         elif back == "curly":
             behind = [self._mane("hairb", curve([(-120, -60), (-158, 0), (-138, 34), (-160, 74), (-134, 106), (-146, 146), (-104, 156), (-76, 178), (-40, 160), (40, 160), (76, 178), (104, 156), (146, 146), (134, 106), (160, 74), (138, 34), (158, 0), (120, -60)]), True)]
         return behind, over
+
+    def _locks(self) -> list[Element]:
+        return [self._mane(f"lock{s + 1}", curve([(s * x, y, *r) for x, y, *r in [(90, -52, Q), (117, -24, Q), (121, 40), (113, 116), (93, 176), (62, 226, Q), (74, 164), (83, 100), (90, 30)]])) for s in (-1, 1)]
 
     def _ears(self, skin: Any, line: Any) -> tuple[list[Element], list[Element]]:
         """Behind the head and over the hair."""
@@ -378,14 +404,15 @@ class Irasuto(Painted):
         g = Group(i, x=total(fx, scaled(lx, 4.0)), y=scaled(ly, 3.0), finish=self._brush(2, 0.5))
         much = total(0.44 if not beast else 0.36, self._track(rows, "blush", 0.0))
         red = colour.mix(self.skin, "#f2524a", 0.72) if self.kind != "robot" else "#f59a9a"
+        locks = HAIRS[self.hair][2] == "low_tail"                               # they leave less face for the cheeks
         for s in (-1, 1):
-            g.add(Ellipse(f"{i}_ck{s + 1}", x=s * 82 - self.turn * 4, y=34, rx=43, ry=36, fill=Gradient(((0, red, 0.95), (0.45, red, 0.6), (1, red, 0)), radial=True), opacity=much))
+            g.add(Ellipse(f"{i}_ck{s + 1}", x=s * (58 if locks else 82) - self.turn * (24 if locks else 4), y=34, rx=30 if locks else 43, ry=36, fill=Gradient(((0, red, 0.95), (0.45, red, 0.6), (1, red, 0)), radial=True), opacity=much))
         if any(r.get("bags") for _, r in rows):
             on = switch([(t, "y" if r.get("bags") else "n") for t, r in rows], "y")
             g.add(*[self._line(f"bag{s + 1}", f"M{s * 44 - 15} 21Q{s * 44} 29 {s * 44 + 15} 21", colour.mix(self.skin, "#8a5a5a", 0.5), 4, opacity=on) for s in (-1, 1)])
         if self.age == "elder":
             g.add(*[self._line(f"wr{s + 1}", f"M{s * 40} 42Q{s * 54} 56 {s * 48} 74", line, 4) for s in (-1, 1)], self._line("wrf", "M-26 -78Q0 -84 26 -78", line, 4))
-        brow = "#8d8a88" if self.age == "elder" else colour.mix(self.hair_color, "#a87a3c", 0.62) if not beast else colour.shadow(self.skin, 1.3)
+        brow = "#8d8a88" if self.age == "elder" else (colour.mix(self.hair_color, "#33060c", 0.55) if self.vivid else colour.mix(self.hair_color, "#a87a3c", 0.62)) if not beast else colour.shadow(self.skin, 1.3)
         for side, s in enumerate((-1, 1)):
             modes = [(t, (r.get("eyes", "dot")[side] if isinstance(r.get("eyes"), tuple) else r.get("eyes", "dot"))) for t, r in rows]
             eye = Group(f"{i}_e{side}", x=total(s * 44, scaled(lx, 5.0)), y=scaled(ly, 4.0))
@@ -450,7 +477,7 @@ class Irasuto(Painted):
         elif self.top == "tee":
             over = [self._p("t_n", curve([(-32, -212, Q), (0, -174), (32, -212, Q)]), self.skin), s("t_nl", "M-34 -203Q0 -158 34 -203", 5)]
         elif self.top in ("shirt",):
-            inside = [s("t_f", f"M0 -186V{low}", 4), *[Ellipse(f"{self.id}_t_b{k}", x=9, y=-150 + 42 * k, rx=4, fill=line) for k in range(4)]]
+            inside = [s("t_f", f"M0 -186V{low}", 4), *[Ellipse(f"{self.id}_t_b{k}", x=9, y=-150 + 42 * k, rx=4, fill=line) for k in range(4) if "tie" not in self.extras]]
             over = collar("co", colour.light(c, 0.35) if not pale(c) else c, line)
         elif self.top in ("suit", "coat"):
             deep = -92 if self.top == "suit" else -112
@@ -473,7 +500,9 @@ class Irasuto(Painted):
             m = {"rabbit": 0, "cat": 1, "fox": 1}.get(self.kind, 0)
             inside = [self._p("t_bl", curve([(0, -160), (36, -120), (40, -40), (0, 4), (-40, -40), (-36, -120)]), "#fff6ea")] if m else []
             over = [s("t_nk", "M-44 -192Q0 -166 44 -192", 5, skin_ink(self.skin))]
-        if "tie" in self.extras and self.top not in ("suit", "coat"):
+        if "tie" in self.extras and self.top == "shirt":                       # a whole one: the knot and the blade
+            over += [self._p("tie_", soft([(-7, -172), (7, -172), (19, -62), (0, -24), (-19, -62)], 3), self.accent), self._p("tiek", soft([(-13, -190), (13, -190), (8, -165), (-8, -165)], 4), self.accent)]
+        elif "tie" in self.extras and self.top not in ("suit", "coat"):
             over.append(self._p("tie_", soft([(-10, -178), (10, -178), (6, -164), (14, -96), (0, -78), (-14, -96), (-6, -164)], 3), self.accent))
         if "scarf" in self.extras:
             over += [self._p("sc2", soft([(10, -186), (40, -190), (46, -104), (16, -100)], 6), ink(self.accent)), self._p("sc1", soft([(-56, -212), (56, -212), (58, -176), (0, -164), (-58, -176)], 18), self.accent)]
@@ -641,6 +670,14 @@ class Irasuto(Painted):
         up.add(*([behind] if behind else []), *[a for n, a in enumerate(arms) if rear[n]], Group(f"{i}_chest", children=self._torso3(), finish=self._brush(6)), head)
         for n, line in zip(front, lines, strict=True):
             up.add(line, arms[n])
+        if HAIRS[self.hair][2] == "low_tail":                                  # under the chin, the locks fall over the shoulders
+            locks = self._locks()
+            for n, e in enumerate(locks):                                      # but not over an arm that goes up to the head
+                for part in e.iter():
+                    part.id += "_low"
+                e.opacity = switch([(t, "n" if _crosses(g[n]) else "y") for t, g in ks], "y")
+            low = Group(f"{i}_locks_cut", clip=Path(f"{i}_locks_c", d="M-300 104H300V500H-300Z"), children=[Group(f"{i}_locks", x=self.turn * 5, children=locks, finish=self._brush(3))])
+            up.add(Group(f"{i}_low", y=-196, rotation=tilt, children=[Group(f"{i}_lowin", y=-121 * h, children=[low]).scale(h)]))
         first = aim or 1
         legs = [self._leg3(first, gait, aim, bool(aim)), self._leg3(-first, gait, aim, False)]
         hips: list[Element] = []

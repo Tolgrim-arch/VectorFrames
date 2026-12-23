@@ -185,6 +185,8 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
 39. **Chalk on the figures of vector-irasutoya** (the user asked for the chalk, a little smaller and subtle, on each figure by itself): the finish `soft_chalk` replaces `felt` in `Irasuto`, `Pet` and `Bird`. Its marks measure the same on the screen at any `size`
     (`Irasuto._brush`), each id has its own seed, and limbs have no patches of paint, which drew a disc on every knee. A filter belongs to its group: in animals, whose groups stand still while the body moves inside, the outline boiled, so `Beast._part` makes the filter ride on the body.
     With the chalk on, the user found the short finger lines of closed hands ugly and unnecessary: `Irasuto._hand` no longer draws them, and a test keeps every hand flat.
+40. **A character from a picture** (the user sent a drawing and asked for its red-haired woman). What was missing went into `Irasuto`, not into one drawing: hair `sidelocks`, fringe `jagged`, feeling `sly`, a tie with a knot for shirts, and brows and stripes that keep the hue of dyed hair.
+    Locks that fall over the shoulders are drawn twice, with the head and, under the chin, over the arms, so a hand on the cheek stays in front. New cuts stay out of the random choice: an id without `hair=` must keep the hair it had.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

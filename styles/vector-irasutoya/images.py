@@ -42,21 +42,21 @@ def cast():
 
 
 def expressions():
-    w, h, els = 330, 410, []
+    w, h, els, row = 330, 410, [], 9
     for n, name in enumerate(FEELINGS3):
         p = Irasuto(f"f{n}", **CAST[(n, n + 1, n + 2)[n // 7 % 3] % 7]).feel(name)
         head = p._head3(2, 0)[0]
-        head.x, head.y = w * (n % 7) + w / 2, h * (n // 7) + h - 60
-        els += [Group(f"f{n}_g", children=[head]), label(f"f{n}_t", name, w * (n % 7) + w / 2, h * (n // 7) + h - 8)]
-    return sheet(els, w * 7, h * 5 + 30)
+        head.x, head.y = w * (n % row) + w / 2, h * (n // row) + h - 60
+        els += [Group(f"f{n}_g", children=[head]), label(f"f{n}_t", name, w * (n % row) + w / 2, h * (n // row) + h - 8)]
+    return sheet(els, w * row, h * -(-len(FEELINGS3) // row) + 30)
 
 
 def hair():
     els = []
     for n, name in enumerate(HAIRS):
-        x, y = 200 + n % 8 * 390, 770 + n // 8 * 790
+        x, y = 200 + n % 9 * 390, 770 + n // 9 * 790
         els += [Irasuto(f"h{n}", x=x, y=y, hair=name, turn=(0, 0.8, -0.8)[n % 3], skin="#ffd2ab").element(2), label(f"h{n}_t", name, x, y + 42, 30)]
-    return sheet(els, 3130, 1640)
+    return sheet(els, 3520, 1640)
 
 
 def poses():
