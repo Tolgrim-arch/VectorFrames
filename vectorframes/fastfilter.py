@@ -58,7 +58,7 @@ _done, _drawn, _noises = _Shelf(_KEEP), _Shelf(_KEEP), _Shelf(_KEEP)
 
 
 # ----------------------------------------------------------------------------- the noise of feTurbulence
-@lru_cache(32)
+@lru_cache(512)                                                                # a person has about 15 parts with 3 noises each
 def _lattice(seed: int):
     """The tables of the SVG specification: a permutation, and a gradient for each channel and cell."""
     s = seed

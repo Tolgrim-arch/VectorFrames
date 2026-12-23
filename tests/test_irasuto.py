@@ -6,9 +6,12 @@ import xml.etree.ElementTree as ET
 import pytest
 
 from vectorframes import irasuto_props as props
+from vectorframes.elements import Group
 from vectorframes.faces import alike
 from vectorframes.finish import Finish
 from vectorframes.irasuto import AGES, BOTTOMS3, EXTRA3, FEELINGS3, FRINGES, GESTURES3, HAIRS, KINDS, TOPS3, Irasuto
+from vectorframes.irasuto_birds import Bird
+from vectorframes.irasuto_pets import Pet
 from vectorframes.painted import Painted
 from vectorframes.svgfile import illustration, svg_text
 
@@ -70,3 +73,43 @@ def test_wrong_names_say_the_right_ones():
 def test_felt_does_not_move_the_edge():
     assert "feDisplacementMap" not in Finish("felt").svg("f", 0)
     assert "feDisplacementMap" in Finish("gouache").svg("f", 0)
+
+
+def _finishes(p):
+    return [e.finish for e in p.element(2).iter() if e.finish]
+
+
+def test_the_chalk_measures_the_same_on_the_screen_at_any_size():
+    small, large = (_finishes(Irasuto("p", size=s))[0] for s in (0.75, 3.0))
+    for n in ("edge", "scale", "speck"):
+        assert small.v[n] * 0.75 == pytest.approx(large.v[n] * 3.0)
+    sparrow = Bird("s", "sparrow", size=5)
+    assert _finishes(sparrow)[0].v["scale"] * sparrow.k == pytest.approx(large.v["scale"] * 3.0)
+    mine = _finishes(Irasuto("p", size=3, finish=Finish("chalk", edge=2)))[0]
+    assert (mine.kind, mine.v["edge"]) == ("chalk", 2)                         # a finish of your own is not touched
+
+
+def test_each_person_has_a_grain_of_their_own():
+    seeds = lambda id: {f.seed for f in _finishes(Irasuto(id))}
+    assert seeds("ana") == seeds("ana") and seeds("ana").isdisjoint(seeds("leo"))
+
+
+def test_signs_are_of_chalk_and_limbs_have_no_patches():
+    figure = Irasuto("p").feel("in_love").element(2)
+    signs = [e for e in figure.iter() if e.id.startswith("p_fx_") and not isinstance(e, Group)]
+    assert signs and all(e.finish.kind == "soft_chalk" for e in signs)
+    assert all(e.finish.v["wash"] == 0 for e in figure.iter() if e.finish and "shin" in e.id)
+
+
+@pytest.mark.parametrize("animal", [lambda: Pet("p", "shiba", x=0).walk(until=2, run=True), lambda: Bird("p", "pigeon", x=0).walk(until=2), lambda: Bird("p", "crow", x=0, air=True).fly(until=2)])
+def test_the_chalk_rides_on_a_body_that_moves(animal):
+    """The filter moves with the body, and what it holds is drawn where it was."""
+    trunk = next(e for e in animal().element(2).iter() if e.id == "p_trunk")
+    places = []
+    for t in (0.5, 0.63, 0.8):
+        x, y, a = (trunk.prop(n, t) for n in ("x", "y", "rotation"))
+        still, undo = trunk.children[0], trunk.children[0].children[0]
+        assert still.prop("rotation", t) == pytest.approx(-a)
+        assert (undo.prop("x", t), undo.prop("y", t)) == pytest.approx((-x, -y))
+        places.append((round(x, 2), round(y, 2), round(a, 2)))
+    assert len(set(places)) == 3

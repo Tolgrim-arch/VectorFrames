@@ -133,7 +133,7 @@ class Bird(Beast):
     known = tuple(FRAMES)
 
     def __init__(self, id: str, breed: str = "pigeon", *, x: Any = 540, y: float = 1500, size: float = 1.0, side: int = 1, coat: str | None = None, extras: Sequence[str] = (), accent: str = "#e0566a", eye_color: str | None = None,
-                 head_size: float = 1.0, air: bool = False, carry: Element | None = None, shadow: bool = True, finish: str | Finish | None = "felt", seed: int = 1, **look: Any) -> None:
+                 head_size: float = 1.0, air: bool = False, carry: Element | None = None, shadow: bool = True, finish: str | Finish | None = "soft_chalk", seed: int = 1, **look: Any) -> None:
         """breed: one of BIRDS. coat: another main colour. `look`: any other value of a breed (belly, wing, quill, hood, bill, legs, tail...). air: it is already flying when the scene begins.
         carry: an element in the beak, drawn around the point where it is held, in px of the scene."""
         breed = FIRST_BIRD.get(breed, breed)
@@ -877,19 +877,21 @@ class Bird(Beast):
         self._poses = {n: self._pose(n) for n in {"stand", *(n for _, n in self.sits)}}
         self._seen = {}
         opens = bool(self.flights) or self.air or any(n == "flap" for n, _, _ in self.acts)
+        body = lambda p: (p["x"], p["y"], -p["pitch"])
         far = (f.wing[0] + f.wing[1] + f.length if opens else f.length * 1.9 + f.tail[0]) + 60
-        tall = max(far, -f.y - f.head[1] + 120)
-        box = (-far, f.y - tall, 2 * far, tall + max(-f.y, far if opens else 0) + 60)
+        trunk = f.length * 1.9 + f.tail[0] - f.head[1] * 0.5 + 60
 
-        def part(name: str, kids: list[Element], brush: int) -> Group:
-            g = Group(f"{i}_{name}", children=kids, finish=self._brush(brush))
-            g._area = box                                                      # it moves: the filter covers wherever it can go
-            return g
+        def wing(name: str, key: str, brush: int) -> Group:
+            return self._part(name, [self._open(key)], brush, lambda p: (p[f"{key}0x"], p[f"{key}0y"], p[f"{key}0a"]), far)
+
+        def leg(foot: str, brush: int) -> Group:                               # thin: a whole edge would leave it knotty
+            turn = lambda p: math.degrees(math.atan2(p[f"{foot}2y"] - p[f"{foot}0y"], p[f"{foot}2x"] - p[f"{foot}0x"]))
+            return self._part(f"{foot}_part", self._leg2(foot), brush, lambda p: (p[f"{foot}0x"], p[f"{foot}0y"], turn(p)), sum(f.leg[:2]) + f.thigh * 1.2 + 60, 0.45)
 
         tail = self._axis("tailg", [Group(f"{i}_tailr", x=-f.length * 0.84, y=-f.r * (0.1 if self.kind not in ("hen", "rooster") else 0.24), rotation=self._is(lambda p: p["tail"]), scale_y=self._is(lambda p: p["fan"]), children=self._tail2())])
-        kids: list[Element] = [part("wing_far", [self._open("wf")], 5)] if opens else []
-        kids += [part("back", [tail, *self._leg2("ff"), *self._leg2("fn")], 4), part("trunk", [*self._torso(), *self._scarf()], 6)]
-        kids += [part("wing_near", [self._open("wn")], 7)] if opens else []
+        kids: list[Element] = [wing("wing_far", "wf", 5)] if opens else []
+        kids += [self._part("back", [tail], 4, body, trunk), leg("ff", 20), leg("fn", 21), self._part("trunk", [*self._torso(), *self._scarf()], 6, body, trunk)]
+        kids += [wing("wing_near", "wn", 7)] if opens else []
         kids.append(self._head2(duration))
         flip = Group(f"{i}_flip", scale_x=Fn(self.facing) if len(self.turns) > 1 else float(self.turns[0][1]), children=kids)
         wet = any(n in ("swim", "dabble") for _, n in self.sits)

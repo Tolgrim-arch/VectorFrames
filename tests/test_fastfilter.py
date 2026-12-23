@@ -39,7 +39,7 @@ def thing(**kw):
     return [Ellipse("sun", x=-40, y=-60, rx=90, fill="#ffb03a", **kw), Path("p", d="M-120 40L100 -30L60 150Z", fill="#d94f5c", stroke="#ffffff", stroke_width=8, **kw)]
 
 
-@pytest.mark.parametrize("kind", ["gouache", "felt", "cutout", "chalk", "handmade"])
+@pytest.mark.parametrize("kind", ["gouache", "felt", "cutout", "chalk", "soft_chalk", "handmade"])
 def test_finishes_are_the_same_in_any_place(kind):
     still = frame(Group("g", x=200, y=300, children=thing(), finish=kind))
     assert far(still)[0] < 0.004 and far(still)[1] < 1

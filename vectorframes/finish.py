@@ -15,12 +15,14 @@ from typing import Any
 
 # edge: px that the outline wanders. scale: px between one bump and the next. bristle: how much finer the bumps are along vertical sides, as a dry
 # brush leaves them. grain: strength of the fine speckle. wash: strength of the large uneven patches of paint. boil: redraws per second, 0 = still.
+# speck: px between one grain and the next.
 FINISHES: dict[str, dict[str, float]] = {
-    "gouache": {"edge": 3.0, "scale": 15, "bristle": 2.6, "grain": 0.34, "wash": 0.5, "boil": 0},
-    "felt": {"edge": 0, "scale": 13, "bristle": 1.0, "grain": 0.15, "wash": 0.26, "boil": 0},        # soft paper, clean edge: under 1 px of wander only nicks it
-    "cutout": {"edge": 7, "scale": 46, "bristle": 1.0, "grain": 0.22, "wash": 0.12, "boil": 0},
-    "chalk": {"edge": 4, "scale": 6, "bristle": 1.0, "grain": 1.0, "wash": 0.3, "boil": 0},
-    "handmade": {"edge": 4, "scale": 13, "bristle": 1.0, "grain": 0.5, "wash": 0.0, "boil": 3},   # the author's favourite preset of VectorAI-Tools
+    "gouache": {"edge": 3.0, "scale": 15, "bristle": 2.6, "grain": 0.34, "wash": 0.5, "boil": 0, "speck": 1.82},
+    "felt": {"edge": 0, "scale": 13, "bristle": 1.0, "grain": 0.15, "wash": 0.26, "boil": 0, "speck": 1.82},        # soft paper, clean edge: under 1 px of wander only nicks it
+    "cutout": {"edge": 7, "scale": 46, "bristle": 1.0, "grain": 0.22, "wash": 0.12, "boil": 0, "speck": 1.82},
+    "chalk": {"edge": 4, "scale": 6, "bristle": 1.0, "grain": 1.0, "wash": 0.3, "boil": 0, "speck": 1.82},
+    "soft_chalk": {"edge": 1.3, "scale": 5, "bristle": 1.0, "grain": 0.42, "wash": 0.18, "boil": 0, "speck": 1.82},     # a fine stick on smooth paper: seen up close, not a texture from afar
+    "handmade": {"edge": 4, "scale": 13, "bristle": 1.0, "grain": 0.5, "wash": 0.0, "boil": 3, "speck": 1.82},   # the author's favourite preset of VectorAI-Tools
 }
 VARIANTS = 6                                                                   # drawings that take turns when it boils
 
@@ -33,8 +35,8 @@ class Finish:
             raise ValueError(f"a finish has no {', '.join(sorted(unknown))}: use {', '.join(FINISHES[kind])}, seed")
         self.kind, self.seed = kind, int(seed)
         self.v = {**FINISHES[kind], **changes}
-        if self.v["scale"] <= 0 or min(self.v.values()) < 0:
-            raise ValueError("the values of a finish are positive, and `scale` is above 0")
+        if min(self.v["scale"], self.v["speck"]) <= 0 or min(self.v.values()) < 0:
+            raise ValueError("the values of a finish are positive, and `scale` and `speck` are above 0")
 
     @property
     def boils(self) -> bool:
@@ -73,7 +75,7 @@ class Finish:
         if v["wash"] > 0:
             speckle(1, 0.009, 0.013, v["wash"] * 0.45, v["wash"] * 0.6, 1.0)
         if v["grain"] > 0:
-            speckle(2, 0.55, 0.55, v["grain"] * 0.5, v["grain"] * 0.55, 1.0)
+            speckle(2, 1 / v["speck"], 1 / v["speck"], v["grain"] * 0.5, v["grain"] * 0.55, 1.0)
         return f'<filter id="{id}" {area} color-interpolation-filters="sRGB">{"".join(out)}</filter>'
 
 

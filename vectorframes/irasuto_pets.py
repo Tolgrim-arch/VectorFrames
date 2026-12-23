@@ -147,6 +147,15 @@ class Beast(Irasuto):
             now += (s - now) * (1.0 if at < 0 else ease((t - at + 0.06) / 0.2))
         return now if abs(now) > 0.06 else 0.06
 
+    def _part(self, name: str, kids: list[Element], brush: int, ride: Callable[[Pose], tuple[float, float, float]], half: float, fine: float = 1.0) -> Group:
+        """A piece with its own chalk. The filter rides on the point and the angle that `ride` reads from the pose, and the drawing inside undoes it: so the grain and
+        the ragged edge stay on the body. Without it the body slides under a still grain, and its outline boils. half: how far from that point the piece reaches."""
+        i, at = f"{self.id}_{name}", lambda k, s: Fn(lambda t: s * ride(self.state(t))[k])
+        inner = Group(f"{i}_still", rotation=at(2, -1), children=[Group(f"{i}_undo", x=at(0, -1), y=at(1, -1), children=kids)])
+        g = Group(i, x=at(0, 1), y=at(1, 1), rotation=at(2, 1), children=[inner], finish=self._brush(brush, fine))
+        g._area = (-half, -half, 2 * half, 2 * half)
+        return g
+
     def _can(self, name: str) -> None:
         """Raises if this animal does not do that."""
 
@@ -226,7 +235,7 @@ class Pet(Beast):
     known = tuple(BODIES)
 
     def __init__(self, id: str, breed: str = "shiba", *, x: Any = 540, y: Any = 1500, size: float = 1.0, side: int = 1, coat: str | None = None, extras: Sequence[str] = (), accent: str = "#e0566a", eye_color: str | None = None,
-                 head_size: float = 1.0, young: bool = False, turn: float = 0.8, carry: Element | None = None, shadow: bool = True, finish: str | Finish | None = "felt", seed: int = 1, **look: Any) -> None:
+                 head_size: float = 1.0, young: bool = False, turn: float = 0.8, carry: Element | None = None, shadow: bool = True, finish: str | Finish | None = "soft_chalk", seed: int = 1, **look: Any) -> None:
         """breed: one of BREEDS, or a species (dog cat rabbit fox). coat: another main colour. `look`: any other value of a breed (belly, socks, mask, ears, ear, tail, tailtip, stripes, dots...).
         young: a puppy, with a bigger head and a shorter body. turn: how much the face looks ahead, 0 to us. carry: an element in the mouth, drawn around the point where it is bitten."""
         breed = FIRST.get(breed, breed)
@@ -950,46 +959,42 @@ class Pet(Beast):
             kids += [Ellipse(f"{i}_d", x=8, y=148, rx=20, fill="#f6c544"), Path(f"{i}_l", d="M-10 146H26M8 150V160", fill=None, stroke="#b98718", stroke_width=4.5)]
         return [Group(i, x=self._is(lambda p: p["headx"] - 4), y=self._is(lambda p: p["heady"]), rotation=self._is(lambda p: p["nod"] * 0.4 + 8), children=kids).scale(k)]
 
-    def _reach_of(self, duration: float) -> tuple[float, float, float, float]:
-        """The part of the drawing where the body, the legs and the tail ever are: x, y, w, h."""
-        names = [*(f"s{j}" for j in range(SPINE)), *(f"t{j}" for j in range(self.links)), *(f"{f}{j}" for f in FEET for j in range(4)), "n2"]
-        n = max(2, round(duration * 12))
-        seen = [self.state(duration * k / n) for k in range(n + 1)]
-        m = max(self.b.r) + 14
-        x, y = [p[f"{c}x"] for p in seen for c in names], [p[f"{c}y"] for p in seen for c in names]
-        return min(x) - m, min(y) - m, max(x) - min(x) + 2 * m, max(y) - min(y) + 2 * m
-
     def element(self, duration: float) -> Group:
         """The finished animal, in local time of the scene."""
         i = self.id
         self.__dict__.setdefault("_names", {})
         self._poses = {n: self._pose(n) for n in {"stand", *(n for _, n in self.sits)}}
         self._seen = {}
-        box = self._reach_of(duration)
+        n = max(2, round(duration * 12))
+        seen = [self.state(duration * k / n) for k in range(n + 1)]
 
-        def part(name: str, kids: list[Element], brush: int) -> Group:
-            g = Group(f"{i}_{name}", children=kids, finish=self._brush(brush))
-            g._area = box                                                      # it moves: the filter covers wherever it can go
-            return g
+        def part(name: str, kids: list[Element], brush: int, points: Sequence[str]) -> Group:
+            """points: those of the pose that it covers. It rides on the first one, and turns with the line from there to the last."""
+            a, z = points[0], points[-1]
+            far = max(math.hypot(p[f"{c}x"] - p[f"{a}x"], p[f"{c}y"] - p[f"{a}y"]) for p in seen for c in points)
+            return self._part(name, kids, brush, lambda p: (p[f"{a}x"], p[f"{a}y"], math.degrees(math.atan2(p[f"{z}y"] - p[f"{a}y"], p[f"{z}x"] - p[f"{a}x"]))), far + max(self.b.r) + 30)
 
-        near = [self._leg4("bn"), self._leg4("fn")]
+        def leg(f: str, tail: str = "") -> Group:
+            g = self._leg4(f)
+            return part(f"{f}_part{tail}", [_copy(g, tail) if tail else g], 20 + FEET.index(f), [f"{f}{j}" for j in range(4)])
+
+        spine = [f"s{j}" for j in range(SPINE)]
+        hair: list[Element] = []
         if mane := self.look.get("mane"):
             crest = lambda p, u: (p["n0x"] + (p["n2x"] - p["n0x"]) * u, p["n0y"] + (p["n2y"] - p["n0y"]) * u, math.atan2(p["n2y"] - p["n0y"], p["n2x"] - p["n0x"]))
             k = self.b.r[2]
             locks = [Ellipse(f"{i}_mane{j}", x=self._is(lambda p, u=u, h=h: crest(p, u)[0] + h * math.sin(crest(p, u)[2])), y=self._is(lambda p, u=u, h=h: crest(p, u)[1] - h * math.cos(crest(p, u)[2])), rotation=self._is(lambda p, u=u: math.degrees(crest(p, u)[2]) + 14 + 5 * p["wave"]), rx=k * 0.52, ry=k * 0.3, fill=mane)
                      for j, (u, h) in enumerate((n / 6 * 0.9 + 0.06, k * (0.84 - 0.05 * n)) for n in range(7))]
-            near.insert(0, Group(f"{i}_mane", children=locks))
-        body = [part("back", [*self._tail4(), self._leg4("ff"), self._leg4("bf")], 4), part("trunk", self._trunk4(), 6), part("near", near, 7), *self._collar()]
+            hair = [Group(f"{i}_mane", children=locks)]
+        crest_ = lambda tail="": [part(f"crest{tail}", [_copy(e, tail) if tail else e for e in hair], 7, ("n0", "n1", "n2"))] if hair else []
+        body = [part("tail_part", self._tail4(), 4, [f"t{j}" for j in range(self.links)]), leg("ff"), leg("bf"), part("trunk", self._trunk4(), 6, [*spine[:-1], "n0", "n2", spine[-1]]), *crest_(), leg("bn"), leg("fn"), *self._collar()]
         head = self._head4(duration)
         over = [n for n, s, z in self.acts if n in ("wash", "scratch")]
         kids = [*body, head]
         if over:                                                               # the paw goes in front of the face while it washes or scratches
             busy = [(s, z) for n, s, z in self.acts if n in ("wash", "scratch")]
             on = Fn(lambda t: 1.0 if any(s + 0.08 <= t <= z - 0.08 for s, z in busy) else 0.0)
-            twin = [_copy(e, "_up") for e in near]
-            g = part("near_up", twin, 7)
-            g.opacity = on
-            kids.append(g)
+            kids.append(Group(f"{i}_near_up", opacity=on, children=[*crest_("_up"), leg("bn", "_up"), leg("fn", "_up")]))
         inner = Group(f"{i}_flip", scale_x=Fn(self.facing) if len(self.turns) > 1 else float(self.turns[0][1]), rotation=0, children=[Group(f"{i}_roll", y=-self.b.r[2], rotation=self._is(lambda p: p["roll"]), children=[Group(f"{i}_all", y=self.b.r[2], children=kids)])])
         moved = bool(self.leaps)
         inner.y = Fn(lambda t: -self.height(t) / self.size) if moved else 0.0

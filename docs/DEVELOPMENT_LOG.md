@@ -182,6 +182,8 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     What it does not know (lights, linear colour) stays with resvg. Two traps: a pattern that is displaced needs the whole region of the filter, not only the part under the drawing, and an erosion must ignore what is outside the region.
     The user asked to see the render, and a comparison block by block found what the mean similarity hid: a fringe of one pixel in the neon (offsets were rounded, resvg cuts them) and small drawings one pixel out of place (a viewBox that does not start at 0). Compare the worst block of each frame, not the mean.
     The only visible difference left is a correction: resvg sheared some hills with a finish and left a thin crack across them.
+39. **Chalk on the figures of vector-irasutoya** (the user asked for the chalk, a little smaller and subtle, on each figure by itself): the finish `soft_chalk` replaces `felt` in `Irasuto`, `Pet` and `Bird`. Its marks measure the same on the screen at any `size`
+    (`Irasuto._brush`), each id has its own seed, and limbs have no patches of paint, which drew a disc on every knee. A filter belongs to its group: in animals, whose groups stand still while the body moves inside, the outline boiled, so `Beast._part` makes the filter ride on the body.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

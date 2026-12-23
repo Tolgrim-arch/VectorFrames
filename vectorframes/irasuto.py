@@ -44,6 +44,7 @@ SKINS3 = ("#ffd2ab", "#fcc99c", "#f3b27c", "#dc9a5f", "#b8743f", "#8f5a31")
 HAIR_COLORS3 = ("#231a1d", "#231a1d", "#3b2620", "#6d4a2c", "#8a6238")
 FUR = {"cat": "#a9a3a0", "dog": "#e0b27a", "rabbit": "#f7b6cb", "bear": "#a9713c", "fox": "#ec9a4a", "robot": "#b9c6d0"}
 CRIMSON, LIP, EYE, WHITE_LINE, WATER = "#b8183f", "#c4405a", "#1c1416", "#a9afb5", "#7cc4ea"
+STICK = 1.5                                                                    # the size at which a finish has the px that it says
 LEG, UPPER, FORE, SHOULDER, HAND = 218, 72, 60, (50, -166), 20                 # px at size 1; HAND: from the wrist to the middle of the hand
 
 # eyes: dot arc closed line wide tight shiny half cross swirl heart star, or a pair. brow, angle: as in `character.FEELINGS`. fx: see EFFECTS3
@@ -148,7 +149,7 @@ class Irasuto(Painted):
 
     def __init__(self, id: str, *, x: Any = 540, y: Any = 1500, size: float = 1.0, kind: str = "person", age: str = "adult", woman: bool | None = None, skin: str | None = None, hair: str | None = None, fringe: str | None = None, hair_color: str | None = None,
                  top: str | None = None, top_color: str | None = None, bottom: str | None = None, bottom_color: str = "#4a5a78", shirt_color: str = "#ffffff", shoe_color: str = "#3a3236", eye_color: str = EYE, accent: str = "#e0566a", extras: Sequence[str] = (),
-                 build: float = 1.0, head_size: float = 1.0, legs: float = 1.0, turn: float = 0.0, held: Element | None = None, upright: bool = True, shadow: bool = True, finish: str | Finish | None = "felt", seed: int = 1) -> None:
+                 build: float = 1.0, head_size: float = 1.0, legs: float = 1.0, turn: float = 0.0, held: Element | None = None, upright: bool = True, shadow: bool = True, finish: str | Finish | None = "soft_chalk", seed: int = 1) -> None:
         """kind: KINDS. age: AGES. hair, fringe, top, bottom, extras: see HAIRS, FRINGES, TOPS3, BOTTOMS3, EXTRA3. woman: a lash on each eye; by default it follows from the hair and clothes.
         turn: -1 to 1, three quarters to one side. held: an element in the hand on the right of the screen, drawn around the grip; it stays upright unless `upright=False`. What is not said is chosen from the id."""
         self.id, self.x, self.y, self.size, self.seed = id, x, y, size, seed
@@ -177,7 +178,7 @@ class Irasuto(Painted):
         self.legs, self.leg_px = LEG * short * legs / 330, LEG * short * legs
         self.body = Body(58, 60, 58, 60)                                       # only the thickness of the leg is read, when somebody sits
         self.held, self.upright, self.shadow = held, upright, shadow
-        self.finish = Finish(finish) if isinstance(finish, str) else finish
+        self.finish, self._even = Finish(finish) if isinstance(finish, str) else finish, isinstance(finish, str)
         self.feelings, self.gestures, self.looks, self.speech, self.moves, self._gait = [], [], [], [], [], None
 
     # -- direction --------------------------------------------------------------
@@ -219,6 +220,16 @@ class Irasuto(Painted):
     def _edge(self, name: str, d: str, c: str, width: float = 7) -> list[Element]:
         """The grey contour that white things need; nothing for the others."""
         return [Path(f"{self.id}_{name}", d=d, fill=WHITE_LINE, stroke=WHITE_LINE, stroke_width=width)] if pale(c) else []
+
+    def _brush(self, k: int, fine: float = 1.0) -> Finish | None:
+        """Everybody is drawn with a grain of their own, and with the same stick: its marks measure the same on the screen in a child, an elder or a sparrow
+        seen large. A `Finish(...)` of your own is used as it is, in the units of the figure.
+        Limbs (20 and more) have no patches of paint: those of two pieces do not match, and drew a disc on every knee and elbow."""
+        f = super()._brush(k, fine)
+        if f is None:
+            return None
+        r = min(2.5, STICK / getattr(self, "k", self.size)) if self._even else 1.0
+        return Finish(f.kind, seed=f.seed + rng_of(self.id, self.seed, "finish").randrange(9000), **{**f.v, **{n: f.v[n] * r for n in ("edge", "scale", "speck")}, "wash": f.v["wash"] * (k < 20)})
 
     # -- head: around the middle of the eyes, 240 px wide -------------------------
     def _stripes(self, name: str, dark: bool = False) -> list[Element]:
@@ -403,7 +414,11 @@ class Irasuto(Painted):
 
     def _effects(self, rows: list) -> list[Element]:
         said = [(t, r.get("fx", "")) for t, r in rows]
-        return [Group(f"{self.id}_fx_{n}", opacity=switch(said, n), children=EFFECTS3[n](f"{self.id}_fx_{n}", self.turn * 24)) for n in dict.fromkeys(n for _, n in said if n)]
+        out = [Group(f"{self.id}_fx_{n}", opacity=switch(said, n), children=EFFECTS3[n](f"{self.id}_fx_{n}", self.turn * 24)) for n in dict.fromkeys(n for _, n in said if n)]
+        if self._even:                                                         # each mark by itself, so that its grain travels with it
+            for e in (e for g in out for e in g.iter() if not isinstance(e, Group)):
+                e.finish = self._brush(50, 0.5)
+        return out
 
     # -- body -------------------------------------------------------------------
     def _trunk(self) -> tuple[str, float]:

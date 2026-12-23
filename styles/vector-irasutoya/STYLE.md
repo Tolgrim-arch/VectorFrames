@@ -14,7 +14,7 @@ What the user means by "usa el estilo vector-irasutoya". It follows the visual l
 - **No black outlines.** Shapes are told by colour. Inside, only a few lines in a darker tone of the same colour, where an arm crosses the body or cloth folds. White things have a grey contour.
 - **Hair is one colour with soft vertical stripes**, cut in a few sharp locks. Ears go over it.
 - **Fists and closed hands** may have two or three short finger lines in the darker skin tone; an open hand is a flat silhouette. The poses already do it.
-- **Clean edges, light paper texture** on people (finish `felt`). Objects are flat, without texture or shadow.
+- **A fine chalk edge** on every person, pet, bird and their signs (finish `soft_chalk`, already on): seen up close, hardly noticed from afar. Each one has a grain of their own, of the same width on the screen at any `size`, that moves with them. Leave it on; never put a finish on a whole scene. More or less: `finish=Finish("soft_chalk", edge=1)`; `"felt"` has a clean edge. Objects are flat, without texture or shadow.
 - **Clear, friendly colours** of middle saturation on white or on one pale tone. Never dark, neon or gradients. A night is lilac and navy.
 - **Feelings are told with small signs**: a drop of sweat, sparkles, hearts, the red mark of anger, gloom lines, zzz. `feel("angry")` brings its sign.
 - **Rounded letters** (M PLUS Rounded 1c, installed by `python -m vectorframes setup`): `title()` with a white or cream halo, bubbles with a grey contour.
@@ -61,7 +61,7 @@ The drawing is sincere. It shows a very specific, even absurd or sad situation w
 ## How it moves
 - Like a paper drawing that came alive: a gesture changes, a head tilts, a sign pops up. Then it holds, so that the drawing is read. Change `.feel` and `.pose` on the same word.
 - They walk, run, sit, jump and dance (`.walk(700)`, `.sit(at=3).stand(at=5)`, `.jump`, `.dance`). Legs are short, so steps are many and small.
-- Things pop in with `scale=pop_in(t)`. The paper texture does not tremble.
+- Things pop in with `scale=pop_in(t)`. The chalk does not tremble.
 - A cut to a new drawing is as good as a transition: each scene is another sheet.
 
 ## Our own drawings only
