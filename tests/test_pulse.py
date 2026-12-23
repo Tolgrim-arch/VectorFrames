@@ -105,7 +105,7 @@ def test_the_filter_keeps_the_size_and_gives_a_few_colours(tmp_path, capsys):
     assert main(["dither", str(tmp_path / "a.png"), "--colors", "8"]) == 0
     b = np.asarray(Image.open(tmp_path / "a_dither.png").convert("RGB"))
     assert b.shape == (96, 60, 3) and len(np.unique(b.reshape(-1, 3), axis=0)) <= 8
-    assert (b[::3, ::3] == b[2::3, 2::3]).all()                                # whole pixels of 3x3
+    assert (b[::4, ::4] == b[3::4, 3::4]).all()                                # whole pixels of 4x4
     out = dither.image(tmp_path / "a.png", tmp_path / "two.png", palette=["#000000", "#ffffff"])
     assert len(np.unique(np.asarray(Image.open(out)).reshape(-1, 3), axis=0)) == 2
     assert main(["dither", str(tmp_path / "a.png"), "-o", str(tmp_path / "a.png")]) == 2 and "same file" in capsys.readouterr().err
@@ -323,3 +323,9 @@ def test_larger_pixels_show_the_same_picture_with_whole_pixels_and_legible_lette
 def test_a_pixel_that_does_not_fill_the_frame_is_refused():
     with pytest.raises(ValueError, match="use 3, 4, 5, 6, 8"):
         _sized(7)
+
+
+def test_the_size_that_the_user_chose_is_the_one_of_every_new_video():
+    v = _sized(4)
+    assert (Pulse(Clock(112.5, 16)).pixel, Pulse(Clock(112.5, 16)).mixing) == (v.pixel, v.mixing) == (4, 0.75)
+    assert v.image(0.5, 1).size == (360, 640) and v.image(0.5).size == (1080, 1920)

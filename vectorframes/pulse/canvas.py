@@ -4,7 +4,7 @@ It is small (360x640) and shown three times larger with hard edges. Each surface
 two steps meet a Bayer pattern mixes them: flat areas stay clean and curves get the texture of old pixel art. That, a one-pixel dark outline
 between parts and soft light added on top is the look; a filter over a finished video gives only noise.
 
-`Coarse` is the same canvas with larger pixels, for `Pulse(..., pixel=6)`: it is drawn with the same numbers, and what is written stays legible.
+`Coarse` is the same canvas with larger pixels, which is what `Pulse` uses (`PIXEL`): it is drawn with the same numbers, and what is written stays legible.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ import numpy as np
 from vectorframes.pulse.solid import Camera, Mesh
 
 W, H, SCALE = 360, 640, 3
+PIXEL, MIX = 4, 0.75                                          # size of the pixels of a picture in the video, and how much of it is dithered: chosen by the user for every pixelbeat video
 GLASS = "#b8cfec"                                                              # the edge of a shell in X-rays (`Paint.veil`)
 RAYS = ("#04101f", "#0a2540", "#134a6e", "#2a7fa3", "#63bfd0", "#b4ecec", "#f4ffff")     # a radiograph, from nothing to solid metal
 _B2 = np.array([[0, 2], [3, 1]])
@@ -653,4 +654,4 @@ def to_palette(img: np.ndarray, pal: np.ndarray, threshold: np.ndarray, mix: flo
     return out
 
 
-__all__ = ["GLASS", "RAYS", "SCALE", "Canvas", "Coarse", "H", "W", "bayer", "choose", "palette_of", "rgb", "to_palette"]
+__all__ = ["GLASS", "MIX", "PIXEL", "RAYS", "SCALE", "Canvas", "Coarse", "H", "W", "bayer", "choose", "palette_of", "rgb", "to_palette"]

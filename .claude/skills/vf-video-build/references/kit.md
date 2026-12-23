@@ -63,7 +63,7 @@ Use your palette, not a named one, unless it already says what you want. The low
 
 ## `--dither`
 The tool Filtro Dithering: the video that you already have, in big pixels, with one palette and its missing tones woven in a Bayer pattern. `render <slug> --dither` leaves `build/video_dither.mp4` next to the clean one; deliver the dithered one.
-`render <slug> --dither 20` uses 20 colours (default 32: fewer show more pattern). Any MP4 or image, also an old one: `python -m vectorframes dither <file> --colors 24 --pixel 3 --palette #1b1238 #e8433f ...`.
+`render <slug> --dither 20` uses 20 colours (default 32: fewer show more pattern). Any MP4 or image, also an old one: `python -m vectorframes dither <file> --colors 24 --pixel 4 --palette #1b1238 #e8433f ...`.
 - One pixel is 3x3 of the video: strokes under 9 px and text under 60 px break. Raise them before, and look at three frames of the result at full size.
 - It changes only the look. For a video whose every action falls on the music, the whole format is another: the style pixelbeat (`python -m vectorframes styles pixelbeat`).
 

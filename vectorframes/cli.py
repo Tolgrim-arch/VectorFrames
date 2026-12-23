@@ -495,7 +495,7 @@ def _main(argv: list[str] | None = None) -> int:
     di.add_argument("src")
     di.add_argument("-o", "--out", help="default: next to it, with _dither in its name")
     di.add_argument("--colors", type=int, default=32)
-    di.add_argument("--pixel", type=int, default=3, help="side of each big pixel, in pixels of the original")
+    di.add_argument("--pixel", type=int, default=4, help="side of each big pixel, in pixels of the original")
     di.add_argument("--palette", nargs="+", metavar="#RRGGBB", help="your own colours instead of the ones chosen from the picture")
     rh = sub.add_parser("rhythm", help="how tightly picture and sound are tied in any MP4: tempo, distance to the beat, hits seen and heard together, loop")
     rh.add_argument("video")

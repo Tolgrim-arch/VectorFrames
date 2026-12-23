@@ -34,7 +34,8 @@ Outlines: `circle`, `sector(r, inner, a0, a1)`, `rounded(w, h, r)`, `smooth_path
 - `mesh.cut("z>0")` opens any closed piece and shows it solid inside; `xray.see(c, shell, inside, cam)` turns the shell to glass. Gears that mesh, engines, motors: references/machines.md.
 
 ## Canvas (pixels of 360x640, y down)
-**Size of the pixels**: `Pulse(..., pixel=6, mix=0.75)`. pixel: 3 (fine, the default), 4, 5, 6 (plainly pixelated, it can be seen on a phone), 8. mix: how much of each surface is dithered (0.5 by default). Nothing else changes: you always draw
+**Size of the pixels: 4, chosen by the user for every pixelbeat video** (December 2026), with `mix=0.75` of dithering. It is the default: write `Pulse(...)` without `pixel` or `mix`, and change them only if the user asks
+(3 finer, 5, 6 or 8 larger). You always draw
 with the numbers of 360x640, and signs and letters stay at 3 so that they are read. A background drawn once starts from `v.blank()`, not from `Canvas()`. If you touch `c.px` or make a mask by hand, its size is `c.h` x `c.w` and one of its
 pixels is `c.k` units: divide by `c.k`. A line thinner than `c.k` becomes one pixel; a frame of several lines is written in steps of `c.k` and starts at a multiple of it (`round(x / c.k) * c.k`), or one of its
 lines is lost with some sizes. There is no 4.5: only sizes that divide 1080 and 1920 give equal pixels. When you change the size, look at the boards again.

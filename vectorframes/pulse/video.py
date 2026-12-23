@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from vectorframes.pulse import hud, letters, synth
-from vectorframes.pulse.canvas import SCALE, Canvas, Coarse
+from vectorframes.pulse.canvas import MIX, PIXEL, SCALE, Canvas, Coarse
 from vectorframes.pulse.clock import Clock, Spin
 from vectorframes.pulse.song import Song
 
@@ -56,8 +56,8 @@ class _Sign:
 
 class Pulse:
     def __init__(self, clock: Clock, song: Song | None = None, *, theme: hud.Theme | None = None, line: str = "#120d24", handle: str = "", music: float = 1.0, effects: float = 1.0,
-                 seed: int = 1, pixel: int = SCALE, mix: float = 0.5) -> None:
-        """pixel: size of the pixels of the picture in the 1080x1920 video (3 fine, 4, 5, 6 large and plainly pixelated); the letters keep theirs. mix: how much of
+                 seed: int = 1, pixel: int = PIXEL, mix: float = MIX) -> None:
+        """pixel: size of the pixels of the picture in the 1080x1920 video (4 is the size of the style, chosen by the user; 3 is finer, 5, 6 and 8 larger); the letters are always of 3. mix: how much of
         each surface is dithered, 0 to 1. Both can change at any time: the picture is always drawn in the same 360x640 numbers."""
         self.clock, self.song, self.theme, self.line, self.handle = clock, song, theme or hud.Theme(), line, handle
         self.pixel, self.mixing = pixel, mix
@@ -246,6 +246,8 @@ class Pulse:
 
         if scale == SCALE:
             return Image.fromarray(self.canvas(t).full())
+        if self.pixel % SCALE:                                                   # smaller than the video, its pixels cannot all be equal: average them, do not drop some
+            return Image.fromarray(self.canvas(t).full()).resize((360 * scale, 640 * scale), Image.Resampling.BOX)
         im = Image.fromarray(self.canvas(t).image())
         return im.resize((im.width * scale, im.height * scale), Image.Resampling.NEAREST) if scale != 1 else im
 
@@ -388,17 +390,18 @@ class Pulse:
         return self.canvas(t).image().astype(float)
 
     def gif(self, out: str | Path, *, start: float = 0.0, end: float | None = None, width: int = 360, fps: float = 100 / 6, colors: int = 96) -> Path:
-        """A part of the video as an animated GIF. Its pixels stay whole in 360, 180 and 720 of width."""
+        """A part of the video as an animated GIF. With the pixels of the style (4) they stay whole in 270 and 540 of width; with 3, in 360."""
         from vectorframes.sound import _ffmpeg
 
         out = Path(out)
         out.parent.mkdir(parents=True, exist_ok=True)
         end = self.clock.duration if end is None else min(end, self.clock.duration)
         delay = max(2, round(100 / fps))
-        p = subprocess.Popen([_ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "360x640", "-framerate", f"100/{delay}", "-i", "-", "-filter_complex",
-                              f"scale={width}:-1:flags={'neighbor' if width % 180 == 0 else 'area'},split[a][b];[a]palettegen=max_colors={colors}[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
+        up = 1 if self.pixel % SCALE else SCALE
+        p = subprocess.Popen([_ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{1080 // up}x{1920 // up}", "-framerate", f"100/{delay}", "-i", "-", "-filter_complex",
+                              f"scale={width}:-1:flags={'neighbor' if width % 180 == 0 and up == SCALE else 'area'},split[a][b];[a]palettegen=max_colors={colors}[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
                               "-loop", "0", str(out)], stdin=subprocess.PIPE)
-        for raw in self._map(_small, [(start + i * delay / 100, 1) for i in range(max(1, round((end - start) * 100 / delay)))]):
+        for raw in self._map(_small, [(start + i * delay / 100, SCALE // up) for i in range(max(1, round((end - start) * 100 / delay)))]):
             p.stdin.write(raw)
         p.stdin.close()
         if p.wait():
@@ -464,7 +467,7 @@ _VIDEO: Pulse | None = None
 
 def _small(job: tuple[float, int]) -> bytes:
     t, scale = job
-    return (_VIDEO.canvas(t).image() if scale == 1 else np.array(_VIDEO.image(t, scale))).tobytes()
+    return np.array(_VIDEO.image(t, scale)).tobytes()
 
 
 def write_wav(path: str | Path, x: np.ndarray) -> Path:

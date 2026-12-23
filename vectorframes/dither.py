@@ -1,6 +1,6 @@
 """The dithered pixel look over anything that already exists: an MP4, a photograph, a render of VectorFrames.
 
-    python -m vectorframes dither build/video.mp4 [-o out.mp4] [--colors 32] [--pixel 3]
+    python -m vectorframes dither build/video.mp4 [-o out.mp4] [--colors 32] [--pixel 4]
     python -m vectorframes render <slug> --dither        # the same, at the end of a render
 
 The picture goes down to big pixels, its whole length shares ONE palette (so nothing flickers when a scene changes) and the tones that the palette lacks
@@ -34,7 +34,7 @@ def _table(palette, mix: float):
 class Ditherer:
     """One palette for everything it converts. palette: colours of your own; without them they are chosen from `samples` (RGB arrays)."""
 
-    def __init__(self, samples: list | None = None, *, colors: int = 32, palette: list[str] | None = None, pixel: int = 3, mix: float = 0.7, punch: float = 1.12, shade: float = 0.45) -> None:
+    def __init__(self, samples: list | None = None, *, colors: int = 32, palette: list[str] | None = None, pixel: int = 4, mix: float = 0.7, punch: float = 1.12, shade: float = 0.45) -> None:
         import numpy as np
 
         from vectorframes.pulse.canvas import palette_of, rgb
