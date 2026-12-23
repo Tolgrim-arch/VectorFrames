@@ -16,7 +16,7 @@ It exists and it is tested. You say what happens and in which second; do not wri
 | **Trazos a Mano**: círculo, subrayado, flecha, tachón, marcador | `vectorframes.strokes` | `mark(e, "circle", at=1)`, after `e` |
 | **Trucos Visuales**: cremallera, vaso que se llena, telón, romper, despegar, transiciones | `vectorframes.tricks` | elements of the scene, or `composition.overlay(...)` over a cut |
 
-**Every name, one line each:** `python -m vectorframes moves`. **Arguments of one, or of a group:** `python -m vectorframes moves zipper`, `moves shaders`. **All of them moving:** `python -m vectorframes preview examples/motion.py --count 40`. A film made with them: `examples/motion_reel.py`.
+**Every name, one line each:** `python -m vectorframes moves`. **Arguments of one, or of a group:** `python -m vectorframes moves zipper`, `moves shaders`. **They also answer to the Spanish names of README.md:** `moves cremallera`, `moves cabeceo`. **All of them moving:** `python -m vectorframes preview examples/motion.py --count 40`. A film made with them: `examples/motion_reel.py`.
 
 ## From the request to the animation
 1. **What happens?** Choose by meaning: something is announced → `slam`, `stretch_in`; joy → `hop`, `tada`; a mistake → `nope`, `glitch`; danger → `rattle`, `shake`; it fills up → `Liquid`; the truth was under it → `peel`, `zipper`; it is over → `shatter`, `iris`.

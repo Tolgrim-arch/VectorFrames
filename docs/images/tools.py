@@ -1,17 +1,20 @@
-"""The pictures of README.md: one GIF per named tool, the poses of the Mano Gigante and four things it does. Run it after changing a tool:
-python docs/images/tools.py [slug ...]"""
+"""The pictures of README.md: one GIF per named tool, one per piece of the library of movement, and the poses of the Mano Gigante. Run it after changing a tool:
+python docs/images/tools.py [slug ...]        # `motion`: the whole library of movement, and its gallery in README.md; `motion-tricks-zipper`: one of them; `gallery`: only the table"""
 
 import io
+import re
+import runpy
 import sys
 from pathlib import Path as File
 
 from PIL import Image
 
-from vectorframes import BigHand, Composition, Group, Rect, Scene, Text, preview
+from vectorframes import BigHand, Composition, Group, Rect, Scene, Text, library, preview
 from vectorframes.bighand import POSES
 from vectorframes.cli import load
 
 HOME, ROOT = File(__file__).parent / "tools", File(__file__).parents[2]
+SECOND = {"Rig.turn": " que giran", "Rig.reach": " que alcanzan", "Liquid (letters)": ": letras"}
 SAYS = {"relaxed": "relajada", "open": "abierta", "reach": "va a tomar", "pinch": "pinza", "spread": "va a agarrar", "grip": "agarre", "point": "señala", "fist": "puño", "thumb": "pulgar arriba", "cocked": "va a golpear"}
 
 COVER = {"mano-gigante-person": 1.6, "mano-gigante-cards": 1.4, "mano-gigante-flick": 0.8, "mano-gigante-pencil": 3.9, "mano-gigante-eraser": 1.9, "mano-gigante-magnet": 2.9, "mano-gigante-lens": 3.4,
@@ -32,20 +35,75 @@ def poses():
     im.resize((1300, round(1300 * im.height / im.width)), Image.LANCZOS).save(HOME / "mano-gigante-poses.jpg", quality=88, optimize=True)
 
 
+# ---- the library of movement: one GIF for each piece, and the table that shows them
+FAMILIES = {"entrances": "Movimientos Vivos: entradas", "exits": "Movimientos Vivos: salidas", "loops": "Movimientos Vivos: mientras está en pantalla", "accents": "Movimientos Vivos: golpes y acentos",
+            "camera": "Cámara 3D", "shaders": "Shaders", "deform": "Deformación Elástica", "strokes": "Trazos a Mano", "tricks": "Trucos Visuales"}
+SHORT = {"motion-shaders-film", "motion-shaders-vhs"}                          # grain that changes everywhere: a second is enough, and it is a tenth of the file
+SOFT = {"motion-shaders-leak", "motion-shaders-vignette"}                      # gradients, which need more colours
+FIRST = {"motion-tricks-slice": 1.3, "motion-tricks-shatter": 1.05, "motion-shaders-dissolve": 1.0, "motion-tricks-iris": 0.95, "motion-tricks-splash": 0.85, "motion-tricks-bars": 0.85, "motion-tricks-zipper": 0.95, "motion-tricks-curtains": 1.0,
+         "motion-tricks-peel": 1.1, "motion-tricks-scratch": 1.2, "motion-shaders-flicker": 2.2, "motion-shaders-glitch": 0.7, "motion-shaders-chroma": 0.9, "motion-moves-appear": 0.95}     # the moment seen before the file moves; else 1.6
+
+
+def pieces():
+    """family of the library, group of examples/motion.py, name in the code, Spanish name."""
+    cells = runpy.run_path(str(ROOT / "examples" / "motion.py"))["CELLS"]
+    for family in FAMILIES:
+        for name in cells["moves" if family in library.MOVING else family]:
+            if family not in library.MOVING or name in library.SPANISH[family]:
+                yield family, "moves" if family in library.MOVING else family, name, library.spanish(family, name.partition(" ")[0].partition(".")[0]) + SECOND.get(name, "")
+
+
+def picture(group, name):
+    return f"motion-{group}-" + re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def motion(only, some):
+    if some and not only:
+        return
+    alone, total = runpy.run_path(str(ROOT / "examples" / "motion.py"))["alone"], 0
+    (HOME / "motion").mkdir(exist_ok=True)
+    for _, group, name, _ in pieces():
+        slug = picture(group, name)
+        if not only or "motion" in only or slug in only:
+            out, _ = preview.render_gif(alone(group, name), HOME / "motion" / f"{slug.removeprefix('motion-')}.gif", width=240, fps=12.5 if slug in SHORT else 20, colors=220 if slug in SOFT else 96, end=1.2 if slug in SHORT else None, cover=0.6 if slug in SHORT else FIRST.get(slug, 1.6))
+            total += out.stat().st_size
+            print(f"{out.name}: {out.stat().st_size // 1024} KB", flush=True)
+    print(f"motion: {total // 1024} KB")
+
+
+def gallery(columns=5):
+    """The table of README.md, between its two marks."""
+    lines = []
+    for family, title in FAMILIES.items():
+        mine = [p for p in pieces() if p[0] == family]
+        lines += [f"#### {title}", "<table>"]
+        for k in range(0, len(mine), columns):
+            lines.append("<tr>")
+            for _, group, name, spanish in mine[k:k + columns]:
+                code = name.partition(" ")[0].rstrip("_")
+                lines.append(f'<td align="center"><img src="docs/images/tools/motion/{picture(group, name).removeprefix("motion-")}.gif" width="136" alt="{spanish}"><br><b>{spanish}</b><br><code>{code}</code></td>')
+            lines.append("</tr>")
+        lines += ["</table>", ""]
+    file = ROOT / "README.md"
+    before, _, rest = file.read_text(encoding="utf-8").partition("<!-- gallery: python docs/images/tools.py gallery -->\n")
+    file.write_text(before + "<!-- gallery: python docs/images/tools.py gallery -->\n" + "\n".join(lines) + "<!-- end of the gallery -->" + rest.partition("<!-- end of the gallery -->")[2], encoding="utf-8")
+
+
 def main(only):
     HOME.mkdir(exist_ok=True)
     jobs = [(s.id, Composition(1080, 1080, 30, [s]), 300) for s in load(str(ROOT / "examples" / "tools.py")).scenes]
     jobs += [(f"mano-gigante-{s.id}", Composition(1080, 1920, 30, [s]), 300) for file in ("bighand.py", "bigtools.py") for s in load(str(ROOT / "examples" / file)).scenes]
     jobs += [(f"{'globo-terraqueo' if s.id in ('flight', 'place') else 'mapa-animado'}-{s.id}", Composition(1080, 1920, 30, [s]), 320) for s in load(str(ROOT / "examples" / "world.py")).scenes]
     jobs += [(f"linea-de-tiempo-{s.id}", Composition(1080, 1920, 30, [s]), 240) for s in load(str(ROOT / "examples" / "chronology.py")).scenes]
-    of = {"moves": "movimientos-vivos", "shaders": "shaders", "warps": "deformacion-elastica", "strokes": "trazos-a-mano", "tricks": "trucos-visuales"}
-    jobs += [(f"{of[s.id]}-index", Composition(1080, 1080, 30, [s]), 480) for s in load(str(ROOT / "examples" / "motion.py")).scenes]
     for name, comp, width in jobs:
         if not only or name in only:
             out, _ = preview.render_gif(comp, HOME / f"{name}.gif", width=width, fps=12.5, colors=96, cover=COVER.get(name, 0.6 * comp.duration))
             print(f"{out.name}: {out.stat().st_size // 1024} KB")
     if not only or "poses" in only:
         poses()
+    motion([w for w in only if w.startswith("motion")], bool(only))
+    if not only or "motion" in only or "gallery" in only:
+        gallery()
 
 
 if __name__ == "__main__":

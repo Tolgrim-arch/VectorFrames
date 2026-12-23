@@ -143,17 +143,242 @@ Everything that an expert in After Effects or Alight Motion would do, ready to u
 | Squash and stretch, flags, melting, puppets with pins and bones that reach where you say. | Circles, underlines, arrows, crossings-out, marker and bursts, drawn at that moment around the exact words. | A zipper, a glass or a heart that fills, curtains, breaking, cutting, peeling, and transitions of paint, bars and iris. |
 | *"Utiliza la Deformación Elástica para que la caja salte como gelatina"* | *"Utiliza los Trazos a Mano para encerrar el precio y tachar la mentira"* | *"Utiliza los Trucos Visuales para que una cremallera abra la escena"* |
 
-**All of them, with their names.** Say any of these too: *"Usa los Movimientos Vivos: que el gato haga `headbop` y salga con `topple`"*.
+**Every one, with its name.** Say the Spanish name or the one in the code: *"Usa los Movimientos Vivos: que el gato haga cabeceo y salga con desplome"*. They add up: a word can fall (`slam`), shine (`bloom`), be circled (`circle`) and break (`shatter`). `python -m vectorframes moves` lists them with their meaning, and `moves cremallera` tells how to use one. Thirty seconds with all of it: [`examples/motion_reel.py`](examples/motion_reel.py).
 
-| Movimientos Vivos | Shaders |
-|:---:|:---:|
-| <img src="docs/images/tools/movimientos-vivos-index.gif" width="400" alt="Forty-five squares, each one with a movement and its name"> | <img src="docs/images/tools/shaders-index.gif" width="400" alt="Twenty-five words, each one with an effect and its name"> |
-| **Deformación Elástica** | **Trazos a Mano** |
-| <img src="docs/images/tools/deformacion-elastica-index.gif" width="400" alt="Eighteen drawings that bend, each one with its name"> | <img src="docs/images/tools/trazos-a-mano-index.gif" width="400" alt="Sixteen marks by hand, each one with its name"> |
+<!-- gallery: python docs/images/tools.py gallery -->
+#### Movimientos Vivos: entradas
+<table>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/moves-pop.gif" width="136" alt="aparición"><br><b>aparición</b><br><code>pop</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-slam.gif" width="136" alt="impacto"><br><b>impacto</b><br><code>slam</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-drop.gif" width="136" alt="caída"><br><b>caída</b><br><code>drop</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-swoosh.gif" width="136" alt="derrape"><br><b>derrape</b><br><code>swoosh</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-spin-in.gif" width="136" alt="entrada con giro"><br><b>entrada con giro</b><br><code>spin_in</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/moves-unfold.gif" width="136" alt="despliegue"><br><b>despliegue</b><br><code>unfold</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-stretch-in.gif" width="136" alt="encendido"><br><b>encendido</b><br><code>stretch_in</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-roll-in.gif" width="136" alt="entrada rodando"><br><b>entrada rodando</b><br><code>roll_in</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-flip-in.gif" width="136" alt="volteo"><br><b>volteo</b><br><code>flip_in</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-glitch-in.gif" width="136" alt="entrada con glitch"><br><b>entrada con glitch</b><br><code>glitch_in</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/moves-appear.gif" width="136" alt="materialización"><br><b>materialización</b><br><code>appear</code></td>
+</tr>
+</table>
 
-| Trucos Visuales | How to combine them |
-|:---:|---|
-| <img src="docs/images/tools/trucos-visuales-index.gif" width="400" alt="Fourteen tricks, each one with its name"> | They add up: a word can fall (`slam`), shine (`bloom`), be circled (`circle`) and break (`shatter`).<br><br>`python -m vectorframes moves` lists every name with its meaning, and `moves zipper` tells how to use one.<br><br>Thirty seconds with all of it: [`examples/motion_reel.py`](examples/motion_reel.py). |
+#### Movimientos Vivos: salidas
+<table>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/moves-leave.gif" width="136" alt="salida veloz"><br><b>salida veloz</b><br><code>leave</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-shrink.gif" width="136" alt="encogimiento"><br><b>encogimiento</b><br><code>shrink</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-topple.gif" width="136" alt="desplome"><br><b>desplome</b><br><code>topple</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-sucked.gif" width="136" alt="succión"><br><b>succión</b><br><code>sucked</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-vanish.gif" width="136" alt="quemarse"><br><b>quemarse</b><br><code>vanish</code></td>
+</tr>
+</table>
+
+#### Movimientos Vivos: mientras está en pantalla
+<table>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/moves-headbop.gif" width="136" alt="cabeceo"><br><b>cabeceo</b><br><code>headbop</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-bounce.gif" width="136" alt="rebote"><br><b>rebote</b><br><code>bounce</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-heartbeat.gif" width="136" alt="latido"><br><b>latido</b><br><code>heartbeat</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-wiggle.gif" width="136" alt="meneo"><br><b>meneo</b><br><code>wiggle</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-jitter.gif" width="136" alt="stop motion"><br><b>stop motion</b><br><code>jitter</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/moves-rattle.gif" width="136" alt="vibración"><br><b>vibración</b><br><code>rattle</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-breathe.gif" width="136" alt="respiración"><br><b>respiración</b><br><code>breathe</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-float.gif" width="136" alt="flotar"><br><b>flotar</b><br><code>float</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-swing.gif" width="136" alt="colgar"><br><b>colgar</b><br><code>swing</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-rock.gif" width="136" alt="balanceo"><br><b>balanceo</b><br><code>rock</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/moves-spin.gif" width="136" alt="giro continuo"><br><b>giro continuo</b><br><code>spin</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-orbit.gif" width="136" alt="órbita"><br><b>órbita</b><br><code>orbit</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-sway.gif" width="136" alt="vaivén al viento"><br><b>vaivén al viento</b><br><code>sway</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-ripple.gif" width="136" alt="ondulación"><br><b>ondulación</b><br><code>ripple</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-scribble.gif" width="136" alt="trazo vivo"><br><b>trazo vivo</b><br><code>scribble</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/moves-hover3d.gif" width="136" alt="tarjeta flotante"><br><b>tarjeta flotante</b><br><code>hover3d</code></td>
+</tr>
+</table>
+
+#### Movimientos Vivos: golpes y acentos
+<table>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/moves-punch.gif" width="136" alt="énfasis"><br><b>énfasis</b><br><code>punch</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-tada.gif" width="136" alt="tachán"><br><b>tachán</b><br><code>tada</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-rubber.gif" width="136" alt="elástico"><br><b>elástico</b><br><code>rubber</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-jello.gif" width="136" alt="gelatina"><br><b>gelatina</b><br><code>jello</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-nope.gif" width="136" alt="negación"><br><b>negación</b><br><code>nope</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/moves-hop.gif" width="136" alt="salto"><br><b>salto</b><br><code>hop</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-hit.gif" width="136" alt="golpe"><br><b>golpe</b><br><code>hit</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-shake.gif" width="136" alt="sacudida"><br><b>sacudida</b><br><code>shake</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-tug.gif" width="136" alt="tirón"><br><b>tirón</b><br><code>tug</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-whirl.gif" width="136" alt="remolino"><br><b>remolino</b><br><code>whirl</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/moves-spin3d.gif" width="136" alt="vuelta de moneda"><br><b>vuelta de moneda</b><br><code>spin3d</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-blink.gif" width="136" alt="parpadeo"><br><b>parpadeo</b><br><code>blink</code></td>
+<td align="center"><img src="docs/images/tools/motion/moves-flash.gif" width="136" alt="destello"><br><b>destello</b><br><code>flash</code></td>
+</tr>
+</table>
+
+#### Cámara 3D
+<table>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/camera-layer.gif" width="136" alt="parallax"><br><b>parallax</b><br><code>layer</code></td>
+<td align="center"><img src="docs/images/tools/motion/camera-card.gif" width="136" alt="carta de dos caras"><br><b>carta de dos caras</b><br><code>card</code></td>
+<td align="center"><img src="docs/images/tools/motion/camera-box.gif" width="136" alt="caja 3D"><br><b>caja 3D</b><br><code>box</code></td>
+<td align="center"><img src="docs/images/tools/motion/camera-letters.gif" width="136" alt="letras sólidas"><br><b>letras sólidas</b><br><code>letters</code></td>
+<td align="center"><img src="docs/images/tools/motion/camera-floor.gif" width="136" alt="suelo infinito"><br><b>suelo infinito</b><br><code>floor</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/camera-ring.gif" width="136" alt="carrusel"><br><b>carrusel</b><br><code>ring</code></td>
+<td align="center"><img src="docs/images/tools/motion/camera-to.gif" width="136" alt="vuelo de cámara"><br><b>vuelo de cámara</b><br><code>to</code></td>
+<td align="center"><img src="docs/images/tools/motion/camera-whip.gif" width="136" alt="latigazo"><br><b>latigazo</b><br><code>whip</code></td>
+<td align="center"><img src="docs/images/tools/motion/camera-shake.gif" width="136" alt="temblor de cámara"><br><b>temblor de cámara</b><br><code>shake</code></td>
+<td align="center"><img src="docs/images/tools/motion/camera-handheld.gif" width="136" alt="cámara en mano"><br><b>cámara en mano</b><br><code>handheld</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/camera-beat.gif" width="136" alt="cámara al ritmo"><br><b>cámara al ritmo</b><br><code>beat</code></td>
+<td align="center"><img src="docs/images/tools/motion/camera-sharp.gif" width="136" alt="cambio de foco"><br><b>cambio de foco</b><br><code>sharp</code></td>
+</tr>
+</table>
+
+#### Shaders
+<table>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/shaders-bloom.gif" width="136" alt="resplandor"><br><b>resplandor</b><br><code>bloom</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-glow.gif" width="136" alt="aura"><br><b>aura</b><br><code>glow</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-neon.gif" width="136" alt="neón"><br><b>neón</b><br><code>neon</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-flicker.gif" width="136" alt="luz que falla"><br><b>luz que falla</b><br><code>flicker</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-relief.gif" width="136" alt="relieve"><br><b>relieve</b><br><code>relief</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/shaders-shine.gif" width="136" alt="brillo que cruza"><br><b>brillo que cruza</b><br><code>Shine</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-extrude.gif" width="136" alt="letras en bloque"><br><b>letras en bloque</b><br><code>extrude</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-outline.gif" width="136" alt="borde de sticker"><br><b>borde de sticker</b><br><code>outline</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-shadow.gif" width="136" alt="sombra"><br><b>sombra</b><br><code>shadow</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-chroma.gif" width="136" alt="aberración cromática"><br><b>aberración cromática</b><br><code>chroma</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/shaders-glitch.gif" width="136" alt="interferencia"><br><b>interferencia</b><br><code>glitch</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-vhs.gif" width="136" alt="cinta VHS"><br><b>cinta VHS</b><br><code>vhs</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-scanlines.gif" width="136" alt="líneas de pantalla"><br><b>líneas de pantalla</b><br><code>scanlines</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-film.gif" width="136" alt="grano de película"><br><b>grano de película</b><br><code>film</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-water.gif" width="136" alt="bajo el agua"><br><b>bajo el agua</b><br><code>water</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/shaders-heat.gif" width="136" alt="aire caliente"><br><b>aire caliente</b><br><code>heat</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-goo.gif" width="136" alt="gotas que se unen"><br><b>gotas que se unen</b><br><code>goo</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-dissolve.gif" width="136" alt="disolver"><br><b>disolver</b><br><code>dissolve</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-focus.gif" width="136" alt="enfoque"><br><b>enfoque</b><br><code>focus</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-motion-blur.gif" width="136" alt="desenfoque de movimiento"><br><b>desenfoque de movimiento</b><br><code>motion_blur</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/shaders-zoom-blur.gif" width="136" alt="zoom veloz"><br><b>zoom veloz</b><br><code>zoom_blur</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-echo.gif" width="136" alt="estela"><br><b>estela</b><br><code>echo</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-delayed.gif" width="136" alt="en cadena"><br><b>en cadena</b><br><code>delayed</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-grade.gif" width="136" alt="cambio de color"><br><b>cambio de color</b><br><code>grade</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-duotone.gif" width="136" alt="dos tintas"><br><b>dos tintas</b><br><code>duotone</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/shaders-posterize.gif" width="136" alt="pocos tonos"><br><b>pocos tonos</b><br><code>posterize</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-vignette.gif" width="136" alt="viñeta"><br><b>viñeta</b><br><code>vignette</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-leak.gif" width="136" alt="fuga de luz"><br><b>fuga de luz</b><br><code>leak</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-matte.gif" width="136" alt="relleno en la forma"><br><b>relleno en la forma</b><br><code>Matte</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-blend.gif" width="136" alt="mezcla de luz"><br><b>mezcla de luz</b><br><code>Blend</code></td>
+</tr>
+</table>
+
+#### Deformación Elástica
+<table>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/deform-bend.gif" width="136" alt="doblar"><br><b>doblar</b><br><code>bend</code></td>
+<td align="center"><img src="docs/images/tools/motion/deform-wave.gif" width="136" alt="bandera"><br><b>bandera</b><br><code>wave</code></td>
+<td align="center"><img src="docs/images/tools/motion/deform-squash.gif" width="136" alt="estirar y aplastar"><br><b>estirar y aplastar</b><br><code>squash</code></td>
+<td align="center"><img src="docs/images/tools/motion/deform-lean.gif" width="136" alt="inclinar"><br><b>inclinar</b><br><code>lean</code></td>
+<td align="center"><img src="docs/images/tools/motion/deform-taper.gif" width="136" alt="perspectiva"><br><b>perspectiva</b><br><code>taper</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/deform-twist.gif" width="136" alt="torcer"><br><b>torcer</b><br><code>twist</code></td>
+<td align="center"><img src="docs/images/tools/motion/deform-bulge.gif" width="136" alt="efecto lupa"><br><b>efecto lupa</b><br><code>bulge</code></td>
+<td align="center"><img src="docs/images/tools/motion/deform-pull.gif" width="136" alt="jalar"><br><b>jalar</b><br><code>pull</code></td>
+<td align="center"><img src="docs/images/tools/motion/deform-jelly.gif" width="136" alt="flan que frena"><br><b>flan que frena</b><br><code>jelly</code></td>
+<td align="center"><img src="docs/images/tools/motion/deform-shock.gif" width="136" alt="onda de choque"><br><b>onda de choque</b><br><code>shock</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/deform-melt.gif" width="136" alt="derretir"><br><b>derretir</b><br><code>melt</code></td>
+<td align="center"><img src="docs/images/tools/motion/deform-tremble.gif" width="136" alt="contorno tembloroso"><br><b>contorno tembloroso</b><br><code>tremble</code></td>
+<td align="center"><img src="docs/images/tools/motion/deform-tilt.gif" width="136" alt="girar en 3D"><br><b>girar en 3D</b><br><code>tilt</code></td>
+<td align="center"><img src="docs/images/tools/motion/deform-cylinder.gif" width="136" alt="etiqueta de lata"><br><b>etiqueta de lata</b><br><code>cylinder</code></td>
+<td align="center"><img src="docs/images/tools/motion/deform-ball.gif" width="136" alt="pelota"><br><b>pelota</b><br><code>ball</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/deform-puppet.gif" width="136" alt="títere"><br><b>títere</b><br><code>Puppet</code></td>
+<td align="center"><img src="docs/images/tools/motion/deform-rig-turn.gif" width="136" alt="huesos que giran"><br><b>huesos que giran</b><br><code>Rig.turn</code></td>
+<td align="center"><img src="docs/images/tools/motion/deform-rig-reach.gif" width="136" alt="huesos que alcanzan"><br><b>huesos que alcanzan</b><br><code>Rig.reach</code></td>
+</tr>
+</table>
+
+#### Trazos a Mano
+<table>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/strokes-underline.gif" width="136" alt="subrayado"><br><b>subrayado</b><br><code>underline</code></td>
+<td align="center"><img src="docs/images/tools/motion/strokes-double.gif" width="136" alt="doble subrayado"><br><b>doble subrayado</b><br><code>double</code></td>
+<td align="center"><img src="docs/images/tools/motion/strokes-zigzag.gif" width="136" alt="falta de ortografía"><br><b>falta de ortografía</b><br><code>zigzag</code></td>
+<td align="center"><img src="docs/images/tools/motion/strokes-circle.gif" width="136" alt="círculo"><br><b>círculo</b><br><code>circle</code></td>
+<td align="center"><img src="docs/images/tools/motion/strokes-box.gif" width="136" alt="recuadro"><br><b>recuadro</b><br><code>box</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/strokes-cross.gif" width="136" alt="equis"><br><b>equis</b><br><code>cross</code></td>
+<td align="center"><img src="docs/images/tools/motion/strokes-strike.gif" width="136" alt="tachado"><br><b>tachado</b><br><code>strike</code></td>
+<td align="center"><img src="docs/images/tools/motion/strokes-scratch.gif" width="136" alt="garabato"><br><b>garabato</b><br><code>scratch</code></td>
+<td align="center"><img src="docs/images/tools/motion/strokes-check.gif" width="136" alt="visto bueno"><br><b>visto bueno</b><br><code>check</code></td>
+<td align="center"><img src="docs/images/tools/motion/strokes-burst.gif" width="136" alt="estallido"><br><b>estallido</b><br><code>burst</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/strokes-surprise.gif" width="136" alt="sorpresa"><br><b>sorpresa</b><br><code>surprise</code></td>
+<td align="center"><img src="docs/images/tools/motion/strokes-highlight.gif" width="136" alt="marcador"><br><b>marcador</b><br><code>highlight</code></td>
+<td align="center"><img src="docs/images/tools/motion/strokes-arrow.gif" width="136" alt="flecha"><br><b>flecha</b><br><code>arrow</code></td>
+<td align="center"><img src="docs/images/tools/motion/strokes-scribble.gif" width="136" alt="colorear"><br><b>colorear</b><br><code>scribble</code></td>
+<td align="center"><img src="docs/images/tools/motion/strokes-sparkle.gif" width="136" alt="brillitos"><br><b>brillitos</b><br><code>sparkle</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/strokes-ink.gif" width="136" alt="pincel"><br><b>pincel</b><br><code>ink</code></td>
+</tr>
+</table>
+
+#### Trucos Visuales
+<table>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/tricks-glass.gif" width="136" alt="llenar el vaso"><br><b>llenar el vaso</b><br><code>Glass</code></td>
+<td align="center"><img src="docs/images/tools/motion/tricks-liquid.gif" width="136" alt="llenar una forma"><br><b>llenar una forma</b><br><code>Liquid</code></td>
+<td align="center"><img src="docs/images/tools/motion/tricks-liquid-letters.gif" width="136" alt="llenar una forma: letras"><br><b>llenar una forma: letras</b><br><code>Liquid</code></td>
+<td align="center"><img src="docs/images/tools/motion/tricks-zipper.gif" width="136" alt="cremallera"><br><b>cremallera</b><br><code>zipper</code></td>
+<td align="center"><img src="docs/images/tools/motion/tricks-curtains.gif" width="136" alt="telón"><br><b>telón</b><br><code>curtains</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/tricks-slice.gif" width="136" alt="cortar"><br><b>cortar</b><br><code>slice</code></td>
+<td align="center"><img src="docs/images/tools/motion/tricks-shatter.gif" width="136" alt="romper"><br><b>romper</b><br><code>shatter</code></td>
+<td align="center"><img src="docs/images/tools/motion/tricks-peel.gif" width="136" alt="despegar"><br><b>despegar</b><br><code>peel</code></td>
+<td align="center"><img src="docs/images/tools/motion/tricks-scratch.gif" width="136" alt="raspar"><br><b>raspar</b><br><code>scratch</code></td>
+<td align="center"><img src="docs/images/tools/motion/tricks-unroll.gif" width="136" alt="desenrollar"><br><b>desenrollar</b><br><code>unroll</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tools/motion/tricks-spotlight.gif" width="136" alt="foco"><br><b>foco</b><br><code>spotlight</code></td>
+<td align="center"><img src="docs/images/tools/motion/tricks-iris.gif" width="136" alt="iris"><br><b>iris</b><br><code>iris</code></td>
+<td align="center"><img src="docs/images/tools/motion/tricks-splash.gif" width="136" alt="ola de pintura"><br><b>ola de pintura</b><br><code>splash</code></td>
+<td align="center"><img src="docs/images/tools/motion/tricks-bars.gif" width="136" alt="persianas"><br><b>persianas</b><br><code>bars</code></td>
+</tr>
+</table>
+<!-- end of the gallery -->
 
 The agent finds them in the skill [`vf-motion-fx`](.claude/skills/vf-motion-fx/SKILL.md). Source of the pictures: [`examples/motion.py`](examples/motion.py) and [`examples/tools.py`](examples/tools.py).
 

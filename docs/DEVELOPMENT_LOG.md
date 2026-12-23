@@ -157,6 +157,9 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     Bones: weights by distance made elbows collapse; rigid moving least squares over points along each bone keeps the thickness. Preview (resvg) and Chrome were compared effect by effect: tiles and rotated blurs are avoided because they differ.
     The catalogue is the code: `python -m vectorframes moves` reads signatures and docstrings, so an agent finds a name, its arguments and its import in one command. The skill is `vf-motion-fx`; the six names are in README.md. The rule "no wiggle by default" became "alive, with a reason", because the author wants lively videos.
     Found on the way: `preview` did not notice repeated ids, and `render -o film.mp4` made a folder with that name. Both fixed.
+30. **One GIF for each piece of movement** (the user asked for every animation in README.md, not five sheets): 135 small scenes in `examples/motion.py`, each with a drawing that explains the movement (a penguin that rocks, a flan that wobbles), and a table that `python docs/images/tools.py motion` writes with them.
+    Every piece has a Spanish name in `library.SPANISH`, unique, shown under its GIF and understood by `python -m vectorframes moves cremallera`. A test joins library, scenes, names, files and README.
+    `render_gif` writes once what repeats itself, so a dance is a third of the size (all of them: 11 MB). Found on the way: `moves scratch` hid one of its two pieces, and a point in px given to `pull` or `bulge` did nothing in silence; now it is an error that explains itself.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

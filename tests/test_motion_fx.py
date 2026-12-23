@@ -3,6 +3,7 @@
 import io
 import math
 import re
+import runpy
 from pathlib import Path as File
 
 import pytest
@@ -277,6 +278,9 @@ def test_the_command_lists_explains_and_corrects(capsys):
     out = capsys.readouterr().out
     assert all(n in out for n in ("headbop", "bloom", "zipper", "Camera3D.whip", "Puppet"))
     assert main(["moves", "zipper"]) == 0 and "from vectorframes.tricks import zipper" in capsys.readouterr().out
+    assert main(["moves", "cremallera"]) == 0 and "from vectorframes.tricks import zipper" in capsys.readouterr().out
+    assert main(["moves", "Órbita"]) == 0 and capsys.readouterr().out.startswith("orbit(")
+    assert main(["moves", "scratch"]) == 0 and 'mark(e, "scratch"' in (said := capsys.readouterr().out) and "from vectorframes.tricks import scratch" in said
     assert main(["moves", "highlight"]) == 0 and 'mark(e, "highlight"' in capsys.readouterr().out
     assert main(["moves", "camera"]) == 0 and "Camera3D.box(id, w, h, d" in capsys.readouterr().out
     with pytest.raises(ValueError, match="did you mean wiggle"):
@@ -333,3 +337,21 @@ def test_a_render_with_a_file_name_leaves_the_film_there(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "verify_video", lambda *_: [])
     assert main(["render", str(tmp_path / "v.py"), "-o", str(tmp_path / "film.mp4")]) == 0
     assert (tmp_path / "film.mp4").read_bytes() == b"film"
+
+
+def test_every_piece_has_a_spanish_name_and_its_gif_in_the_readme():
+    readme, tools = (ROOT / "README.md").read_text(encoding="utf-8"), runpy.run_path(str(ROOT / "docs" / "images" / "tools.py"))
+    for group, (_, those) in library.GROUPS.items():
+        assert all(library.spanish(group, n) for n in those if n != "mark"), group
+    names = [es for those in library.SPANISH.values() for es in those.values()]
+    assert len(names) == len(set(names))
+    shown = {(family, name.partition(" ")[0].partition(".")[0].rstrip("_")) for family, _, name, _ in tools["pieces"]()}
+    assert shown == {(family, n) for family, those in library.SPANISH.items() for n in those}, "examples/motion.py lacks a scene, or has one too many"
+    files = {tools["picture"](group, name).removeprefix("motion-") + ".gif" for _, group, name, _ in tools["pieces"]()}
+    assert files == {f.name for f in (ROOT / "docs" / "images" / "tools" / "motion").iterdir()}
+    assert all(f"motion/{f}" in readme for f in files), "run python docs/images/tools.py gallery"
+
+
+def test_a_point_in_px_is_refused_where_a_fraction_is_expected():
+    with pytest.raises(ValueError, match="fraction"):
+        picture(at_center(Deform("a", [Rect("r")], d.pull((60, 20), 40))), 0.5)
