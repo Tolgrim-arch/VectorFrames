@@ -22,6 +22,7 @@ body{background:var(--ficha);color:var(--texto);font:14px/1.4 var(--cuerpo);disp
 #vistas{left:12px;bottom:12px;right:12px}
 #capas{right:12px;top:12px}
 h1{position:absolute;left:16px;top:10px;margin:0;font:400 22px var(--titulo);letter-spacing:.04em;pointer-events:none}
+select{font:500 13px var(--cuerpo);color:var(--texto);background:#2b2c30;border:1px solid var(--linea);border-radius:6px;padding:6px 8px}
 button,.boton{font:500 13px var(--cuerpo);color:var(--texto);background:#2b2c30;border:1px solid var(--linea);border-radius:6px;padding:7px 11px;cursor:pointer}
 button:hover,.boton:hover{border-color:var(--cinta)}
 button[aria-pressed="true"]{background:var(--cinta);border-color:var(--cinta);color:#1b1a14}
@@ -66,8 +67,13 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
   <canvas id="lienzo" aria-label="Vista 3D del personaje. Arrastra para girar, rueda para acercar."></canvas>
   <h1>Creador de personajes</h1>
   <div class="sobre" id="capas">
-    <button id="malla" aria-pressed="true">Malla</button>
-    <button id="suave" aria-pressed="false">Sombreado suave</button>
+    <select id="detalle" aria-label="Detalle de la malla">
+      <option value="0">Malla simple</option>
+      <option value="1">Malla suave</option>
+      <option value="2">Malla muy suave</option>
+    </select>
+    <button id="lineas" aria-pressed="false">Ver líneas</button>
+    <button id="liso" aria-pressed="true">Sombreado liso</button>
   </div>
   <div class="sobre" id="vistas">
     <button data-vista="frente">Frente</button>
@@ -112,6 +118,7 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
   // Los límites mantienen siempre proporciones de mujer adulta.
   const SLIDERS = [
     S('altura', 'Altura', 'Cuerpo', { min: 155, max: 185, def: 168, unit: 'cm' }),
+    S('torsoLargo', 'Largo del torso', 'Cuerpo'),
     S('piernas', 'Largo de piernas', 'Cuerpo'),
     S('hombros', 'Ancho de hombros', 'Cuerpo'),
     S('cuelloLargo', 'Largo del cuello', 'Cuerpo'),
@@ -121,17 +128,24 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     S('bustoSeparacion', 'Separación del busto', 'Torso'),
     S('torax', 'Caja torácica', 'Torso'),
     S('cintura', 'Cintura', 'Torso'),
+    S('cinturaAltura', 'Altura de la cintura', 'Torso'),
+    S('bustoProyeccion', 'Proyección del busto', 'Torso'),
     S('vientre', 'Vientre', 'Torso'),
     S('cadera', 'Ancho de cadera', 'Cadera y glúteos'),
     S('gluteos', 'Tamaño de glúteos', 'Cadera y glúteos'),
     S('gluteosProyeccion', 'Prominencia de nalgas', 'Cadera y glúteos'),
     S('gluteosAltura', 'Altura de glúteos', 'Cadera y glúteos'),
     S('muslos', 'Muslos', 'Piernas y pies'),
+    S('rodillas', 'Rodillas', 'Piernas y pies'),
     S('pantorrillas', 'Pantorrillas', 'Piernas y pies'),
+    S('tobillos', 'Tobillos', 'Piernas y pies'),
+    S('separacionPiernas', 'Separación de piernas', 'Piernas y pies'),
     S('pies', 'Tamaño de pies', 'Piernas y pies'),
-    S('tacon', 'Pose de tacón', 'Piernas y pies', { min: 0, max: 1, def: 0.7 }),
+    S('tacon', 'Pose de tacón', 'Piernas y pies', { min: 0, max: 1, def: 0.85 }),
     S('brazos', 'Grosor de brazos', 'Brazos y manos'),
+    S('antebrazos', 'Antebrazos', 'Brazos y manos'),
     S('brazosLargo', 'Largo de brazos', 'Brazos y manos'),
+    S('poseBrazos', 'Pose de brazos (T a A)', 'Brazos y manos', { min: 0, max: 1, def: 0.75 }),
     S('manos', 'Tamaño de manos', 'Brazos y manos'),
     S('cabeza', 'Tamaño de cabeza', 'Cara'),
     S('mandibula', 'Mandíbula', 'Cara'),
@@ -186,27 +200,27 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     };
 
     /* ---------- torso ---------- */
-    const legDY = p.piernas * 0.045;
+    const legDY = p.piernas * 0.055;
+    const torsoDY = p.torsoLargo * 0.028;
     // [y, medio ancho, fondo delante, fondo detrás, centro z]
     const T = [
-      [0.860, 0.161, 0.078, 0.104, -0.009],
-      [0.905, 0.167, 0.082, 0.100, -0.008],
-      [0.960, 0.163, 0.082, 0.096, -0.006],
-      [1.015, 0.139, 0.076, 0.078, -0.004],
-      [1.080, 0.105, 0.066, 0.061, 0.000],
-      [1.135, 0.108, 0.070, 0.064, 0.000],
-      [1.190, 0.122, 0.078, 0.070, -0.002],
-      [1.235, 0.130, 0.083, 0.072, -0.004],
-      [1.280, 0.136, 0.084, 0.072, -0.006],
-      [1.330, 0.143, 0.078, 0.072, -0.010],
-      [1.385, 0.148, 0.066, 0.068, -0.014],
-      [1.430, 0.128, 0.050, 0.060, -0.018],
-      [1.470, 0.051, 0.042, 0.050, -0.018],
+      [0.945, 0.163, 0.072, 0.096, -0.008],
+      [0.985, 0.174, 0.076, 0.104, -0.008],
+      [1.028, 0.168, 0.074, 0.096, -0.006],
+      [1.080, 0.136, 0.068, 0.072, -0.004],
+      [1.160, 0.087, 0.060, 0.055, 0.000],
+      [1.196, 0.091, 0.064, 0.058, 0.000],
+      [1.232, 0.100, 0.070, 0.063, -0.002],
+      [1.265, 0.108, 0.072, 0.066, -0.004],
+      [1.295, 0.115, 0.074, 0.068, -0.006],
+      [1.332, 0.122, 0.072, 0.068, -0.010],
+      [1.368, 0.128, 0.060, 0.062, -0.014],
+      [1.400, 0.116, 0.044, 0.054, -0.018],
+      [1.430, 0.044, 0.035, 0.043, -0.018],
     ];
     const hipW = [1, 1, 1, 0.75, 0.15], waistW = [0, 0, 0, 0.55, 1, 0.8, 0.3];
-    const gY = 0.925 + p.gluteosAltura * 0.04;
-    const bY = 1.245 + p.bustoAltura * 0.035;
-    const bust = 0.047 + p.busto * 0.028;
+    const gY = 0.995 + p.gluteosAltura * 0.04;
+    const waistDY = p.cinturaAltura * 0.022;
     const torso = T.map((r, ri) => {
       let [y, w, front, back, cz] = r;
       w *= 1 + p.cadera * 0.17 * (hipW[ri] || 0);
@@ -217,29 +231,23 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
       if (ri === 9) w *= 1 + p.hombros * 0.06;
       if (ri === 10 || ri === 11) w *= 1 + p.hombros * 0.15;
       if (ri === 12) w *= 1 + p.cuelloAncho * 0.16;
+      // la altura de la cintura y el largo del torso reparten las filas
+      y += waistDY * (waistW[ri] || 0) + torsoDY * Math.min(1, ri / 9);
       const ring = [];
       for (let i = 0; i <= 8; i++) {
         const a = i * 22.5 * RAD, c = Math.cos(a);
         let x = Math.sin(a) * w;
         let z = cz + c * (c > 0 ? front : back);
         let yy = y + legDY;
-        // busto: volumen centrado en las columnas 1-2, más lleno por debajo
-        if (ri >= 5 && ri <= 10) {
-          const cw = [0.06, 0.88, 1, 0.28, 0, 0, 0, 0, 0][i];
-          const dy = y - bY, rw = gauss(dy, dy < 0 ? 0.048 + 0.008 * p.busto : 0.066);
-          z += bust * cw * rw;
-          if (i === 2 || i === 3) x += bust * 0.22 * rw;
-          if (i === 1 || i === 2) { x += p.bustoSeparacion * 0.012 * rw; yy -= Math.max(0, p.busto) * 0.008 * rw * cw; }
-        }
         // glúteos
         if (ri <= 4) {
           const cw = [0, 0, 0, 0, 0.12, 0.55, 1, 0.95, 0.28][i];
-          const rw = gauss(y - gY, 0.072 + p.gluteos * 0.012);
-          z -= (0.042 + p.gluteosProyeccion * 0.030 + p.gluteos * 0.012) * cw * rw;
+          const rw = gauss(r[0] - gY, 0.070 + p.gluteos * 0.012);
+          z -= (0.030 + p.gluteosProyeccion * 0.028 + p.gluteos * 0.012) * cw * rw;
           x *= 1 + p.gluteos * 0.07 * rw * (c < 0 ? 1 : 0);
         }
         // vientre
-        if (ri >= 1 && ri <= 5) z += p.vientre * 0.032 * [1, 0.85, 0.45, 0, 0, 0, 0, 0, 0][i] * gauss(y - 1.02, 0.065);
+        if (ri >= 1 && ri <= 5) z += p.vientre * 0.032 * [1, 0.85, 0.45, 0, 0, 0, 0, 0, 0][i] * gauss(r[0] - 1.09, 0.065);
         const mid = i === 0 || i === 8;
         ring.push(v(mid ? 0 : x, yy, z, mid));
       }
@@ -251,27 +259,30 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
 
     /* ---------- entrepierna y pierna ---------- */
     const bot = torso[0];
-    const cr = [v(0, 0.842 + legDY, 0.035, true), v(0, 0.832 + legDY, -0.005, true), v(0, 0.842 + legDY, -0.052, true)];
+    const cr = [v(0, 0.920 + legDY, 0.030, true), v(0, 0.908 + legDY, -0.008, true), v(0, 0.922 + legDY, -0.055, true)];
     let prev = bot.concat([cr[2], cr[1], cr[0]]); // 12 vértices: 0 frente, 9-11 cara interna
     const footS = 1 + p.pies * 0.12, t = p.tacon;
     const thigh = 1 + p.muslos * 0.2, calf = 1 + p.pantorrillas * 0.2;
-    const hx = 0.078 * (1 + p.cadera * 0.12) + Math.max(0, p.muslos) * 0.010;
+    const hx = 0.080 * (1 + p.cadera * 0.12) + Math.max(0, p.muslos) * 0.010;
+    const knee = 1 + p.rodillas * 0.16, ankle = 1 + p.tobillos * 0.2;
+    const spread = 0.014 + p.separacionPiernas * 0.022; // apertura en los tobillos
     const ankleY = 0.072 + 0.062 * t;
-    const legTop = 0.86 + legDY;
-    const along = y => ankleY + (y - 0.085) * (legTop - ankleY) / (0.86 - 0.085);
+    const legTop = 0.915 + legDY;
+    const along = y => ankleY + (y - 0.085) * (legTop - ankleY) / (0.915 - 0.085);
     // [y de referencia, cx, cz, radio x, radio z, escala]
     const L = [
-      [0.800, hx + 0.001, -0.006, 0.078, 0.084, thigh],
-      [0.710, hx - 0.004, -0.004, 0.064, 0.070, thigh],
-      [0.610, 0.070, -0.002, 0.050, 0.055, lerp(1, thigh, 0.7)],
-      [0.530, 0.069, 0.000, 0.040, 0.043, lerp(1, thigh, 0.25)],
-      [0.485, 0.069, 0.004, 0.037, 0.043, 1],
-      [0.440, 0.069, 0.000, 0.035, 0.039, lerp(1, calf, 0.3)],
-      [0.360, 0.071, -0.012, 0.043, 0.050, calf],
-      [0.270, 0.071, -0.010, 0.034, 0.038, lerp(1, calf, 0.8)],
-      [0.170, 0.071, -0.008, 0.024, 0.027, lerp(1, calf, 0.3)],
-      [0.085, 0.071, -0.010, 0.022, 0.028, 1],
+      [0.855, hx + 0.001, -0.006, 0.079, 0.084, thigh],
+      [0.755, hx - 0.001, -0.004, 0.066, 0.070, thigh],
+      [0.650, 0.078 + spread * 0.35, -0.002, 0.049, 0.053, lerp(1, thigh, 0.7)],
+      [0.570, 0.077 + spread * 0.55, 0.000, 0.038, 0.041, lerp(1, knee, 0.6)],
+      [0.525, 0.077 + spread * 0.63, 0.004, 0.035, 0.041, knee],
+      [0.475, 0.077 + spread * 0.71, 0.000, 0.034, 0.037, lerp(1, knee, 0.5)],
+      [0.390, 0.079 + spread * 0.85, -0.012, 0.042, 0.048, calf],
+      [0.290, 0.079 + spread, -0.010, 0.032, 0.036, lerp(1, calf, 0.8)],
+      [0.180, 0.079 + spread * 1.2, -0.008, 0.023, 0.026, lerp(lerp(1, calf, 0.3), ankle, 0.6)],
+      [0.085, 0.079 + spread * 1.35, -0.010, 0.020, 0.026, ankle],
     ];
+    const footX = 0.079 + spread * 1.35;
     const ring12 = (cx, cy, cz, rx, rz, alpha) => {
       const s = Math.sin(alpha), c = Math.cos(alpha), out = [];
       for (let k = 0; k < 12; k++) {
@@ -285,7 +296,7 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     for (const [y, cx, cz, rx, rz, k] of L) {
       const next = ring12(cx, along(y), cz, rx * k, rz * k, 0);
       // el glúteo continúa en la parte alta del muslo, sin escalón
-      const under = (y === 0.800 ? 0.14 : 0) * (0.042 + p.gluteosProyeccion * 0.030 + p.gluteos * 0.012);
+      const under = (y === 0.855 ? 0.14 : 0) * (0.030 + p.gluteosProyeccion * 0.028 + p.gluteos * 0.012);
       [0, 0, 0, 0, 0, 0.35, 0.8, 1, 0.75, 0.3, 0, 0].forEach((w, i) => { V[next[i]][2] -= under * w; });
       strip(prev, next, true); prev = next;
     }
@@ -295,7 +306,7 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     for (let i = 0; i < 4; i++) {
       const [y, z, rx, rz, deg] = mix(flat[i], heel[i], t);
       // el pie escala alrededor del tobillo
-      const next = ring12(0.071, ankleY + (y - ankleY) * footS, -0.010 + (z + 0.010) * footS, rx * footS, rz * footS, deg * RAD);
+      const next = ring12(footX, ankleY + (y - ankleY) * footS, -0.010 + (z + 0.010) * footS, rx * footS, rz * footS, deg * RAD);
       strip(prev, next, true); prev = next;
     }
     cap(prev, 3, 3, [0, -0.003 * t, 0.006]);
@@ -305,20 +316,21 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
       torso[8][3], torso[8][4], torso[8][5], torso[9][5], torso[10][5],
       torso[11][5], torso[11][4], torso[11][3], torso[10][3], torso[9][3],
     ];
-    const sx = 0.150 * (1 + p.hombros * 0.15);
-    const ay = 1.372 + legDY, az = -0.016;
+    const sx = 0.129 * (1 + p.hombros * 0.15);
+    const ay = 1.348 + legDY + torsoDY, az = -0.016;
     const reach = 1 + p.brazosLargo * 0.09;
-    const arm = 1 + p.brazos * 0.22;
+    const arm = 1 + p.brazos * 0.22, fore = 1 + p.antebrazos * 0.2;
     const A = [ // [distancia desde el hombro, radio, caída y, escala]
-      [0.022, 0.043, 0.004, lerp(1, arm, 0.6)],
-      [0.065, 0.034, 0.002, arm],
-      [0.150, 0.028, 0.000, arm],
-      [0.245, 0.021, 0.000, lerp(1, arm, 0.5)],
-      [0.272, 0.022, 0.000, lerp(1, arm, 0.4)],
-      [0.300, 0.023, 0.000, lerp(1, arm, 0.5)],
-      [0.375, 0.022, 0.000, lerp(1, arm, 0.8)],
-      [0.495, 0.0135, 0.000, lerp(1, arm, 0.3)],
+      [0.022, 0.039, 0.004, lerp(1, arm, 0.6)],
+      [0.065, 0.029, 0.002, arm],
+      [0.150, 0.024, 0.000, arm],
+      [0.245, 0.019, 0.000, lerp(1, arm, 0.5)],
+      [0.272, 0.0195, 0.000, lerp(1, (arm + fore) / 2, 0.4)],
+      [0.300, 0.021, 0.000, lerp(1, fore, 0.7)],
+      [0.375, 0.020, 0.000, fore],
+      [0.495, 0.0125, 0.000, lerp(1, fore, 0.3)],
     ];
+    const armStart = V.length;
     prev = hole;
     for (const [d, r, dy, k] of A) {
       const next = [];
@@ -357,15 +369,23 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
       digit([knu[i], knu[i + 1], knu[8 - i], knu[9 - i]], [1 / n, 0, fan[i] / n], lens[i], 1);
     }
     digit([prev[0], mid[0], mid[9], prev[9]], [0.7, -0.12, 0.7], 0.056, 0.7);
+    // baja el brazo desde la pose T alrededor del hombro
+    const drop = p.poseBrazos * 46 * RAD;
+    for (let i = armStart; i < V.length; i++) {
+      const q = V[i], dx = q[0] - sx, dy = q[1] - ay;
+      const a = -drop * Math.min(1, Math.max(0, dx / 0.11 + 0.15));
+      q[0] = sx + dx * Math.cos(a) - dy * Math.sin(a);
+      q[1] = ay + dx * Math.sin(a) + dy * Math.cos(a);
+    }
 
     /* ---------- cuello y cabeza ---------- */
     const neckBase = torso[12];
     const neckLen = 0.058 + p.cuelloLargo * 0.022;
     const nk = 1 + p.cuelloAncho * 0.16;
-    const y0 = 1.468 + legDY;
+    const y0 = 1.430 + legDY + torsoDY;
     const angles = [0, 13, 34, 60, 88, 114, 138, 160, 180];
     let last = neckBase;
-    for (const [f, w, fr, bk, cz] of [[0.28, 0.038, 0.036, 0.044, -0.015], [0.66, 0.034, 0.032, 0.039, -0.011], [1, 0.035, 0.033, 0.040, -0.008]]) {
+    for (const [f, w, fr, bk, cz] of [[0.28, 0.034, 0.031, 0.038, -0.015], [0.66, 0.030, 0.029, 0.035, -0.011], [1, 0.031, 0.031, 0.037, -0.008]]) {
       const ring = angles.map((deg, i) => {
         const a = lerp(i * 22.5, deg, f) * RAD, c = Math.cos(a), mid = i === 0 || i === 8;
         return v(mid ? 0 : Math.sin(a) * w * nk, y0 + neckLen * f, cz + c * (c > 0 ? fr : bk) * nk, mid);
@@ -374,10 +394,10 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     }
     // [altura sobre el mentón, medio ancho, delante, detrás]
     const HR = [
-      [0.000, 0.022, 0.066, 0.030], // 0 mentón
-      [0.020, 0.044, 0.068, 0.048], // 1 bajo la boca
-      [0.040, 0.057, 0.069, 0.065], // 2 boca
-      [0.057, 0.064, 0.070, 0.079], // 3 base de la nariz
+      [0.000, 0.016, 0.066, 0.028], // 0 mentón
+      [0.020, 0.036, 0.068, 0.046], // 1 bajo la boca
+      [0.040, 0.052, 0.069, 0.064], // 2 boca
+      [0.057, 0.063, 0.070, 0.079], // 3 base de la nariz
       [0.070, 0.069, 0.070, 0.087], // 4 punta
       [0.089, 0.073, 0.068, 0.093], // 5 puente
       [0.108, 0.075, 0.066, 0.096], // 6 ojos
@@ -396,6 +416,11 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
       return angles.map((deg, i) => {
         const a = deg * RAD, c = Math.cos(a), mid = i === 0 || i === 8;
         let x = Math.sin(a) * w, z = c * (c > 0 ? fr : bk), yy = y + ny;
+        // el borde de la mandíbula sube hacia atrás y envuelve el cuello, sin pliegue
+        if (ri === 0 && i >= 3) {
+          const k = i === 3 ? 0.6 : 1;
+          x = Math.sin(a) * lerp(w, 0.033, k); z = c * (c > 0 ? fr : lerp(bk, 0.040, k)); yy += 0.017 * k;
+        }
         if (ri === 0 && i <= 2) { z += p.menton * 0.011; yy -= p.menton * 0.009; }
         if (ri === 1 && i <= 1) z += p.menton * 0.005;
         if (i === 2 && (ri === 3 || ri === 4)) z += p.mejillas * 0.006;
@@ -439,8 +464,14 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
       if (h.center.has(i)) return i;
       positions.push([-p[0], p[1], p[2]]); return positions.length - 1;
     });
-    const quads = h.F.map(f => f.slice()).concat(h.F.map(f => [f[3], f[2], f[1], f[0]].map(i => other[i])));
-    return { positions, quads };
+    const all = h.F.map(f => f.slice()).concat(h.F.map(f => [f[3], f[2], f[1], f[0]].map(i => other[i])));
+    // fuera los vértices que ninguna cara usa (interior del hueco del brazo)
+    const id = new Map(), kept = [];
+    const quads = all.map(f => f.map(i => {
+      if (!id.has(i)) { id.set(i, kept.length); kept.push(positions[i]); }
+      return id.get(i);
+    }));
+    return { positions: kept, quads };
   }
 
   let orientation = null; // la topología no cambia: se calcula una vez
@@ -486,11 +517,76 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     return m;
   }
 
+  // Subdivisión Catmull-Clark de una malla cerrada de cuadrados. La topología se calcula
+  // una vez por nivel; después cada modelo solo recalcula posiciones.
+  const topo = [];
+  function topology(quads, nVerts) {
+    const edgeId = new Map(), edges = [], faceEdges = [];
+    quads.forEach((q, f) => {
+      faceEdges.push(q.map((a, i) => {
+        const b = q[(i + 1) % 4], k = a < b ? a * 1e6 + b : b * 1e6 + a;
+        let e = edgeId.get(k);
+        if (e === undefined) { e = edges.length; edgeId.set(k, e); edges.push([a, b, -1, -1]); }
+        edges[e][edges[e][2] < 0 ? 2 : 3] = f;
+        return e;
+      }));
+    });
+    const vFaces = Array.from({ length: nVerts }, () => []), vEdges = Array.from({ length: nVerts }, () => []);
+    quads.forEach((q, f) => q.forEach(a => vFaces[a].push(f)));
+    edges.forEach((e, i) => { vEdges[e[0]].push(i); vEdges[e[1]].push(i); });
+    const out = [];
+    quads.forEach((q, f) => {
+      for (let i = 0; i < 4; i++)
+        out.push([q[i], nVerts + faceEdges[f][i], nVerts + edges.length + f, nVerts + faceEdges[f][(i + 3) % 4]]);
+    });
+    return { edges, vFaces, vEdges, quads: out };
+  }
+  function subdivide(m, level) {
+    const t = topo[level] || (topo[level] = topology(m.quads, m.positions.length));
+    const P = m.positions;
+    const F = m.quads.map(q => [0, 1, 2].map(c => (P[q[0]][c] + P[q[1]][c] + P[q[2]][c] + P[q[3]][c]) / 4));
+    const E = t.edges.map(([a, b, f, g]) => [0, 1, 2].map(c => (P[a][c] + P[b][c] + F[f][c] + F[g][c]) / 4));
+    const V = P.map((p, i) => {
+      const n = t.vFaces[i].length;
+      return [0, 1, 2].map(c => {
+        let f = 0, r = 0;
+        for (const k of t.vFaces[i]) f += F[k][c];
+        for (const k of t.vEdges[i]) r += (P[t.edges[k][0]][c] + P[t.edges[k][1]][c]) / 2;
+        return (f / n + 2 * r / n + (n - 3) * p[c]) / n;
+      });
+    });
+    return { positions: V.concat(E, F), quads: t.quads };
+  }
+
+  // Volumen del busto sobre la malla ya suave: redondo, más lleno por debajo.
+  function sculpt(m, p) {
+    const cy = 1.292 + p.piernas * 0.055 + p.torsoLargo * 0.028 + p.bustoAltura * 0.032;
+    const size = 1 + p.busto * 0.22;
+    const cx = 0.057 + p.bustoSeparacion * 0.010 + p.busto * 0.004 + p.torax * 0.004;
+    const amp = 0.048 + p.busto * 0.032 + p.bustoProyeccion * 0.018;
+    for (const q of m.positions) {
+      if (q[2] < 0 || Math.abs(q[0]) > 0.16) continue;
+      const dx = (Math.abs(q[0]) - cx) / (0.064 * size), up = q[1] > cy;
+      const dy = (q[1] - cy) / ((up ? 0.094 : 0.066) * size);
+      const r2 = dx * dx + dy * dy;
+      if (r2 >= 1) continue;
+      const w = Math.pow(1 - r2, up ? 1.7 : 1.15);
+      q[2] += amp * w;
+      q[0] += Math.sign(q[0]) * amp * 0.2 * w * Math.min(1, Math.abs(q[0]) / 0.03);
+      q[1] -= amp * 0.12 * w;
+    }
+    return m;
+  }
+
   // z de la superficie más adelantada en (x, y), o null. Rayo paralelo a Z.
   function surfaceZ(m, x, y, faces) {
     let best = null;
     const P = m.positions;
     for (const q of faces || m.quads) {
+      const a0 = P[q[0]][0], a1 = P[q[1]][0], a2 = P[q[2]][0], a3 = P[q[3]][0];
+      if ((x < a0 && x < a1 && x < a2 && x < a3) || (x > a0 && x > a1 && x > a2 && x > a3)) continue;
+      const b0 = P[q[0]][1], b1 = P[q[1]][1], b2 = P[q[2]][1], b3 = P[q[3]][1];
+      if ((y < b0 && y < b1 && y < b2 && y < b3) || (y > b0 && y > b1 && y > b2 && y > b3)) continue;
       for (let t = 0; t < 2; t++) {
         const A = P[q[0]], B = P[q[t + 1]], C = P[q[t + 2]];
         const d = (B[1] - C[1]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[1] - C[1]);
@@ -526,13 +622,16 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     return { positions, uvs, quads };
   }
 
-  function build(params) {
+  // detalle: 0 = malla simple, 1 = suave, 2 = muy suave
+  function build(params, detail = 2) {
     const p = Object.assign(defaults(), params);
     for (const s of SLIDERS) p[s.id] = Math.min(s.max, Math.max(s.min, +p[s.id]));
     const h = halfMesh(p);
-    const m = orient(mirror(h));
+    let m = orient(mirror(h));
+    for (let level = 0; level < detail; level++) m = subdivide(m, level);
+    sculpt(m, p);
     const f = h.face;
-    const headFaces = m.quads.filter(q => q.every(i => m.positions[i][1] >= f.y - 1e-6));
+    const headFaces = m.quads.filter(q => q.every(i => m.positions[i][1] >= f.y - 0.004 && m.positions[i][2] > f.z));
     const eyeS = (1 + p.ojosTamano * 0.2) * f.s, mouthS = (1 + p.bocaTamano * 0.25) * f.s;
     m.planes = {
       ojos: facePlane(m, headFaces, f.y + (0.107 + p.ojosAltura * 0.008) * f.s, 0.114 * eyeS, 0.038 * eyeS, 24, 8),
@@ -548,15 +647,16 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
 
   // Para el juego: un cuerpo neutro y una deformación por extremo de cada deslizador.
   // La altura no es una deformación: es una escala uniforme (altura / kit.altura).
-  function morphKit() {
-    const def = defaults(), base = build(def);
+  // La pose de brazos es una rotación, no una forma: va fija en la base, sin blendshape.
+  function morphKit(detail = 1, poseBrazos = defaults().poseBrazos) {
+    const def = Object.assign(defaults(), { poseBrazos }), base = build(def, detail);
     const delta = (a, b) => a.map((q, i) => [q[0] - b[i][0], q[1] - b[i][1], q[2] - b[i][2]]);
     const targets = [];
     for (const s of SLIDERS) {
-      if (s.id === 'altura') continue;
+      if (s.id === 'altura' || s.id === 'poseBrazos') continue;
       for (const [end, suffix] of [[s.max, 'mas'], [s.min, 'menos']]) {
         if (end === s.def) continue;
-        const m = build({ [s.id]: end });
+        const m = build({ poseBrazos, [s.id]: end }, detail);
         targets.push({
           name: s.id + '_' + suffix, id: s.id, end, def: s.def,
           cuerpo: delta(m.positions, base.positions),
@@ -603,10 +703,10 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
   };
 
   const PRESETS = {
-    'Clásica': {},
+    'Figura base': {},
     'Atlética': { altura: 172, hombros: 0.55, torax: 0.3, cintura: -0.1, vientre: -0.5, busto: -0.3, gluteos: 0.3, muslos: 0.35, pantorrillas: 0.45, brazos: 0.4, cuelloAncho: 0.2, mandibula: 0.3 },
-    'Curvilínea': { altura: 165, busto: 0.65, cintura: -0.35, cadera: 0.75, gluteos: 0.75, gluteosProyeccion: 0.6, muslos: 0.6, mejillas: 0.35, brazos: 0.15 },
-    'Esbelta': { altura: 175, piernas: 0.5, cuelloLargo: 0.5, cintura: -0.4, cadera: -0.4, busto: -0.45, muslos: -0.5, brazos: -0.4, gluteos: -0.35, menton: 0.2 },
+    'Curvilínea': { altura: 165, busto: 0.6, cintura: -0.2, cadera: 0.65, gluteos: 0.75, gluteosProyeccion: 0.6, muslos: 0.6, mejillas: 0.35, brazos: 0.15 },
+    'Esbelta': { altura: 175, piernas: 0.4, cuelloLargo: 0.4, cintura: -0.1, cadera: -0.45, busto: -0.45, muslos: -0.5, brazos: -0.4, gluteos: -0.35, menton: 0.2 },
     'Menuda': { altura: 156, hombros: -0.45, busto: -0.2, cadera: -0.1, manos: -0.4, pies: -0.5, cabeza: 0.15, narizProyeccion: -0.3, mejillas: 0.3 },
     'Pasarela': { altura: 183, piernas: 0.9, cuelloLargo: 0.6, hombros: 0.25, cintura: -0.5, muslos: -0.3, tacon: 1, narizPuente: 0.4, mandibula: 0.25 },
   };
@@ -656,7 +756,7 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
 
   /* ---------- estado ---------- */
   const CLAVE = 'creador-personajes-v1';
-  const estado = { nombre: 'Personaje 1', params: Body.defaults(), tono: '#d8dadd', ojos: 0, boca: 0, malla: true, suave: false, grupo: 'Cuerpo', lista: [] };
+  const estado = { nombre: 'Personaje 1', params: Body.defaults(), tono: '#d8dadd', ojos: 0, boca: 0, lineas: false, liso: true, detalle: 2, grupo: 'Cuerpo', lista: [] };
   const historial = [];
   const guardarLocal = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) { /* sin almacenamiento o lleno */ } };
   function aplicar(datos) {
@@ -716,9 +816,10 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     return grupo;
   }
 
-  let modelo = Body.build(estado.params), grupo = null, alambre = null, pendiente = false;
+  let modelo = null, grupo = null, alambre = null, pendiente = false, arrastrando = false;
   function reconstruir() {
-    modelo = Body.build(estado.params);
+    // mientras se arrastra un deslizador se usa menos detalle para responder al instante
+    modelo = Body.build(estado.params, arrastrando ? Math.min(1, estado.detalle) : estado.detalle);
     if (grupo) { grupo.children.forEach(c => c.geometry.dispose()); scene.remove(grupo); }
     if (alambre) { alambre.geometry.dispose(); scene.remove(alambre); }
     grupo = mallas(modelo); scene.add(grupo);
@@ -729,7 +830,7 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
     alambre = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1d1e22, transparent: true, opacity: 0.75 }));
-    alambre.visible = estado.malla; scene.add(alambre);
+    alambre.visible = estado.lineas; scene.add(alambre);
     pintar();
   }
   const pintar = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(() => { pendiente = false; renderer.render(scene, camara); }); } };
@@ -755,7 +856,7 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     img.src = v;
   }
   const colorPiel = () => { matPiel.color.set(estado.tono); pintar(); };
-  const sombreado = () => { matPiel.flatShading = !estado.suave; matPiel.needsUpdate = true; pintar(); };
+  const sombreado = () => { matPiel.flatShading = !estado.liso; matPiel.needsUpdate = true; pintar(); };
 
   function vista(nombre) {
     const h = estado.params.altura / 100;
@@ -784,8 +885,8 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     inp.value = estado.params[s.id];
     let antes = true;
     const poner = v => { estado.params[s.id] = v; out.textContent = valorTexto(s, v); cambiar(); };
-    inp.addEventListener('input', () => { if (antes) { recordar(); antes = false; } poner(+inp.value); });
-    inp.addEventListener('change', () => { antes = true; });
+    inp.addEventListener('input', () => { if (antes) { recordar(); antes = false; } arrastrando = true; poner(+inp.value); });
+    inp.addEventListener('change', () => { antes = true; arrastrando = false; cambiar(); });
     inp.addEventListener('dblclick', () => { recordar(); inp.value = s.def; poner(s.def); });
     return el('div', { class: 'control' }, el('label', { for: 's_' + s.id }, el('span', { text: s.label }), out), inp);
   }
@@ -910,7 +1011,7 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     ]);
   }
   async function paqueteBase() {
-    const kit = Body.morphKit(), g = mallas(kit.base), pesos = kit.weights(estado.params);
+    const kit = Body.morphKit(Math.min(1, estado.detalle), estado.params.poseBrazos), g = mallas(kit.base), pesos = kit.weights(estado.params);
     g.children.forEach(mesh => {
       const clave = mesh.name;
       mesh.geometry.morphTargetsRelative = true;
@@ -921,7 +1022,7 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
       mesh.morphTargetInfluences = pesos.slice();
     });
     g.scale.setScalar(estado.params.altura / kit.altura);
-    const guia = `BASE AJUSTABLE\n\nbase_ajustable.glb tiene ${kit.targets.length} blendshapes (formas clave) por malla.\nCada deslizador tiene "<id>_mas" y "<id>_menos", con peso de 0 a 1.\nDeslizador de -1 a 1: si v > 0, mas = v; si v < 0, menos = -v.\n"tacon" va de 0 a 1 y su valor inicial es 0.7: tacon_mas = (v - 0.7) / 0.3, tacon_menos = (0.7 - v) / 0.7.\nLa altura es una escala uniforme de todo el personaje: cm / ${kit.altura}.\nEl archivo ya viene con los pesos del personaje actual. receta.json guarda los valores.\n`;
+    const guia = `BASE AJUSTABLE\n\nbase_ajustable.glb tiene ${kit.targets.length} blendshapes (formas clave) por malla.\nCada deslizador tiene "<id>_mas" y "<id>_menos", con peso de 0 a 1.\nDeslizador de -1 a 1: si v > 0, mas = v; si v < 0, menos = -v.\n"tacon" va de 0 a 1 y su valor inicial es 0.7: tacon_mas = (v - 0.7) / 0.3, tacon_menos = (0.7 - v) / 0.7.\nLa altura es una escala uniforme de todo el personaje: cm / ${kit.altura}.\nLa pose de brazos va fija en la base (no es un blendshape); para animar hace falta un esqueleto.\nEl archivo ya viene con los pesos del personaje actual. receta.json guarda los valores.\n`;
     return zip([['base_ajustable.glb', await glb(g)], ['receta.json', JSON.stringify(receta(), null, 2)], ['ojos.png', await png('ojos')], ['boca.png', await png('boca')], ['LEEME.txt', guia]]);
   }
   const archivoSeguro = () => (estado.nombre.normalize('NFD').replace(/[^\w -]/g, '').trim().replace(/\s+/g, '-') || 'personaje').toLowerCase();
@@ -950,7 +1051,7 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     recordar();
     for (const s of Body.SLIDERS) { // campana centrada: casi siempre proporciones creíbles
       const r = (Math.random() + Math.random() + Math.random()) / 3;
-      estado.params[s.id] = s.unit ? Math.round(s.min + r * (s.max - s.min)) : s.id === 'tacon' ? Math.random() : Math.round((s.min + r * (s.max - s.min)) * 140) / 100;
+      estado.params[s.id] = s.unit ? Math.round(s.min + r * (s.max - s.min)) : s.id === 'poseBrazos' ? estado.params.poseBrazos : s.id === 'tacon' ? Math.random() : Math.round((s.min + r * (s.max - s.min)) * 140) / 100;
     }
     estado.ojos = typeof estado.ojos === 'string' ? estado.ojos : Math.floor(Math.random() * 3);
     estado.boca = typeof estado.boca === 'string' ? estado.boca : Math.floor(Math.random() * 3);
@@ -969,9 +1070,10 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
   };
   $('verReceta').onclick = verReceta;
   $('nombre').addEventListener('input', () => { estado.nombre = $('nombre').value; guardarLocal(); });
-  for (const [id, clave, fn] of [['malla', 'malla', () => { alambre.visible = estado.malla; pintar(); }], ['suave', 'suave', sombreado]]) {
-    $(id).onclick = () => { estado[clave] = !estado[clave]; $(id).setAttribute('aria-pressed', String(estado[clave])); fn(); guardarLocal(); };
+  for (const [id, fn] of [['lineas', () => { alambre.visible = estado.lineas; pintar(); }], ['liso', sombreado]]) {
+    $(id).onclick = () => { estado[id] = !estado[id]; $(id).setAttribute('aria-pressed', String(estado[id])); fn(); guardarLocal(); };
   }
+  $('detalle').onchange = () => { estado.detalle = +$('detalle').value; reconstruir(); guardarLocal(); };
   document.querySelectorAll('[data-vista]').forEach(b => { b.onclick = () => vista(b.dataset.vista); });
 
   function iniciar(datos) {
@@ -979,11 +1081,13 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     if (!previo) { try { previo = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { previo = null; } }
     if (previo) {
       aplicar(previo);
-      for (const k of ['malla', 'suave']) if (typeof previo[k] === 'boolean') estado[k] = previo[k];
+      for (const k of ['lineas', 'liso']) if (typeof previo[k] === 'boolean') estado[k] = previo[k];
+      if ([0, 1, 2].includes(previo.detalle)) estado.detalle = previo.detalle;
       if (typeof previo.grupo === 'string') estado.grupo = previo.grupo;
       if (Array.isArray(previo.lista)) estado.lista = previo.lista.filter(r => r && typeof r.nombre === 'string');
     }
-    for (const k of ['malla', 'suave']) $(k).setAttribute('aria-pressed', String(estado[k]));
+    for (const k of ['lineas', 'liso']) $(k).setAttribute('aria-pressed', String(estado[k]));
+    $('detalle').value = estado.detalle;
     ajustar(); sombreado(); todo(); vista('tres');
     new ResizeObserver(ajustar).observe($('visor'));
   }

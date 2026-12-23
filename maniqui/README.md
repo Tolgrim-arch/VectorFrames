@@ -1,6 +1,6 @@
 # Creador de personajes (maniquí paramétrico)
 
-Maniquí femenino adulto de malla cuadrada, con deslizadores al estilo Los Sims, para un juego de citas.
+Maniquí femenino adulto de malla cuadrada (simple o suavizada por subdivisión), con deslizadores al estilo Los Sims, para un juego de citas.
 
 ```bash
 node build.js          # genera dist/index.html (abrir en el navegador)

@@ -22,6 +22,7 @@ body{background:var(--ficha);color:var(--texto);font:14px/1.4 var(--cuerpo);disp
 #vistas{left:12px;bottom:12px;right:12px}
 #capas{right:12px;top:12px}
 h1{position:absolute;left:16px;top:10px;margin:0;font:400 22px var(--titulo);letter-spacing:.04em;pointer-events:none}
+select{font:500 13px var(--cuerpo);color:var(--texto);background:#2b2c30;border:1px solid var(--linea);border-radius:6px;padding:6px 8px}
 button,.boton{font:500 13px var(--cuerpo);color:var(--texto);background:#2b2c30;border:1px solid var(--linea);border-radius:6px;padding:7px 11px;cursor:pointer}
 button:hover,.boton:hover{border-color:var(--cinta)}
 button[aria-pressed="true"]{background:var(--cinta);border-color:var(--cinta);color:#1b1a14}
@@ -66,8 +67,13 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
   <canvas id="lienzo" aria-label="Vista 3D del personaje. Arrastra para girar, rueda para acercar."></canvas>
   <h1>Creador de personajes</h1>
   <div class="sobre" id="capas">
-    <button id="malla" aria-pressed="true">Malla</button>
-    <button id="suave" aria-pressed="false">Sombreado suave</button>
+    <select id="detalle" aria-label="Detalle de la malla">
+      <option value="0">Malla simple</option>
+      <option value="1">Malla suave</option>
+      <option value="2">Malla muy suave</option>
+    </select>
+    <button id="lineas" aria-pressed="false">Ver líneas</button>
+    <button id="liso" aria-pressed="true">Sombreado liso</button>
   </div>
   <div class="sobre" id="vistas">
     <button data-vista="frente">Frente</button>

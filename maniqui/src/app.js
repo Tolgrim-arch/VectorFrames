@@ -9,10 +9,10 @@
   };
 
   const PRESETS = {
-    'Clásica': {},
+    'Figura base': {},
     'Atlética': { altura: 172, hombros: 0.55, torax: 0.3, cintura: -0.1, vientre: -0.5, busto: -0.3, gluteos: 0.3, muslos: 0.35, pantorrillas: 0.45, brazos: 0.4, cuelloAncho: 0.2, mandibula: 0.3 },
-    'Curvilínea': { altura: 165, busto: 0.65, cintura: -0.35, cadera: 0.75, gluteos: 0.75, gluteosProyeccion: 0.6, muslos: 0.6, mejillas: 0.35, brazos: 0.15 },
-    'Esbelta': { altura: 175, piernas: 0.5, cuelloLargo: 0.5, cintura: -0.4, cadera: -0.4, busto: -0.45, muslos: -0.5, brazos: -0.4, gluteos: -0.35, menton: 0.2 },
+    'Curvilínea': { altura: 165, busto: 0.6, cintura: -0.2, cadera: 0.65, gluteos: 0.75, gluteosProyeccion: 0.6, muslos: 0.6, mejillas: 0.35, brazos: 0.15 },
+    'Esbelta': { altura: 175, piernas: 0.4, cuelloLargo: 0.4, cintura: -0.1, cadera: -0.45, busto: -0.45, muslos: -0.5, brazos: -0.4, gluteos: -0.35, menton: 0.2 },
     'Menuda': { altura: 156, hombros: -0.45, busto: -0.2, cadera: -0.1, manos: -0.4, pies: -0.5, cabeza: 0.15, narizProyeccion: -0.3, mejillas: 0.3 },
     'Pasarela': { altura: 183, piernas: 0.9, cuelloLargo: 0.6, hombros: 0.25, cintura: -0.5, muslos: -0.3, tacon: 1, narizPuente: 0.4, mandibula: 0.25 },
   };
@@ -62,7 +62,7 @@
 
   /* ---------- estado ---------- */
   const CLAVE = 'creador-personajes-v1';
-  const estado = { nombre: 'Personaje 1', params: Body.defaults(), tono: '#d8dadd', ojos: 0, boca: 0, malla: true, suave: false, grupo: 'Cuerpo', lista: [] };
+  const estado = { nombre: 'Personaje 1', params: Body.defaults(), tono: '#d8dadd', ojos: 0, boca: 0, lineas: false, liso: true, detalle: 2, grupo: 'Cuerpo', lista: [] };
   const historial = [];
   const guardarLocal = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) { /* sin almacenamiento o lleno */ } };
   function aplicar(datos) {
@@ -122,9 +122,10 @@
     return grupo;
   }
 
-  let modelo = Body.build(estado.params), grupo = null, alambre = null, pendiente = false;
+  let modelo = null, grupo = null, alambre = null, pendiente = false, arrastrando = false;
   function reconstruir() {
-    modelo = Body.build(estado.params);
+    // mientras se arrastra un deslizador se usa menos detalle para responder al instante
+    modelo = Body.build(estado.params, arrastrando ? Math.min(1, estado.detalle) : estado.detalle);
     if (grupo) { grupo.children.forEach(c => c.geometry.dispose()); scene.remove(grupo); }
     if (alambre) { alambre.geometry.dispose(); scene.remove(alambre); }
     grupo = mallas(modelo); scene.add(grupo);
@@ -135,7 +136,7 @@
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
     alambre = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1d1e22, transparent: true, opacity: 0.75 }));
-    alambre.visible = estado.malla; scene.add(alambre);
+    alambre.visible = estado.lineas; scene.add(alambre);
     pintar();
   }
   const pintar = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(() => { pendiente = false; renderer.render(scene, camara); }); } };
@@ -161,7 +162,7 @@
     img.src = v;
   }
   const colorPiel = () => { matPiel.color.set(estado.tono); pintar(); };
-  const sombreado = () => { matPiel.flatShading = !estado.suave; matPiel.needsUpdate = true; pintar(); };
+  const sombreado = () => { matPiel.flatShading = !estado.liso; matPiel.needsUpdate = true; pintar(); };
 
   function vista(nombre) {
     const h = estado.params.altura / 100;
@@ -190,8 +191,8 @@
     inp.value = estado.params[s.id];
     let antes = true;
     const poner = v => { estado.params[s.id] = v; out.textContent = valorTexto(s, v); cambiar(); };
-    inp.addEventListener('input', () => { if (antes) { recordar(); antes = false; } poner(+inp.value); });
-    inp.addEventListener('change', () => { antes = true; });
+    inp.addEventListener('input', () => { if (antes) { recordar(); antes = false; } arrastrando = true; poner(+inp.value); });
+    inp.addEventListener('change', () => { antes = true; arrastrando = false; cambiar(); });
     inp.addEventListener('dblclick', () => { recordar(); inp.value = s.def; poner(s.def); });
     return el('div', { class: 'control' }, el('label', { for: 's_' + s.id }, el('span', { text: s.label }), out), inp);
   }
@@ -316,7 +317,7 @@
     ]);
   }
   async function paqueteBase() {
-    const kit = Body.morphKit(), g = mallas(kit.base), pesos = kit.weights(estado.params);
+    const kit = Body.morphKit(Math.min(1, estado.detalle), estado.params.poseBrazos), g = mallas(kit.base), pesos = kit.weights(estado.params);
     g.children.forEach(mesh => {
       const clave = mesh.name;
       mesh.geometry.morphTargetsRelative = true;
@@ -327,7 +328,7 @@
       mesh.morphTargetInfluences = pesos.slice();
     });
     g.scale.setScalar(estado.params.altura / kit.altura);
-    const guia = `BASE AJUSTABLE\n\nbase_ajustable.glb tiene ${kit.targets.length} blendshapes (formas clave) por malla.\nCada deslizador tiene "<id>_mas" y "<id>_menos", con peso de 0 a 1.\nDeslizador de -1 a 1: si v > 0, mas = v; si v < 0, menos = -v.\n"tacon" va de 0 a 1 y su valor inicial es 0.7: tacon_mas = (v - 0.7) / 0.3, tacon_menos = (0.7 - v) / 0.7.\nLa altura es una escala uniforme de todo el personaje: cm / ${kit.altura}.\nEl archivo ya viene con los pesos del personaje actual. receta.json guarda los valores.\n`;
+    const guia = `BASE AJUSTABLE\n\nbase_ajustable.glb tiene ${kit.targets.length} blendshapes (formas clave) por malla.\nCada deslizador tiene "<id>_mas" y "<id>_menos", con peso de 0 a 1.\nDeslizador de -1 a 1: si v > 0, mas = v; si v < 0, menos = -v.\n"tacon" va de 0 a 1 y su valor inicial es 0.7: tacon_mas = (v - 0.7) / 0.3, tacon_menos = (0.7 - v) / 0.7.\nLa altura es una escala uniforme de todo el personaje: cm / ${kit.altura}.\nLa pose de brazos va fija en la base (no es un blendshape); para animar hace falta un esqueleto.\nEl archivo ya viene con los pesos del personaje actual. receta.json guarda los valores.\n`;
     return zip([['base_ajustable.glb', await glb(g)], ['receta.json', JSON.stringify(receta(), null, 2)], ['ojos.png', await png('ojos')], ['boca.png', await png('boca')], ['LEEME.txt', guia]]);
   }
   const archivoSeguro = () => (estado.nombre.normalize('NFD').replace(/[^\w -]/g, '').trim().replace(/\s+/g, '-') || 'personaje').toLowerCase();
@@ -356,7 +357,7 @@
     recordar();
     for (const s of Body.SLIDERS) { // campana centrada: casi siempre proporciones creíbles
       const r = (Math.random() + Math.random() + Math.random()) / 3;
-      estado.params[s.id] = s.unit ? Math.round(s.min + r * (s.max - s.min)) : s.id === 'tacon' ? Math.random() : Math.round((s.min + r * (s.max - s.min)) * 140) / 100;
+      estado.params[s.id] = s.unit ? Math.round(s.min + r * (s.max - s.min)) : s.id === 'poseBrazos' ? estado.params.poseBrazos : s.id === 'tacon' ? Math.random() : Math.round((s.min + r * (s.max - s.min)) * 140) / 100;
     }
     estado.ojos = typeof estado.ojos === 'string' ? estado.ojos : Math.floor(Math.random() * 3);
     estado.boca = typeof estado.boca === 'string' ? estado.boca : Math.floor(Math.random() * 3);
@@ -375,9 +376,10 @@
   };
   $('verReceta').onclick = verReceta;
   $('nombre').addEventListener('input', () => { estado.nombre = $('nombre').value; guardarLocal(); });
-  for (const [id, clave, fn] of [['malla', 'malla', () => { alambre.visible = estado.malla; pintar(); }], ['suave', 'suave', sombreado]]) {
-    $(id).onclick = () => { estado[clave] = !estado[clave]; $(id).setAttribute('aria-pressed', String(estado[clave])); fn(); guardarLocal(); };
+  for (const [id, fn] of [['lineas', () => { alambre.visible = estado.lineas; pintar(); }], ['liso', sombreado]]) {
+    $(id).onclick = () => { estado[id] = !estado[id]; $(id).setAttribute('aria-pressed', String(estado[id])); fn(); guardarLocal(); };
   }
+  $('detalle').onchange = () => { estado.detalle = +$('detalle').value; reconstruir(); guardarLocal(); };
   document.querySelectorAll('[data-vista]').forEach(b => { b.onclick = () => vista(b.dataset.vista); });
 
   function iniciar(datos) {
@@ -385,11 +387,13 @@
     if (!previo) { try { previo = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { previo = null; } }
     if (previo) {
       aplicar(previo);
-      for (const k of ['malla', 'suave']) if (typeof previo[k] === 'boolean') estado[k] = previo[k];
+      for (const k of ['lineas', 'liso']) if (typeof previo[k] === 'boolean') estado[k] = previo[k];
+      if ([0, 1, 2].includes(previo.detalle)) estado.detalle = previo.detalle;
       if (typeof previo.grupo === 'string') estado.grupo = previo.grupo;
       if (Array.isArray(previo.lista)) estado.lista = previo.lista.filter(r => r && typeof r.nombre === 'string');
     }
-    for (const k of ['malla', 'suave']) $(k).setAttribute('aria-pressed', String(estado[k]));
+    for (const k of ['lineas', 'liso']) $(k).setAttribute('aria-pressed', String(estado[k]));
+    $('detalle').value = estado.detalle;
     ajustar(); sombreado(); todo(); vista('tres');
     new ResizeObserver(ajustar).observe($('visor'));
   }

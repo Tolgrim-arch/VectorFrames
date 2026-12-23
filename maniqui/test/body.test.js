@@ -31,7 +31,10 @@ test('el cuerpo es una malla cerrada de caras cuadradas, orientada hacia fuera',
     assert.strictEqual(e.dir, 0, 'orientación incoherente ' + k);
   }
   assert.ok(volume(m) > 0.02 && volume(m) < 0.12, 'volumen ' + volume(m));
-  assert.ok(m.quads.length > 500 && m.quads.length < 2000, 'caras ' + m.quads.length);
+  const simple = B.build({}, 0).quads.length;
+  assert.ok(simple > 500 && simple < 2000, 'caras ' + simple);
+  assert.strictEqual(B.build({}, 1).quads.length, simple * 4);
+  assert.strictEqual(m.quads.length, simple * 16);
 });
 
 test('es simétrica y los pies tocan el suelo', () => {
@@ -121,13 +124,15 @@ test('el perfil de glúteo a muslo no tiene muescas', () => {
 });
 
 test('base + blendshapes reproduce al personaje (error medio < 2 mm)', () => {
-  const kit = B.morphKit();
+  const kits = [0.75, 0.2].map(pose => ({ pose, kit: B.morphKit(1, pose) }));
   let seed = 11; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   let worstMean = 0, worstMax = 0;
   for (let n = 0; n < 20; n++) {
     const p = B.defaults();
     for (const s of B.SLIDERS) p[s.id] = s.min + rnd() * (s.max - s.min);
-    const real = B.build(p), w = kit.weights(p), scale = p.altura / kit.altura;
+    const { pose, kit } = kits[n % 2];
+    p.poseBrazos = pose;
+    const real = B.build(p, 1), w = kit.weights(p), scale = p.altura / kit.altura;
     let sum = 0, max = 0;
     real.positions.forEach((q, i) => {
       const got = [0, 1, 2].map(c => (kit.base.positions[i][c] + kit.targets.reduce((a, t, k) => a + w[k] * t.cuerpo[i][c], 0)) * scale);
@@ -138,4 +143,12 @@ test('base + blendshapes reproduce al personaje (error medio < 2 mm)', () => {
   }
   console.log(`blendshapes: peor error medio ${(worstMean * 1000).toFixed(1)} mm, máximo ${(worstMax * 1000).toFixed(1)} mm`);
   assert.ok(worstMean < 0.002);
+});
+
+test('los tres niveles de detalle son mallas cerradas', () => {
+  for (const d of [0, 1, 2]) {
+    const m = B.build({}, d);
+    for (const [k, e] of edgeUse(m.quads)) { assert.strictEqual(e.n, 2, k); assert.strictEqual(e.dir, 0, k); }
+    assert.ok(volume(m) > 0.02);
+  }
 });
