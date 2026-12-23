@@ -260,3 +260,9 @@ def test_doctor_and_status_run_without_site_packages(tmp_path):
     for cmd in ("doctor", "status"):
         r = subprocess.run([sys.executable, "-S", "-m", "vectorframes", cmd], cwd=ROOT, capture_output=True, text=True, check=False)
         assert "Traceback" not in r.stderr and r.stdout
+
+
+def test_a_project_that_does_not_run_says_so_and_does_not_hide_the_others():
+    r = subprocess.run([sys.executable, "-S", "-m", "vectorframes", "status"], cwd=ROOT, capture_output=True, text=True, check=False)
+    assert r.returncode == 0 and "disco-duro" in r.stdout and "motosierra" in r.stdout
+    assert "Traceback" not in r.stderr

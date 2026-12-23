@@ -22,7 +22,7 @@ from vectorframes.tools import find
 HYPERFRAMES = "hyperframes@0.10.58"
 
 
-def load(script: str) -> Composition:
+def load(script: str, *, quiet: bool = False) -> Composition:
     from vectorframes.storyboard import StoryboardError
 
     if not Path(script).is_file():
@@ -32,7 +32,8 @@ def load(script: str) -> Composition:
     except StoryboardError:
         raise
     except Exception as exc:
-        traceback.print_exc()
+        if not quiet:
+            traceback.print_exc()
         raise RuntimeError(f"{script} failed: {type(exc).__name__}: {exc}") from exc
     comp = ns.get("composition")
     if not isinstance(comp, Composition):

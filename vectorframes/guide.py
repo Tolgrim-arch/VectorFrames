@@ -232,7 +232,11 @@ def status(project: str | Path) -> Status:
         return blocked
     from vectorframes.cli import load
 
-    comp = load(str(d / "video.py"))
+    try:
+        comp = load(str(d / "video.py"), quiet=True)
+    except RuntimeError as exc:  # one project that does not run must not hide the others
+        missing = "optional package" in str(exc) or "ModuleNotFoundError" in str(exc)
+        return stop("the code does not run", f"{cmd} doctor, and install what is missing" if missing else f"{cmd} check {d}, which shows where it fails", "vf-video-build", [str(exc)])
     if comp.placeholders:
         return stop("storyboard drawings", f"draw the key pose of each scene in {d / 'video.py'} with the pieces of look.py, then: {cmd} boards {d}",
                     ("vf-storyboarding", "vf-video-build"), [f"not drawn: {', '.join(comp.placeholders)}"])
