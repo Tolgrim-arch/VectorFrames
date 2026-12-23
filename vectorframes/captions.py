@@ -24,14 +24,20 @@ STOPWORDS = frozenset({"a", "al", "ante", "bajo", "con", "contra", "de", "del", 
 
 
 # ----------------------------------------------------------------------------- text measuring
-@functools.lru_cache(maxsize=16)
+_FC_WEIGHT = {100: 0, 200: 40, 300: 50, 400: 80, 500: 100, 600: 180, 700: 200, 800: 205, 900: 210}
+
+
+@functools.lru_cache(maxsize=64)
 def _font_path(family: str, weight: int) -> str | None:
     if not shutil.which("fc-match"):
         return None
-    first = family.split(",")[0].strip().strip("'\"")
-    style = {400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black"}.get(weight, "Bold")
+    fams = ",".join(part.strip().strip("'\"") for part in family.split(",") if part.strip().strip("'\""))
+    if not fams:
+        return None
+    nearest = min(_FC_WEIGHT, key=lambda w: abs(w - weight))
     try:
-        out = subprocess.run(["fc-match", "-f", "%{file}", f"{first}:style={style}"], capture_output=True, text=True, timeout=5, check=False)
+        out = subprocess.run(["fc-match", "-f", "%{file}", f"{fams}:weight={_FC_WEIGHT[nearest]}"],
+                             capture_output=True, text=True, timeout=5, check=False)
         return out.stdout.strip() or None
     except (OSError, subprocess.SubprocessError):
         return None
@@ -174,7 +180,7 @@ class Captions:
         st = self.style
         texts = [self._txt(self.words[i]) for i in idx]
         size = st.size
-        space = measure(" ", size, st.weight, st.family)
+        space = max(measure(" ", size, st.weight, st.family), size * 0.28)
         widths = [measure(t, size, st.weight, st.family) for t in texts]
         total = sum(widths) + space * (len(texts) - 1)
         if total > st.max_width:  # auto-fit

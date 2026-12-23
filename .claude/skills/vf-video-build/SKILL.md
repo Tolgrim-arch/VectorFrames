@@ -8,18 +8,21 @@ description: Use whenever writing or fixing the code of a VectorFrames video (lo
 The creative decisions are already in art.md and storyboard.md. Implementing means keeping them. If one turns out to be impossible or bad when you see it, change the document first (that reopens its review) and then the code: the two must describe the same video.
 
 ## Structure
-- `look.py`: palette, curves, type sizes and **pieces** (functions that return elements). Everything that appears in two scenes lives here.
-- `video.py`: one function per scene that places pieces and gives them movement. The storyboard already does cuts, camera, transitions, on-screen text and acting; don't program them by hand.
+- `look.py`: palette, curves, type sizes and **pieces** (functions that return elements). Everything that appears in two scenes lives here. Reuse or combine pieces from `python -m vectorframes styles` and `python -m vectorframes tools` instead of rebuilding complex props or textures from scratch.
+- `video.py`: one function per scene that places pieces and gives them movement. The storyboard already does cuts, camera, transitions, on-screen text and acting; don't program them by hand. Before writing manual `keys(...)` for entrances, accents, 3D parallax, shaders, deformation, hand-drawn marks or transitions, check `python -m vectorframes moves` (`vf-motion-fx`).
 ```python
+from vectorframes import animate, keys
+from vectorframes.moves import breathe, punch
+
 @board.scene("permiso")                       # the scene's name in storyboard.md
 def permiso(s):                               # local time: starts at 0, s.duration, s.T("word") = when it is said
     t = s.T("servidor")
-    disc = look.disc("disc", r=420)
+    disc = animate(look.disc("disc", r=420), breathe(), punch(at=t))
     disc.x = keys((0, 1300), (0.9, 760, look.EASE))
     thread = look.thread("thread", slack=keys((t, 0), (t + 0.5, 1, "in")))
     return [look.counter("counter"), look.door("door", light=0.2), thread, disc]     # back to front
 ```
-Build in this order: background and masses → subject in its key poses → `boards` → movement of the main event → secondary → `preview --from --to`. Don't animate a composition that does not work still.
+Build in this order: background and masses → subject in its key poses → `boards` → movement of the main event (with `vf-motion-fx` / `moves`) → secondary → `preview --from --to`. Don't animate a composition that does not work still.
 A figure or object that will be repeated or is hard to recognise (people, vehicles, animals, hands) is drawn alone first, large and small, and shown to someone who has not read the storyboard: "what is this?" Only then place it in the scenes. Redrawing it after fourteen scenes costs a review round each time.
 
 ## Look at what you made

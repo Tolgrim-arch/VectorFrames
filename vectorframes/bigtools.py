@@ -57,7 +57,7 @@ def part(line: Element, words: str, at: float = 0.0) -> Extent:
         raise ValueError(f"{line.id!r} does not say {words!r}: it says {line.text!r}")
     if abs(line.prop("rotation", at)) > 0.5:
         raise ValueError(f"{line.id!r} is turned: give a box (x0, y0, x1, y1), or put the words in a Text of their own")
-    long = lambda s: measure(s, line.size, line.weight, line.family.split(",")[0].strip(" '\"")) + line.letter_spacing * len(s)
+    long = lambda s: measure(s, line.size, line.weight, line.family) + line.letter_spacing * len(s)
     whole, before, until = long(line.text), long(line.text[:k]), long(line.text[:k + len(words)])
     left = {"start": 0.0, "middle": -whole / 2, "end": -whole}[line.align]
     x, y, sx, sy = (line.prop(p, at) for p in ("x", "y", "scale_x", "scale_y"))

@@ -266,3 +266,20 @@ def test_a_project_that_does_not_run_says_so_and_does_not_hide_the_others():
     r = subprocess.run([sys.executable, "-S", "-m", "vectorframes", "status"], cwd=ROOT, capture_output=True, text=True, check=False)
     assert r.returncode == 0 and "disco-duro" in r.stdout and "motosierra" in r.stdout
     assert "Traceback" not in r.stderr
+
+
+def test_status_guides_styles_tools_and_motion_fx(proj, monkeypatch):
+    from vectorframes import skills
+
+    monkeypatch.setattr(gates, "gate", lambda d, name: gates.Gate(name, "passed"))
+    (proj / "art.md").write_text("# Art\n", encoding="utf-8")
+    record(proj)
+    st_art = status(proj)
+    assert st_art.stage == "art direction, written" and "styles" in st_art.todo and "tools" in st_art.todo
+
+    shutil.copy(ROOT / "evaluations" / "cases" / "sky-good" / "art.md", proj)
+    skills.read("vf-motion-design", None, proj)
+    st_move = status(proj)
+    assert st_move.stage == "movement" and "moves" in st_move.todo
+    assert any("vf-motion-fx" in cmd for cmd in st_move.read)
+

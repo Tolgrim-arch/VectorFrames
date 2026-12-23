@@ -16,6 +16,7 @@ python -m vectorframes status <slug>        # after every step: the stage, what 
 ```
 If they asked only for a script or a storyboard, add `--deliver script` (or `storyboard`, the written one; `boards`, the drawn one): `status` then ends there.
 If they name a style ("usa el estilo Vecinos"), keep that sentence in `--request`: `new` recognises it and prints `Style:`. If it does not, add `--style <name>` (list: `python -m vectorframes styles`).
+If they do **not** name a style, run `python -m vectorframes styles` and `python -m vectorframes tools` before `art.md`: adopt a built-in style or combine strengths from several styles and ready-made tools rather than drawing everything from scratch.
 A style may bring a format of its own: `pixelbeat` is without a voice and tied to the music. Its project has `beats.md` and one gate instead of the table below; read `vf-pulse` and follow `status`.
 **Nothing is drawn before the written storyboard has passed its own review.** `look` and `boards` refuse, whatever the hurry.
 `status` reads the files and decides whether the production can move on. Do what `Next:` says until it says delivery.
@@ -34,7 +35,7 @@ A style may bring a format of its own: `pixelbeat` is without a voice and tied t
 | **Gate: look** | `vf-creative-review` | reviews/look-N.md |
 | Storyboard, drawn | `vf-storyboarding`, `vf-video-build` | first pass of video.py, review/boards_*.png |
 | **Gate: storyboard** | `vf-creative-review` | reviews/storyboard-N.md |
-| Movement | `vf-motion-design` | video.py |
+| Movement | `vf-motion-design`, `vf-motion-fx` | video.py (`python -m vectorframes moves`) |
 | Music | `vf-music` | `## Music` and `Music:` in storyboard.md |
 | Sound | `vf-sound-design` | sound_design.py, mix.m4a |
 | **Gate: final** | `vf-creative-review` | reviews/final-N.md |

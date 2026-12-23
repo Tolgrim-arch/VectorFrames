@@ -206,7 +206,8 @@ def status(project: str | Path) -> Status:
     # On paper first: idea and storyboard are written and reviewed before anything is drawn.
     errs = [str(f) for f in story.check_stage(d, "art") if f.level == "error"]
     if errs:
-        return stop("art direction, written", f"write {d / 'art.md'} (no drawing yet), then: {cmd} check {d}", "vf-art-direction", errs)
+        pick = f"run `{cmd} styles` and `{cmd} tools` to pick or combine built-in styles and tools, then " if not style else ""
+        return stop("art direction, written", f"{pick}write {d / 'art.md'} (no drawing yet), then: {cmd} check {d}", "vf-art-direction", errs)
     md = (d / "storyboard.md").read_text(encoding="utf-8") if (d / "storyboard.md").is_file() else ""
     errs = [] if parse(md) else ["no scenes yet"]
     if not errs:
@@ -247,8 +248,9 @@ def status(project: str | Path) -> Status:
         return blocked
     if only == "boards":
         return stop("delivery", f"send {d / 'review'}/boards_*.png and {d / 'storyboard.md'} to the user, with any known defect. {go_on}")
-    if skills.missing_reads(d, ["vf-motion-design"]):
-        return stop("movement", f"animate the scenes in {d / 'video.py'}, checking ranges with: {cmd} preview {d} --from 2 --to 3", "vf-motion-design")
+    if skills.missing_reads(d, ["vf-motion-design", "vf-motion-fx"]):
+        return stop("movement", f"run `{cmd} moves` and animate the scenes in {d / 'video.py'}, checking ranges with: {cmd} preview {d} --from 2 --to 3",
+                    ("vf-motion-design", "vf-motion-fx"))
     if skills.missing_reads(d, ["vf-music"]) or story.music_undecided(d):
         return stop("music", f"{cmd} music set {d} <mood>, write its curve with `Music:` in the scenes, then: {cmd} music check {d}", "vf-music",
                     [w] if (w := story.music_undecided(d)) else [])
