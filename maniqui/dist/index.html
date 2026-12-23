@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Creador de personajes</title>
+<meta name="claude:search" content="Editor 3D de maniquíes femeninos adultos para un juego de citas, al estilo del creador de personajes de Los Sims. Se ajustan cuerpo y rostro con deslizadores, se ponen imágenes en los planos de ojos y boca y se descarga la malla en GLB u OBJ.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{
+  /* un solo mundo: estudio de modelado. visor a la izquierda, ficha a la derecha */
+  --fondo:#55565a; --ficha:#1f2023; --linea:#3a3b40; --texto:#ecebe7; --tenue:#a5a49f; --cinta:#e8c34a;
+  --titulo:'Marcellus',Georgia,serif; --cuerpo:'Figtree',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ficha);color:var(--texto);font:14px/1.4 var(--cuerpo);display:grid;grid-template-columns:minmax(0,1fr) 370px;overflow:hidden}
+#visor{position:relative;background:var(--fondo);min-height:0;min-width:0}
+#lienzo{display:block;width:100%;height:100%;touch-action:none}
+.sobre{position:absolute;display:flex;gap:6px;flex-wrap:wrap}
+#vistas{left:12px;bottom:12px;right:12px}
+#capas{right:12px;top:12px}
+h1{position:absolute;left:16px;top:10px;margin:0;font:400 22px var(--titulo);letter-spacing:.04em;pointer-events:none}
+button,.boton{font:500 13px var(--cuerpo);color:var(--texto);background:#2b2c30;border:1px solid var(--linea);border-radius:6px;padding:7px 11px;cursor:pointer}
+button:hover,.boton:hover{border-color:var(--cinta)}
+button[aria-pressed="true"]{background:var(--cinta);border-color:var(--cinta);color:#1b1a14}
+:focus-visible{outline:2px solid var(--cinta);outline-offset:2px}
+#ficha{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--linea)}
+#cabecera{padding:12px 14px 0;display:flex;flex-direction:column;gap:10px}
+#nombre{font:400 20px var(--titulo);color:var(--texto);background:none;border:0;border-bottom:1px solid var(--linea);padding:2px 0;width:100%}
+.fila{display:flex;gap:6px;flex-wrap:wrap}
+#grupos{display:flex;gap:2px;overflow-x:auto;padding:10px 14px 0;border-bottom:1px solid var(--linea);flex:none}
+#grupos button{border:0;background:none;border-radius:0;border-bottom:3px solid transparent;padding:6px 8px;white-space:nowrap;color:var(--tenue)}
+#grupos button[aria-selected="true"]{color:var(--texto);border-bottom-color:var(--cinta)}
+#panel{flex:1;overflow-y:auto;padding:12px 14px;min-height:0}
+.control{margin-bottom:13px}
+.control label{display:flex;justify-content:space-between;font-weight:500}
+.control output{color:var(--tenue);font-variant-numeric:tabular-nums}
+.control input[type=range]{width:100%;accent-color:var(--cinta);margin:4px 0 0}
+h2{font:400 15px var(--titulo);margin:16px 0 8px}
+h2:first-child{margin-top:0}
+.muestras{display:flex;gap:8px;flex-wrap:wrap}
+.muestras button{padding:4px;line-height:0}
+.muestras canvas{width:96px;height:auto;background:#d8b9a4;border-radius:3px}
+.tono{width:34px;height:34px;border-radius:50%;padding:0}
+.tono[aria-pressed="true"]{outline:2px solid var(--texto);outline-offset:2px}
+.ayuda{color:var(--tenue);font-size:12px;margin:6px 0}
+#pie{border-top:1px solid var(--linea);padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+#descargar{background:var(--cinta);color:#1b1a14;border-color:var(--cinta);font-weight:600}
+#aviso{min-height:1.4em;color:var(--cinta);font-size:12px;margin:0}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px solid var(--linea);border-radius:6px;font:12px ui-monospace,monospace}
+@media (max-width:760px){
+  html,body{height:auto}
+  body{grid-template-columns:minmax(0,1fr);overflow:visible}
+  #visor{height:56vh;position:sticky;top:0;z-index:1}
+  #ficha{border-left:0;border-top:1px solid var(--linea)}
+  #panel{flex:none;overflow:visible}
+  h1{display:none}
+}
+</style>
+</head>
+<body>
+<main id="visor">
+  <canvas id="lienzo" aria-label="Vista 3D del personaje. Arrastra para girar, rueda para acercar."></canvas>
+  <h1>Creador de personajes</h1>
+  <div class="sobre" id="capas">
+    <button id="malla" aria-pressed="true">Malla</button>
+    <button id="suave" aria-pressed="false">Sombreado suave</button>
+  </div>
+  <div class="sobre" id="vistas">
+    <button data-vista="frente">Frente</button>
+    <button data-vista="tres">Tres cuartos</button>
+    <button data-vista="perfil">Perfil</button>
+    <button data-vista="espalda">Espalda</button>
+    <button data-vista="cara">Cara</button>
+  </div>
+</main>
+<aside id="ficha">
+  <div id="cabecera">
+    <input id="nombre" value="Personaje 1" aria-label="Nombre del personaje" maxlength="40">
+    <div class="fila" id="presets"></div>
+    <div class="fila">
+      <button id="azar">Al azar</button>
+      <button id="deshacer">Deshacer</button>
+      <button id="reiniciar">Reiniciar</button>
+    </div>
+  </div>
+  <nav id="grupos" role="tablist"></nav>
+  <div id="panel"></div>
+  <div id="pie">
+    <button id="descargar" hidden>Descargar personaje (.zip)</button>
+    <button id="descargarBase" hidden>Descargar base ajustable para el juego (.zip)</button>
+    <div class="fila">
+      <button id="guardar">Guardar en mi lista</button>
+      <button id="verReceta">Receta (texto)</button>
+    </div>
+    <p id="aviso" role="status"></p>
+  </div>
+</aside>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/exporters/GLTFExporter.js"></script>
+<script>// Maniquí femenino adulto paramétrico. Geometría pura, sin dependencias.
+// Metros, Y arriba, +Z al frente, +X es la izquierda del personaje. Pose en T.
+// Se construye media malla (x >= 0) y se refleja: la simetría es exacta.
+(function (root) {
+  'use strict';
+
+  const S = (id, label, group, extra) => Object.assign({ id, label, group, min: -1, max: 1, def: 0 }, extra);
+  // Los límites mantienen siempre proporciones de mujer adulta.
+  const SLIDERS = [
+    S('altura', 'Altura', 'Cuerpo', { min: 155, max: 185, def: 168, unit: 'cm' }),
+    S('piernas', 'Largo de piernas', 'Cuerpo'),
+    S('hombros', 'Ancho de hombros', 'Cuerpo'),
+    S('cuelloLargo', 'Largo del cuello', 'Cuerpo'),
+    S('cuelloAncho', 'Grosor del cuello', 'Cuerpo'),
+    S('busto', 'Tamaño del busto', 'Torso'),
+    S('bustoAltura', 'Altura del busto', 'Torso'),
+    S('bustoSeparacion', 'Separación del busto', 'Torso'),
+    S('torax', 'Caja torácica', 'Torso'),
+    S('cintura', 'Cintura', 'Torso'),
+    S('vientre', 'Vientre', 'Torso'),
+    S('cadera', 'Ancho de cadera', 'Cadera y glúteos'),
+    S('gluteos', 'Tamaño de glúteos', 'Cadera y glúteos'),
+    S('gluteosProyeccion', 'Prominencia de nalgas', 'Cadera y glúteos'),
+    S('gluteosAltura', 'Altura de glúteos', 'Cadera y glúteos'),
+    S('muslos', 'Muslos', 'Piernas y pies'),
+    S('pantorrillas', 'Pantorrillas', 'Piernas y pies'),
+    S('pies', 'Tamaño de pies', 'Piernas y pies'),
+    S('tacon', 'Pose de tacón', 'Piernas y pies', { min: 0, max: 1, def: 0.7 }),
+    S('brazos', 'Grosor de brazos', 'Brazos y manos'),
+    S('brazosLargo', 'Largo de brazos', 'Brazos y manos'),
+    S('manos', 'Tamaño de manos', 'Brazos y manos'),
+    S('cabeza', 'Tamaño de cabeza', 'Cara'),
+    S('mandibula', 'Mandíbula', 'Cara'),
+    S('menton', 'Mentón', 'Cara'),
+    S('mejillas', 'Mejillas', 'Cara'),
+    S('narizProyeccion', 'Punta de la nariz', 'Cara'),
+    S('narizPuente', 'Puente de la nariz', 'Cara'),
+    S('narizAncho', 'Ancho de la nariz', 'Cara'),
+    S('narizAltura', 'Altura de la nariz', 'Cara'),
+    S('ojosTamano', 'Tamaño de ojos', 'Ojos y boca'),
+    S('ojosAltura', 'Altura de ojos', 'Ojos y boca'),
+    S('bocaTamano', 'Tamaño de boca', 'Ojos y boca'),
+    S('bocaAltura', 'Altura de boca', 'Ojos y boca'),
+  ];
+  const defaults = () => Object.fromEntries(SLIDERS.map(s => [s.id, s.def]));
+
+  const RAD = Math.PI / 180;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
+  const gauss = (d, s) => Math.exp(-(d * d) / (s * s));
+
+  function halfMesh(p) {
+    const V = [], F = [], center = new Set();
+    const v = (x, y, z, onCenter) => { V.push([x, y, z]); if (onCenter) center.add(V.length - 1); return V.length - 1; };
+    const quad = (a, b, c, d) => F.push([a, b, c, d]);
+    const strip = (a, b, closed, skip) => {
+      const n = closed ? a.length : a.length - 1;
+      for (let i = 0; i < n; i++) {
+        if (skip && skip(i)) continue;
+        const j = (i + 1) % a.length;
+        quad(a[i], a[j], b[j], b[i]);
+      }
+    };
+    // Tapa en rejilla de w x h caras para un anillo de 2(w+h) vértices (parche de Coons).
+    const cap = (loop, w, h, bulge) => {
+      const g = [];
+      for (let j = 0; j <= h; j++) g.push(new Array(w + 1));
+      let k = 0;
+      for (let i = 0; i < w; i++) g[0][i] = loop[k++];
+      for (let j = 0; j < h; j++) g[j][w] = loop[k++];
+      for (let i = w; i > 0; i--) g[h][i] = loop[k++];
+      for (let j = h; j > 0; j--) g[j][0] = loop[k++];
+      for (let j = 1; j < h; j++) for (let i = 1; i < w; i++) {
+        const s = i / w, t = j / h;
+        const q = [0, 1, 2].map(c =>
+          lerp(V[g[0][i]][c], V[g[h][i]][c], t) + lerp(V[g[j][0]][c], V[g[j][w]][c], s) -
+          lerp(lerp(V[g[0][0]][c], V[g[0][w]][c], s), lerp(V[g[h][0]][c], V[g[h][w]][c], s), t) +
+          bulge[c] * Math.sin(Math.PI * s) * Math.sin(Math.PI * t));
+        g[j][i] = v(q[0], q[1], q[2]);
+      }
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) quad(g[j][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i]);
+    };
+
+    /* ---------- torso ---------- */
+    const legDY = p.piernas * 0.045;
+    // [y, medio ancho, fondo delante, fondo detrás, centro z]
+    const T = [
+      [0.860, 0.161, 0.078, 0.104, -0.009],
+      [0.905, 0.167, 0.082, 0.100, -0.008],
+      [0.960, 0.163, 0.082, 0.096, -0.006],
+      [1.015, 0.139, 0.076, 0.078, -0.004],
+      [1.080, 0.105, 0.066, 0.061, 0.000],
+      [1.135, 0.108, 0.070, 0.064, 0.000],
+      [1.190, 0.122, 0.078, 0.070, -0.002],
+      [1.235, 0.130, 0.083, 0.072, -0.004],
+      [1.280, 0.136, 0.084, 0.072, -0.006],
+      [1.330, 0.143, 0.078, 0.072, -0.010],
+      [1.385, 0.148, 0.066, 0.068, -0.014],
+      [1.430, 0.128, 0.050, 0.060, -0.018],
+      [1.470, 0.051, 0.042, 0.050, -0.018],
+    ];
+    const hipW = [1, 1, 1, 0.75, 0.15], waistW = [0, 0, 0, 0.55, 1, 0.8, 0.3];
+    const gY = 0.925 + p.gluteosAltura * 0.04;
+    const bY = 1.245 + p.bustoAltura * 0.035;
+    const bust = 0.047 + p.busto * 0.028;
+    const torso = T.map((r, ri) => {
+      let [y, w, front, back, cz] = r;
+      w *= 1 + p.cadera * 0.17 * (hipW[ri] || 0);
+      const wk = waistW[ri] || 0;
+      w *= 1 + p.cintura * 0.22 * wk; front *= 1 + p.cintura * 0.14 * wk; back *= 1 + p.cintura * 0.14 * wk;
+      const tk = [0, 0, 0, 0, 0, 0.5, 1, 1, 0.9, 0.7, 0.35][ri] || 0;
+      w *= 1 + p.torax * 0.09 * tk; front *= 1 + p.torax * 0.08 * tk; back *= 1 + p.torax * 0.08 * tk;
+      if (ri === 9) w *= 1 + p.hombros * 0.06;
+      if (ri === 10 || ri === 11) w *= 1 + p.hombros * 0.15;
+      if (ri === 12) w *= 1 + p.cuelloAncho * 0.16;
+      const ring = [];
+      for (let i = 0; i <= 8; i++) {
+        const a = i * 22.5 * RAD, c = Math.cos(a);
+        let x = Math.sin(a) * w;
+        let z = cz + c * (c > 0 ? front : back);
+        let yy = y + legDY;
+        // busto: volumen centrado en las columnas 1-2, más lleno por debajo
+        if (ri >= 5 && ri <= 10) {
+          const cw = [0.06, 0.88, 1, 0.28, 0, 0, 0, 0, 0][i];
+          const dy = y - bY, rw = gauss(dy, dy < 0 ? 0.048 + 0.008 * p.busto : 0.066);
+          z += bust * cw * rw;
+          if (i === 2 || i === 3) x += bust * 0.22 * rw;
+          if (i === 1 || i === 2) { x += p.bustoSeparacion * 0.012 * rw; yy -= Math.max(0, p.busto) * 0.008 * rw * cw; }
+        }
+        // glúteos
+        if (ri <= 4) {
+          const cw = [0, 0, 0, 0, 0.12, 0.55, 1, 0.95, 0.28][i];
+          const rw = gauss(y - gY, 0.072 + p.gluteos * 0.012);
+          z -= (0.042 + p.gluteosProyeccion * 0.030 + p.gluteos * 0.012) * cw * rw;
+          x *= 1 + p.gluteos * 0.07 * rw * (c < 0 ? 1 : 0);
+        }
+        // vientre
+        if (ri >= 1 && ri <= 5) z += p.vientre * 0.032 * [1, 0.85, 0.45, 0, 0, 0, 0, 0, 0][i] * gauss(y - 1.02, 0.065);
+        const mid = i === 0 || i === 8;
+        ring.push(v(mid ? 0 : x, yy, z, mid));
+      }
+      return ring;
+    });
+    // hueco del brazo: columnas 3-5, filas 8-11 (contorno de 10 vértices)
+    for (let ri = 0; ri < torso.length - 1; ri++)
+      strip(torso[ri], torso[ri + 1], false, i => ri >= 8 && ri <= 10 && (i === 3 || i === 4));
+
+    /* ---------- entrepierna y pierna ---------- */
+    const bot = torso[0];
+    const cr = [v(0, 0.842 + legDY, 0.035, true), v(0, 0.832 + legDY, -0.005, true), v(0, 0.842 + legDY, -0.052, true)];
+    let prev = bot.concat([cr[2], cr[1], cr[0]]); // 12 vértices: 0 frente, 9-11 cara interna
+    const footS = 1 + p.pies * 0.12, t = p.tacon;
+    const thigh = 1 + p.muslos * 0.2, calf = 1 + p.pantorrillas * 0.2;
+    const hx = 0.078 * (1 + p.cadera * 0.12) + Math.max(0, p.muslos) * 0.010;
+    const ankleY = 0.072 + 0.062 * t;
+    const legTop = 0.86 + legDY;
+    const along = y => ankleY + (y - 0.085) * (legTop - ankleY) / (0.86 - 0.085);
+    // [y de referencia, cx, cz, radio x, radio z, escala]
+    const L = [
+      [0.800, hx + 0.001, -0.006, 0.078, 0.084, thigh],
+      [0.710, hx - 0.004, -0.004, 0.064, 0.070, thigh],
+      [0.610, 0.070, -0.002, 0.050, 0.055, lerp(1, thigh, 0.7)],
+      [0.530, 0.069, 0.000, 0.040, 0.043, lerp(1, thigh, 0.25)],
+      [0.485, 0.069, 0.004, 0.037, 0.043, 1],
+      [0.440, 0.069, 0.000, 0.035, 0.039, lerp(1, calf, 0.3)],
+      [0.360, 0.071, -0.012, 0.043, 0.050, calf],
+      [0.270, 0.071, -0.010, 0.034, 0.038, lerp(1, calf, 0.8)],
+      [0.170, 0.071, -0.008, 0.024, 0.027, lerp(1, calf, 0.3)],
+      [0.085, 0.071, -0.010, 0.022, 0.028, 1],
+    ];
+    const ring12 = (cx, cy, cz, rx, rz, alpha) => {
+      const s = Math.sin(alpha), c = Math.cos(alpha), out = [];
+      for (let k = 0; k < 12; k++) {
+        const a = (k * 30 - (k === 0 ? 0 : 30)) * RAD;
+        const th = k === 0 ? -30 * RAD : a;
+        const u = Math.cos(th) * rz;
+        out.push(v(cx + Math.sin(th) * rx, cy + u * s, cz + u * c));
+      }
+      return out;
+    };
+    for (const [y, cx, cz, rx, rz, k] of L) {
+      const next = ring12(cx, along(y), cz, rx * k, rz * k, 0);
+      // el glúteo continúa en la parte alta del muslo, sin escalón
+      const under = (y === 0.800 ? 0.14 : 0) * (0.042 + p.gluteosProyeccion * 0.030 + p.gluteos * 0.012);
+      [0, 0, 0, 0, 0, 0.35, 0.8, 1, 0.75, 0.3, 0, 0].forEach((w, i) => { V[next[i]][2] -= under * w; });
+      strip(prev, next, true); prev = next;
+    }
+    // pie: interpola entre apoyo plano y tacón. [y, z, rx, rz, inclinación]
+    const flat = [[0.040, -0.012, 0.028, 0.040, 40], [0.033, 0.040, 0.036, 0.033, 88], [0.019, 0.100, 0.042, 0.019, 90], [0.012, 0.150, 0.036, 0.012, 90]];
+    const heel = [[0.108, -0.004, 0.024, 0.031, 25], [0.064, 0.030, 0.029, 0.026, 45], [0.022, 0.066, 0.038, 0.018, 62], [0.011, 0.118, 0.033, 0.011, 90]];
+    for (let i = 0; i < 4; i++) {
+      const [y, z, rx, rz, deg] = mix(flat[i], heel[i], t);
+      // el pie escala alrededor del tobillo
+      const next = ring12(0.071, ankleY + (y - ankleY) * footS, -0.010 + (z + 0.010) * footS, rx * footS, rz * footS, deg * RAD);
+      strip(prev, next, true); prev = next;
+    }
+    cap(prev, 3, 3, [0, -0.003 * t, 0.006]);
+
+    /* ---------- brazo y mano ---------- */
+    const hole = [
+      torso[8][3], torso[8][4], torso[8][5], torso[9][5], torso[10][5],
+      torso[11][5], torso[11][4], torso[11][3], torso[10][3], torso[9][3],
+    ];
+    const sx = 0.150 * (1 + p.hombros * 0.15);
+    const ay = 1.372 + legDY, az = -0.016;
+    const reach = 1 + p.brazosLargo * 0.09;
+    const arm = 1 + p.brazos * 0.22;
+    const A = [ // [distancia desde el hombro, radio, caída y, escala]
+      [0.022, 0.043, 0.004, lerp(1, arm, 0.6)],
+      [0.065, 0.034, 0.002, arm],
+      [0.150, 0.028, 0.000, arm],
+      [0.245, 0.021, 0.000, lerp(1, arm, 0.5)],
+      [0.272, 0.022, 0.000, lerp(1, arm, 0.4)],
+      [0.300, 0.023, 0.000, lerp(1, arm, 0.5)],
+      [0.375, 0.022, 0.000, lerp(1, arm, 0.8)],
+      [0.495, 0.0135, 0.000, lerp(1, arm, 0.3)],
+    ];
+    prev = hole;
+    for (const [d, r, dy, k] of A) {
+      const next = [];
+      for (let i = 0; i < 10; i++) {
+        const a = (-54 - 36 * i) * RAD;
+        next.push(v(sx + d * reach, ay + dy + Math.sin(a) * r * k, az + Math.cos(a) * r * k));
+      }
+      strip(prev, next, true); prev = next;
+    }
+    const hand = 1 + p.manos * 0.14;
+    const wx = sx + 0.495 * reach;
+    const H = (dx, y, z) => v(wx + dx * hand, ay + y * hand, az + z * hand);
+    const zs = [0.026, 0.013, 0, -0.013, -0.026];
+    const palm = (dx, wide, th, arch) => {
+      const r = [];
+      for (let i = 0; i < 5; i++) r.push(H(dx + arch[i], -th, zs[i] * wide));
+      for (let i = 4; i >= 0; i--) r.push(H(dx + arch[i], th, zs[i] * wide));
+      return r;
+    };
+    const mid = palm(0.035, 1.22, 0.0095, [0, 0, 0, 0, 0]);
+    const knu = palm(0.078, 1.3, 0.008, [0, 0.003, 0.004, 0, -0.008]);
+    strip(prev, mid, true, i => i === 9); // cara frontal libre: de ahí nace el pulgar
+    strip(mid, knu, true);
+    const digit = (base, dir, len, shrink) => {
+      const c = [0, 1, 2].map(k => base.reduce((s, i) => s + V[i][k], 0) / 4);
+      let last = base;
+      for (const [f, s] of [[0.12, 0.78], [0.55, 0.66], [1, 0.45]]) {
+        const next = base.map(i => v(...[0, 1, 2].map(k => c[k] + (V[i][k] - c[k]) * s * shrink + dir[k] * len * f * hand)));
+        strip(last, next, true); last = next;
+      }
+      quad(last[0], last[1], last[2], last[3]);
+    };
+    const lens = [0.062, 0.072, 0.066, 0.050], fan = [0.09, 0.02, -0.05, -0.16];
+    for (let i = 0; i < 4; i++) {
+      const n = Math.hypot(1, fan[i]);
+      digit([knu[i], knu[i + 1], knu[8 - i], knu[9 - i]], [1 / n, 0, fan[i] / n], lens[i], 1);
+    }
+    digit([prev[0], mid[0], mid[9], prev[9]], [0.7, -0.12, 0.7], 0.056, 0.7);
+
+    /* ---------- cuello y cabeza ---------- */
+    const neckBase = torso[12];
+    const neckLen = 0.058 + p.cuelloLargo * 0.022;
+    const nk = 1 + p.cuelloAncho * 0.16;
+    const y0 = 1.468 + legDY;
+    const angles = [0, 13, 34, 60, 88, 114, 138, 160, 180];
+    let last = neckBase;
+    for (const [f, w, fr, bk, cz] of [[0.28, 0.038, 0.036, 0.044, -0.015], [0.66, 0.034, 0.032, 0.039, -0.011], [1, 0.035, 0.033, 0.040, -0.008]]) {
+      const ring = angles.map((deg, i) => {
+        const a = lerp(i * 22.5, deg, f) * RAD, c = Math.cos(a), mid = i === 0 || i === 8;
+        return v(mid ? 0 : Math.sin(a) * w * nk, y0 + neckLen * f, cz + c * (c > 0 ? fr : bk) * nk, mid);
+      });
+      strip(last, ring, false); last = ring;
+    }
+    // [altura sobre el mentón, medio ancho, delante, detrás]
+    const HR = [
+      [0.000, 0.022, 0.066, 0.030], // 0 mentón
+      [0.020, 0.044, 0.068, 0.048], // 1 bajo la boca
+      [0.040, 0.057, 0.069, 0.065], // 2 boca
+      [0.057, 0.064, 0.070, 0.079], // 3 base de la nariz
+      [0.070, 0.069, 0.070, 0.087], // 4 punta
+      [0.089, 0.073, 0.068, 0.093], // 5 puente
+      [0.108, 0.075, 0.066, 0.096], // 6 ojos
+      [0.128, 0.076, 0.070, 0.096], // 7 cejas
+      [0.156, 0.074, 0.067, 0.092], // 8 frente
+      [0.182, 0.064, 0.054, 0.078], // 9
+      [0.199, 0.045, 0.036, 0.056], // 10
+    ];
+    const hs = 1 + p.cabeza * 0.075;
+    const hy = y0 + neckLen + 0.004;
+    const hz = -0.008;
+    const head = HR.map(([y, w, fr, bk], ri) => {
+      w *= 1 + p.mandibula * 0.20 * ([0.6, 1, 0.9, 0.5][ri] || 0);
+      w *= 1 + p.mejillas * 0.11 * ([0, 0, 0.5, 1, 1, 0.6][ri] || 0);
+      const ny = ri >= 3 && ri <= 4 ? p.narizAltura * 0.006 : 0;
+      return angles.map((deg, i) => {
+        const a = deg * RAD, c = Math.cos(a), mid = i === 0 || i === 8;
+        let x = Math.sin(a) * w, z = c * (c > 0 ? fr : bk), yy = y + ny;
+        if (ri === 0 && i <= 2) { z += p.menton * 0.011; yy -= p.menton * 0.009; }
+        if (ri === 1 && i <= 1) z += p.menton * 0.005;
+        if (i === 2 && (ri === 3 || ri === 4)) z += p.mejillas * 0.006;
+        if (i === 0) {
+          if (ri === 4) z += 0.016 + p.narizProyeccion * 0.011;
+          if (ri === 5) z += 0.009 + p.narizPuente * 0.007 + p.narizProyeccion * 0.003;
+          if (ri === 6) z += 0.002 + p.narizPuente * 0.006;
+          if (ri === 3) z += 0.003 + p.narizProyeccion * 0.003;
+        }
+        if (i === 1 && ri >= 3 && ri <= 6) {
+          x *= 1 + p.narizAncho * 0.38 * [0.9, 1, 0.55, 0.3][ri - 3];
+          if (ri === 4) z += 0.003 + p.narizProyeccion * 0.003;
+          if (ri === 6) z -= 0.004; // cuenca del ojo
+        }
+        if (i === 2 && ri === 6) z -= 0.004;
+        return v(mid ? 0 : x * hs, hy + yy * hs, hz + z * hs, mid);
+      });
+    });
+    strip(last, head[0], false);
+    for (let ri = 0; ri < head.length - 1; ri++) strip(head[ri], head[ri + 1], false);
+    // coronilla: media rejilla 2 x 4
+    const rim = head[head.length - 1];
+    const g = [];
+    for (let u = 0; u <= 2; u++) g.push(new Array(5));
+    [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4], [1, 4], [0, 4]].forEach(([u, w], i) => { g[u][w] = rim[i]; });
+    const front = V[rim[0]][2], back = V[rim[8]][2], wide = V[rim[4]][0], ry = V[rim[0]][1];
+    for (let u = 0; u < 2; u++) for (let w = 1; w < 4; w++) {
+      const a = u / 2, b = 1 - w / 2;
+      const x = a * Math.sqrt(1 - b * b / 2), zz = b * Math.sqrt(1 - a * a / 2);
+      g[u][w] = v(u === 0 ? 0 : x * wide, ry + 0.017 * hs * Math.max(0, 1 - x * x - zz * zz), lerp(back, front, (zz + 1) / 2), u === 0);
+    }
+    for (let u = 0; u < 2; u++) for (let w = 0; w < 4; w++) quad(g[u][w], g[u + 1][w], g[u + 1][w + 1], g[u][w + 1]);
+
+    return { V, F, center, face: { y: hy, z: hz, s: hs }, topY: ry + 0.017 * hs };
+  }
+
+  // Refleja la media malla y orienta todas las caras hacia fuera.
+  function mirror(h) {
+    const positions = h.V.map(p => p.slice());
+    const other = h.V.map((p, i) => {
+      if (h.center.has(i)) return i;
+      positions.push([-p[0], p[1], p[2]]); return positions.length - 1;
+    });
+    const quads = h.F.map(f => f.slice()).concat(h.F.map(f => [f[3], f[2], f[1], f[0]].map(i => other[i])));
+    return { positions, quads };
+  }
+
+  let orientation = null; // la topología no cambia: se calcula una vez
+  function orient(m) {
+    if (!orientation) {
+      const edges = new Map();
+      const key = (a, b) => (a < b ? a + '_' + b : b + '_' + a);
+      m.quads.forEach((q, f) => q.forEach((a, i) => {
+        const k = key(a, q[(i + 1) % 4]);
+        if (!edges.has(k)) edges.set(k, []);
+        edges.get(k).push(f);
+      }));
+      const flip = new Array(m.quads.length).fill(null);
+      const dirOf = (f, a, b) => {
+        const q = m.quads[f], i = q.indexOf(a);
+        return (q[(i + 1) % 4] === b) !== flip[f];
+      };
+      flip[0] = false;
+      const stack = [0];
+      while (stack.length) {
+        const f = stack.pop(), q = m.quads[f];
+        for (let i = 0; i < 4; i++) {
+          const a = q[i], b = q[(i + 1) % 4];
+          for (const g of edges.get(key(a, b))) {
+            if (g === f || flip[g] !== null) continue;
+            flip[g] = false;
+            if (dirOf(g, a, b) === dirOf(f, a, b)) flip[g] = true;
+            stack.push(g);
+          }
+        }
+      }
+      let vol = 0;
+      m.quads.forEach((q0, f) => {
+        const q = flip[f] ? q0.slice().reverse() : q0;
+        for (const [a, b, c] of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) {
+          const A = m.positions[a], B = m.positions[b], C = m.positions[c];
+          vol += A[0] * (B[1] * C[2] - B[2] * C[1]) - A[1] * (B[0] * C[2] - B[2] * C[0]) + A[2] * (B[0] * C[1] - B[1] * C[0]);
+        }
+      });
+      orientation = vol < 0 ? flip.map(x => !x) : flip;
+    }
+    m.quads = m.quads.map((q, f) => (orientation[f] ? q.slice().reverse() : q));
+    return m;
+  }
+
+  // z de la superficie más adelantada en (x, y), o null. Rayo paralelo a Z.
+  function surfaceZ(m, x, y, faces) {
+    let best = null;
+    const P = m.positions;
+    for (const q of faces || m.quads) {
+      for (let t = 0; t < 2; t++) {
+        const A = P[q[0]], B = P[q[t + 1]], C = P[q[t + 2]];
+        const d = (B[1] - C[1]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[1] - C[1]);
+        if (Math.abs(d) < 1e-12) continue;
+        const u = ((B[1] - C[1]) * (x - C[0]) + (C[0] - B[0]) * (y - C[1])) / d;
+        const v = ((C[1] - A[1]) * (x - C[0]) + (A[0] - C[0]) * (y - C[1])) / d;
+        if (u < -1e-9 || v < -1e-9 || u + v > 1 + 1e-9) continue;
+        const z = u * A[2] + v * B[2] + (1 - u - v) * C[2];
+        if (best === null || z > best) best = z;
+      }
+    }
+    return best;
+  }
+
+  // Plano curvado que se amolda a la cara.
+  function facePlane(m, faces, cy, w, h, nx, ny) {
+    const positions = [], uvs = [], quads = [];
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+      const u = i / nx, v = j / ny, x = (u - 0.5) * w, y = cy + (v - 0.5) * h;
+      // máximo en una pequeña vecindad: ninguna arista de la cara atraviesa el plano
+      let z = null;
+      for (const dx of [-0.5, 0, 0.5]) for (const dy of [-0.5, 0, 0.5]) {
+        const s = surfaceZ(m, x + dx * w / nx, y + dy * h / ny, faces);
+        if (s !== null && (z === null || s > z)) z = s;
+      }
+      positions.push([x, y, (z === null ? 0 : z) + 0.0018]);
+      uvs.push([u, v]);
+    }
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const a = j * (nx + 1) + i;
+      quads.push([a, a + 1, a + nx + 2, a + nx + 1]);
+    }
+    return { positions, uvs, quads };
+  }
+
+  function build(params) {
+    const p = Object.assign(defaults(), params);
+    for (const s of SLIDERS) p[s.id] = Math.min(s.max, Math.max(s.min, +p[s.id]));
+    const h = halfMesh(p);
+    const m = orient(mirror(h));
+    const f = h.face;
+    const headFaces = m.quads.filter(q => q.every(i => m.positions[i][1] >= f.y - 1e-6));
+    const eyeS = (1 + p.ojosTamano * 0.2) * f.s, mouthS = (1 + p.bocaTamano * 0.25) * f.s;
+    m.planes = {
+      ojos: facePlane(m, headFaces, f.y + (0.107 + p.ojosAltura * 0.008) * f.s, 0.114 * eyeS, 0.038 * eyeS, 24, 8),
+      boca: facePlane(m, headFaces, f.y + (0.038 + p.bocaAltura * 0.007) * f.s, 0.052 * mouthS, 0.026 * mouthS, 12, 6),
+    };
+    // suelo en y = 0 y altura exacta en cm
+    const minY = Math.min(...m.positions.map(q => q[1]));
+    const k = (p.altura / 100) / (h.topY - minY);
+    for (const list of [m.positions, m.planes.ojos.positions, m.planes.boca.positions])
+      for (const q of list) { q[0] *= k; q[1] = (q[1] - minY) * k; q[2] *= k; }
+    return m;
+  }
+
+  // Para el juego: un cuerpo neutro y una deformación por extremo de cada deslizador.
+  // La altura no es una deformación: es una escala uniforme (altura / kit.altura).
+  function morphKit() {
+    const def = defaults(), base = build(def);
+    const delta = (a, b) => a.map((q, i) => [q[0] - b[i][0], q[1] - b[i][1], q[2] - b[i][2]]);
+    const targets = [];
+    for (const s of SLIDERS) {
+      if (s.id === 'altura') continue;
+      for (const [end, suffix] of [[s.max, 'mas'], [s.min, 'menos']]) {
+        if (end === s.def) continue;
+        const m = build({ [s.id]: end });
+        targets.push({
+          name: s.id + '_' + suffix, id: s.id, end, def: s.def,
+          cuerpo: delta(m.positions, base.positions),
+          ojos: delta(m.planes.ojos.positions, base.planes.ojos.positions),
+          boca: delta(m.planes.boca.positions, base.planes.boca.positions),
+        });
+      }
+    }
+    const weights = p => targets.map(t => Math.max(0, Math.min(1, (p[t.id] - t.def) / (t.end - t.def))));
+    return { base, targets, weights, altura: def.altura };
+  }
+
+  function toOBJ(m, mtl) {
+    const out = ['# Maniquí paramétrico', mtl ? 'mtllib ' + mtl : ''];
+    const n = v => +v.toFixed(6);
+    let vo = 1, to = 1;
+    out.push('o cuerpo');
+    for (const p of m.positions) out.push(`v ${n(p[0])} ${n(p[1])} ${n(p[2])}`);
+    for (const q of m.quads) out.push('f ' + q.map(i => i + vo).join(' '));
+    vo += m.positions.length;
+    for (const name of ['ojos', 'boca']) {
+      const pl = m.planes[name];
+      out.push('o ' + name);
+      for (const p of pl.positions) out.push(`v ${n(p[0])} ${n(p[1])} ${n(p[2])}`);
+      for (const t of pl.uvs) out.push(`vt ${n(t[0])} ${n(t[1])}`);
+      for (const q of pl.quads) out.push('f ' + q.map(i => `${i + vo}/${i + to}`).join(' '));
+      vo += pl.positions.length; to += pl.uvs.length;
+    }
+    return out.filter(Boolean).join('\n') + '\n';
+  }
+
+  const api = { SLIDERS, defaults, build, toOBJ, surfaceZ, morphKit };
+  if (typeof module !== 'undefined') module.exports = api; else root.Body = api;
+})(this);
+</script>
+<script>(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const el = (tag, attrs, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) k === 'text' ? (e.textContent = v) : e.setAttribute(k, v);
+    e.append(...kids);
+    return e;
+  };
+
+  const PRESETS = {
+    'Clásica': {},
+    'Atlética': { altura: 172, hombros: 0.55, torax: 0.3, cintura: -0.1, vientre: -0.5, busto: -0.3, gluteos: 0.3, muslos: 0.35, pantorrillas: 0.45, brazos: 0.4, cuelloAncho: 0.2, mandibula: 0.3 },
+    'Curvilínea': { altura: 165, busto: 0.65, cintura: -0.35, cadera: 0.75, gluteos: 0.75, gluteosProyeccion: 0.6, muslos: 0.6, mejillas: 0.35, brazos: 0.15 },
+    'Esbelta': { altura: 175, piernas: 0.5, cuelloLargo: 0.5, cintura: -0.4, cadera: -0.4, busto: -0.45, muslos: -0.5, brazos: -0.4, gluteos: -0.35, menton: 0.2 },
+    'Menuda': { altura: 156, hombros: -0.45, busto: -0.2, cadera: -0.1, manos: -0.4, pies: -0.5, cabeza: 0.15, narizProyeccion: -0.3, mejillas: 0.3 },
+    'Pasarela': { altura: 183, piernas: 0.9, cuelloLargo: 0.6, hombros: 0.25, cintura: -0.5, muslos: -0.3, tacon: 1, narizPuente: 0.4, mandibula: 0.25 },
+  };
+  const TONOS = [['Arcilla', '#d8dadd'], ['Porcelana', '#f2d3c2'], ['Durazno', '#e3ae8f'], ['Canela', '#c58b66'], ['Caramelo', '#9c6644'], ['Ébano', '#5f3d2c']];
+
+  /* ---------- imágenes por defecto de ojos y boca ---------- */
+  function lienzo(w, h, draw) { const c = el('canvas', { width: w, height: h }); draw(c.getContext('2d')); return c; }
+  const ojo = (g, x, iris, tipo) => {
+    g.save(); g.translate(x, 96);
+    g.lineCap = 'round'; g.strokeStyle = '#2a1a17';
+    if (tipo === 'cerrado') {
+      g.lineWidth = 11; g.beginPath(); g.arc(0, -30, 70, 0.22 * Math.PI, 0.78 * Math.PI); g.stroke();
+    } else {
+      const hy = tipo === 'rasgado' ? 30 : 46;
+      const forma = () => { g.beginPath(); g.moveTo(-68, 6); g.quadraticCurveTo(0, -hy * 1.5, 68, -8); g.quadraticCurveTo(0, hy * 1.2, -68, 6); g.closePath(); };
+      forma(); g.fillStyle = '#fbf7f2'; g.fill();
+      g.save(); g.clip();
+      g.fillStyle = iris; g.beginPath(); g.arc(0, -4, 31, 0, 7); g.fill();
+      g.fillStyle = '#190f10'; g.beginPath(); g.arc(0, -4, 14, 0, 7); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(11, -15, 8, 0, 7); g.fill();
+      g.restore();
+      g.lineWidth = 9; g.beginPath(); g.moveTo(-70, 6); g.quadraticCurveTo(0, -hy * 1.5, 70, -9); g.stroke();
+    }
+    g.lineWidth = 8; g.beginPath(); g.moveTo(-58, -58); g.quadraticCurveTo(0, -84, 62, -64); g.stroke();
+    g.restore();
+  };
+  const ojos = (iris, tipo) => lienzo(512, 170, g => {
+    ojo(g, 120, iris, tipo);
+    g.translate(512, 0); g.scale(-1, 1); ojo(g, 120, iris, tipo);
+  });
+  const boca = tipo => lienzo(256, 128, g => {
+    g.lineCap = 'round'; g.strokeStyle = '#7d2f38'; g.fillStyle = '#b9525c';
+    if (tipo === 'abierta') {
+      g.beginPath(); g.moveTo(30, 52); g.quadraticCurveTo(128, 20, 226, 52); g.quadraticCurveTo(128, 140, 30, 52); g.fill();
+      g.fillStyle = '#4b151d'; g.beginPath(); g.moveTo(52, 58); g.quadraticCurveTo(128, 50, 204, 58); g.quadraticCurveTo(128, 106, 52, 58); g.fill();
+    } else {
+      const s = tipo === 'sonrisa' ? -16 : 0;
+      g.beginPath(); g.moveTo(34, 62 + s); g.quadraticCurveTo(88, 22, 128, 46); g.quadraticCurveTo(168, 22, 222, 62 + s);
+      g.quadraticCurveTo(128, 138, 34, 62 + s); g.fill();
+      g.lineWidth = 6; g.beginPath(); g.moveTo(34, 62 + s); g.quadraticCurveTo(128, 80, 222, 62 + s); g.stroke();
+    }
+  });
+  const ESTILOS = {
+    ojos: [['Café', () => ojos('#6b4226', 'abierto')], ['Verdes', () => ojos('#3f7d5a', 'abierto')], ['Azules rasgados', () => ojos('#3f6fa8', 'rasgado')], ['Cerrados', () => ojos('', 'cerrado')]],
+    boca: [['Neutra', () => boca('neutra')], ['Sonrisa', () => boca('sonrisa')], ['Abierta', () => boca('abierta')]],
+  };
+
+  /* ---------- estado ---------- */
+  const CLAVE = 'creador-personajes-v1';
+  const estado = { nombre: 'Personaje 1', params: Body.defaults(), tono: '#d8dadd', ojos: 0, boca: 0, malla: true, suave: false, grupo: 'Cuerpo', lista: [] };
+  const historial = [];
+  const guardarLocal = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) { /* sin almacenamiento o lleno */ } };
+  function aplicar(datos) {
+    if (!datos || typeof datos !== 'object') return false;
+    const params = Body.defaults();
+    for (const s of Body.SLIDERS) {
+      const v = Number(datos.params && datos.params[s.id]);
+      if (datos.params && s.id in datos.params && Number.isFinite(v)) params[s.id] = Math.min(s.max, Math.max(s.min, v));
+    }
+    estado.params = params;
+    if (typeof datos.nombre === 'string') estado.nombre = datos.nombre.slice(0, 40);
+    if (/^#[0-9a-f]{6}$/i.test(datos.tono)) estado.tono = datos.tono;
+    for (const k of ['ojos', 'boca']) {
+      const v = datos[k];
+      if (Number.isInteger(v) && ESTILOS[k][v]) estado[k] = v;
+      else if (typeof v === 'string' && v.startsWith('data:image/')) estado[k] = v;
+    }
+    return true;
+  }
+  const receta = () => ({ tipo: 'creador-personajes', version: 1, nombre: estado.nombre, tono: estado.tono, ojos: estado.ojos, boca: estado.boca, params: estado.params });
+  const recordar = () => { historial.push(JSON.stringify(receta())); if (historial.length > 60) historial.shift(); };
+
+  /* ---------- escena ---------- */
+  const canvas = $('lienzo');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor(0x55565a);
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x5c5c66, 0.8));
+  const sol = new THREE.DirectionalLight(0xffffff, 0.4); sol.position.set(1.5, 2.5, 3); scene.add(sol);
+  const contra = new THREE.DirectionalLight(0xffffff, 0.18); contra.position.set(-2, 1, -2); scene.add(contra);
+  const piso = new THREE.GridHelper(3, 15, 0x6d6e73, 0x626368); scene.add(piso);
+  const camara = new THREE.PerspectiveCamera(24, 1, 0.05, 40);
+  const controles = new THREE.OrbitControls(camara, canvas);
+  controles.minDistance = 0.4; controles.maxDistance = 12;
+  const matPiel = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  matPiel.name = 'piel';
+  const matPlano = nombre => Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.6, transparent: true, alphaTest: 0.05 }), { name: nombre });
+  const mats = { ojos: matPlano('ojos'), boca: matPlano('boca') };
+
+  function geometria(positions, quads, uvs) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions.flat(), 3));
+    if (uvs) g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs.flat(), 2));
+    g.setIndex(quads.flatMap(q => [q[0], q[1], q[2], q[0], q[2], q[3]]));
+    g.computeVertexNormals();
+    return g;
+  }
+  function mallas(m) {
+    const grupo = new THREE.Group(); grupo.name = 'personaje';
+    const cuerpo = new THREE.Mesh(geometria(m.positions, m.quads), matPiel); cuerpo.name = 'cuerpo';
+    grupo.add(cuerpo);
+    for (const n of ['ojos', 'boca']) {
+      const pl = m.planes[n], mesh = new THREE.Mesh(geometria(pl.positions, pl.quads, pl.uvs), mats[n]);
+      mesh.name = n; grupo.add(mesh);
+    }
+    return grupo;
+  }
+
+  let modelo = Body.build(estado.params), grupo = null, alambre = null, pendiente = false;
+  function reconstruir() {
+    modelo = Body.build(estado.params);
+    if (grupo) { grupo.children.forEach(c => c.geometry.dispose()); scene.remove(grupo); }
+    if (alambre) { alambre.geometry.dispose(); scene.remove(alambre); }
+    grupo = mallas(modelo); scene.add(grupo);
+    const pts = [];
+    for (const q of modelo.quads) for (let i = 0; i < 4; i++) {
+      const a = q[i], b = q[(i + 1) % 4];
+      if (a < b) pts.push(...modelo.positions[a], ...modelo.positions[b]);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    alambre = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1d1e22, transparent: true, opacity: 0.75 }));
+    alambre.visible = estado.malla; scene.add(alambre);
+    pintar();
+  }
+  const pintar = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(() => { pendiente = false; renderer.render(scene, camara); }); } };
+  controles.addEventListener('change', pintar);
+  let programado = false;
+  function cambiar() { // varios movimientos del deslizador, una sola reconstrucción por cuadro
+    if (programado) return;
+    programado = true;
+    requestAnimationFrame(() => { programado = false; reconstruir(); guardarLocal(); });
+  }
+
+  function textura(nombre) {
+    const v = estado[nombre];
+    const poner = img => {
+      if (mats[nombre].map) mats[nombre].map.dispose();
+      const t = new THREE.Texture(img); t.needsUpdate = true; t.anisotropy = 4;
+      mats[nombre].map = t; mats[nombre].needsUpdate = true; pintar();
+    };
+    if (typeof v === 'number') return poner(ESTILOS[nombre][v][1]());
+    const img = new Image();
+    img.onload = () => poner(img);
+    img.onerror = () => { estado[nombre] = 0; textura(nombre); avisar('No se pudo leer esa imagen. Prueba con un PNG o JPG.'); };
+    img.src = v;
+  }
+  const colorPiel = () => { matPiel.color.set(estado.tono); pintar(); };
+  const sombreado = () => { matPiel.flatShading = !estado.suave; matPiel.needsUpdate = true; pintar(); };
+
+  function vista(nombre) {
+    const h = estado.params.altura / 100;
+    const cara = nombre === 'cara';
+    const ang = { frente: 0, tres: 35, perfil: 90, espalda: 180, cara: 18 }[nombre] * Math.PI / 180;
+    const obj = new THREE.Vector3(0, cara ? h - 0.13 : h * 0.5, 0);
+    const alto = cara ? 0.42 : h * (camara.aspect < 1.2 ? 1.34 : 1.16), ancho = cara ? 0.34 : (nombre === 'perfil' ? 0.7 : h * 1.02);
+    const tan = Math.tan(camara.fov * Math.PI / 360);
+    const d = Math.max(alto / 2 / tan, ancho / 2 / tan / camara.aspect);
+    controles.target.copy(obj);
+    camara.position.set(obj.x + Math.sin(ang) * d, obj.y, obj.z + Math.cos(ang) * d);
+    controles.update(); pintar();
+  }
+  function ajustar() {
+    const r = $('visor').getBoundingClientRect();
+    renderer.setSize(r.width, r.height, false);
+    camara.aspect = r.width / r.height; camara.updateProjectionMatrix(); pintar();
+  }
+
+  /* ---------- panel ---------- */
+  const avisar = t => { $('aviso').textContent = t; };
+  const valorTexto = (s, v) => (s.unit ? `${Math.round(v)} ${s.unit}` : String(Math.round(v * 100)));
+  function control(s) {
+    const out = el('output', { for: 's_' + s.id, text: valorTexto(s, estado.params[s.id]) });
+    const inp = el('input', { type: 'range', id: 's_' + s.id, min: s.min, max: s.max, step: s.unit ? 1 : 0.01, title: 'Doble clic para volver al valor inicial' });
+    inp.value = estado.params[s.id];
+    let antes = true;
+    const poner = v => { estado.params[s.id] = v; out.textContent = valorTexto(s, v); cambiar(); };
+    inp.addEventListener('input', () => { if (antes) { recordar(); antes = false; } poner(+inp.value); });
+    inp.addEventListener('change', () => { antes = true; });
+    inp.addEventListener('dblclick', () => { recordar(); inp.value = s.def; poner(s.def); });
+    return el('div', { class: 'control' }, el('label', { for: 's_' + s.id }, el('span', { text: s.label }), out), inp);
+  }
+  function selectorImagen(nombre, titulo) {
+    const caja = el('div', { class: 'muestras' });
+    ESTILOS[nombre].forEach(([n, crear], i) => {
+      const b = el('button', { title: n, 'aria-label': n, 'aria-pressed': String(estado[nombre] === i) }, crear());
+      b.onclick = () => { recordar(); estado[nombre] = i; textura(nombre); guardarLocal(); panel(); };
+      caja.append(b);
+    });
+    const archivo = el('input', { type: 'file', accept: 'image/*', id: 'img_' + nombre });
+    archivo.onchange = () => {
+      const f = archivo.files[0]; if (!f) return;
+      const url = URL.createObjectURL(f), img = new Image();
+      img.onload = () => { // se reduce a 1024 px para que quepa en la receta
+        const k = Math.min(1, 1024 / Math.max(img.width, img.height));
+        const c = lienzo(Math.round(img.width * k), Math.round(img.height * k), g => g.drawImage(img, 0, 0, Math.round(img.width * k), Math.round(img.height * k)));
+        recordar(); estado[nombre] = c.toDataURL('image/png'); URL.revokeObjectURL(url); textura(nombre); guardarLocal(); panel();
+        avisar('Imagen colocada en el plano de ' + nombre + '.');
+      };
+      img.onerror = () => avisar('No se pudo leer esa imagen. Prueba con un PNG o JPG.');
+      img.src = url;
+    };
+    const propia = typeof estado[nombre] === 'string';
+    return [el('h2', { text: titulo }), caja, el('div', { class: 'fila', style: 'margin-top:8px' },
+      el('label', { class: 'boton', for: 'img_' + nombre, text: propia ? 'Cambiar mi imagen' : 'Subir mi imagen' }), archivo)];
+  }
+  function panel() {
+    const grupos = [...new Set(Body.SLIDERS.map(s => s.group))].concat('Piel', 'Mi lista');
+    if (!grupos.includes(estado.grupo)) estado.grupo = grupos[0];
+    $('grupos').replaceChildren(...grupos.map(g => {
+      const b = el('button', { role: 'tab', 'aria-selected': String(g === estado.grupo), text: g });
+      b.onclick = () => { estado.grupo = g; panel(); guardarLocal(); if (g === 'Cara' || g === 'Ojos y boca') vista('cara'); };
+      return b;
+    }));
+    const p = $('panel');
+    p.replaceChildren(...Body.SLIDERS.filter(s => s.group === estado.grupo).map(control));
+    if (estado.grupo === 'Ojos y boca') {
+      p.append(...selectorImagen('ojos', 'Imagen de los ojos'), ...selectorImagen('boca', 'Imagen de la boca'),
+        el('p', { class: 'ayuda', text: 'Usa un PNG con fondo transparente. Proporción ideal: ojos 3:1 (los dos en una sola imagen), boca 2:1.' }));
+    }
+    if (estado.grupo === 'Piel') {
+      p.append(el('h2', { text: 'Color' }), el('div', { class: 'muestras' }, ...TONOS.map(([n, c]) => {
+        const b = el('button', { class: 'tono', title: n, 'aria-label': n, 'aria-pressed': String(estado.tono === c), style: 'background:' + c });
+        b.onclick = () => { recordar(); estado.tono = c; colorPiel(); guardarLocal(); panel(); };
+        return b;
+      })));
+    }
+    if (estado.grupo === 'Mi lista') {
+      if (!estado.lista.length) p.append(el('p', { class: 'ayuda', text: 'Aún no hay personajes. Usa "Guardar en mi lista". La lista queda en este navegador; descarga cada personaje para conservarlo.' }));
+      estado.lista.forEach((r, i) => {
+        const abrir = el('button', { text: r.nombre });
+        abrir.onclick = () => { recordar(); aplicar(r); todo(); avisar('Cargado: ' + estado.nombre); };
+        const quitar = el('button', { text: 'Quitar', 'aria-label': 'Quitar ' + r.nombre });
+        quitar.onclick = () => {
+          if (quitar.dataset.seguro) { estado.lista.splice(i, 1); guardarLocal(); panel(); }
+          else { quitar.dataset.seguro = '1'; quitar.textContent = 'Confirmar quitar'; }
+        };
+        p.append(el('div', { class: 'fila', style: 'margin-bottom:8px;justify-content:space-between' }, abrir, quitar));
+      });
+    }
+  }
+  function verReceta() {
+    const t = el('textarea', { id: 'textoReceta', 'aria-label': 'Receta del personaje' });
+    t.value = JSON.stringify(receta());
+    const copiar = el('button', { text: 'Copiar' });
+    copiar.onclick = () => navigator.clipboard.writeText(t.value).then(() => avisar('Receta copiada.'), () => { t.select(); avisar('Selecciona el texto y cópialo.'); });
+    const cargar = el('button', { text: 'Cargar este texto' });
+    cargar.onclick = () => {
+      let d = null;
+      try { d = JSON.parse(t.value); } catch (e) { d = null; }
+      if (!d || d.tipo !== 'creador-personajes') return avisar('Ese texto no es una receta de este editor.');
+      recordar(); aplicar(d); todo(); avisar('Receta cargada.');
+    };
+    $('panel').replaceChildren(el('h2', { text: 'Receta' }),
+      el('p', { class: 'ayuda', text: 'Guarda este texto para recuperar el personaje, o pega otra receta y cárgala.' }), t,
+      el('div', { class: 'fila' }, copiar, cargar));
+  }
+  function todo() {
+    $('nombre').value = estado.nombre;
+    reconstruir(); colorPiel(); textura('ojos'); textura('boca'); panel(); guardarLocal();
+  }
+
+  /* ---------- exportación ---------- */
+  const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  function zip(archivos) { // sin compresión
+    const enc = new TextEncoder(), partes = [], central = [];
+    let pos = 0;
+    for (const [nombre, datos] of archivos) {
+      const d = typeof datos === 'string' ? enc.encode(datos) : new Uint8Array(datos), n = enc.encode(nombre);
+      let c = 0xffffffff; for (const b of d) c = CRC[(c ^ b) & 255] ^ (c >>> 8);
+      c = (c ^ 0xffffffff) >>> 0;
+      const local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true); local.setUint16(4, 20, true); local.setUint16(6, 0x800, true); local.setUint16(12, 33, true);
+      local.setUint32(14, c, true); local.setUint32(18, d.length, true); local.setUint32(22, d.length, true); local.setUint16(26, n.length, true);
+      const cd = new DataView(new ArrayBuffer(46));
+      cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(8, 0x800, true); cd.setUint16(14, 33, true);
+      cd.setUint32(16, c, true); cd.setUint32(20, d.length, true); cd.setUint32(24, d.length, true); cd.setUint16(28, n.length, true); cd.setUint32(42, pos, true);
+      partes.push(local.buffer, n, d); central.push(cd.buffer, n);
+      pos += 30 + n.length + d.length;
+    }
+    const largo = central.reduce((s, b) => s + b.byteLength, 0), fin = new DataView(new ArrayBuffer(22));
+    fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true);
+    fin.setUint32(12, largo, true); fin.setUint32(16, pos, true);
+    return new Blob([...partes, ...central, fin.buffer], { type: 'application/zip' });
+  }
+  const glb = objeto => new Promise((ok, mal) => new THREE.GLTFExporter().parse(objeto, ok, mal, { binary: true }));
+  const png = nombre => new Promise(ok => {
+    const img = mats[nombre].map.image;
+    const c = lienzo(img.width, img.height, g => g.drawImage(img, 0, 0));
+    c.toBlob(b => b.arrayBuffer().then(ok), 'image/png');
+  });
+  const MTL = () => {
+    const c = new THREE.Color(estado.tono);
+    return `newmtl piel\nKd ${c.r.toFixed(4)} ${c.g.toFixed(4)} ${c.b.toFixed(4)}\nnewmtl ojos\nKd 1 1 1\nmap_Kd ojos.png\nmap_d ojos.png\nnewmtl boca\nKd 1 1 1\nmap_Kd boca.png\nmap_d boca.png\n`;
+  };
+  async function paquete() {
+    const obj = Body.toOBJ(modelo, 'personaje.mtl').replace('o cuerpo\n', 'o cuerpo\nusemtl piel\n').replace('o ojos\n', 'o ojos\nusemtl ojos\n').replace('o boca\n', 'o boca\nusemtl boca\n');
+    return zip([
+      ['personaje.glb', await glb(mallas(modelo))], ['personaje.obj', obj], ['personaje.mtl', MTL()],
+      ['ojos.png', await png('ojos')], ['boca.png', await png('boca')], ['receta.json', JSON.stringify(receta(), null, 2)],
+    ]);
+  }
+  async function paqueteBase() {
+    const kit = Body.morphKit(), g = mallas(kit.base), pesos = kit.weights(estado.params);
+    g.children.forEach(mesh => {
+      const clave = mesh.name;
+      mesh.geometry.morphTargetsRelative = true;
+      mesh.geometry.morphAttributes.position = kit.targets.map(t => {
+        const a = new THREE.Float32BufferAttribute(t[clave].flat(), 3); a.name = t.name; return a;
+      });
+      mesh.updateMorphTargets();
+      mesh.morphTargetInfluences = pesos.slice();
+    });
+    g.scale.setScalar(estado.params.altura / kit.altura);
+    const guia = `BASE AJUSTABLE\n\nbase_ajustable.glb tiene ${kit.targets.length} blendshapes (formas clave) por malla.\nCada deslizador tiene "<id>_mas" y "<id>_menos", con peso de 0 a 1.\nDeslizador de -1 a 1: si v > 0, mas = v; si v < 0, menos = -v.\n"tacon" va de 0 a 1 y su valor inicial es 0.7: tacon_mas = (v - 0.7) / 0.3, tacon_menos = (0.7 - v) / 0.7.\nLa altura es una escala uniforme de todo el personaje: cm / ${kit.altura}.\nEl archivo ya viene con los pesos del personaje actual. receta.json guarda los valores.\n`;
+    return zip([['base_ajustable.glb', await glb(g)], ['receta.json', JSON.stringify(receta(), null, 2)], ['ojos.png', await png('ojos')], ['boca.png', await png('boca')], ['LEEME.txt', guia]]);
+  }
+  const archivoSeguro = () => (estado.nombre.normalize('NFD').replace(/[^\w -]/g, '').trim().replace(/\s+/g, '-') || 'personaje').toLowerCase();
+  let descargas = null;
+  function conectarDescarga(id, crear, sufijo) {
+    $(id).onclick = async () => {
+      try {
+        avisar('Preparando archivos…');
+        const data = await crear();
+        await descargas.save({ filename: archivoSeguro() + sufijo + '.zip', data });
+        avisar('Descarga guardada.');
+      } catch (e) {
+        avisar(e && e.code === 'declined' ? 'Descarga cancelada.' : 'No se pudo descargar' + (e && e.message ? ': ' + e.message : '.'));
+      }
+    };
+  }
+  window.__exportar = { paquete, paqueteBase }; // usado por la prueba del navegador
+
+  /* ---------- arranque ---------- */
+  $('presets').append(...Object.entries(PRESETS).map(([n, v]) => {
+    const b = el('button', { text: n });
+    b.onclick = () => { recordar(); estado.params = Object.assign(Body.defaults(), v); todo(); avisar('Plantilla aplicada: ' + n); };
+    return b;
+  }));
+  $('azar').onclick = () => {
+    recordar();
+    for (const s of Body.SLIDERS) { // campana centrada: casi siempre proporciones creíbles
+      const r = (Math.random() + Math.random() + Math.random()) / 3;
+      estado.params[s.id] = s.unit ? Math.round(s.min + r * (s.max - s.min)) : s.id === 'tacon' ? Math.random() : Math.round((s.min + r * (s.max - s.min)) * 140) / 100;
+    }
+    estado.ojos = typeof estado.ojos === 'string' ? estado.ojos : Math.floor(Math.random() * 3);
+    estado.boca = typeof estado.boca === 'string' ? estado.boca : Math.floor(Math.random() * 3);
+    todo();
+  };
+  $('deshacer').onclick = () => {
+    if (!historial.length) return avisar('No hay nada que deshacer.');
+    aplicar(JSON.parse(historial.pop())); todo();
+  };
+  $('reiniciar').onclick = () => { recordar(); estado.params = Body.defaults(); todo(); avisar('Valores iniciales. Puedes deshacerlo.'); };
+  $('guardar').onclick = () => {
+    const r = JSON.parse(JSON.stringify(receta()));
+    const i = estado.lista.findIndex(x => x.nombre === r.nombre);
+    if (i < 0) estado.lista.push(r); else estado.lista[i] = r;
+    estado.grupo = 'Mi lista'; guardarLocal(); panel(); avisar((i < 0 ? 'Guardado: ' : 'Actualizado: ') + r.nombre);
+  };
+  $('verReceta').onclick = verReceta;
+  $('nombre').addEventListener('input', () => { estado.nombre = $('nombre').value; guardarLocal(); });
+  for (const [id, clave, fn] of [['malla', 'malla', () => { alambre.visible = estado.malla; pintar(); }], ['suave', 'suave', sombreado]]) {
+    $(id).onclick = () => { estado[clave] = !estado[clave]; $(id).setAttribute('aria-pressed', String(estado[clave])); fn(); guardarLocal(); };
+  }
+  document.querySelectorAll('[data-vista]').forEach(b => { b.onclick = () => vista(b.dataset.vista); });
+
+  function iniciar(datos) {
+    let previo = datos && datos.estado;
+    if (!previo) { try { previo = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { previo = null; } }
+    if (previo) {
+      aplicar(previo);
+      for (const k of ['malla', 'suave']) if (typeof previo[k] === 'boolean') estado[k] = previo[k];
+      if (typeof previo.grupo === 'string') estado.grupo = previo.grupo;
+      if (Array.isArray(previo.lista)) estado.lista = previo.lista.filter(r => r && typeof r.nombre === 'string');
+    }
+    for (const k of ['malla', 'suave']) $(k).setAttribute('aria-pressed', String(estado[k]));
+    ajustar(); sombreado(); todo(); vista('tres');
+    new ResizeObserver(ajustar).observe($('visor'));
+  }
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => ({ estado }));
+  if (hot && hot.ready) hot.ready(iniciar); else iniciar((hot && hot.data) || {});
+
+  function activarDescargas(d) {
+    if (!d) return;
+    descargas = d;
+    $('descargar').hidden = false; $('descargarBase').hidden = false;
+    conectarDescarga('descargar', paquete, '');
+    conectarDescarga('descargarBase', paqueteBase, '-base-ajustable');
+  }
+  if (window.claude && window.claude.use) window.claude.use('downloads').then(activarDescargas);
+  else activarDescargas({ // copia abierta fuera de claude.ai
+    save: async ({ filename, data }) => {
+      const a = el('a', { href: URL.createObjectURL(data), download: filename });
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    },
+  });
+})();
+</script>
+</body>
+</html>

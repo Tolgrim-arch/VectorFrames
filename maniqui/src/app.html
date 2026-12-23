@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Creador de personajes</title>
+<meta name="claude:search" content="Editor 3D de maniquíes femeninos adultos para un juego de citas, al estilo del creador de personajes de Los Sims. Se ajustan cuerpo y rostro con deslizadores, se ponen imágenes en los planos de ojos y boca y se descarga la malla en GLB u OBJ.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{
+  /* un solo mundo: estudio de modelado. visor a la izquierda, ficha a la derecha */
+  --fondo:#55565a; --ficha:#1f2023; --linea:#3a3b40; --texto:#ecebe7; --tenue:#a5a49f; --cinta:#e8c34a;
+  --titulo:'Marcellus',Georgia,serif; --cuerpo:'Figtree',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ficha);color:var(--texto);font:14px/1.4 var(--cuerpo);display:grid;grid-template-columns:minmax(0,1fr) 370px;overflow:hidden}
+#visor{position:relative;background:var(--fondo);min-height:0;min-width:0}
+#lienzo{display:block;width:100%;height:100%;touch-action:none}
+.sobre{position:absolute;display:flex;gap:6px;flex-wrap:wrap}
+#vistas{left:12px;bottom:12px;right:12px}
+#capas{right:12px;top:12px}
+h1{position:absolute;left:16px;top:10px;margin:0;font:400 22px var(--titulo);letter-spacing:.04em;pointer-events:none}
+button,.boton{font:500 13px var(--cuerpo);color:var(--texto);background:#2b2c30;border:1px solid var(--linea);border-radius:6px;padding:7px 11px;cursor:pointer}
+button:hover,.boton:hover{border-color:var(--cinta)}
+button[aria-pressed="true"]{background:var(--cinta);border-color:var(--cinta);color:#1b1a14}
+:focus-visible{outline:2px solid var(--cinta);outline-offset:2px}
+#ficha{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--linea)}
+#cabecera{padding:12px 14px 0;display:flex;flex-direction:column;gap:10px}
+#nombre{font:400 20px var(--titulo);color:var(--texto);background:none;border:0;border-bottom:1px solid var(--linea);padding:2px 0;width:100%}
+.fila{display:flex;gap:6px;flex-wrap:wrap}
+#grupos{display:flex;gap:2px;overflow-x:auto;padding:10px 14px 0;border-bottom:1px solid var(--linea);flex:none}
+#grupos button{border:0;background:none;border-radius:0;border-bottom:3px solid transparent;padding:6px 8px;white-space:nowrap;color:var(--tenue)}
+#grupos button[aria-selected="true"]{color:var(--texto);border-bottom-color:var(--cinta)}
+#panel{flex:1;overflow-y:auto;padding:12px 14px;min-height:0}
+.control{margin-bottom:13px}
+.control label{display:flex;justify-content:space-between;font-weight:500}
+.control output{color:var(--tenue);font-variant-numeric:tabular-nums}
+.control input[type=range]{width:100%;accent-color:var(--cinta);margin:4px 0 0}
+h2{font:400 15px var(--titulo);margin:16px 0 8px}
+h2:first-child{margin-top:0}
+.muestras{display:flex;gap:8px;flex-wrap:wrap}
+.muestras button{padding:4px;line-height:0}
+.muestras canvas{width:96px;height:auto;background:#d8b9a4;border-radius:3px}
+.tono{width:34px;height:34px;border-radius:50%;padding:0}
+.tono[aria-pressed="true"]{outline:2px solid var(--texto);outline-offset:2px}
+.ayuda{color:var(--tenue);font-size:12px;margin:6px 0}
+#pie{border-top:1px solid var(--linea);padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+#descargar{background:var(--cinta);color:#1b1a14;border-color:var(--cinta);font-weight:600}
+#aviso{min-height:1.4em;color:var(--cinta);font-size:12px;margin:0}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px solid var(--linea);border-radius:6px;font:12px ui-monospace,monospace}
+@media (max-width:760px){
+  html,body{height:auto}
+  body{grid-template-columns:minmax(0,1fr);overflow:visible}
+  #visor{height:56vh;position:sticky;top:0;z-index:1}
+  #ficha{border-left:0;border-top:1px solid var(--linea)}
+  #panel{flex:none;overflow:visible}
+  h1{display:none}
+}
+</style>
+</head>
+<body>
+<main id="visor">
+  <canvas id="lienzo" aria-label="Vista 3D del personaje. Arrastra para girar, rueda para acercar."></canvas>
+  <h1>Creador de personajes</h1>
+  <div class="sobre" id="capas">
+    <button id="malla" aria-pressed="true">Malla</button>
+    <button id="suave" aria-pressed="false">Sombreado suave</button>
+  </div>
+  <div class="sobre" id="vistas">
+    <button data-vista="frente">Frente</button>
+    <button data-vista="tres">Tres cuartos</button>
+    <button data-vista="perfil">Perfil</button>
+    <button data-vista="espalda">Espalda</button>
+    <button data-vista="cara">Cara</button>
+  </div>
+</main>
+<aside id="ficha">
+  <div id="cabecera">
+    <input id="nombre" value="Personaje 1" aria-label="Nombre del personaje" maxlength="40">
+    <div class="fila" id="presets"></div>
+    <div class="fila">
+      <button id="azar">Al azar</button>
+      <button id="deshacer">Deshacer</button>
+      <button id="reiniciar">Reiniciar</button>
+    </div>
+  </div>
+  <nav id="grupos" role="tablist"></nav>
+  <div id="panel"></div>
+  <div id="pie">
+    <button id="descargar" hidden>Descargar personaje (.zip)</button>
+    <button id="descargarBase" hidden>Descargar base ajustable para el juego (.zip)</button>
+    <div class="fila">
+      <button id="guardar">Guardar en mi lista</button>
+      <button id="verReceta">Receta (texto)</button>
+    </div>
+    <p id="aviso" role="status"></p>
+  </div>
+</aside>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/exporters/GLTFExporter.js"></script>
+<script>/*BODY*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
