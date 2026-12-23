@@ -49,7 +49,7 @@ engine = dataclasses.replace(STYLES["engine"], chords=(0, 5, 3, 6), bass="0..00.
 song = Song(ck, engine, [(0, "kick snare hat bass arp"), (2, "bass pad shaker hat"), (3, "kick bass hat pad"), (4, "kick snare bass hat arp"), (5, "kick bass shaker pad"), (6, "bass pad shaker hat arp"),
                          (6.5, "kick snare bass hat arp"), (7, "bass pad shaker arp"), (8, "kick bass shaker pad"), (9, "kick bass shaker pad arp bell"), (10, "kick snare bass hat pad"),
                          (11, "kick snare bass hat arp"), (12, "kick bass hat arp pad"), (14, "all")], root=RPM / 60 / 4)
-v = Pulse(ck, song, theme=TH, line=look.LINE, pixel=6, mix=0.75)      # asked by the user: larger pixels and a dithering that is seen on a phone
+v = Pulse(ck, song, theme=TH, line=look.LINE, pixel=5, mix=0.75)      # asked by the user: larger pixels and a dithering that is seen on a phone
 
 
 def pulse_in(b: float, beats: list[float], over: float = 0.3) -> float:
@@ -577,6 +577,8 @@ def sea(c, t: float, b: float) -> None:
     grow = smooth((b - 35.75) / 0.25)
     w1 = w * grow
     x0 = x + (w - w1) / 2
+    whole_ = lambda q: round(q / c.k) * c.k                                          # it begins and ends at whole pixels, whatever their size
+    x0, y, w1, h = whole_(x0), whole_(y), whole_(w1), whole_(h)
     p = c.k                                                                          # its frame: a line of light on brass, and a dark one around, in whole pixels
     c.rect(x0 - 2 * p, y - 2 * p, w1 + 4 * p, h + 4 * p, TH.dark).rect(x0 - p, y - p, w1 + 2 * p, h + 2 * p, TH.frame).rect(x0 - p, y - p, w1 + 2 * p, p, TH.frame_light)
     keep = c.px.copy()

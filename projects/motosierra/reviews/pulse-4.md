@@ -1,0 +1,68 @@
+# Review: pulse, round 4
+<!-- review round=4 inputs=95bf30575df4eb4e locks=95bf30575df4eb4e started=2026-12-23T01:49:49 questions=cover,answer,silent,same,small,cause,rest,reading,true,drawing,loop -->
+
+Reviewed: beats.md, video.py, look.py and the images in projects/motosierra/review (open them)
+
+<!-- Evidence, and the weakest part: name the image file and say in several words what is seen in it, or copy a literal phrase from the files, between quotes. -->
+- Reviewer: same agent, no independent reader available. Only the size of the pixels changed since round 3 (from 6 to 5: the user found the double too much); the three sheets were opened again and the answers still hold
+- Weakest part: beats_3.png, first row: the engine inside the clear body is still the smallest drawing, although it is clearer than with pixels of 6
+
+## Measured by the tool
+
+- 37.80 s, 16 bars at 101.587 bpm, 1134 frames; 214 sounds in the picture (5.7 per second), 30 signs; music: custom
+- nobody has listened to this mix: timing and level are measured, taste is not
+
+## Questions
+
+### [cover] What does the first frame say to someone who does not know the topic, and what would make them stay one second more?
+- Answer: A chainsaw already sunk in a log, throwing sawdust, with the question over it and a slice lying on the grass; the bar going down one bite per beat is what holds the eye
+- Evidence: beats_1.png, first frame: the orange saw behind the log, the cut slice in front and the plate already open
+
+### [answer] Which beat answers the question of the start, and is the answer seen happening or only written?
+- Answer: Beats 28 to 40: the stop, the edge 0.6 mm higher, the dive and the chip are seen happening on one enormous tooth
+- Evidence: "each tooth has a stop that lets it bite 0.6 mm, and it dives into the wood and out like a dolphin"
+
+### [silent] Cover the texts: what does someone still learn from the picture alone?
+- Answer: An explosion pushes a piston, weights open and grab a drum, a tooth dives and takes out a shaving, teeth of two colours clean the two halves of the groove. That the chain reaches 100 km/h would be lost
+- Evidence: beats_2.png, last row: the teal tooth and the orange tooth, and the floor of the groove with its step
+
+### [same] Which two parts look most alike in framing, action and sound, and what makes them worth having both?
+- Answer: The start and the end are the same picture on purpose, one single cut that crosses the loop; the climb of beat 48 uses that framing too, but with the body clear and the engine inside
+- Evidence: beats_3.png, first row: the clear body with the small engine of part 1 beside the log
+
+### [small] Which small action satisfies most, and where does a stretch pass with nothing small to follow?
+- Answer: The shaving that curls in front of the edge and lets go at the half of each beat, eight times. The quietest stretch is 28 to 32, where the tooth only waits and is measured
+- Evidence: "From 32 it dives and comes out, a chip per beat"
+
+### [cause] For each kind of sound, what exactly is seen in that frame? Which sound has the weakest cause?
+- Answer: Bang is the flash in the cylinder, clank the weights against the drum, chop the edge that enters the wood, pop the chip that lets go, splash the dolphin; the weakest is the tick that accompanies the camera at beats 28 to 31
+- Evidence: "soft ticks, rising blips, a big clack; then the chain clanks on"
+
+### [rest] Where does it thin out without going silent, and what does the next hit gain? (build/music.png has no black column)
+- Answer: There is no silence, because the user asked for none: at 8 to 12 and 28 to 32 the drums leave and pad and bass stay, so the first bite at 32 lands on an emptier floor
+- Evidence: "the drums thin out, bass and pad stay: never silence"
+
+### [reading] Which sign or tag asks to be read while something more interesting moves?
+- Answer: The note about the clutch, open from beat 24 while the weights open; it stays four beats, two of them before the big hit of 26
+- Evidence: beats_2.png, first row: the note under the plate over the orange weights
+
+### [true] Which figure or movement is not as in reality, and does the viewer have a way to know?
+- Answer: The dive of the tooth is drawn deeper than the 0.6 mm that were measured before it, and 13,000 rpm is the speed without load; the first is not said in the picture, the second is covered by the word HASTA. research.md says both
+- Evidence: beats_2.png, second row: the tooth sunk in the wood deeper than the two dashed lines measured in the first row
+
+### [drawing] Which piece would be hardest to name without its tag, and what would make it clear?
+- Answer: The engine inside the clear body, now drawn with 216 pixels of width: it is recognised because the same one filled the screen in part 1. The groove seen from its end depends on its tags and colours
+- Evidence: beats_3.png, first row: white crank, blue cylinder and brass carburettor inside the clear shell
+
+### [loop] What is different between the last frame and the first?
+- Answer: Nothing jumps: the cut begins at 60 and crosses the end, the slice lies on the grass in both, and the question opens at 63 and stays
+- Evidence: beats_3.png, last frame, beside beats_1.png, first frame: same saw, same log, same plate
+
+## Defects
+
+### With pixels of 4 the window of the sea lost its dark line on the right
+- Where: a frame at beat 36.6 with pixel=4: the golden frame had no outline on its right side
+- Origin: build
+- Impact: the window looks badly cut out over the wood
+- Fix: the window begins and ends at whole pixels, whatever their size; seen right with 4 and 5
+- Status: fixed

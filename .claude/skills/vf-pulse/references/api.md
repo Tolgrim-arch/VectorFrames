@@ -36,7 +36,8 @@ Outlines: `circle`, `sector(r, inner, a0, a1)`, `rounded(w, h, r)`, `smooth_path
 ## Canvas (pixels of 360x640, y down)
 **Size of the pixels**: `Pulse(..., pixel=6, mix=0.75)`. pixel: 3 (fine, the default), 4, 5, 6 (plainly pixelated, it can be seen on a phone), 8. mix: how much of each surface is dithered (0.5 by default). Nothing else changes: you always draw
 with the numbers of 360x640, and signs and letters stay at 3 so that they are read. A background drawn once starts from `v.blank()`, not from `Canvas()`. If you touch `c.px` or make a mask by hand, its size is `c.h` x `c.w` and one of its
-pixels is `c.k` units: divide by `c.k`. A line thinner than `c.k` becomes one pixel; a frame of several lines is written in steps of `c.k`.
+pixels is `c.k` units: divide by `c.k`. A line thinner than `c.k` becomes one pixel; a frame of several lines is written in steps of `c.k` and starts at a multiple of it (`round(x / c.k) * c.k`), or one of its
+lines is lost with some sizes. There is no 4.5: only sizes that divide 1080 and 1920 give equal pixels. When you change the size, look at the boards again.
 `c.sky(ramp, centre=, radius=)`, `c.fill`, `c.rect`, `c.circle`, `c.disc`, `c.stroke(points, colour, width=, dash=, upto=)`, `c.glow(x, y, r, colour, amount)`, `c.flash(amount)`, `c.shift(dx, dy)`, `c.dim`.
 - **Bodies and characters**: `c.shape(smooth_path(points), ramp, round_=14)` is a soft volume with light and dithering. Move its points with `v.glow` and it squashes on the beat. `hud.face(c, x, y, mood="wow", look=(1, 0), blink=)` makes somebody of anything.
 - **Everything else of VectorFrames**: `c.vector([elements], t, colours=[...])` turns characters, charts, logos and pictures into dithered pixels. Give it `colours`, or they may change between frames.
