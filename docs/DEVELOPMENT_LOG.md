@@ -190,6 +190,7 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     The user named her Makima and asked to keep her: `irasuto_cast.py` holds the characters with a name, and `catalog.TOOLS` recognises them in a request ("usa a Makima").
 41. **Faces, hands and signs from eight pictures** (the user sent them to have their vocabulary native in vector-irasutoya; redrawn, not traced). Ten feelings, five hands, six poses. What a face adds (blue forehead, thick brows, bags, cheek strokes, signs) are keys that any `feel` takes, and `fx` takes several.
     A hand at the nape needs the arm under the head: `_napes` draws it twice and switches, with the line of the ear masked by the arm. An elbow without a sleeve had a stray arc round it; the fold is now drawn on one side only.
+    The first version of these hands copied the proportions of the pictures and the user found them enormous beside the others: every hand has the size of the fist, and a test measures them.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

@@ -63,6 +63,17 @@ def test_bubbles_titles_and_signs_draw(kind):
     ok(props.bubble("b", 500, 220, "¿Un bug?", kind=kind, tail=(-200, 180), x=540, y=400), props.title("t", "Dos\nlíneas", x=540, y=200), props.sparkles("s", x=540, y=800), props.petals("p"))
 
 
+def test_no_hand_is_larger_than_the_fist_and_the_open_hand():
+    def size(shape):
+        boxes = [e._local_box() for e in Irasuto("p")._hand("h", shape, 1, False)]
+        return boxes[0][2] - boxes[0][0], max(b[2] for b in boxes) - min(b[0] for b in boxes), max(b[3] for b in boxes) - min(b[1] for b in boxes)
+
+    fist = size("fist")[0]
+    for shape in HANDS3:
+        palm, wide, long = size(shape)
+        assert palm <= 1.08 * fist and wide <= 90 and long <= 96, (shape, palm, wide, long)
+
+
 def test_an_expression_can_have_several_signs_and_the_wrong_one_is_named():
     ok(Irasuto("p", nose="triangle").feel("happy", fx=("notes", "gleam")).feel("tired", at=1, bags=2, shade=1, hatch=1, stray=1).element(2))
     with pytest.raises(ValueError, match="fx"):

@@ -135,8 +135,8 @@ GESTURES3: dict[str, tuple[tuple[float, float, str], tuple[float, float, str]]] 
     "stop": (_REST, (62, 164, "open")), "phone": (_REST, _reach(100, -262, "hold")), "offer": _both(_reach(16, -104, "hold")), "thumb": (_REST, (30, 100, "thumb")), "despair": _both(_reach(112, -300, "open")),
     "clasp": _both(_reach(9, -118, "fist")), "cheeks": _both(_reach(78, -232, "relaxed")), "crossed": (_reach(-38, -96, "relaxed"), _reach(-34, -112, "relaxed")), "type": _both(_reach(34, -70, "relaxed")),
     "guts": _both((40, 164, "fist")), "peace": (_REST, (60, 160, "peace")), "double_peace": _both((60, 160, "peace")), "hold": _both(_reach(40, -100, "hold")), "punch": ((40, 150, "fist"), (138, 150, "fist")), "cover": _both(_reach(40, -292, "relaxed")),
-    "invite": (_REST, (50, 102, "palm")), "ponder": (_reach(-54, -82, "relaxed"), _reach(2, -178, "chin")), "chin": (_REST, _reach(2, -178, "chin")), "cover_mouth": (_REST, _reach(6, -206, "mouth")),
-    "scratch_head": (_REST, (98, 176, "nape")), "like": (_REST, (50, 184, "like")),
+    "invite": (_REST, (50, 102, "palm")), "ponder": (_reach(-54, -82, "relaxed"), _reach(2, -180, "chin")), "chin": (_REST, _reach(2, -180, "chin")), "cover_mouth": (_REST, _reach(-4, -227, "mouth")),
+    "scratch_head": (_REST, (98, 176, "nape")), "like": (_REST, (56, 180, "like")),
 }
 
 
@@ -584,7 +584,8 @@ class Irasuto(Painted):
     def _hand(self, name: str, shape: str, side: int, up: bool, out: float = 0.0) -> list[Element]:
         """From the wrist at (0, 0) downwards; the thumb to `side`. out: only its contour, that much wider."""
         c, line = self.skin, skin_ink(self.skin)
-        p = lambda n, d: Path(f"{name}_{n}", d=d, fill=line if out else c, **({"stroke": line, "stroke_width": out} if out else {}))
+        k = {"palm": 0.8, "chin": 0.74, "mouth": 0.61, "like": 0.7}.get(shape, 1.0)          # drawn large, and brought to the size of the fist and of the open hand
+        p = lambda n, d: Path(f"{name}_{n}", d=place(d, 0, 0, sx=k, sy=k) if k != 1 else d, fill=line if out else c, **({"stroke": line, "stroke_width": out} if out else {}))
         t = lambda n, pts, w: p(n, tube([(side * x, y) for x, y in pts], w))
         ball = curve([(0, -4), (-22, 4), (-27, 24), (-18, 43), (0, 48), (18, 43), (27, 24), (22, 4)])
         mitten = curve([(-15, -6), (-21, 14), (-17, 36), (0, 46), (17, 36), (21, 14), (15, -6)])
@@ -600,7 +601,7 @@ class Irasuto(Painted):
             # the open hand that invites: larger, with fat fingers together at the root
             "palm": lambda: [p("p", curve([(-15, -6), (-29, 16), (-26, 42), (0, 50), (25, 42), (28, 16), (15, -6)])), *[t(f"f{k}", [(x * 0.62, 32), (x, y)], (22, 17)) for k, (x, y) in enumerate(((-29, 58), (-11, 69), (9, 69), (26, 58)))], t("t", [(8, 14), (32, 16), (42, 32)], (24, 21, 16))],
             # under a chin: the thumb to one side and the first finger, longer, to the other; the folded ones bulge below it
-            "chin": lambda: [p("p", curve([(-15, -6), (-30, 2), (-36, 14), (-33, 22), (-42, 32), (-34, 50), (0, 50), (32, 52), (34, 24), (16, -6)])), t("t", [(8, 34), (34, 48), (50, 62)], (36, 28, 20)), t("f", [(-4, 38), (-36, 50), (-66, 58)], (36, 26, 19))],
+            "chin": lambda: [p("p", curve([(-15, -6), (-30, 2), (-36, 14), (-33, 22), (-42, 32), (-34, 50), (0, 50), (32, 52), (34, 24), (16, -6)])), t("t", [(8, 34), (30, 48), (42, 64)], (36, 28, 20)), t("f", [(-4, 38), (-30, 52), (-52, 66)], (36, 27, 21))],
             # on a mouth: three fingers go to one side, one over another, and the thumb to the other
             "mouth": lambda: [p("p", curve([(-15, -6), (-18, 14), (-36, 34), (-34, 64), (-4, 92), (30, 74), (36, 40), (18, 14), (16, -6)])), *[t(f"f{k}", [(-6, y0), (x, y)], (32, 25, 20)) for k, (y0, x, y) in enumerate(((76, -50, 101), (62, -65, 77), (48, -60, 52)))], t("t", [(8, 58), (38, 72), (54, 87)], (38, 29, 21))],
             # the thumb goes on where the arm ends, and the folded fingers bulge to one side
