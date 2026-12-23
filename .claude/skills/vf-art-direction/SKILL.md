@@ -11,6 +11,9 @@ Decide how this video's world looks and why it could not look otherwise. Then dr
 brief.md says `- Style: <name>`. Then `python -m vectorframes styles <name> --project <slug>` decides how things are drawn, and its look.py is already in the project. What follows still
 decides what is seen: the idea, the staging, the motif, the places and what each colour means in this story.
 
+## When the user did not name a style
+Before inventing a look from plain shapes, run `python -m vectorframes styles` and `python -m vectorframes tools`. Each built-in style has a clear strength (`vector-irasutoya` for warm, straight-faced explainers; `vecinos` for painted gouache characters and rooms; `pixelbeat` for silent beat-synced machines). Either adopt the style that fits (`python -m vectorframes styles <name> --project <slug>`), or **combine pieces and finishes from more than one style** with ready-made tools (`vf-giant-props`, `vf-maps`, `vf-timelines`, `vf-motion-fx`, textures, finishes) so the video uses the engine's best craft instead of starting from bare rectangles and ellipses.
+
 ## From the story to an image
 1. **Collect what the topic already looks like**: its objects, places, documents, materials, era, instruments, maps, packaging, interfaces. A video on lighthouses has charts, lenses, fog signals and logbooks.
    That vocabulary is more original than any "style".

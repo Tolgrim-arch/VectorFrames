@@ -75,3 +75,28 @@ def test_convert_roundtrip(tmp_path):
     for ext in ("mp3", "ogg", "flac"):
         out = convert(src, tmp_path / f"a.{ext}")
         assert abs(probe_duration(out) - 0.5) < 0.1
+
+
+def test_caption_extrabold_weight_and_word_spacing():
+    import shutil
+
+    from vectorframes.captions import _font_path, measure
+    from vectorframes.elements import Group
+
+    if shutil.which("fc-match"):
+        p700 = _font_path("DejaVu Sans, sans-serif", 700)
+        p800 = _font_path("DejaVu Sans, sans-serif", 800)
+        assert p800 == p700 or (p800 and "Bold" in p800)
+        assert measure("Dos", 52, 800, "DejaVu Sans, sans-serif") >= measure("Dos", 52, 700, "DejaVu Sans, sans-serif") * 0.99
+
+    words = [Word("Dos", 0.0, 0.3), Word("metros", 0.3, 0.7), Word("de", 0.7, 0.9)]
+    els = caption_elements(words, "clean", weight=800, size=52, family="DejaVu Sans, sans-serif", until=1.2)
+    word_groups = [c for c in els[0].children if isinstance(c, Group)]
+    assert len(word_groups) == 3
+    for a, b in pairwise(word_groups):
+        ta, tb = a.children[0], b.children[0]
+        wa = measure(ta.text, ta.size, ta.weight, ta.family)
+        wb = measure(tb.text, tb.size, tb.weight, tb.family)
+        gap = (b.prop("x", 0.5) - wb / 2) - (a.prop("x", 0.5) + wa / 2)
+        assert gap >= ta.size * 0.25
+
