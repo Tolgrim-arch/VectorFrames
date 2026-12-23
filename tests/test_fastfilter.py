@@ -54,6 +54,12 @@ def test_shaders_are_the_same(effect):
     assert a < 0.02 and b < 2.5
 
 
+def test_a_shift_of_less_than_a_pixel_leaves_no_fringe():
+    line = [Ellipse("o", rx=90, fill="none", stroke="#ffffff", stroke_width=9)]
+    svg = frame(Shader("s", line, shaders.neon("#ff5fb0"), shaders.chroma(0.7), x=200, y=300))
+    assert np.abs(draw(svg) - draw(flatten(svg))).max(axis=2).max() < 40
+
+
 def test_line_art_has_no_border_around_it():
     svg = frame(Shader("s", thing(), shaders.contour("#ffffff", 6), shaders.neon("#ff5fb0"), x=200, y=300))
     assert far(svg)[0] < 0.004
@@ -63,6 +69,14 @@ def test_one_filter_inside_another_with_clips_and_a_small_picture():
     svg = frame(Shader("s", [Group("g", rotation=-12, children=thing(), finish="chalk"), Text("w", text="LUZ", size=90, y=120, fill="#ffffff")], shaders.glow("#6af0ff"), x=200, y=300))
     assert far(svg)[0] < 0.01
     assert far(svg, 0.5)[1] < 2.5
+
+
+def test_a_window_that_does_not_start_at_zero_keeps_every_pixel_in_its_place():
+    body = Group("g", children=thing(), finish="felt").to_svg(0.0, "")
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="-201 -207 400 400"><rect x="-201" y="-207" width="400" height="400" fill="#203040"/>{body}</svg>'
+    assert far(svg)[0] < 0.004 and far(svg, 0.13)[0] < 0.004                    # small, it was one pixel out of place
+    odd = svg.replace('width="400" height="400" viewBox', 'width="800" height="400" viewBox')
+    assert flatten(odd) == odd
 
 
 def test_what_it_does_not_know_is_left_to_resvg():

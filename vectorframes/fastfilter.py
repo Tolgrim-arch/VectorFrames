@@ -253,7 +253,7 @@ def _apply(steps: tuple, source: _Pic, box: tuple[int, int, int, int], m: Matrix
         find = lambda key, a=a, now=now: got.get(a[key], now) if key in a else now
         i = find("in")
         if name == "feOffset":
-            dx, dy = round(float(a.get("dx", 0)) * sx), round(float(a.get("dy", 0)) * sy)
+            dx, dy = int(float(a.get("dx", 0)) * sx), int(float(a.get("dy", 0)) * sy)     # whole pixels, cut as resvg does: rounded, a shift of 0.6 is a fringe
             r = i if dx == dy == 0 else i.each(lambda p, dx=dx, dy=dy: _slide(_full(p, h, w), dx, dy))
         elif name == "feColorMatrix":
             v = _numbers(a["values"])
@@ -377,6 +377,18 @@ class _Node:
         self.busy = False                                                       # it has a filter, or something inside has
 
 
+def _page(attrs: str, zoom: float) -> Matrix | None:
+    """From the units of the drawing to the pixels of the picture. A window that starts at -400 -720 moves everything half a pixel or more."""
+    a = dict(_PAIR.findall(attrs))
+    try:
+        x, y, w, h = _numbers(a["viewBox"]) if "viewBox" in a else (0.0, 0.0, float(a["width"]), float(a["height"]))
+        k, other = float(a.get("width", w)) / w, float(a.get("height", h)) / h
+    except (KeyError, ValueError, ZeroDivisionError):
+        return None
+    k *= zoom
+    return (k, 0.0, 0.0, k, -x * k, -y * k) if abs(k - other * zoom) < 1e-6 else None
+
+
 def _tree(svg: str, zoom: float) -> tuple[_Node, dict[str, str]]:
     top = _Node("", "", 0, 0, (zoom, 0.0, 0.0, zoom, 0.0, 0.0))
     top.close = top.end = len(svg)
@@ -389,7 +401,7 @@ def _tree(svg: str, zoom: float) -> tuple[_Node, dict[str, str]]:
             n.close, n.end = tag.start(), tag.end()
         else:
             up = stack[-1]
-            m = None if name in _APART or (name == "svg" and up is not top) else up.m
+            m = _page(attrs, zoom) if name == "svg" and up is top else None if name in _APART or name == "svg" else up.m
             if m is not None and "transform=" in attrs and (move := _ATTR["transform"].search(attrs)):
                 t = _matrix(move[1])
                 m = None if t is None else mul(m, t)

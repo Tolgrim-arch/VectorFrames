@@ -180,6 +180,8 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
 38. **A video like that in half an hour** (the user asked why it had taken more than one). Half of the work had been the export, and nearly all of the export was resvg computing filters (385 ms for each million pixels of noise).
     `fastfilter.py` paints each filtered element with numpy, keeps what does not move, and gives resvg a picture. The same 38 s: from about 20 minutes to 6.6, with a similarity (SSIM) of 0.996 to the delivered video. Previews and boards gain the same.
     What it does not know (lights, linear colour) stays with resvg. Two traps: a pattern that is displaced needs the whole region of the filter, not only the part under the drawing, and an erosion must ignore what is outside the region.
+    The user asked to see the render, and a comparison block by block found what the mean similarity hid: a fringe of one pixel in the neon (offsets were rounded, resvg cuts them) and small drawings one pixel out of place (a viewBox that does not start at 0). Compare the worst block of each frame, not the mean.
+    The only visible difference left is a correction: resvg sheared some hills with a finish and left a thin crack across them.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.
