@@ -547,6 +547,9 @@
     "references/api.md": {
      "always": true
     },
+    "references/machines.md": {
+     "when": "the video shows a machine (gears, engine, motor, piston, chain) or the inside of something: a cut, layers, X-rays"
+    },
     "references/sync.md": {
      "when": "you decide the tempo, the slow motion, the song or the sounds, or the measured rhythm is not tight"
     }

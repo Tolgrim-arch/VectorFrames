@@ -522,6 +522,22 @@ What it is and what each video decides: [`styles/pixelbeat/STYLE.md`](styles/pix
 
 ![The materials](styles/pixelbeat/images/materials.png)
 
+**Máquinas** that move as the real ones, ready to use: gears and gearboxes, chains, engines from 1 to 8 cylinders, hydraulic pistons and electric motors. Each tooth, link and explosion can fall on the beat.
+
+> **Usa el estilo pixelbeat para explicar cómo funciona** la caja de cambios de una bicicleta
+
+| Engranajes | Cadena | Motor de cuatro cilindros |
+|---|---|---|
+| <img src="styles/pixelbeat/images/engranajes.gif" width="260" alt="Four gears push one another"> | <img src="styles/pixelbeat/images/cadena.gif" width="260" alt="A chain runs around two sprockets and a tensioner"> | <img src="styles/pixelbeat/images/motor.gif" width="260" alt="The block of an engine opens in three hits while its pistons fire"> |
+
+**Cortes y Rayos X**: any object opens layer by layer, one per beat, or is seen through with a scanner that measures how thick it is.
+
+> **Usa el estilo pixelbeat y ábrelo por capas al ritmo**, o **pásale rayos X** para ver qué tiene dentro
+
+| Capas al ritmo | Rayos X |
+|---|---|
+| <img src="styles/pixelbeat/images/capas.gif" width="260" alt="An electric motor loses its cover and its case, and its coils and magnets get their names"> | <img src="styles/pixelbeat/images/rayos_x.gif" width="260" alt="A scanner goes down a drill and shows its motor, its gears and its battery"> |
+
 Do you want a voice, or another style in pixels? That is the [Filtro Dithering](#surface-and-energy), over any video.
 
 `python -m vectorframes styles` lists the styles. A new one is a folder in `styles/` with `STYLE.md`, `look.py` and its images.

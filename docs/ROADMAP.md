@@ -26,6 +26,7 @@ storyboards were found superficial.
 
 ## 4. Sound
 - Done: videos without a voice in which every action falls on the music (`vf-pulse`, style `pixelbeat`), and `rhythm`, which measures it in any video.
+- Done: machines ready to use (gears, chains, engines, pistons, electric motors), cuts, layers on the beat and X-rays (`examples/machines.py`).
 - Pulse with music that the user brings: take the clock from its beats (`rhythm` already finds them).
 - Per-scene ambience changes (crossfaded beds).
 - More SFX presets authored in SFX Studio and imported through `export_reference.ts`.

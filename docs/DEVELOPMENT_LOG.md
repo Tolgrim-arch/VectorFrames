@@ -163,6 +163,10 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
 31. **Music** (the user asked to improve how it is made): `studio.py` replaces the thin additive instruments with synthesized ones, real drums, room, echo, side-chain and a soft master; it needs numpy. The composition gained sevenths and ninths,
     a melody in phrases of four bars on its own instrument, a walking note into the next chord and announced arrivals. `songfile.py` lets an agent write the song, and `musiclab.py` measures and draws it: an agent cannot hear, and the meter showed
     in the first try that the new bass was too heavy for a phone and the top too dull. Pulse keeps its sound, which the user had approved.
+32. **Machines and X-rays in pixelbeat** (the user asked for gears, motors, pistons and chains ready to use, and for cuts that open an object layer by layer on the beat): `pulse/machines.py` and `pulse/xray.py`.
+    Movement comes from the geometry (involute teeth, slider and crank, pins in the gaps of the sprocket, a field ahead of the rotor), and the tests measure it: teeth do not cross, rods keep their length, coils always push forward.
+    A cut is not made in the mesh. In each pixel, the renderer counts how many times the ray enters and leaves each part beyond the plane; if it leaves once more, that pixel is solid. So any closed piece can be cut in any frame, even pieces that cross.
+    The same count gives the thickness for X-rays. Found on the way: `tube` and `ground` were open at an end, so a cut would have shown them hollow; they are closed now.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

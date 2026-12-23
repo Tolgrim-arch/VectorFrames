@@ -15,6 +15,7 @@ import numpy as np
 from vectorframes.pulse.solid import Camera, Mesh
 
 W, H, SCALE = 360, 640, 3
+RAYS = ("#04101f", "#0a2540", "#134a6e", "#2a7fa3", "#63bfd0", "#b4ecec", "#f4ffff")     # a radiograph, from nothing to solid metal
 _B2 = np.array([[0, 2], [3, 1]])
 _B4 = np.block([[4 * _B2, 4 * _B2 + 2], [4 * _B2 + 3, 4 * _B2 + 1]])
 BAYER = {4: (_B4 + 0.5) / 16, 2: (_B2 + 0.5) / 4}
@@ -48,6 +49,7 @@ class Canvas:
         self.w, self.h, self.line, self.mix = w, h, line, mix
         self.px = np.zeros((h, w, 3), np.float32)
         self.bayer = bayer(w, h)
+        self.section = np.zeros((h, w), bool)                                    # pixels that show a cut face, after `solids`
         self.texts: list[tuple[str, tuple[float, float, float, float]]] = []       # what was written and where, for the checks
 
     # ------------------------------------------------------------------------- backgrounds
@@ -72,58 +74,68 @@ class Canvas:
         view = cam._view()
         lit = np.array(light, float)
         lit /= np.linalg.norm(lit)
-        see = cam.see(mesh.v)
         depth = np.full((self.h, self.w), -1e9, np.float32)
         if (~ghost).any():
-            hit, depth, face, nx, shade = self._raster(mesh, ~ghost, see, view, lit)
+            hit, depth, face, nx, shade = self._raster(mesh, ~ghost, cam, view, lit)
             if hit.any():
-                self._paint(mesh, hit, depth, face, nx, shade, outline, inside)
+                self._paint(mesh, hit, depth, face, nx, shade, outline, inside, tuple(round(q) for q in cam.point(0, 0, 0)))
         if ghost.any():
-            hit, _d2, face, nx, shade = self._raster(mesh, ghost, see, view, lit, behind=depth)
+            hit, _d2, face, nx, shade = self._raster(mesh, ghost, cam, view, lit, behind=depth)
             if hit.any():
                 self._shell(mesh, hit, face, nx, shade)
         return self
 
-    def _raster(self, mesh: Mesh, which, see, view, lit, behind=None):
-        """Nearest face of each pixel. All triangles at once: each one tests the pixels of its own box."""
+    def _fragments(self, p: np.ndarray, both: np.ndarray, at: float = 0.5):
+        """Every pixel of every triangle: which one, the pixel, its three weights and its nearness. Each triangle tests the pixels of its own box.
+
+        p: (n, 3, 3) triangles as the camera sees them. both: triangles that are also wanted when they look away. at: point of the pixel that is asked.
+        """
         h, w = self.h, self.w
-        f = mesh.f[which]
-        ids = np.nonzero(which)[0]
-        p = see[f]
         x, y, z = p[..., 0], p[..., 1], p[..., 2]
         area = (x[:, 1] - x[:, 0]) * (y[:, 2] - y[:, 0]) - (y[:, 1] - y[:, 0]) * (x[:, 2] - x[:, 0])
-        x0, x1 = np.clip(np.ceil(x.min(1) - 0.5), 0, w), np.clip(np.floor(x.max(1) - 0.5) + 1, 0, w)
-        y0, y1 = np.clip(np.ceil(y.min(1) - 0.5), 0, h), np.clip(np.floor(y.max(1) - 0.5) + 1, 0, h)
-        ok = (area < -1e-9) & (x1 > x0) & (y1 > y0)                            # y grows downwards: what faces us turns clockwise here
-        hit, depth, face = np.zeros((h, w), bool), np.full((h, w), -1e9, np.float32), np.zeros((h, w), np.int32)
-        nz, shade = np.zeros((h, w), np.float32), np.zeros((h, w), np.float32)
-        if not ok.any():
-            return hit, depth, face, nz, shade
-        x, y, z, area, ids = x[ok], y[ok], z[ok], area[ok], ids[ok]
+        x0, x1 = np.clip(np.ceil(x.min(1) - at), 0, w), np.clip(np.floor(x.max(1) - at) + 1, 0, w)
+        y0, y1 = np.clip(np.ceil(y.min(1) - at), 0, h), np.clip(np.floor(y.max(1) - at) + 1, 0, h)
+        ok = ((area < -1e-9) | (both & (area > 1e-9))) & (x1 > x0) & (y1 > y0)   # y grows downwards: what faces us turns clockwise here
+        ids = np.nonzero(ok)[0]
+        x, y, z, area = x[ok], y[ok], z[ok], area[ok]
         bx, by, bw, bh = x0[ok].astype(np.int64), y0[ok].astype(np.int64), (x1 - x0)[ok].astype(np.int64), (y1 - y0)[ok].astype(np.int64)
         # b1 and b2 are linear in x and y. In each row, the three "not negative" conditions leave a span: only the pixels of that span are visited
         g1x, g1y = (y[:, 2] - y[:, 0]) / area, -(x[:, 2] - x[:, 0]) / area
         g2x, g2y = -(y[:, 1] - y[:, 0]) / area, (x[:, 1] - x[:, 0]) / area
         r = np.repeat(np.arange(len(bh)), bh)
         row = by[r] + np.arange(len(r)) - np.repeat(np.cumsum(bh) - bh, bh)
-        dy = row + 0.5 - y[r, 0]
+        dy = row + at - y[r, 0]
         lo, hi = bx[r].astype(float), (bx + bw)[r] - 1.0                          # first and last column of the row
         for gx, at0 in ((g1x[r], dy * g1y[r]), (g2x[r], dy * g2y[r]), (-(g1x + g2x)[r], 1 - dy * (g1y + g2y)[r])):
             with np.errstate(divide="ignore", invalid="ignore"):
-                edge = x[r, 0] - 0.5 - (at0 + 1e-6) / gx
+                edge = x[r, 0] - at - (at0 + 1e-6) / gx
             lo = np.where(gx > 0, np.maximum(lo, np.ceil(edge)), lo)
             hi = np.where(gx < 0, np.minimum(hi, np.floor(edge)), np.where((gx == 0) & (at0 < -1e-6), -1, hi))
         n = np.maximum(hi - lo + 1, 0).astype(np.int64)
         t, py = np.repeat(r, n), np.repeat(row, n)
         px = np.repeat(lo.astype(np.int64), n) + np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)
-        dx, dy = px + 0.5 - x[t, 0], np.repeat(dy, n)
+        dx, dy = px + at - x[t, 0], np.repeat(dy, n)
         b1, b2 = dx * g1x[t] + dy * g1y[t], dx * g2x[t] + dy * g2y[t]
         b0 = 1 - b1 - b2
         d = b0 * z[t, 0] + b1 * z[t, 1] + b2 * z[t, 2]
-        flat = py * w + px
+        return ids[t], py * w + px, b0, b1, b2, d, area[t] < 0
+
+    def _raster(self, mesh: Mesh, which, cam, view, lit, behind=None):
+        """Nearest surface of each pixel. Where a cut goes through solid material, that surface is the cut."""
+        h, w = self.h, self.w
+        ids = np.nonzero(which)[0]
+        opened = np.zeros(len(ids), int) if mesh.c is None else mesh.c[ids]
+        hit, depth, face = np.zeros((h, w), bool), np.full((h, w), -1e9, np.float32), np.zeros((h, w), np.int32)
+        nz, shade, self._cap = np.zeros((h, w), np.float32), np.zeros((h, w), np.float32), np.zeros((h, w), np.int32)
+        t, flat, b0, b1, b2, d, front = self._fragments(cam.see(mesh.v)[mesh.f[ids]], opened > 0, 0.5 if not opened.any() else 0.5037)
+        if not len(t):
+            return hit, depth, face, nz, shade
+        cap, normal = np.zeros(len(t), np.int32), None
+        if opened.any():
+            t, flat, b0, b1, b2, d, cap, normal = self._open(mesh, cam, view, ids, opened, t, flat, b0, b1, b2, d, front, solid=behind is None)
         if behind is not None:
             seen = d > behind.ravel()[flat]
-            t, b0, b1, b2, d, flat = t[seen], b0[seen], b1[seen], b2[seen], d[seen], flat[seen]
+            t, b0, b1, b2, d, flat, cap = t[seen], b0[seen], b1[seen], b2[seen], d[seen], flat[seen], cap[seen]
         order = np.argsort(d, kind="stable")                                     # the last one written wins: the nearest
         win = np.full(h * w, -1, np.int64)
         win[flat[order]] = order
@@ -133,6 +145,9 @@ class Canvas:
         q = mesh.n[ids[t[s]]]
         n = q[:, 0] * b0[s, None] + q[:, 1] * b1[s, None] + q[:, 2] * b2[s, None]
         n = n @ view.T
+        if normal is not None:
+            n = np.where(cap[s, None] > 0, normal[s], n)
+            self._cap.ravel()[at] = cap[s]
         n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
         nz.ravel()[at] = n[:, 2]
         self._n = np.zeros((h, w, 3), np.float32)
@@ -147,7 +162,53 @@ class Canvas:
         shade.ravel()[at] = 0.5 + 0.5 * lam
         return hit, depth, face, nz, shade
 
-    def _paint(self, mesh, hit, depth, face, nz, shade, outline, inside) -> None:
+    def _open(self, mesh, cam, view, ids, opened, t, flat, b0, b1, b2, d, front, solid):
+        """Take away what the cuts remove and add their faces.
+
+        Along the line of sight of a pixel, what a cut removes is one stretch. Where that stretch ends, the pixel is inside a part if beyond that point it leaves
+        the part once more than it enters it: then the cut face is seen there. No outline is needed, so any closed mesh can be cut, at any place, in every frame.
+        """
+        c, cap = opened[t], np.zeros(len(t), np.int32)
+        keep = front.copy()                                                      # what looks away is only there to be counted
+        extra: list[tuple[np.ndarray, ...]] = []
+        for k, cut in enumerate(mesh.cuts, 1):
+            i = np.nonzero(c == k)[0]
+            if not len(i):
+                continue
+            x, y, near = flat[i] % self.w + 0.5 - cam.centre[0], cam.centre[1] - flat[i] // self.w - 0.5, d[i]
+            lo, hi, side = np.full(len(i), -np.inf), np.full(len(i), np.inf), np.zeros(len(i), int)
+            normals = np.array([view @ np.array(n) for n, _ in cut.planes])
+            for j, (n, (world, far)) in enumerate(zip(normals, cut.planes, strict=True)):      # what is removed is nearer than lo and farther than hi
+                a = n[0] * x + n[1] * y - n[2] * cam.lens
+                b = n[2] * cam.lens - (far - float(np.dot(world, cam.target))) * cam.zoom
+                if abs(b) < 1e-9:
+                    lo = np.where(a > 0, lo, np.inf)
+                elif b > 0:
+                    side, lo = np.where(-a / b > lo, j, side), np.maximum(lo, -a / b)
+                else:
+                    hi = np.minimum(hi, -a / b)
+            keep[i] &= ~((near > lo) & (near < hi))
+            if not solid:
+                continue
+            beyond = (near <= lo) & (lo < hi) & np.isfinite(lo)
+            key, which = np.unique(flat[i[beyond]] * (1 << 32) + mesh.g[ids[t[i[beyond]]]], return_inverse=True)
+            if not len(key):
+                continue
+            inside = np.bincount(which, np.where(front[i[beyond]], -1, 1)) > 0
+            back = ~front[i[beyond]] & inside[which]                             # the nearest way out of each part tells its material and which part is the innermost
+            j = i[beyond][back]
+            order = np.lexsort((-d[j], which[back]))
+            j = j[order][np.unique(which[back][order], return_index=True)[1]]
+            at = np.searchsorted(i, j)
+            extra.append((j, lo[at] + 1e-6 * (d[j] - lo[at]) + 1e-9, np.full(len(j), k), normals[side[at]]))
+        o = np.nonzero(keep)[0]
+        pick = np.concatenate([o, *(e[0] for e in extra)])
+        d = np.concatenate([d[o], *(e[1] for e in extra)])
+        cap = np.concatenate([cap[o], *(e[2] for e in extra)]).astype(np.int32)
+        normal = np.concatenate([np.zeros((len(o), 3)), *(e[3] for e in extra)])
+        return t[pick], flat[pick], b0[pick], b1[pick], b2[pick], d, cap, normal
+
+    def _paint(self, mesh, hit, depth, face, nz, shade, outline, inside, hatch_from=(0, 0)) -> None:
         mat, part = mesh.m[face], mesh.g[face]
         out, low = self.px, np.zeros_like(self.px)                                # low: the same pixel two steps darker, for creases
         for i, p in enumerate(mesh.paint):
@@ -160,6 +221,21 @@ class Canvas:
             v = np.clip(v * (1 - p.glow) + p.glow, 0, 0.9999)
             k = choose(v, len(r), self.bayer[where], self.mix)
             out[where], low[where] = r[k], r[np.maximum(k - 2, 0)] * (0.75 if len(r) < 3 else 1)
+        cap = self._cap
+        self.section = cap > 0
+        for k, cut in enumerate(mesh.cuts, 1):                                   # the cut: a flat tone of the material with the lines of a technical drawing
+            for i, p in enumerate(mesh.paint):
+                where = (cap == k) & (mat == i)
+                if not where.any():
+                    continue
+                r = _ramp((cut.paint or p).ramp)
+                n = len(r)
+                out[where] = low[where] = r[max(n - 2, 0)]
+                if cut.hatch and n > 2:
+                    y, x = np.nonzero(where)
+                    ax, ay = hatch_from
+                    lines = (x - ax + np.where(part[where] % 2, 1, -1) * (y - ay)) % 6 == 0
+                    out[y[lines], x[lines]] = r[n - 3]
         if not outline:
             return
         dark = np.array(rgb(self.line), np.float32)
@@ -174,7 +250,9 @@ class Canvas:
                 other[0 if dy > 0 else -1] = False
             edge_out |= other & ~hit                                             # silhouette: the line is outside, the shape keeps its size
             step = q(depth) - depth
-            edge_in |= hit & other & (((q(part) != part) & (step > 0)) | (step > 0.012 + 0.03 * (1 - np.abs(nz))))
+            line = ((q(part) != part) & (step > 0)) | (step > 0.012 + 0.03 * (1 - np.abs(nz)))
+            both = (cap > 0) & (q(cap) == cap)                                   # two materials in the same cut are at the same depth: one of them carries the line
+            edge_in |= hit & other & np.where(both, q(part) < part, line)
             if dx + dy > 0:
                 crease |= hit & other & ((self._n * q(self._n)).sum(2) < 0.62)
         out[crease] = low[crease]
@@ -199,7 +277,47 @@ class Canvas:
                 edge |= where & ~np.roll(where, (dy, dx), (0, 1))
             self.px[edge] = self.px[edge] * 0.25 + line * 0.75
 
+    def lit_section(self, colour: str = "#ffffff", amount: float = 1.0) -> Canvas:
+        """Light the edge of what the last `solids` shows cut: call it on the beat of the cut, with `v.glow(name, t)`."""
+        if amount > 0.02 and self.section.any():
+            s = self.section
+            edge = np.zeros_like(s)
+            for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                edge |= s & ~np.roll(s, (dy, dx), (0, 1))
+            c, k = np.array(rgb(colour), np.float32), min(amount, 1)
+            self.px[edge] += (c - self.px[edge]) * k
+            soft = s & ~edge & (self.bayer < 0.45 * k)
+            self.px[soft] += (c - self.px[soft]) * 0.6 * k
+        return self
+
+    def radiograph(self, mesh: Mesh, cam: Camera, ramp: tuple[str, ...] = RAYS, *, power: float = 1.0, window: np.ndarray | None = None, clear: bool = False) -> Canvas:
+        """What X-rays would see: each pixel is as bright as the material that the ray goes through is thick and `dense` (a field of `Paint`).
+
+        Nothing has to be hidden or made clear: inside parts show by themselves. The thickness is measured in the units of the mesh; `power` is the
+        exposure (more = brighter). window: a mask, to see only through it (`disc_mask`, `mask(points)`); the rest of the frame stays.
+        clear: leave alone the pixels in which there is nothing, to put a second thing over another radiograph.
+        """
+        t, flat, _0, _1, _2, d, front = self._fragments(cam.see(mesh.v)[mesh.f], np.ones(len(mesh.f), bool), 0.5037)
+        z = (cam.lens - cam.lens / d) / cam.zoom
+        dense = np.array([p.dense for p in mesh.paint])[mesh.m]
+        through = np.bincount(flat, np.where(front, z, -z) * dense[t], minlength=self.h * self.w).reshape(self.h, self.w)
+        v = 1 - np.exp(-np.clip(through, 0, None) * 0.35 * power)
+        around = np.median(np.stack([np.roll(v, k, (0, 1)) for k in ((0, 0), (0, 1), (0, -1), (1, 0), (-1, 0))]), axis=0)
+        v = np.where(np.abs(v - around) > 0.25, around, v)                       # a ray that goes exactly along an edge can miss a face
+        r = _ramp(tuple(ramp))
+        c = r[choose(np.clip(v, 0, 0.9999), len(r), self.bayer, 0.9)]
+        where = np.ones((self.h, self.w), bool) if window is None else window.copy()
+        if clear:
+            where &= v > 0.04
+        self.px[where] = c[where]
+        return self
+
     # ------------------------------------------------------------------------- flat shapes
+    def disc_mask(self, x: float, y: float, r: float) -> np.ndarray:
+        """Pixels inside a circle: a lens."""
+        yy, xx = np.ogrid[0:self.h, 0:self.w]
+        return (xx + 0.5 - x) ** 2 + (yy + 0.5 - y) ** 2 <= r * r
+
     def mask(self, points) -> np.ndarray:
         """Pixels inside a polygon."""
         from PIL import Image, ImageDraw
@@ -404,4 +522,4 @@ def to_palette(img: np.ndarray, pal: np.ndarray, threshold: np.ndarray, mix: flo
     return out
 
 
-__all__ = ["SCALE", "Canvas", "H", "W", "bayer", "choose", "palette_of", "rgb", "to_palette"]
+__all__ = ["RAYS", "SCALE", "Canvas", "H", "W", "bayer", "choose", "palette_of", "rgb", "to_palette"]

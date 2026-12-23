@@ -31,7 +31,7 @@ Outlines: `circle`, `sector(r, inner, a0, a1)`, `rounded(w, h, r)`, `smooth_path
 - `Paint(ramp, shine=0, ghost=0, glow=0, flat=0)`: 3 to 6 colours from shadow to light. `ghost=0.9` is clear: a case that shows its inside. `brushed(mesh)` puts the reflections of a polished disc.
 - `Camera(target, yaw, pitch, zoom, roll, lens=900, centre=(180, 330))`: zoom is pixels per unit; pitch negative looks from below the front, as at a table seen from above; `cam.point(x, y, z)` says where a point falls on the canvas.
 - `c.solids(mesh, cam)`. Build what does not change once, outside the function: only moving it is cheap.
-- Two gears mesh if r/teeth is the same and their centres are at r1+r2; the small one turns teeth1/teeth2 faster, the other way.
+- `mesh.cut("z>0")` opens any closed piece and shows it solid inside; `c.radiograph(mesh, cam)` sees through it. Gears that mesh, engines, motors: references/machines.md.
 
 ## Canvas (pixels of 360x640, y down)
 `c.sky(ramp, centre=, radius=)`, `c.fill`, `c.rect`, `c.circle`, `c.disc`, `c.stroke(points, colour, width=, dash=, upto=)`, `c.glow(x, y, r, colour, amount)`, `c.flash(amount)`, `c.shift(dx, dy)`, `c.dim`.
@@ -41,4 +41,5 @@ Outlines: `circle`, `sector(r, inner, a0, a1)`, `rounded(w, h, r)`, `smooth_path
 
 ## Speed
 A frame with one machine takes 0.1 to 0.3 s; the render uses every core and writes `video_part.mp4` until it ends. 34 s took a few minutes on 4 cores. Try parts: `preview --beats`, or `v.render(out, start=, end=)` in Python.
-If a piece is missing (a chain, a screw, a wheel), add it to `vectorframes/pulse/solid.py` and not to the video: the next one will need it.
+**Gears, engines, motors, pistons, chains, cuts and X-rays already exist**: `references/machines.md`.
+If a piece is missing, add it to `vectorframes/pulse/solid.py` and not to the video: the next one will need it.

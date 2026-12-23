@@ -7,6 +7,7 @@ axis along z, painted with a `Paint`. `mesh.turn("z", angle).move(x, y, z)` plac
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -26,6 +27,16 @@ class Paint:
     glow: float = 0.0
     flat: float = 0.0
     line: str = ""                       # colour of the outline ("" = the one of the canvas)
+    dense: float = 1.0                   # how much it stops X-rays (`Canvas.radiograph`): 0.1 flesh or plastic, 1 metal, 3 lead
+
+
+@dataclass(frozen=True)
+class Cut:
+    """What `Mesh.cut` takes away: the points p with n.p > d for every plane (n, d)."""
+
+    planes: tuple[tuple[tuple[float, float, float], float], ...]
+    paint: Paint | None = None           # of the cut face (None = the material that is cut)
+    hatch: bool = True
 
 
 @dataclass(frozen=True)
@@ -36,12 +47,34 @@ class Mesh:
     paint: tuple[Paint, ...]
     m: np.ndarray                        # (m,) index in paint
     g: np.ndarray                        # (m,) part: a dark line separates parts
+    cuts: tuple[Cut, ...] = ()
+    c: np.ndarray | None = None          # (m,) 0 = whole, k = opened by cuts[k - 1]
 
     def __add__(self, o: Mesh) -> Mesh:
         return join([self, o])
 
     def _with(self, r: np.ndarray) -> Mesh:
-        return replace(self, v=self.v @ r.T, n=self.n @ r.T)
+        return replace(self, v=self.v @ r.T, n=self.n @ r.T, cuts=self._planes(lambda n, d: (r @ n, d)))
+
+    def _planes(self, f) -> tuple[Cut, ...]:
+        """The cuts travel with the piece."""
+        def one(n, d):
+            n, d = f(np.array(n, float), d)
+            return tuple(float(x) for x in n), float(d)
+        return tuple(replace(k, planes=tuple(one(*p) for p in k.planes)) for k in self.cuts)
+
+    def cut(self, *where: str | tuple, paint: Paint | None = None, hatch: bool = True) -> Mesh:
+        """Open it: `case.cut("z>0")` takes away the front half, `case.cut("x>0", "z>0")` only the corner where both are true. The cut shows solid material.
+
+        A number may move: `case.cut(f"z>{track(b, keys)}")`. For a slanted plane give ((nx, ny, nz), d), which takes away n.p > d.
+        paint: colour of the cut face, when all of them must be the same (the red of the diagrams of engineers). Turn and move it afterwards: the cut goes with it.
+        """
+        if self.c is not None and self.c.any():
+            raise ValueError("this mesh is already cut: give all the conditions in one .cut(...), or cut the pieces before joining them")
+        planes = tuple(_plane(w) for w in where)
+        if not planes:
+            raise ValueError('say what to take away, as in .cut("z>0")')
+        return replace(self, cuts=(Cut(planes, paint, hatch),), c=np.ones(len(self.f), int))
 
     def turn(self, axis: str, angle: float, about: tuple[float, float, float] = (0, 0, 0)) -> Mesh:
         """Rotate around x, y or z (radians, counterclockwise seen from the tip of the axis)."""
@@ -51,12 +84,14 @@ class Mesh:
         return self._with(np.array(r)) if not p.any() else self.move(*-p)._with(np.array(r)).move(*p)
 
     def move(self, x: float = 0, y: float = 0, z: float = 0) -> Mesh:
-        return replace(self, v=self.v + np.array([x, y, z], float))
+        by = np.array([x, y, z], float)
+        return replace(self, v=self.v + by, cuts=self._planes(lambda n, d: (n, d + n @ by)))
 
     def scale(self, x: float, y: float | None = None, z: float | None = None) -> Mesh:
         s = np.array([x, x if y is None else y, x if z is None else z], float)
         n = self.n / s
-        return replace(self, v=self.v * s, n=n / np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-9), f=self.f if np.prod(s) > 0 else self.f[:, ::-1])
+        return replace(self, v=self.v * s, n=n / np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-9), f=self.f if np.prod(s) > 0 else self.f[:, ::-1],
+                       cuts=self._planes(lambda n, d: (n / s, d)))
 
     def part(self, name: str) -> Mesh:
         """Give all of it one outline of its own."""
@@ -64,6 +99,17 @@ class Mesh:
 
     def painted(self, paint: Paint) -> Mesh:
         return replace(self, paint=(paint,), m=np.zeros(len(self.f), int))
+
+
+def _plane(where) -> tuple[tuple[float, float, float], float]:
+    if not isinstance(where, str):
+        n, d = where
+        return tuple(float(x) for x in n), float(d)
+    m = re.fullmatch(r"\s*([xyz])\s*([<>])\s*([-+]?[\d.]+(?:e[-+]?\d+)?)\s*", where)
+    if not m:
+        raise ValueError(f'{where!r} is not a cut: write what is taken away, as in "z>0" or "x<-1.5"')
+    s = 1.0 if m[2] == ">" else -1.0
+    return tuple(s * (a == m[1]) for a in "xyz"), s * float(m[3])
 
 
 def brushed(mesh: Mesh, amount: float = 0.8, towards: float = 2.1) -> Mesh:
@@ -90,6 +136,8 @@ def join(meshes: list[Mesh]) -> Mesh:
         return Mesh(np.zeros((0, 3)), np.zeros((0, 3), int), np.zeros((0, 3, 3)), (Paint(("#000000", "#ffffff")),), np.zeros(0, int), np.zeros(0, int))
     paints: list[Paint] = []
     fs, ms, base = [], [], 0
+    cuts: list[Cut] = []
+    cs = []
     for a in meshes:
         where = []
         for p in a.paint:
@@ -98,9 +146,11 @@ def join(meshes: list[Mesh]) -> Mesh:
             where.append(paints.index(p))
         fs.append(a.f + base)
         ms.append(np.array(where)[a.m])
+        cs.append(np.zeros(len(a.f), int) if a.c is None else np.where(a.c > 0, a.c + len(cuts), 0))
+        cuts += a.cuts
         base += len(a.v)
     return Mesh(np.concatenate([a.v for a in meshes]), np.concatenate(fs), np.concatenate([a.n for a in meshes]), tuple(paints), np.concatenate(ms),
-                np.concatenate([a.g for a in meshes]))
+                np.concatenate([a.g for a in meshes]), tuple(cuts), np.concatenate(cs) if cuts else None)
 
 
 def _mesh(v, f, paint: Paint, normals=None, name: str = "") -> Mesh:
@@ -347,7 +397,13 @@ def tube(path, r: float, paint: Paint, *, sides: int = 8, name: str = "", closed
         m = (k + 1) % sides
         f += [np.stack([b + k, b + m, c + m], 1), np.stack([b + k, c + m, c + k], 1)]
     f = np.concatenate(f)
-    return _mesh(v, f, paint, q[f], name or f"tube{n}")
+    name = name or f"tube{n}"
+    out = _mesh(v, f, paint, q[f], name)
+    if closed:
+        return out
+    k = np.arange(1, sides - 1)                                              # its two ends, so that a wire that is cut or ends in the air is solid
+    end = (n - 1) * sides
+    return join([out, _mesh(v, np.concatenate([np.stack([0 * k, k + 1, k], 1), end + np.stack([0 * k, k, k + 1], 1)]), paint, None, name)])
 
 
 def coil(r: float, length: float, turns: float, wire: float, paint: Paint, *, sides: int = 7, name: str = "") -> Mesh:
@@ -383,7 +439,7 @@ def ground(xs, ys, bottom: float, depth: float, paint: Paint, *, top: Paint | No
     i = np.arange(n - 1)
     quad = lambda a, b: np.concatenate([np.stack([a * n + i, b * n + i, b * n + i + 1], 1), np.stack([a * n + i, b * n + i + 1, a * n + i + 1], 1)])
     ends = [(2 * n, 3 * n, n), (2 * n, n, 0), (n - 1, 2 * n - 1, 4 * n - 1), (n - 1, 4 * n - 1, 3 * n - 1)]
-    walls = _mesh(v, np.concatenate([quad(0, 1), quad(3, 2), np.array(ends)]), paint, None, name)
+    walls = _mesh(v, np.concatenate([quad(0, 1), quad(3, 2), quad(1, 3), np.array(ends)]), paint, None, name)
     return join([walls, _soft(_mesh(v, quad(2, 0), top or paint, None, name), 0.8)])
 
 
@@ -395,6 +451,8 @@ def copies(mesh: Mesh, places) -> Mesh:
     k = len(q)
     if not k or not len(mesh.f):
         return join([])
+    if mesh.cuts:                                                            # each copy carries its own cut
+        return join([replace(m := mesh.turn("z", a).move(x, y, z), g=m.g + j * 1000033) for j, (x, y, a, z) in enumerate(q)])
     c, s, o, i = np.cos(q[:, 2]), np.sin(q[:, 2]), np.zeros(k), np.ones(k)
     r = np.stack([np.stack([c, -s, o], 1), np.stack([s, c, o], 1), np.stack([o, o, i], 1)], 1)
     v = np.einsum("kij,nj->kni", r, mesh.v) + q[:, None, [0, 1, 3]]
@@ -490,5 +548,5 @@ class Camera:
         return float(q[0]), float(q[1])
 
 
-__all__ = ["Belt", "Camera", "Mesh", "Paint", "ball", "box", "brushed", "circle", "coil", "copies", "cylinder", "gear", "gear_outline", "ground", "join", "lathe", "ribbon", "ring", "rounded",
+__all__ = ["Belt", "Camera", "Cut", "Mesh", "Paint", "ball", "box", "brushed", "circle", "coil", "copies", "cylinder", "gear", "gear_outline", "ground", "join", "lathe", "ribbon", "ring", "rounded",
            "sector", "slab", "smooth_path", "tube"]

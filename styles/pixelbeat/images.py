@@ -90,9 +90,15 @@ def disc():
     v.gif(OUT / "disco_spin.gif", start=at(48), end=at(56), width=360, fps=100 / 6, colors=64)
 
 
+def machines():
+    v = load(HERE.parents[1] / "examples" / "machines.py")
+    for name, a, b in (("engranajes", 1, 7), ("cadena", 9, 15), ("motor", 16.5, 23.5), ("capas", 24, 32.5), ("rayos_x", 33.5, 42)):
+        v.gif(OUT / f"{name}.gif", start=v.clock.at(a), end=v.clock.at(b), width=360, fps=12.5, colors=48)
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    for f in (materials, heart, before_after, disc):
+    for f in (materials, heart, before_after, disc, machines):
         if not sys.argv[1:] or f.__name__ in sys.argv[1:]:
             f()
     print("\n".join(f"{p.name} {p.stat().st_size // 1024} KB" for p in sorted(OUT.glob("*"))))

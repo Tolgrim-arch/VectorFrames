@@ -1,6 +1,6 @@
 ---
 name: vf-pulse
-description: Use when the user asks for the style pixelbeat or dithering (pixelado, dithered pixels) or for a short vertical video without a voice in which every action is synchronised with music and sound effects - satisfying loops of machines, bodies, processes, repositories or games. Planning it in beats, drawing it with vectorframes.pulse, tying sound to picture, checking and reviewing it.
+description: Use when the user asks for the style pixelbeat or dithering (pixelado, dithered pixels) or for a short vertical video without a voice in which every action is synchronised with music and sound effects - satisfying loops of machines, bodies, processes, repositories or games; also when it shows gears, engines, pistons, chains or motors, or opens an object to see its inside (cortes, capas, rayos X). Planning it in beats, drawing it with vectorframes.pulse, tying sound to picture, checking and reviewing it.
 ---
 
 Run `python -m vectorframes read vf-pulse --project <slug>` from the repository root and follow it (without a project,

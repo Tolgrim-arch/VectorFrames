@@ -1,6 +1,6 @@
 ---
 name: vf-pulse
-description: Use when the user asks for the style pixelbeat or dithering (pixelado, dithered pixels) or for a short vertical video without a voice in which every action is synchronised with music and sound effects - satisfying loops of machines, bodies, processes, repositories or games. Planning it in beats, drawing it with vectorframes.pulse, tying sound to picture, checking and reviewing it.
+description: Use when the user asks for the style pixelbeat or dithering (pixelado, dithered pixels) or for a short vertical video without a voice in which every action is synchronised with music and sound effects - satisfying loops of machines, bodies, processes, repositories or games; also when it shows gears, engines, pistons, chains or motors, or opens an object to see its inside (cortes, capas, rayos X). Planning it in beats, drawing it with vectorframes.pulse, tying sound to picture, checking and reviewing it.
 ---
 
 # Pulse: videos in which everything falls on the beat
@@ -55,6 +55,7 @@ angle = track(ck.to_beat(t), [(12, 0.0), (14, 0.6)], over=0.25)        # it trav
 - The hit is seen in one frame: a piece that stops, a light, a jump of one or two pixels, a ring. Four things for the big ones, one for the small ones.
 - The same action always has the same sound. A row of equal ones climbs (`climb=True`) or walks through the chord (`step=[0, 4, 7]`).
 - Between hits something continues: the camera drifts, the disc turns, the light moves. Never a frozen frame, the music included: it never goes silent. Open `build/music.png` after every mix.
+- **A machine, or the inside of anything**: read `references/machines.md` before drawing it. Gears, chains, engines, pistons and electric motors are ready, and so are cuts, layers that open one per beat, and X-rays.
 - Look at each part as soon as it draws: `preview --beats`. At full size at least once: big pixels hide errors in a small sheet.
 - What moves too fast to be seen needs `@v.blur`.
 
