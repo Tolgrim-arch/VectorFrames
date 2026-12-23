@@ -274,6 +274,27 @@
     ]
    }
   },
+  "vf-shapeguys": {
+   "stage": "look",
+   "use_when": "the user names the ShapeGuys, or wants a shape, an object, a product or a logo to come alive with eyes, brows and sometimes legs, in an advert, a presentation or an explanation",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "a scene of video.py",
+    "or a .gif or .svg on its own"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "feet do not slide and no order begins before the last journey ends"
+    ],
+    "judged": [
+     "the feeling is understood without its name and without a mouth",
+     "each one behaves in its own way",
+     "they look at what the viewer has to look at"
+    ]
+   }
+  },
   "vf-timelines": {
    "stage": "look",
    "use_when": "the user names the Línea de Tiempo or one of its five forms, or there is a history in dates, a wait of years or periods to compare",

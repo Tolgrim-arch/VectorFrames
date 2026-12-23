@@ -43,6 +43,7 @@ Read the tool list always; the rest when the drawing has it.
 - Giant hands, and a giant pencil, eraser, magnet and magnifying glass: another skill, `vf-giant-props`.
 - Maps, countries, journeys and a globe: another skill, `vf-maps`.
 - Ready movement, 3D camera, shaders, bones and deformation, lines by hand, tricks: another skill, `vf-motion-fx`.
+- Shapes and things with eyes and brows, that float or walk (a carrot, a bag, a product, a logo): another skill, `vf-shapeguys`.
 - Lines of time, histories in dates, periods: another skill, `vf-timelines`.
 
 ## Judge it: open `_study.png`

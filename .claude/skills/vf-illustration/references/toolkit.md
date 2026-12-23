@@ -25,7 +25,7 @@ ana.element(seconds)
 - feel: neutral happy joyful laugh sad crying worried scared angry furious (red as a tomato, steam) annoyed disgusted surprised curious confused thinking sceptic serious determined proud arrogant flirty embarrassed blushing flustered (red as a tomato) tired asleep dizzy knocked_out blerp (tongue out).
   Keywords adjust it: `feel("sad", mouth="wavy", look=(0, 1))`. Also `eyes=` open happy asleep tight cross spiral, or a pair `("open", "tight")`; `flush=0..1` and `tint=` colour the skin; `fx=` tears sweat zzz question steam stars.
 - pose: rest wave point point_up explain present think hips shrug cheer stop phone offer thumb despair, or your own `((upper, fore, "hand"), (upper, fore, "hand"))` in degrees: 0 down, 90 outwards, 180 up, negative across the body.
-- `hand(id, "relaxed"|"open"|"fist"|"point"|"thumb"|"hold", color, size)` alone, for close-ups. Always one flat silhouette without drawn fingers. Whole bodies in profile, sitting, walking or running: `vectorframes.people`. Things with a face: `Actor`.
+- `hand(id, "relaxed"|"open"|"fist"|"point"|"thumb"|"hold", color, size)` alone, for close-ups. Always one flat silhouette without drawn fingers. Whole bodies in profile, sitting, walking or running: `vectorframes.people`. Things with a face: `ShapeGuy`, skill `vf-shapeguys` (`Actor` is the older, simpler one).
 
 ## `vectorframes.bighand`: a giant hand that handles what is on screen
 `BigHand("h", arm="top right").grab(card, at=1).move(540, 700).release(fall="back").leave()`: skill `vf-giant-props`. Pencil, eraser, magnet and magnifying glass for that hand, or alone (`BigPencil`, `BigEraser`, `BigMagnet`, `BigLens`): the same skill.

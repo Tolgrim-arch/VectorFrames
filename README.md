@@ -30,6 +30,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | A big gesture | [Mano Gigante](#mano-gigante) · [Lápiz Gigante · Goma Gigante · Imán Gigante · Lupa Gigante](#giant-things) |
 | Movement, 3D and light | [Movimientos Vivos · Cámara 3D · Shaders · Deformación Elástica · Trazos a Mano · Trucos Visuales](#movement) |
 | Maps and globe | [Globo Terráqueo](#maps-and-globe): Vuelo por el Globo · Giro al Lugar<br>[Mapa Animado](#maps-and-globe): Zoom al País · Ruta con Paradas · Travesía en Barco · Mapa de Datos |
+| Things with a personality | [ShapeGuys](#shapeguys): 40 shapes and objects that feel, fly and walk |
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters)<br>Saved, by their name: [Makima](#saved-characters) |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
 | To tell what happened | [Línea de Tiempo en Camino · en Cinta · en Sendero · en Horizonte · en Épocas](#línea-de-tiempo) |
@@ -390,6 +391,33 @@ Everything that an expert in After Effects or Alight Motion would do, ready to u
 
 The agent finds them in the skill [`vf-motion-fx`](.claude/skills/vf-motion-fx/SKILL.md). Source of the pictures: [`examples/motion.py`](examples/motion.py) and [`examples/tools.py`](examples/tools.py).
 
+### ShapeGuys
+*(shapes with a personality)* A shape or a thing comes alive with only two eyes, two pupils and two brows; now and then two legs, hardly ever a mouth. For adverts, to present a product, or so that an object tells its own story.
+
+> *"Usa los ShapeGuys para que una zanahoria y un bolso presenten el producto"*
+
+| Wakes up | Each one is like that | Carrot loves bag | Bad temper |
+|---|---|---|---|
+| <img src="docs/images/tools/shapeguys-wake.gif" width="190" alt="An orange circle sleeps, wakes up startled and looks around"> | <img src="docs/images/tools/shapeguys-kinds.gif" width="190" alt="Six shapes fly in, each one with its own mood"> | <img src="docs/images/tools/shapeguys-love.gif" width="190" alt="A carrot walks in, falls in love with a handbag, and the handbag leaves"> | <img src="docs/images/tools/shapeguys-temper.gif" width="190" alt="A furious pencil marches in front of a frightened tree and a mushroom"> |
+
+| Eyes and brows are enough | They present a product | They dance |
+|---|---|---|
+| <img src="docs/images/tools/shapeguys-moods.gif" width="190" alt="A blue square goes through eight feelings"> | <img src="docs/images/tools/shapeguys-present.gif" width="190" alt="A bulb and a mug present a gift, which opens its eyes"> | <img src="docs/images/tools/shapeguys-dance.gif" width="190" alt="Nine things with legs dance to the beat"> |
+
+- **What they do**: feel, look at each other, float, fly, hop, walk in six ways, dance, talk without words and turn into another shape. They blink and breathe by themselves.
+- **What you choose**: the body, its colours, legs or not, one eye or two, white eyes, square ones or in one tint. Your logo or your product can be one: *"Convierte mi logo en un ShapeGuy"*.
+- **40 bodies**, which also answer to their Spanish names:
+
+![The forty bodies of the ShapeGuys with their names](docs/images/tools/shapeguys-bodies.jpg)
+
+- **36 moods**, which move the whole body:
+
+![The thirty-six moods of the ShapeGuys with their names](docs/images/tools/shapeguys-moods.jpg)
+
+<img src="docs/images/tools/shapeguys.gif" width="260" alt="A carrot walks in and falls in love with a star, which says no">
+
+Source: [`examples/shapeguys.py`](examples/shapeguys.py). The agent finds them in the skill [`vf-shapeguys`](.claude/skills/vf-shapeguys/SKILL.md).
+
 ### Characters
 | Personajes Geométricos | Siluetas Articuladas | Mascota Expresiva |
 |---|---|---|
@@ -698,6 +726,7 @@ defines `composition` (output in `./build`). `-o` changes the output folder, or 
 - `examples/spot_demo.py` — 6 s brand spot (shapes, bezier pops, staggered text, wiggle).
 - `examples/tools.py` — every named tool, one scene each.
 - `examples/bighand.py` — the Mano Gigante moves a person, swaps a word, brings a card, taps and flicks.
+- `examples/shapeguys.py` — the ShapeGuys in a vertical video of 32 s, with its music and its effects.
 - `examples/world.py` — the Globo Terráqueo and the Mapa Animado: a flight, a country, a journey, a place, data and a voyage.
 - `examples/chronology.py` — the Línea de Tiempo in its five forms.
 - `examples/illustrations/` — a landscape, a night interior and a painted market, animated, saved as SVG with `draw`.

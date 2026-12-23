@@ -194,6 +194,10 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
 42. **The sprites of vector-irasutoya, looked at one by one** (the user asked for hands that hold, stronger faces, hair in two parts and an end to the bugs of arms and quadrupeds). A bent white sleeve showed a circle at the elbow because every piece had its rim: the rims are now one layer behind the body.
     Elbows are found by `_reach`, which also shortens an arm that comes towards us. `.hold` draws a thing between the palm and the fingers. A cut of hair is a dome, a fringe, a back and locks; `ROLLED` keeps the random choice as it was. The blush is clipped to the skull and goes under the hair.
     In `Pet`, `off` in `_chain` slides a chain to the edge of the body, so a belly has no strip under it. Hoofed front legs fold ahead; to stand straight they need slack given back in `_step`. Marks take the colour of the feeling (`_dye`).
+43. **ShapeGuys** (the user sent six pictures of shapes with eyes and asked for characters with only eyes, pupils and brows, sometimes two legs, for adverts and to give life to objects). The pictures gave the grammar (straight lids, thick brows, half-dome shoes); the bodies are our own, because they will be used commercially.
+    A face is a set of numbers and not a list of drawings, as in `Actor`: any mood turns into any other, and lids are circles cut by lines, stored as arcs. A lid that slopes used to hide the whole pupil when the eye looked towards the nose; `pupil` now looks for the nearest place where half of it is seen.
+    The orders say where it goes; lean, jelly and what hangs are springs solved once at 120 steps per second, so each stop has its overshoot without keys. Feet are planted from the distance walked, and a test measures that they do not slide.
+    `sounds()` places steps, landings and flights in a `SoundDesign`: writing those cues by hand for eleven characters was most of the work of the first video.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

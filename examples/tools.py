@@ -27,6 +27,7 @@ from vectorframes import (
     Rect,
     Scene,
     Shader,
+    ShapeGuy,
     Text,
     WorldMap,
     animate,
@@ -158,6 +159,10 @@ for piece, t in zip(logo.parts, spread(4, 0.2, 0.5), strict=True):
 show("logo-vectorial", logo)
 
 show("makima", Ellipse("mk_halo", x=540, y=560, rx=430, fill="#ffffff"), saved("Makima", x=540, y=1010, size=1.32, turn=-0.5).feel("neutral", mouth="flat").feel("sly", at=0.5).pose("think", at=0.5).pose("point", at=1.7).element(D), background="#f3c9cc")
+
+walks = ShapeGuy("carrot", "carrot", x=300, y=930, size=520, legs=True, frame=SQ).enter("left", at=-0.5, how="strut", dur=1.6).feel("in_love", at=1.35, sign="hearts").act("hops", at=1.6)
+flies = ShapeGuy("star", "star", x=790, y=800, size=360, frame=SQ).enter("right", at=0.1).look(walks, at=0.7).feel("sceptical", at=1.75).act("no", at=1.95)
+show("shapeguys", Rect("sgf", x=540, y=970, w=W, h=220, fill="#9bdcc7"), flies.element(D), walks.element(D), background="#c9efe2")
 
 globe = Globe("globe", y=540, r=400, view="Madrid", tilt=-10, frame=(W, W)).route(["Madrid", "Nueva York"], at=0.2, dur=1.8, follow=True, size=1.4)
 show("globo-terraqueo", globe.element(D), background="#101b33")

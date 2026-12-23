@@ -1,0 +1,214 @@
+"""ShapeGuys: every body and mood draws, faces change without jumps, feet do not slide, and orders that cannot be are explained."""
+
+import math
+import re
+
+import pytest
+
+from vectorframes import Composition, Rect, Scene, ShapeGuy, compile_hyperframes
+from vectorframes.pathmath import bounds, segments
+from vectorframes.shapeguys import ACTS, HEARD, WALKS
+from vectorframes.shapeguys_bodies import BODIES, SPANISH, Part, own, pick
+from vectorframes.shapeguys_face import MOODS, MOUTHS, Eye, disc, pupil, still, white
+from vectorframes.shapeguys_signs import SIGNS
+from vectorframes.svgfile import svg_text
+
+FRAME = 1 / 30
+
+
+def ready(guy, duration=4.0):
+    return guy, guy.element(duration)
+
+
+@pytest.mark.parametrize("name", BODIES)
+def test_every_body_stands_on_the_floor_with_its_eyes_on_it(name):
+    b = BODIES[name]
+    boxes = [bounds(p.d) for p in b.parts]
+    assert min(q[1] for q in boxes) > -240 and -12 < max(q[3] for q in boxes) < 14
+    x, _, r = b.face
+    assert min(q[0] for q in boxes) - 6 < x - 2.1 * r and x + 2.1 * r < max(q[2] for q in boxes) + 6
+    assert b.skin in b.colors and all(p.paint in b.colors or p.paint.startswith("#") for p in b.parts)
+    assert not b.limbs or b.limbs in b.colors or b.limbs.startswith("#")
+    _, el = ready(ShapeGuy("g", name, legs=True), 1)
+    Scene("s", 1, elements=[el]).check_ids()
+
+
+def test_spanish_names_and_unknown_ones():
+    assert all(v in BODIES for v in SPANISH.values()) and pick("Árbol") is BODIES["tree"]
+    with pytest.raises(ValueError, match="carrot"):
+        ShapeGuy("g", "banana")
+    with pytest.raises(ValueError, match="leaf"):
+        ShapeGuy("g", "carrot", colors={"hat": "#ffffff"})
+
+
+@pytest.mark.parametrize("mood", MOODS)
+def test_every_mood_draws_with_its_sign_and_its_mouth(mood):
+    guy = ShapeGuy("g", "circle", size=500).feel(mood, at=0.3, sign=True, mouth="smile")
+    el = guy.element(2)
+    for t in (0, 0.35, 0.45, 1.2):
+        assert "nan" not in el.to_svg(t)
+
+
+@pytest.mark.parametrize("square", [False, True])
+@pytest.mark.parametrize("mirrored", [False, True])
+def test_the_pupil_is_seen_and_stays_inside_the_eye(square, mirrored):
+    r = 50.0
+    for m in MOODS.values():
+        for e in still(m).eyes:
+            if e.open < 0.15 or m.kind:
+                continue
+            eye = bounds(white(e, r, mirrored, square))
+            for k in range(12):
+                look = math.cos(k * math.pi / 6), math.sin(k * math.pi / 6)
+                p = bounds(pupil(e, r, look, mirrored, square))
+                assert eye[0] - 0.6 <= p[0] and p[2] <= eye[2] + 0.6 and p[3] <= eye[3] + 0.6
+                assert (p[2] - p[0]) > r * e.pupil * 0.8 and (p[3] - p[1]) > 2
+
+
+def test_an_eye_keeps_the_same_commands_while_it_closes():
+    e = Eye(1, 0, 20, 0, 1, 1, 0.5, 0, 0, 0)
+    said = set()
+    for k in range(3, 21):
+        e.open = k / 20
+        said.add("".join(c for c in white(e, 40, False, False) if c.isalpha()))
+    assert said == {"MAALAAZ"}
+    assert disc(0, 0, 40, -80, 0, 80).count("A") == 4 and segments(disc(0, 0, 40, -80, 0, 80))
+
+
+def test_the_face_changes_without_jumps():
+    guy, _ = ready(ShapeGuy("g", "square", idle=0).feel("bored", 0).feel("furious", at=1).feel("pleading", at=2).feel("confused", at=3), 4)
+    for f in range(int(4 / FRAME)):
+        a, b = guy.face_at(f * FRAME), guy.face_at((f + 1) * FRAME)
+        for p, q in zip(a.eyes, b.eyes, strict=True):
+            assert abs(p.open - q.open) < 0.3 and abs(p.slant - q.slant) < 26 and abs(p.brow - q.brow) < 0.45
+
+
+@pytest.mark.parametrize("how", WALKS)
+@pytest.mark.parametrize("to", [900, 100])
+def test_feet_on_the_floor_do_not_slide_nor_go_under_it(how, to):
+    guy, _ = ready(ShapeGuy("g", "tree", x=1000 - to, size=400, legs=True).walk(to, at=0.3, how=how), 9)
+    m, planted = guy.trips[0], 0
+    assert guy.where(m.until + 1)[0] == to
+    for f in range(int(m.until / FRAME)):
+        t = f * FRAME
+        for k in (0, 1):
+            (x, y, r), (x2, y2, r2) = guy._foot(k, t), guy._foot(k, t + FRAME)
+            sole = bounds(guy._shoe_d(k, t))
+            assert max(y + px * math.sin(math.radians(r)) for px in (sole[0], sole[2])) < 6
+            if m.at + 0.2 < t < m.until - 0.25 and y == y2 == r == r2 == 0:
+                planted += 1
+                assert abs(guy.where(t + FRAME)[0] + x2 - guy.where(t)[0] - x) < 0.5
+    assert planted > (2 if how == "run" else 8)
+
+
+@pytest.mark.parametrize("name", ACTS)
+@pytest.mark.parametrize("legs", [False, True])
+def test_every_act_ends_as_it_began(name, legs):
+    guy, _ = ready(ShapeGuy("g", "circle", legs=legs, idle=0).act(name, at=1), 6)
+    a, b = guy.pose(0.2), guy.pose(5.9)
+    assert all(a[k] == pytest.approx(b[k], abs=0.6 if k != "sy" else 0.01) for k in ("x", "r", "h", "sy", "low"))
+    moved = [guy.pose(0.8 + 0.05 * i) for i in range(30)]
+    face = [guy._eye_now(0, 0.8 + 0.05 * i) for i in range(30)]
+    assert max(abs(p[k] - a[k]) for p in moved for k in ("x", "r", "h")) > 1 or max(abs(p["sy"] - a["sy"]) for p in moved) > 0.03 or max(e.brow for e in face) > 0.4
+
+
+def test_it_looks_at_whoever_moves_and_the_eyes_go_before_the_face():
+    fly, frog = ShapeGuy("fly", "bolt", x=100, y=600, size=200), ShapeGuy("frog", "dome", x=540, y=1200, size=400, idle=0)
+    fly.fly(980, 600, at=1, dur=1)
+    frog.look(fly, at=0.5)
+    ready(fly)
+    ready(frog)
+    assert frog.gaze(0.9)[0] < -0.5 < 0.5 < frog.gaze(2.3)[0] and frog.gaze(1)[1] < 0
+    guy, _ = ready(ShapeGuy("g", "circle", idle=0).look("right", at=1))
+    assert guy.gaze(1.14)[0] > 0.95
+    assert guy.gaze(1.14, lazy=True)[0] < 0.6
+
+
+def test_it_leans_when_it_flies_and_settles():
+    guy, _ = ready(ShapeGuy("g", "star", x=200, idle=0).fly(900, 900, at=0.5, dur=0.8, trail=True), 5)
+    lean = [guy.pose(k * FRAME)["r"] for k in range(150)]
+    assert max(lean) > 6 and min(lean[25:]) < -0.5 and abs(lean[-1]) < 0.3
+    assert guy.where(4) == (900, 900)
+
+
+def test_journeys_that_overlap_and_other_impossible_orders_say_what_to_do():
+    guy = ShapeGuy("g", "circle", legs=True).walk(900, at=1)
+    with pytest.raises(ValueError, match="before walk ends, at"):
+        guy.fly(100, 100, at=1.2)
+    with pytest.raises(ValueError, match="legs=True"):
+        ShapeGuy("h", "circle").walk(900)
+    for wrong in (lambda g: g.feel("meh"), lambda g: g.act("fall", at=1), lambda g: g.look("nowhere"), lambda g: g.sign("skull", at=1), lambda g: g.feel("sad", mouth="teeth"), lambda g: g.feel("sad", opened=1), lambda g: g.leave("north", at=9)):
+        with pytest.raises(ValueError):
+            wrong(ShapeGuy("g"))
+    guy.element(3)
+    with pytest.raises(ValueError, match="already"):
+        guy.element(3)
+
+
+def test_it_enters_from_outside_leaves_and_hops_when_it_rests():
+    guy, _ = ready(ShapeGuy("g", "bag", x=500, size=300, hover=0).enter("left", at=0.2).leave("right", at=3), 7)
+    assert guy.where(0)[0] < -200 and guy.where(2.9)[0] == 500 and guy.where(7)[0] > 1300
+    assert [m.kind for m in guy.trips] == ["hop", "hop"]
+    pop, _ = ready(ShapeGuy("p", "coin").enter("pop", at=1).leave("pop", at=2))
+    assert [round(pop.pose(t)["k"], 2) for t in (0.9, 1.9, 3)] == [0, 1, 0]
+
+
+def test_a_body_of_your_own_is_scaled_and_stood_on_the_floor():
+    b = own("M300 300H500V700H300Z", face=(400, 400, 40), color="#123456")
+    x0, y0, x1, y1 = bounds(b.parts[0].d)
+    assert (x0, y0, x1, y1) == pytest.approx((-50, -200, 50, 0)) and b.face == pytest.approx((0, -150, 20))
+    two = own([Part("M0 0H10V10H0Z", "cap"), Part("M0 10H10V40H0Z")], cap="#ffffff")
+    assert two.colors["cap"] == "#ffffff"
+    _, el = ready(ShapeGuy("logo", Rect("r", x=100, y=100, w=200, h=200), box=(0, 0, 200, 200), size=300, legs=True))
+    assert "logo_made" in el.to_svg(0)
+    with pytest.raises(ValueError, match="box="):
+        ShapeGuy("logo", Rect("r"))
+
+
+def test_white_bodies_have_a_ring_round_the_eyes_and_dark_ones_white_brows():
+    svg = lambda **k: ShapeGuy("g", "square", **k).element(1).to_svg(0)
+    of = lambda text, id: re.search(rf'id="{id}".*?<path [^>]*>', text)[0]
+    assert "stroke=" in of(svg(color="#fbfbff"), "g_0_l_white") and "stroke=" not in of(svg(color="#ff6a3d"), "g_0_l_white")
+    assert 'stroke="#ffffff"' in of(svg(color="#16161e"), "g_0_l_brow")
+
+
+def test_it_becomes_another_and_only_one_is_seen():
+    _, el = ready(ShapeGuy("g", "circle").become("star", at=1).become("heart", at=2), 3)
+    looks = [e for e in el.iter() if re.fullmatch(r"g_look\d", e.id)]
+    for t, n in ((0, 0), (0.99, 0), (1, 1), (1.5, 1), (2.5, 2)):
+        assert [e.prop("opacity", t) for e in looks] == [1.0 if k == n else 0.0 for k in range(3)]
+
+
+def test_its_sounds_are_real_and_fall_on_the_steps():
+    from vectorframes.sfx import presets
+    from vectorframes.sound import SoundDesign
+
+    known = {p["id"] for p in presets()}
+    assert all(what in known for rows in HEARD.values() for _, what, _, _ in rows) and set(HEARD) <= set(ACTS)
+    s = SoundDesign(10)
+    guy, _ = ready(ShapeGuy("g", "mug", x=100, legs=True).walk(900, at=1).act("jump", at=5).talk(6, 7).feel("in_love", at=7.5, sign=True), 9)
+    guy.sounds(s, at=1)
+    steps = [c.t for c in s.cues if c.sound == "footstep"]
+    assert len(steps) >= 4 and all(2 <= t <= 1 + guy.trips[0].until + 0.01 for t in steps)
+    assert {"jump", "landing", "blip", "sparkle"} <= {c.sound for c in s.cues} <= known
+
+
+def test_it_is_always_the_same_and_compiles(tmp_path):
+    make = lambda: ShapeGuy("g", "carrot", legs=True, eyes="tone").feel("happy", at=0.4, sign="idea").talk(0.5, 1.5, mouth=True).dance(1.5, 2.5).look("up", at=1)
+    a, b = make().element(3), make().element(3)
+    assert all(a.to_svg(t) == b.to_svg(t) for t in (0, 0.7, 1.1, 2.2))
+    comp = Composition(scenes=[Scene("s", 3, elements=[a])])
+    assert compile_hyperframes(comp, tmp_path).is_file() and "animate" in svg_text(comp)
+
+
+def test_the_skill_names_everything_there_is_and_its_example_works(tmp_path):
+    from pathlib import Path as File
+
+    md = (File(__file__).parents[1] / ".claude/skills/vf-shapeguys/SKILL.md").read_text(encoding="utf-8")
+    words = set(re.findall(r"[\w-]+", md))
+    for names in (MOODS, BODIES, ACTS, WALKS, SIGNS, MOUTHS):
+        assert not set(names) - words
+    code = re.search(r"```python\n(.*?)```", md, re.DOTALL)[1]
+    ns: dict = {}
+    exec(code, ns)  # noqa: S102 - our own document
+    assert ns["composition"].frame_svg(3).count("<path") > 20
