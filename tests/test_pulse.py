@@ -228,6 +228,14 @@ def test_a_sign_may_cross_the_loop_and_one_that_does_not_is_a_jump():
         good.sign(1, 10, ["NO"])
 
 
+def test_the_song_never_stops_and_keeps_the_clock():
+    ck = Clock(120, 8)
+    m, _ = Song(ck, "engine", [(0, "kick"), (2, ""), (4, "all")], stops=[(15, 1)]).render()
+    assert len(m) == round(ck.duration * synth.SR)
+    level = [float(np.abs(m[i : i + 2400]).max()) for i in range(0, len(m) - 2400, 2400)]
+    assert min(level) > 0.005
+
+
 # ----------------------------------------------------------------------------- pieces for machines that cut
 def test_a_belt_closes_and_its_links_keep_their_distance_and_look_outwards():
     b = Belt(3, 2, 30)
