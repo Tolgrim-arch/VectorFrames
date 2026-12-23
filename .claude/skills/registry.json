@@ -466,6 +466,25 @@
     ]
    }
   },
+  "vf-composing": {
+   "stage": "all",
+   "use_when": "music has to be excellent: writing or changing a song, a user asking for better music, growing the music engine",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "build/music.png"
+   ],
+   "accepted_when": {
+    "verified": [
+     "no silence in the music",
+     "the spectrogram was drawn"
+    ],
+    "judged": [
+     "there is a tune that can be remembered",
+     "the hits of the action are heard over the music"
+    ]
+   }
+  },
   "vf-sound-design": {
    "stage": "sound",
    "use_when": "once the scenes are animated and the voice is timed",

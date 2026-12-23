@@ -283,3 +283,13 @@ def test_a_motor_can_be_silenced_and_rasp_dirties_it():
     assert np.abs(half[: n - 200]).max() < 1e-6 < np.abs(half[n + 200:]).max()
     high = lambda x: (synth.band(x, 1500, 4000) ** 2).sum() / (x**2).sum()
     assert high(sound(rasp=1.0)) != pytest.approx(high(sound()), rel=0.05)
+
+
+def test_the_balance_says_when_the_music_buries_the_action():
+    ck = Clock(120, 2)
+    v = Pulse(ck, Song(ck, "arcade", [(0, "all")]))
+    v.on("latch", [1, 3, 5], "clack")
+    v.music = 0.1
+    assert "the hits are heard" in v.balance()
+    v.music = 20
+    assert "buried" in v.balance()

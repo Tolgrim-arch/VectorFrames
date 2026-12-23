@@ -164,6 +164,7 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     a melody in phrases of four bars on its own instrument, a walking note into the next chord and announced arrivals. `songfile.py` lets an agent write the song, and `musiclab.py` measures and draws it: an agent cannot hear, and the meter showed
     in the first try that the new bass was too heavy for a phone and the top too dull. Pulse keeps its sound, which the user had approved.
 32. **The music of pixelbeat** moved to the instruments of `studio.py` (the user asked for the improvement): a pad of voice-led chords that never lets the sound stop, risers and crashes on the parts that add instruments, ghost notes, a walking bass at the end of a phrase. The clock, the patterns and `song.hz` did not change, so the picture stays in sync. `stops` became a breath instead of silence. Measured on disco-duro: the music at 900 to 3000 Hz is kept within 2 dB of the old one, so that the hits of the action are still heard.
+33. **The skill `vf-composing`** (the user asked that any agent can write music as good or better): the recipe, a song of its own, the checks and the taste of the user. `mix` and `render` of a pixelbeat now also print the balance of music against the sounds of the action.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

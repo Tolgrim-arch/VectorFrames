@@ -40,6 +40,8 @@ If it does not, choose: 90 to 105 for the body and nature, 110 to 125 for machin
 | 56..63 | one sentence that is remembered, on the picture of the start | it stays with them |
 | 63..64 | the question opens again (`v.sign(63, 64 + 7.75, ...)`) | the loop has no seam |
 
+The song has its own skill: read `vf-composing` before writing it.
+
 It is not a law. Change it when the topic has a better one (a countdown, a race, a list that fills), and write why.
 
 **In each part ask: what is the smallest action here that deserves a sound?** A bit read, a tooth that passes, a commit that arrives. Those small ones, many and exact, are what satisfies. Then ask which one is the big one, and leave the beat before it almost empty, never silent.
