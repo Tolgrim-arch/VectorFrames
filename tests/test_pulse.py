@@ -205,3 +205,11 @@ def test_a_sign_may_cross_the_loop_and_one_that_does_not_is_a_jump():
     assert not np.array_equal(text(good, 7.8), text(bad, 7.8))
     with pytest.raises(ValueError, match="less than the video"):
         good.sign(1, 10, ["NO"])
+
+
+def test_the_song_never_stops_and_keeps_the_clock():
+    ck = Clock(120, 8)
+    m, _ = Song(ck, "engine", [(0, "kick"), (2, ""), (4, "all")], stops=[(15, 1)]).render()
+    assert len(m) == round(ck.duration * synth.SR)
+    level = [float(np.abs(m[i : i + 2400]).max()) for i in range(0, len(m) - 2400, 2400)]
+    assert min(level) > 0.005
