@@ -21,3 +21,6 @@ seated people, a hood, chairs from above and a ship of tape were only found unre
 ## L005 · research · 2026-12-22 · When the video is about a program, run it and show its real output, its failure included
 - Seen in: pixelrestore
 In pixelrestore the rash, the cure and the wrong grid are real results: they gave the jokes, the numbers and the only honest limit of the pitch
+
+## L006 · storyboard · 2026-12-23 · Before building a machine, find out which side of it is seen and which way it turns from there
+the first saw of motosierra showed its clutch side with the nose to the left, which no saw does; everything had to be turned round

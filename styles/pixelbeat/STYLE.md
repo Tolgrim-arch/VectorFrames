@@ -29,7 +29,7 @@ Do not reuse the palette of `look.py` as it is if the topic has colours of its o
 
 ## Pieces
 `look.py`: `MATERIALS` (steel, gold, copper, flesh, bone, glass...), `SKIES`, `THEME` for the signs and `LINE`. From `vectorframes.pulse`: solids with a camera, soft bodies with light, faces, plates, labels, counters, sparks, waves.
-A finished video to read before writing one: `projects/disco-duro/` (its `beats.md` and `video.py`).
+A finished video to read before writing one: `projects/disco-duro/` (its `beats.md` and `video.py`). A second one, with an engine, a clutch, a chain, shavings and a clear body: `projects/motosierra/`.
 
 ## With a voice, or over another style
 This format has no narration. If the user wants a voice too, make a normal video (`new` without this style, `- Tools: Filtro Dithering`) and finish it with `render <slug> --dither`: the look, without the tie to the music.
@@ -41,3 +41,4 @@ Say which of the two you chose. The same filter works on any MP4 or image: `pyth
 - A letter D read as an O and an H as an N when their corners were rounded: that is why the alphabet in `letters.py` is drawn by hand.
 - The machine closed the loop and the question did not: it appeared from nothing in the first frame. A sign may cross the loop.
 - Two tags that arrive on the same beat are read by nobody.
+- One view of a machine had its bar on the wrong side: a machine is not symmetrical, so find out which side is seen before building it, and turn everything (chain, rotation) with it.
