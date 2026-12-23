@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from vectorframes.pulse import hud, letters, synth
-from vectorframes.pulse.canvas import SCALE, Canvas
+from vectorframes.pulse.canvas import SCALE, Canvas, Coarse
 from vectorframes.pulse.clock import Clock, Spin
 from vectorframes.pulse.song import Song
 
@@ -56,8 +56,12 @@ class _Sign:
 
 class Pulse:
     def __init__(self, clock: Clock, song: Song | None = None, *, theme: hud.Theme | None = None, line: str = "#120d24", handle: str = "", music: float = 1.0, effects: float = 1.0,
-                 seed: int = 1) -> None:
+                 seed: int = 1, pixel: int = SCALE, mix: float = 0.5) -> None:
+        """pixel: size of the pixels of the picture in the 1080x1920 video (3 fine, 4, 5, 6 large and plainly pixelated); the letters keep theirs. mix: how much of
+        each surface is dithered, 0 to 1. Both can change at any time: the picture is always drawn in the same 360x640 numbers."""
         self.clock, self.song, self.theme, self.line, self.handle = clock, song, theme or hud.Theme(), line, handle
+        self.pixel, self.mixing = pixel, mix
+        self.blank()                                                             # a size that does not fit is refused now
         self.music, self.effects, self.seed = music, effects, seed
         self.events: list[Event] = []
         self.times: dict[str, list[float]] = {}
@@ -211,19 +215,25 @@ class Pulse:
                 hud.balloon(c, d["text"], x, y, since, self.theme, until=left)
 
     # ------------------------------------------------------------------------- pictures
+    def blank(self) -> Canvas:
+        """An empty canvas like those that the video is drawn on: for a background that is drawn only once."""
+        return Canvas(line=self.line, mix=self.mixing) if self.pixel == SCALE else Coarse(self.pixel, line=self.line, mix=self.mixing)
+
     def canvas(self, t: float, *, sharp: bool = False) -> Canvas:
         if self._draw is None:
             raise RuntimeError("nothing draws this video: decorate a function (canvas, seconds) with @v.draw")
         n = 1 if sharp else max(1, int(self._blur(t)))
-        c = Canvas(line=self.line)
+        c = self.blank()
         self._draw(c, t)
         if n > 1:
             total = np.clip(c.px, 0, 255)
             for k in range(1, n):
-                o = Canvas(line=self.line)
+                o = self.blank()
                 self._draw(o, t + k / n * 0.8 / self.clock.fps)
                 total = total + np.clip(o.px, 0, 255)
             c.px = total / n
+        if isinstance(c, Coarse):
+            c = c.fine()
         if self._over:
             self._over(c, t)
         self._signs(c, t)
@@ -234,6 +244,8 @@ class Pulse:
     def image(self, t: float, scale: int = SCALE):
         from PIL import Image
 
+        if scale == SCALE:
+            return Image.fromarray(self.canvas(t).full())
         im = Image.fromarray(self.canvas(t).image())
         return im.resize((im.width * scale, im.height * scale), Image.Resampling.NEAREST) if scale != 1 else im
 
@@ -347,12 +359,13 @@ class Pulse:
         part = out.with_stem(out.stem + "_part")                                 # a render that is interrupted must not look like a finished video
         out.unlink(missing_ok=True)
         first, last = round(start * fps), min(self.clock.frames, round((self.clock.duration if end is None else end) * fps))
-        cmd = [_ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "360x640", "-r", str(fps), "-i", "-", "-ss", str(first / fps), "-i", str(track),
-               "-vf", f"scale=iw*{SCALE}:ih*{SCALE}:flags=neighbor:out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-tune", "animation",
+        up = 1 if self.pixel % SCALE else SCALE                                    # pixels that are not a multiple of the small ones arrive already large
+        cmd = [_ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{1080 // up}x{1920 // up}", "-r", str(fps), "-i", "-", "-ss", str(first / fps), "-i", str(track),
+               "-vf", f"scale=iw*{up}:ih*{up}:flags=neighbor:out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-tune", "animation",
                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-c:a", "aac", "-b:a", "256k", "-t", str((last - first) / fps), "-movflags", "+faststart", str(part)]
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         try:
-            for raw in self._map(_small, [(i / fps, 1) for i in range(first, last)]):
+            for raw in self._map(_small, [(i / fps, SCALE // up) for i in range(first, last)]):
                 p.stdin.write(raw)
         except BrokenPipeError:
             pass

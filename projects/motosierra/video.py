@@ -11,7 +11,6 @@ from vectorframes.pulse import (
     STYLES,
     Belt,
     Camera,
-    Canvas,
     Clock,
     Paint,
     Pulse,
@@ -50,7 +49,7 @@ engine = dataclasses.replace(STYLES["engine"], chords=(0, 5, 3, 6), bass="0..00.
 song = Song(ck, engine, [(0, "kick snare hat bass arp"), (2, "bass pad shaker hat"), (3, "kick bass hat pad"), (4, "kick snare bass hat arp"), (5, "kick bass shaker pad"), (6, "bass pad shaker hat arp"),
                          (6.5, "kick snare bass hat arp"), (7, "bass pad shaker arp"), (8, "kick bass shaker pad"), (9, "kick bass shaker pad arp bell"), (10, "kick snare bass hat pad"),
                          (11, "kick snare bass hat arp"), (12, "kick bass hat arp pad"), (14, "all")], root=RPM / 60 / 4)
-v = Pulse(ck, song, theme=TH, line=look.LINE)
+v = Pulse(ck, song, theme=TH, line=look.LINE, pixel=6, mix=0.75)      # asked by the user: larger pixels and a dithering that is seen on a phone
 
 
 def pulse_in(b: float, beats: list[float], over: float = 0.3) -> float:
@@ -164,7 +163,7 @@ def saw_camera(b: float) -> Camera:
 
 # ----------------------------------------------------------------------------- the forest behind, drawn once
 def forest() -> np.ndarray:
-    c = Canvas(line=look.LINE)
+    c = v.blank()
     c.sky(look.SKY, centre=(200, 250), radius=430, bend=0.8)
     r = np.random.default_rng(4)
     c.disc(268, 196, 25, "#1f5a50").disc(268, 196, 22, "#cfe8c0").disc(260, 190, 4, "#a9cfae").disc(276, 203, 3, "#a9cfae")
@@ -233,7 +232,7 @@ def inside_saw(t: float):
 def whole(c, t):
     b = ck.to_beat(t)
     cam = saw_camera(b)
-    c.px[:] = np.roll(FOREST, round((cam.yaw + 0.52) * 60), axis=1)
+    c.px[:] = np.roll(FOREST, round((cam.yaw + 0.52) * 60 / c.k), axis=1)
     y = height(b)
     s = 0.12 * math.sin(t * 91) * (1 if spin.divider(t) < 8 else 0)                 # the hands feel it
     tilt = -0.05 + 0.03 * math.sin(b * math.pi / 4)
@@ -569,7 +568,7 @@ def dolphin(c, x: float, y: float, lean: float, size: float) -> None:
     c.rect(ex - 1, ey - 1, 2, 2, look.LINE)
 
 
-WINDOW = (22, 409, 276, 88)
+WINDOW = (22, 410, 276, 88)
 
 
 def sea(c, t: float, b: float) -> None:
@@ -578,7 +577,8 @@ def sea(c, t: float, b: float) -> None:
     grow = smooth((b - 35.75) / 0.25)
     w1 = w * grow
     x0 = x + (w - w1) / 2
-    c.rect(x0 - 3, y - 3, w1 + 6, h + 6, TH.dark).rect(x0 - 2, y - 2, w1 + 4, h + 4, TH.frame).rect(x0 - 2, y - 2, w1 + 4, 1, TH.frame_light)
+    p = c.k                                                                          # its frame: a line of light on brass, and a dark one around, in whole pixels
+    c.rect(x0 - 2 * p, y - 2 * p, w1 + 4 * p, h + 4 * p, TH.dark).rect(x0 - p, y - p, w1 + 2 * p, h + 2 * p, TH.frame).rect(x0 - p, y - p, w1 + 2 * p, p, TH.frame_light)
     keep = c.px.copy()
     c.rect(x0, y, w1, h, "#f7b46a").rect(x0, y + 14, w1, 14, "#f9c886").rect(x0, y + 28, w1, 24, "#fbdca6")
     c.disc(x + 226, y + 40, 13, "#fff6d4")
@@ -597,7 +597,7 @@ def sea(c, t: float, b: float) -> None:
         hud.sparks(c, x + 150, level, s, n=22, reach=44, colour="#dffbf6", seed=v.count("splash", t), gravity=120)
         hud.wave(c, x + 150, level + 2, s, reach=70, colour="#c8f6f0", life=0.5, squash=0.22)
     mask = np.zeros(c.px.shape[:2], bool)
-    mask[y:y + h, max(0, round(x0)):round(x0 + w1)] = True
+    mask[round(y / c.k):round((y + h) / c.k), round(x0 / c.k):round((x0 + w1) / c.k)] = True
     c.px[~mask] = keep[~mask]
 
 

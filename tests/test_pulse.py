@@ -293,3 +293,33 @@ def test_the_balance_says_when_the_music_buries_the_action():
     assert "the hits are heard" in v.balance()
     v.music = 20
     assert "buried" in v.balance()
+
+
+# ----------------------------------------------------------------------------- larger pixels
+def _sized(pixel):
+    v = Pulse(Clock(112.5, 16), pixel=pixel)
+    v.sign(0, 8, ["HOLA"])
+
+    @v.draw
+    def picture(c, t):
+        c.sky(("#102030", "#204060", "#306090"), centre=(180, 300), radius=400).solids(box(6, 6, 6, RED), Camera((0, 0, 0), 0.4, 0.3, 20, centre=(180, 330)))
+        c.stroke([(20, 560), (340, 560)], "#ffffff").rect(30, 580, 1, 1, "#ffffff").glow(180, 330, 40)
+        hud.write(c, "ABC", 40, 520, "#ffffff")
+    return v
+
+
+@pytest.mark.parametrize("pixel", [4, 5, 6])
+def test_larger_pixels_show_the_same_picture_with_whole_pixels_and_legible_letters(pixel):
+    fine, large = (np.array(_sized(p).image(0.5)).astype(float) for p in (3, pixel))
+    assert large.shape == (1920, 1080, 3)
+    art = large[800 // pixel * pixel:1500 // pixel * pixel]
+    assert (art.reshape(-1, pixel, 1080 // pixel, pixel, 3) == art.reshape(-1, pixel, 1080 // pixel, pixel, 3)[:, :1, :, :1]).all()
+    assert (large[240:380] == fine[240:380]).all(2).mean() > 0.35                 # the sign is the same, letter by letter
+    assert np.abs(large[1560:1590, 120:200] - fine[1560:1590, 120:200]).mean() < 25                     # and so is what the picture writes
+    small = lambda a: a.reshape(32, 60, 18, 60, 3).mean((1, 3))
+    assert np.abs(small(large) - small(fine)).mean() < 6
+
+
+def test_a_pixel_that_does_not_fill_the_frame_is_refused():
+    with pytest.raises(ValueError, match="use 3, 4, 5, 6, 8"):
+        _sized(7)

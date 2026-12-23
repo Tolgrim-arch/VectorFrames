@@ -154,18 +154,18 @@ def sweep(c: Canvas, mesh: Mesh, cam: Camera, u: float, *, top: float = 120, bot
         return
     y = top + (bottom - top) * min(u, 1)
     w = np.zeros((c.h, c.w), bool)
-    w[max(0, round(max(top, y - band) if band else top)):max(0, round(y))] = True
+    w[max(0, round((max(top, y - band) if band else top) / c.k)):max(0, round(y / c.k))] = True
     c.radiograph(mesh, cam, ramp, power=power, window=w)
     if hot is not None:
         c.radiograph(hot, cam, HOT, power=power * 1.5, window=w, clear=True)
     for k in range(int(top) // 20 + 1, int(y) // 20 + 1):                        # the ruler of the machine
-        if w[min(k * 20, c.h - 1), 0]:
+        if w[min(round(k * 20 / c.k), c.h - 1), 0]:
             c.rect(0, k * 20, 9 if k % 5 == 0 else 5, 1, colour, 0.6)
     if u < 1:
-        glow = np.clip(1 - np.abs(np.arange(c.h) + 0.5 - y) / 16, 0, 1)[:, None] ** 2
+        glow = np.clip(1 - np.abs((np.arange(c.h) + 0.5) * c.k - y) / 16, 0, 1)[:, None] ** 2
         lit = np.floor(glow * 5 + c.bayer * 0.9) / 5
         c.px = c.px + (np.array(rgb(colour), np.float32) - c.px) * np.clip(lit * 0.7, 0, 1)[..., None]
-        c.rect(0, y - 1, c.w, 2, "#ffffff")
+        c.rect(0, y - 1, c.w * c.k, 2, "#ffffff")
 
 
 __all__ = ["HOT", "RAYS", "Layer", "Layers", "lens", "sweep"]

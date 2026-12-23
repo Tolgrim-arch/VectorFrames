@@ -3,10 +3,13 @@
 It is small (360x640) and shown three times larger with hard edges. Each surface has a ramp of 3 to 6 colours. Light chooses the step, and only where
 two steps meet a Bayer pattern mixes them: flat areas stay clean and curves get the texture of old pixel art. That, a one-pixel dark outline
 between parts and soft light added on top is the look; a filter over a finished video gives only noise.
+
+`Coarse` is the same canvas with larger pixels, for `Pulse(..., pixel=6)`: it is drawn with the same numbers, and what is written stays legible.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import functools
 import math
 
@@ -45,11 +48,14 @@ def choose(value: np.ndarray, steps: int, threshold: np.ndarray, mix: float) -> 
 class Canvas:
     """One frame. Draw from back to front: `sky`, `solids`, shapes, `glow`, `text`; the HUD goes last."""
 
+    k = 1.0                                                                      # size of its pixels, in the units of what is drawn (see `Coarse`)
+
     def __init__(self, w: int = W, h: int = H, *, line: str = "#120d24", mix: float = 0.5) -> None:
         self.w, self.h, self.line, self.mix = w, h, line, mix
         self.px = np.zeros((h, w, 3), np.float32)
         self.bayer = bayer(w, h)
         self.section = np.zeros((h, w), bool)                                    # pixels that show a cut face, after `solids`
+        self.under: tuple[int, np.ndarray, np.ndarray] | None = None               # the picture in larger pixels: their size, them, and how they look here
         self.texts: list[tuple[str, tuple[float, float, float, float]]] = []       # what was written and where, for the checks
 
     # ------------------------------------------------------------------------- backgrounds
@@ -57,11 +63,11 @@ class Canvas:
         self.px[:] = rgb(colour)
         return self
 
-    def sky(self, ramp: tuple[str, ...], *, centre: tuple[float, float] | None = None, radius: float = 400, mix: float = 0.45, bend: float = 1.0) -> Canvas:
+    def sky(self, ramp: tuple[str, ...], *, centre: tuple[float, float] | None = None, radius: float = 400, mix: float | None = None, bend: float = 1.0) -> Canvas:
         """A background in bands: from top to bottom, or around `centre` (the first colour is the one in the middle)."""
         y, x = np.mgrid[0:self.h, 0:self.w].astype(np.float32)
         v = np.hypot(x - centre[0], y - centre[1]) / radius if centre else y / self.h
-        self.px[:] = _ramp(tuple(ramp))[choose(np.clip(v, 0, 0.9999) ** bend, len(ramp), self.bayer, mix)]
+        self.px[:] = _ramp(tuple(ramp))[choose(np.clip(v, 0, 0.9999) ** bend, len(ramp), self.bayer, 0.9 * self.mix if mix is None else mix)]
         return self
 
     # ------------------------------------------------------------------------- solids
@@ -250,7 +256,7 @@ class Canvas:
                 other[0 if dy > 0 else -1] = False
             edge_out |= other & ~hit                                             # silhouette: the line is outside, the shape keeps its size
             step = q(depth) - depth
-            line = ((q(part) != part) & (step > 0)) | (step > 0.012 + 0.03 * (1 - np.abs(nz)))
+            line = ((q(part) != part) & (step > 0)) | (step > self.k * (0.012 + 0.03 * (1 - np.abs(nz))))
             both = (cap > 0) & (q(cap) == cap)                                   # two materials in the same cut are at the same depth: one of them carries the line
             edge_in |= hit & other & np.where(both, q(part) < part, line)
             if dx + dy > 0:
@@ -469,6 +475,85 @@ class Canvas:
     def image(self) -> np.ndarray:
         return np.clip(self.px + 0.5, 0, 255).astype(np.uint8)
 
+    def full(self) -> np.ndarray:
+        """The frame of the video, 1080x1920. Large pixels stay whole also when they are not a multiple of the pixels of the letters."""
+        big = self.image().repeat(SCALE, 0).repeat(SCALE, 1)
+        if self.under is None or self.under[0] % SCALE == 0:
+            return big
+        pixel, px, before = self.under
+        written = (self.px != before).any(2).repeat(SCALE, 0).repeat(SCALE, 1)
+        return np.where(written[..., None], big, np.clip(px + 0.5, 0, 255).astype(np.uint8).repeat(pixel, 0).repeat(pixel, 1))
+
+
+class Coarse(Canvas):
+    """A canvas with larger pixels that is drawn with the same numbers as the normal one: 360 wide, 640 high.
+
+    pixel: how many pixels of the 1080x1920 video each of its pixels takes (3 is the normal canvas). `w`, `h` and the shape of `px` are those of its own pixels.
+    Letters do not fit in large pixels: what `hud` writes here waits in `late`, and `fine` puts it on a normal canvas, over the picture.
+    """
+
+    def __init__(self, pixel: int, *, line: str = "#120d24", mix: float = 0.5) -> None:
+        if W * SCALE % pixel or H * SCALE % pixel:
+            raise ValueError(f"pixel={pixel} does not fill 1080x1920 with whole pixels: use {', '.join(str(p) for p in range(SCALE, 13) if not (W * SCALE % p or H * SCALE % p))}")
+        super().__init__(W * SCALE // pixel, H * SCALE // pixel, line=line, mix=mix)
+        self.pixel, self.k = pixel, pixel / SCALE
+        self.late: list = []                                                     # functions of a normal canvas
+
+    def fine(self) -> Canvas:
+        """A normal canvas with this picture, ready for the signs."""
+        c = Canvas(line=self.line, mix=self.mix)
+        c.px = self.px[(np.arange(H) * SCALE + 1) // self.pixel][:, (np.arange(W) * SCALE + 1) // self.pixel]
+        c.under = (self.pixel, self.px, c.px.copy())
+        for f in self.late:
+            f(c)
+        return c
+
+    def _cam(self, cam: Camera) -> Camera:
+        return dataclasses.replace(cam, zoom=cam.zoom / self.k, lens=cam.lens / self.k, centre=(cam.centre[0] / self.k, cam.centre[1] / self.k))
+
+    def sky(self, ramp, *, centre=None, radius=400, **kw):
+        return super().sky(ramp, centre=centre and (centre[0] / self.k, centre[1] / self.k), radius=radius / self.k, **kw)
+
+    def solids(self, mesh, cam, **kw):
+        return super().solids(mesh, self._cam(cam), **kw)
+
+    def radiograph(self, mesh, cam, *a, **kw):
+        return super().radiograph(mesh, self._cam(cam), *a, **kw)
+
+    def disc_mask(self, x, y, r):
+        return super().disc_mask(x / self.k, y / self.k, r / self.k)
+
+    def mask(self, points):
+        return super().mask([(x / self.k, y / self.k) for x, y in points])
+
+    def shape(self, points, ramp, *, round_=0.0, **kw):
+        return super().shape(points, ramp, round_=round_ / self.k, **kw)         # its points are converted by `mask`
+
+    def rect(self, x, y, w, h, colour, alpha=1.0):
+        if w <= 0 or h <= 0:
+            return self
+        x0, y0 = round(x / self.k), round(y / self.k)
+        return super().rect(x0, y0, max(1, round((x + w) / self.k) - x0), max(1, round((y + h) / self.k) - y0), colour, alpha)
+
+    def stroke(self, points, colour, *, width=1, dash=0, offset=0, **kw):
+        size = lambda v: max(1, int(v / self.k + 0.5))
+        return super().stroke(np.asarray(points, float) / self.k, colour, width=size(width), dash=dash and size(dash), offset=offset / self.k, **kw)
+
+    def disc(self, x, y, r, colour, alpha=1.0):
+        return super().disc(x / self.k, y / self.k, max(r / self.k, 0.71), colour, alpha)
+
+    def picture(self, rgba, x, y, **kw):
+        from PIL import Image
+
+        size = (max(1, round(rgba.shape[1] / self.k)), max(1, round(rgba.shape[0] / self.k)))
+        return super().picture(np.array(Image.fromarray(rgba.astype(np.uint8)).resize(size, Image.Resampling.BOX)), x / self.k, y / self.k, **kw)
+
+    def glow(self, x, y, r, colour="#fff2b0", amount=1.0):
+        return super().glow(x / self.k, y / self.k, r / self.k, colour, amount)
+
+    def shift(self, dx, dy):
+        return super().shift(dx / self.k, dy / self.k)
+
 
 def _blur(a: np.ndarray, r: int) -> np.ndarray:
     for ax in (0, 1):
@@ -522,4 +607,4 @@ def to_palette(img: np.ndarray, pal: np.ndarray, threshold: np.ndarray, mix: flo
     return out
 
 
-__all__ = ["RAYS", "SCALE", "Canvas", "H", "W", "bayer", "choose", "palette_of", "rgb", "to_palette"]
+__all__ = ["RAYS", "SCALE", "Canvas", "Coarse", "H", "W", "bayer", "choose", "palette_of", "rgb", "to_palette"]

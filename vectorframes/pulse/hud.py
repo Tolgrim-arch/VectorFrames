@@ -6,6 +6,7 @@ Text is written with *asterisks* around what goes in the accent colour.
 
 from __future__ import annotations
 
+import functools
 import math
 import re
 import unicodedata
@@ -14,7 +15,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from vectorframes.pulse import letters
-from vectorframes.pulse.canvas import Canvas, rgb
+from vectorframes.pulse.canvas import Canvas, Coarse, rgb
 from vectorframes.pulse.clock import back
 
 TYPE = 38.0                                                    # letters per second when text types itself
@@ -37,6 +38,18 @@ class Theme:
     stripes: tuple[str, str] = field(default=("#ffc92e", "#1a1436"))
 
 
+def _legible(f):
+    """In a picture of large pixels, what carries letters is drawn later, on the canvas of the signs."""
+    @functools.wraps(f)
+    def g(c: Canvas, *a, **kw):
+        if not isinstance(c, Coarse):
+            return f(c, *a, **kw)
+        c.late.append(lambda fine: f(fine, *a, **kw))
+        return f(Canvas(), *a, **kw)
+    return g
+
+
+@_legible
 def write(c: Canvas, text: str, x: float, y: float, colour: str, *, size: str = "small", align: str = "left", accent: str = "", shadow: str = "", outline: str = "",
           letters_shown: float | None = None, alpha: float = 1.0) -> tuple[int, int, int, int]:
     """A line of text; y is the top of its capitals. Returns its box."""
@@ -89,6 +102,7 @@ def _framed(c: Canvas, x: float, y: float, w: float, h: float, th: Theme, fill: 
     c.rect(x + 2, y + 2, w - 4, h - 4, fill)
 
 
+@_legible
 def plate(c: Canvas, lines: list[str], y: float, since: float, th: Theme, *, number: int | None = None, note: str = "", note_since: float | None = None, x: float | None = None,
           until: float | None = None, size: str = "big") -> float:
     """The sign that says what is being seen: one or two big lines, a numbered seal and a small second line. It opens in three frames and rings once.
@@ -135,6 +149,7 @@ def plate(c: Canvas, lines: list[str], y: float, since: float, th: Theme, *, num
     return y + h
 
 
+@_legible
 def label(c: Canvas, text: str, at: tuple[float, float], to: tuple[float, float], since: float, th: Theme, *, colour: str = "", until: float | None = None, side: str = "") -> None:
     """A name with a thin line to what it names. at: the thing; to: the middle of the near edge of the label. The line runs, the box opens, the word types."""
     if since < 0 or (until is not None and until <= 0):
@@ -159,6 +174,7 @@ def label(c: Canvas, text: str, at: tuple[float, float], to: tuple[float, float]
     write(c, text, x + 7, y + 3, th.ink, letters_shown=(since - 0.14) * TYPE * 1.4)
 
 
+@_legible
 def badge(c: Canvas, text: str, x: float, y: float, since: float, th: Theme, *, fill: str = "", colour: str = "", w: float = 0, align: str = "left") -> float:
     """A small plate for a state that changes ("64x MÁS LENTO"): it closes to a line and opens again when the text changes."""
     w = w or letters.width(text) + 12
@@ -172,6 +188,7 @@ def badge(c: Canvas, text: str, x: float, y: float, since: float, th: Theme, *, 
     return w
 
 
+@_legible
 def counter(c: Canvas, value: float, x: float, y: float, th: Theme, *, name: str = "", digits: int = 4, unit: str = "", align: str = "right") -> float:
     """A figure on a small screen, with its zeros on the left faint, as in a machine."""
     n = letters.width(name) + 6 if name else 0
@@ -213,6 +230,7 @@ def gauge(c: Canvas, value: float, x: float, y: float, r: float, th: Theme) -> N
     c.disc(x, y, 2.6, th.ink)
 
 
+@_legible
 def chips(c: Canvas, names: list[str], current: int, y: float, since: float, th: Theme, *, x: float | None = None) -> None:
     """The steps of a process in a row; the current one lights up."""
     ws = [letters.width(n) + 8 for n in names]
@@ -225,6 +243,7 @@ def chips(c: Canvas, names: list[str], current: int, y: float, since: float, th:
         x += w + 4
 
 
+@_legible
 def shout(c: Canvas, text: str, x: float, y: float, since: float, th: Theme, *, life: float = 0.45, colour: str = "", size: str = "big") -> None:
     """A word of comic: it is born white and larger, and rises as it leaves (×2, CLAC, BUM)."""
     if not 0 <= since < life:
@@ -235,6 +254,7 @@ def shout(c: Canvas, text: str, x: float, y: float, since: float, th: Theme, *, 
         write(c, text, x, y - rise, "#ffffff" if since < 0.07 else colour or th.frame_light, size="huge" if since < 0.034 and size == "big" else size, align="center", outline=th.dark)
 
 
+@_legible
 def balloon(c: Canvas, text: str, x: float, y: float, since: float, th: Theme, *, until: float | None = None) -> None:
     """What a character says: a small box with a tail. x, y: where the tail points."""
     if since < 0 or (until is not None and until <= 0):

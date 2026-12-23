@@ -16,6 +16,7 @@ The user approved `projects/disco-duro/` as exactly what they wanted, picture, s
 - **The music is the clock.** The length is a whole number of bars. Actions start on beats, halves or quarters of a beat; cameras ARRIVE on the beat. The list of events moves the picture and writes the sound, so they cannot drift.
 - **Every action is heard, and the sound says what it is**: a latch clacks, a weight thumps, a current zaps, a reward rises a note. In the key of the song.
 - **Big pixels, drawn as pixels.** A canvas of 360x640, three times larger in the video. Never a blur, a gradient or a line thinner than one of its pixels.
+  The user asked for larger ones in `motosierra`, because on a phone the dithering was not noticed: `Pulse(..., pixel=6, mix=0.75)` doubles them and keeps the letters legible. Compare 3 and 6 with `preview` before choosing.
 - **Dithering lives between two tones of the same material**, never over everything. Each material has a ramp of 3 to 6 colours; the pattern is only the step from one to the next.
 - **A dark outline of one pixel** around each piece, and a thinner accent inside. The outline is a deep tone of the background, not black.
 - **The thing fills the screen** and turns, opens or beats all the time. The rest is quiet and dark (or quiet and light).
