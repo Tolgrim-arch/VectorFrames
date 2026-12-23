@@ -257,6 +257,7 @@ def run(a: argparse.Namespace, script: Path) -> int:
         from vectorframes import musiclab
 
         print(musiclab.report(out, d / "build" / "music.png"))
+        print(v.balance())
         return 0
     if cmd == "critique":
         return _critique(a, d, v)
@@ -301,6 +302,7 @@ def _render(a, d: Path, script: Path, v, is_project: bool) -> int:
     from vectorframes import musiclab
 
     print(musiclab.report(out, out.with_name("music.png")))
+    print(v.balance())
     if is_project:
         skills.record_event(d, f"rendered, quality {a.quality}" + (", checks and reviews skipped" if a.skip_story_check else ""))
     return 0

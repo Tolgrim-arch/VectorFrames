@@ -31,6 +31,8 @@ a mistake says what to write instead. The curve of intensities works as with any
 Write a song when the video has its own world (a game, a country, a decade), when a series needs one theme, or when the user asks for something that the seven do not give. Keep the chords simple and repeat the tune: a viewer remembers
 four bars, not sixteen.
 
+For a tune of real quality, and for a better sound than the last one, read `vf-composing`.
+
 ## The music never stops
 The user's rule: no silences, in any video. Lower it to 1 where something has to be heard alone; never cut it. A 0 in the storyboard plays as 1 (only `Silence: yes` under `## Music`, when the user asks for one, brings it back).
 
