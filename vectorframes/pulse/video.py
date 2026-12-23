@@ -277,6 +277,20 @@ class Pulse:
     # ------------------------------------------------------------------------- sound
     def mix(self) -> np.ndarray:
         """Music and events, (n, 2). The events are above the music and in its key."""
+        effects, music = self.stems()
+        return self._master(effects + music)
+
+    def balance(self) -> str:
+        """The music against the sounds of the action, in the band where their hits are told apart."""
+        effects, music = self.stems()
+        if not (effects.any() and music.any()):
+            return "balance: there is no music or no sound of action to compare"
+        over = 10 * math.log10(sum((synth.band(music[:, c], 900, 3000) ** 2).sum() for c in (0, 1)) / sum((synth.band(effects[:, c], 900, 3000) ** 2).sum() for c in (0, 1)))
+        verdict = "the hits may be buried: fewer bell or lead, or Song(volume=0.8)" if over > MUSIC_OVER else "the hits are heard"
+        return f"balance: music over the action at 900-3000 Hz {over:+.1f} dB (at most {MUSIC_OVER:+.0f}): {verdict}"
+
+    def stems(self) -> tuple[np.ndarray, np.ndarray]:
+        """(sounds of the action, music as it goes into the mix), each (n, 2)."""
         tr = synth.Track(self.clock.duration)
         cache: dict[tuple, np.ndarray] = {}
         for i, e in enumerate(sorted(self.events, key=lambda e: e.t)):
@@ -292,11 +306,11 @@ class Pulse:
             f(tr)
         tr.room(0.08, 0.5, seed=9)
         x = tr.a * self.effects
-        if self.song:
-            m, _ = self.song.render()
-            loud = np.sqrt(synth.band((x**2).sum(1), 0, 12).clip(0))                 # the music steps back a little under a strong event
-            x = x + m * self.music * 0.8 * (1 - 0.45 * np.clip(loud * 2.2, 0, 1))[:, None]
-        return self._master(x)
+        if not self.song:
+            return x, np.zeros_like(x)
+        m, _ = self.song.render()
+        loud = np.sqrt(synth.band((x**2).sum(1), 0, 12).clip(0))                     # the music steps back a little under a strong event
+        return x, m * self.music * 0.8 * (1 - 0.45 * np.clip(loud * 2.2, 0, 1))[:, None]
 
     @staticmethod
     def _master(x: np.ndarray) -> np.ndarray:
@@ -428,6 +442,7 @@ class Pulse:
                 f"({len(heard) / self.clock.duration:.1f} per second), {len(self.signs)} signs; music: {self.song.name if self.song else 'none'}")
 
 
+MUSIC_OVER = 6.0      # dB: over this, the music hides the ticks and clacks of the action
 # Loudness of each sound, so that gain=1 is the same importance for all of them.
 LEVEL = {"tick": 0.5, "pop": 0.8, "blip": 0.5, "coin": 0.55, "zap": 0.6, "whoosh": 0.6, "swell": 0.55, "servo": 0.4, "scratch": 0.6, "boom": 1.5, "thump": 1.2, "wrong": 0.5, "hat": 0.5, "bell": 0.7, "bang": 1.1, "chop": 0.9, "splash": 0.6}
 _VIDEO: Pulse | None = None
