@@ -28,3 +28,7 @@ the first saw of motosierra showed its clutch side with the nose to the left, wh
 ## L007 · storyboard · 2026-12-23 · Write skin and hair_color of every character in one table before the first scene
 - Seen in: fizzpop
 in fizzpop the same worker had brown hair in one scene and black in the next: what is not said is picked from the id, and each scene had its own id
+
+## L008 · any · 2026-12-23 · To keep a video in Google Drive through its connector, make a copy under 7 MB
+- Seen in: fizzpop
+fizzpop weighed 30 MB and the connector refuses more than about 7 MB; two passes of ffmpeg at 1620k gave 6.4 MB for 29 s, and the full file goes in the reply
