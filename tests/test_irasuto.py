@@ -9,14 +9,30 @@ from vectorframes import irasuto_props as props
 from vectorframes.elements import Group
 from vectorframes.faces import alike
 from vectorframes.finish import Finish
-from vectorframes.irasuto import AGES, BOTTOMS3, EXTRA3, FEELINGS3, FRINGES, GESTURES3, HAIRS, HANDS3, KINDS, TOPS3, Irasuto
+from vectorframes.irasuto import (
+    AGES,
+    BACKS,
+    BOTTOMS3,
+    DOMES,
+    EXTRA3,
+    FEELINGS3,
+    FRINGES,
+    GESTURES3,
+    GRIPS,
+    HAIRS,
+    HANDS3,
+    KINDS,
+    LOCKS,
+    TOPS3,
+    Irasuto,
+)
 from vectorframes.irasuto_birds import Bird
 from vectorframes.irasuto_cast import SAVED, saved
 from vectorframes.irasuto_pets import Pet
 from vectorframes.painted import Painted
 from vectorframes.svgfile import illustration, svg_text
 
-THINGS = ("laptop", "monitor", "phone", "server", "gamepad", "console", "sheet", "folder", "parcel", "coin", "bill", "magnifier", "bulb", "trophy", "lock", "clock", "bug", "fire", "desk", "chair", "bench", "plant", "tree", "building", "cloud", "sun", "flower")
+THINGS = ("laptop", "monitor", "phone", "server", "gamepad", "console", "sheet", "folder", "parcel", "coin", "bill", "magnifier", "bulb", "trophy", "lock", "clock", "bug", "fire", "desk", "chair", "bench", "plant", "tree", "building", "cloud", "sun", "flower", "mic", "pen", "book", "bag", "flag")
 
 
 def ok(*els, seconds=2.0):
@@ -91,13 +107,13 @@ def test_a_hand_on_the_nape_goes_behind_the_head_and_comes_back():
     assert [(behind.prop("opacity", t), front.prop("opacity", t)) for t in (0.5, 1.5, 2.5)] == [(0, 1), (1, 0), (0, 1)]
 
 
-@pytest.mark.parametrize("name", ["dejected", "queasy", "smug", "stern", "awestruck", "exhausted"])
+@pytest.mark.parametrize("name", ["dejected", "queasy", "smug", "stern", "awestruck", "exhausted", "flushed", "sombre", "sinister", "enraged", "panicked", "shivering", "greedy", "hungry"])
 def test_new_faces_work_in_animals_too(name):
     ok(*[Irasuto(k, kind=k).feel("happy").feel(name, at=1).element(2) for k in KINDS], Pet("pet").feel(name).element(2), Bird("bird").feel(name).element(2))
 
 
 def test_wrong_names_say_the_right_ones():
-    for wrong in ({"hair": "mullet"}, {"kind": "dragon"}, {"extras": ("monocle",)}):
+    for wrong in ({"hair": "mop"}, {"back": "mop"}, {"locks": "curly"}, {"dome": "square"}, {"kind": "dragon"}, {"extras": ("monocle",)}):
         with pytest.raises(ValueError):
             Irasuto("p", **wrong)
     with pytest.raises(ValueError):
@@ -169,7 +185,67 @@ def test_sidelocks_fall_over_the_shoulders_and_move_with_the_head():
 
 
 def test_a_new_cut_does_not_change_who_was_drawn_before():
-    assert "sidelocks" not in {Irasuto(f"n{k}").hair for k in range(300)}
+    assert {Irasuto(f"n{k}").hair for k in range(300)} <= {"short", "neat", "spiky", "boyish", "bob", "long", "hime", "ponytail", "twintails", "bun", "wolf", "curly", "quiff", "buzz", "bald"}
+
+
+def _ids(p):
+    return [e.id for e in p.element(2).iter()]
+
+
+@pytest.mark.parametrize("i", range(len(BACKS)))
+def test_fringe_back_dome_and_locks_combine(i):
+    pick = lambda options: options[i % len(options)]
+    p = Irasuto("p", hair="bob", fringe=pick(FRINGES), back=BACKS[i], dome=pick(DOMES), locks=pick(LOCKS))
+    ok(p.pose("phone").element(2))
+    assert (p.fringe, p.back, p.dome, p.locks) == (pick(FRINGES), BACKS[i], pick(DOMES), pick(LOCKS))
+
+
+@pytest.mark.parametrize("hair", [h for h in HAIRS if h not in ("none", "bald", "buzz", "mohawk")])
+def test_the_hair_falls_over_the_ears_and_the_blush_under_the_hair(hair):
+    ids = _ids(Irasuto("p", hair=hair))
+    assert max(ids.index("p_ear0"), ids.index("p_ear2")) < ids.index("p_hairf")
+    assert ids.index("p_cheeks") < ids.index("p_hairf") < ids.index("p_face")
+
+
+@pytest.mark.parametrize("grip", GRIPS)
+def test_a_hand_holds_a_thing_between_its_palm_and_its_fingers(grip):
+    both = grip in ("edge", "thumbs")
+    p = Irasuto("p").hold(props.cup("c", 60), grip, at=0.5, until=1.5, hand="both" if both else "left")
+    figure = p.element(2)
+    ok(figure)
+    ids = [e.id for e in figure.iter()]
+    assert "c" in ids and "p_arm0" in ids
+
+    def seen(t, e=figure, id="c"):
+        """The opacity of the thing, with that of everything it is in."""
+        if e.id == id:
+            return e.prop("opacity", t)
+        return next((e.prop("opacity", t) * v for k in getattr(e, "children", ()) if (v := seen(t, k, id)) is not None), None)
+
+    assert (seen(0.2), seen(1.0), seen(1.9)) == (0, 1, 0)
+    with pytest.raises(ValueError, match="both"):
+        Irasuto("p").hold(props.cup("c", 60), grip, hand="right" if both else "both")
+
+
+def test_two_hands_can_hold_two_things_and_a_wrong_grip_is_named():
+    p = Irasuto("p").hold(props.phone("a", 56), "card").hold(props.cup("b", 60), "wrap", hand="left")
+    assert {"a", "b"} <= set(_ids(p))
+    with pytest.raises(ValueError, match="wrap"):
+        Irasuto("p").hold(props.cup("c", 60), "glue")
+
+
+def test_a_white_sleeve_has_its_contour_behind_the_body_and_no_rings():
+    """The grey rim used to be drawn piece by piece, and a circle was seen on every bent elbow."""
+    coat = next(e for e in Irasuto("p", top="coat", top_color="#ffffff").pose("think").element(2).iter() if e.id == "p_upper")
+    names = [e.id for e in coat.children]
+    rims = [n for n in names if "w" in n.split("_")[-1] and "arm" in n]
+    assert len(rims) == 2 and max(names.index(n) for n in rims) < names.index("p_chest")
+    assert not [e.id for e in Irasuto("q", top="tee", top_color="#6fa8d6", skin="#dc9a5f").element(2).iter() if e.id in {n.replace("p_", "q_") for n in rims}]
+
+
+def test_flames_burn_behind_the_head():
+    ids = _ids(Irasuto("p", hair="long").feel("enraged"))
+    assert ids.index("p_fx_flames") < ids.index("p_head") < ids.index("p_fx_anger")
 
 
 @pytest.mark.parametrize("name", SAVED)

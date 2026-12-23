@@ -502,7 +502,7 @@ What it is and what each video decides: [`styles/vector-irasutoya/STYLE.md`](sty
 |---|---|---|
 | <img src="styles/vector-irasutoya/images/bug.gif" width="260" alt="A programmer finishes and a ladybird walks onto the desk"> | <img src="styles/vector-irasutoya/images/repo.gif" width="260" alt="A boy brings a parcel, opens it and stars come out"> | <img src="styles/vector-irasutoya/images/juego.gif" width="260" alt="A child loses a game at night"> |
 
-**46 expressions, 32 poses, 17 cuts of hair**, [details and signs to add to any face](styles/vector-irasutoya/images/details.jpg), and [things](styles/vector-irasutoya/images/things.jpg) and [places](styles/vector-irasutoya/images/places.jpg) to match.
+**61 expressions, 52 poses, 35 cuts of hair** that are also [fringes and backs to combine](styles/vector-irasutoya/images/hair_pieces.jpg), [hands that hold things](styles/vector-irasutoya/images/holds.jpg), [details and signs to add to any face](styles/vector-irasutoya/images/details.jpg), and [things](styles/vector-irasutoya/images/things.jpg) and [places](styles/vector-irasutoya/images/places.jpg) to match.
 
 **Animals on four legs**: seven dogs, seven cats, four rabbits and a fox. Each species moves in its own way: `pet("misu", "tuxedo").crouch().jump(1.3, to=905, up=350).sit(2.5).paw(3.6)`. [Everything they do](styles/vector-irasutoya/images/pet_moves.jpg).
 
@@ -526,9 +526,11 @@ What it is and what each video decides: [`styles/vector-irasutoya/STYLE.md`](sty
 
 ![The poses](styles/vector-irasutoya/images/poses.jpg)
 
+![Hands that hold](styles/vector-irasutoya/images/holds.jpg)
+
 Faces, hands and signs that belong together:
 
-<img src="styles/vector-irasutoya/images/gestos.gif" width="360" alt="Two people laugh, ponder, wink, plead, feel sick and scratch their head">
+<img src="styles/vector-irasutoya/images/gestos.gif" width="360" alt="Two people laugh, ponder, wink, plead, feel sick and scratch their head"> <img src="styles/vector-irasutoya/images/objetos.gif" width="360" alt="Two people sing with a microphone, wave a flag, blush, panic and burn with anger">
 
 ### pixelbeat
 Big pixels, few colours, and **everything on the beat**: each latch, turn, spark and letter falls on the music and has its own sound. Without a voice, and it loops. For how things work, repositories, games and processes.

@@ -708,7 +708,7 @@ class Bird(Beast):
         els = [self._axis("body", [self._cut("body_c", d, c, *inside)])]
         els += self._chain("neck", neck, radii, coat)
         if belly and not hood:
-            els += self._chain("bib", neck, [v * 0.62 for v in radii], belly, dy=0.4)
+            els += self._chain("bib", neck, [v * 0.62 for v in radii], belly, off=[v * 0.248 for v in radii])
         if sheen := l.get("sheen"):
             els += [*self._chain("sheen0", neck[:4], [v + 0.4 for v in radii[:4]], sheen[1]), *self._chain("sheen1", neck[2:], [v + 0.4 for v in radii[2:]], sheen[0])]
         if hood:

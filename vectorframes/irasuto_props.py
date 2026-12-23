@@ -313,6 +313,37 @@ def envelope(id: str, w: float = 120, color: str = PAPER, *, seal: str = "#e8606
     return Group(id, children=[Rect(f"{id}_b", w=w, h=2 * b, r=w * 0.03, fill=color, stroke=WHITE_LINE, stroke_width=max(2.0, w * 0.025)), Path(f"{id}_f", d=f"M{-a} {-b}L0 {b * 0.24:.1f}L{a} {-b}", fill=None, stroke=WHITE_LINE, stroke_width=max(2.0, w * 0.025)), Ellipse(f"{id}_s", y=b * 0.16, rx=w * 0.085, fill=seal)], **kw)
 
 
+# ----------------------------------------------------------------------------- for a hand: `ana.hold(mic("m", 44))`
+def mic(id: str, w: float = 46, color: str = "#4a5560", **kw: Any) -> Group:
+    """Held by its handle: `hold(mic("m"), "wrap", by=(0.5, 0.62), to=(40, -196))`."""
+    return _Kit(id, w, **kw).fill(soft([(-24, -34), (24, -34), (15, 120), (-15, 120)], 10), color).dot(0, -66, 46, "#c3cbd2").line("M-34 -86Q0 -72 34 -86M-43 -62Q0 -46 43 -62", "#97a2ab", 6).box(0, -28, 60, 18, YELLOW, 7).done()
+
+
+def pen(id: str, w: float = 118, color: str = "#3f8fc4", **kw: Any) -> Group:
+    """Its tip looks down and to the left. With it up, in the hand: `hold(pen("p"), "pinch", by=(0.7, 0.3), angle=90)`."""
+    return _Kit(id, w, **kw).fill("M-50 50L-40 24L-24 40Z", "#f3dcc0").fill("M-50 50L-46.500 41L-41 46.500Z", "#3a3236").fill("M-40 24L32 -48L48 -32L-24 40Z", color).fill("M22 -38L32 -48L48 -32L38 -22Z", ink(color)).done()
+
+
+def book(id: str, w: float = 130, color: str = "#d9606a", *, open: bool = False, **kw: Any) -> Group:
+    """Shut, or `open=True` seen from the side of who does not read it: `hold(book("b", open=True), "thumbs", hand="both")`."""
+    if open:
+        page = lambda s: f"M0 -26Q{s * 24} -40 {s * 47} -30V32Q{s * 24} 24 0 36Z"
+        k = _Kit(id, w, **kw).fill("M-52 -30Q-24 -38 0 -26Q24 -38 52 -30V40Q24 32 0 42Q-24 32 -52 40Z", color)
+        return k.fill(page(-1), PAPER, True).fill(page(1), PAPER, True).line("".join(f"M{x} {y}Q{x + 14} {y - 4} {x + 28} {y}" for x in (-39, 11) for y in (-14, 0, 14)), WHITE_LINE, 3).done()
+    k = _Kit(id, w, **kw).fill(soft([(-40, -54), (40, -54), (40, 54), (-40, 54)], 5), color).box(0, 47, 74, 9, PAPER, 2).box(-33, 0, 10, 108, ink(color), 3)
+    return k.box(6, -20, 46, 24, colour.light(color, 0.6), 3).done()
+
+
+def bag(id: str, w: float = 120, color: str = "#e7b04f", **kw: Any) -> Group:
+    """A shopping bag that hangs from the hand: (x, y) is its handle. `hold(bag("b"), "grip", by=(0.5, 0.02), to=(76, -22))`."""
+    return _Kit(id, w, **kw).line("M-20 34C-20 -10 20 -10 20 34", ink(color), 7).fill(soft([(-44, 30), (44, 30), (50, 130), (-50, 130)], 6), color).fill("M-44 30H44L45 44H-45Z", ink(color)).done()
+
+
+def flag(id: str, w: float = 150, color: str = "#e8606a", **kw: Any) -> Group:
+    """A small one, to wave: `hold(flag("f"), "grip", by=(0.04, 0.88))`."""
+    return _Kit(id, w, **kw).line("M-46 -60V78", "#a8683c", 7).fill(curve([(-46, -60, Q), (-14, -68), (18, -56), (50, -64, Q), (50, -4, Q), (18, 4), (-14, -8), (-46, 0, Q)]), color).dot(-46, -63, 6, YELLOW).done()
+
+
 def egg(id: str, w: float = 60, color: str = "#fff3e2", **kw: Any) -> Group:
     """It stands on (x, y)."""
     d = curve([(0, -w * 1.26), (w * 0.4, -w * 0.78), (w * 0.46, -w * 0.32), (0, 0), (-w * 0.46, -w * 0.32), (-w * 0.4, -w * 0.78)])
@@ -512,4 +543,4 @@ def pond(id: str = "pond", water: str = "#a5d9ea", *, y: float = 1300, w: float 
     return Group(id, children=out)
 
 
-__all__ = ["ball", "barn", "bench", "bill", "bone", "bowl", "branch", "bubble", "bug", "building", "bulb", "carrot", "chair", "clock", "cloud", "coin", "console", "cup", "desk", "egg", "envelope", "fence", "field", "fire", "flower", "folder", "gamepad", "hay", "laptop", "lock", "magnifier", "monitor", "parcel", "petals", "phone", "plant", "pond", "room", "server", "sheet", "sparkles", "stage", "sun", "title", "town", "tree", "trophy", "yarn"]
+__all__ = ["bag", "ball", "barn", "bench", "bill", "bone", "book", "bowl", "branch", "bubble", "bug", "building", "bulb", "carrot", "chair", "clock", "cloud", "coin", "console", "cup", "desk", "egg", "envelope", "fence", "field", "fire", "flag", "flower", "folder", "gamepad", "hay", "laptop", "lock", "magnifier", "mic", "monitor", "parcel", "pen", "petals", "phone", "plant", "pond", "room", "server", "sheet", "sparkles", "stage", "sun", "title", "town", "tree", "trophy", "yarn"]

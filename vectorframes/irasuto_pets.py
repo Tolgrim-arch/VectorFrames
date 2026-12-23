@@ -15,6 +15,7 @@ The body is a chain of flat round pieces of one colour, so it bends without visi
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import partial
@@ -22,7 +23,7 @@ from typing import Any
 
 from vectorframes import colour
 from vectorframes.drawing import curve, place, soft
-from vectorframes.elements import Element, Ellipse, Gradient, Group, Path
+from vectorframes.elements import Element, Ellipse, Group, Path
 from vectorframes.faces import one_of, total
 from vectorframes.finish import Finish
 from vectorframes.gait import GRAVITY, Fn, ease
@@ -57,9 +58,9 @@ BODIES: dict[str, Build] = {
     "dog": Build((-72, -126), (58, -130), (43, 42, 49), (46, 43, 32), (52, 54), (27, 21), 21, (40, -92, 0.62), tail=(118, 13, 10)),
     "cat": Build((-62, -98), (50, -98), (35, 33, 35), (37, 34, 25), (38, 39), (22, 16), 17, (38, -72, 0.53), heel=16, tail=(178, 11, 9), steps=(108, 180, 370), speed=(135, 340, 800)),
     "rabbit": Build((-32, -56), (34, -62), (50, 44, 34), (40, 36, 34), (26, 28), (28, 13), 13, (34, -70, 0.47), heel=74, arch=12, tail=(20, 19, 19), steps=(170, 230, 330), speed=(230, 420, 760)),
-    "cow": Build((-132, -236), (112, -242), (88, 88, 90), (90, 84, 62), (105, 107), (46, 33), 31, (104, -112, 0.84), heel=8, tail=(170, 9, 7), steps=(225, 330, 560), speed=(190, 480, 900)),
+    "cow": Build((-132, -252), (112, -248), (88, 88, 90), (90, 84, 62), (105, 107), (46, 33), 31, (104, -112, 0.84), heel=8, tail=(170, 9, 7), steps=(225, 330, 560), speed=(190, 480, 900)),
     "pig": Build((-70, -98), (62, -98), (64, 68, 64), (36, 34, 22), (38, 39), (27, 22), 17, (54, -34, 0.66), heel=10, tail=(96, 9, 8), steps=(110, 180, 320), speed=(135, 340, 640)),
-    "horse": Build((-122, -330), (112, -336), (74, 68, 78), (120, 112, 96), (152, 158), (43, 30), 28, (122, -176, 0.8), heel=7, tail=(230, 14, 10), steps=(300, 470, 860), speed=(290, 700, 1450)),
+    "horse": Build((-122, -341), (112, -343), (74, 68, 78), (120, 112, 96), (152, 158), (43, 30), 28, (122, -176, 0.8), heel=7, tail=(230, 14, 10), steps=(300, 470, 860), speed=(290, 700, 1450)),
     "fox": Build((-68, -116), (54, -118), (36, 34, 39), (43, 40, 30), (47, 49), (22, 16), 18, (40, -84, 0.56), tail=(176, 16, 9), speed=(165, 400, 850)),
 }
 
@@ -77,7 +78,7 @@ BREEDS: dict[str, dict[str, Any]] = {
     "grey": {"kind": "cat", "coat": "#a9a5a4", "belly": "#f1eeea", "stripes": "#85807f"},
     "black": {"kind": "cat", "coat": "#4b464c", "eyes": "#f4c944", "mask": "#6a646b"},
     "white": {"kind": "cat", "coat": "#ffffff"},
-    "calico": {"kind": "cat", "coat": "#fffaf2", "saddle": (("#e8a052", 3), ("#4f4648", 5)), "patch": ("#e8a052", "#4f4648"), "tailtip": "#4f4648"},
+    "calico": {"kind": "cat", "coat": "#fffaf2", "saddle": (("#e8a052", (1, 2), (0.5, 0.62)), ("#4f4648", (4, 5), (0.6, 0.42))), "patch": ("#e8a052", "#4f4648"), "tailtip": "#4f4648"},
     "siamese": {"kind": "cat", "coat": "#f1e2cd", "points": "#6e5348", "eyes": "#3f86c4"},
     "tuxedo": {"kind": "cat", "coat": "#454047", "belly": "#ffffff", "socks": "#ffffff", "mask": "#ffffff", "blaze": "#ffffff", "tailtip": "#ffffff"},
     "bunny": {"kind": "rabbit", "coat": "#ffffff", "ears": "long"},
@@ -85,8 +86,8 @@ BREEDS: dict[str, dict[str, Any]] = {
     "lop": {"kind": "rabbit", "coat": "#d9b48c", "belly": CREAM, "ears": "lop", "ear": "#b88a5e"},
     "dutch": {"kind": "rabbit", "coat": "#ffffff", "rear": "#8a7f7c", "ears": "long", "ear": "#8a7f7c", "patch": ("#8a7f7c", "#8a7f7c")},
     "red_fox": {"kind": "fox", "coat": "#ec9a4a", "belly": CREAM, "mask": CREAM, "socks": "#5a3a2c", "ears": "big", "tail": "brush", "tailtip": CREAM},
-    "holstein": {"kind": "cow", "coat": "#ffffff", "blots": DARK, "patch": (DARK, DARK), "ear": DARK, "muzzle": "#f6bcb4", "hoof": "#5b4a45", "tail": "tuft", "tuft": DARK, "horns": "#efe0bd", "udder": "#f6bcb4"},
-    "jersey": {"kind": "cow", "coat": "#c98f5a", "muzzle": "#f3dcc0", "hoof": "#4a3a36", "tail": "tuft", "tuft": "#6b4630", "horns": "#efe0bd", "udder": "#f0b8ae"},
+    "holstein": {"kind": "cow", "coat": "#ffffff", "blots": DARK, "saddle": ((DARK, (2, 3), (0.5, 0.58)), (DARK, (5, 6), (0.4, 0.24))), "patch": (DARK, DARK), "ear": DARK, "muzzle": "#f6bcb4", "hoof": "#5b4a45", "tail": "tuft", "tuft": DARK, "horns": "#efe0bd", "udder": "#f6bcb4"},
+    "jersey": {"kind": "cow", "coat": "#c98f5a", "ear": "#a56f40", "muzzle": "#f3dcc0", "hoof": "#4a3a36", "tail": "tuft", "tuft": "#6b4630", "horns": "#efe0bd", "udder": "#f0b8ae"},
     "pig": {"kind": "pig", "coat": "#f8bfc0", "muzzle": "#ee9ba2", "hoof": "#b9747a", "tail": "corkscrew"},
     "black_pig": {"kind": "pig", "coat": "#5a5156", "muzzle": "#c58d92", "hoof": "#3a3236", "tail": "corkscrew"},
     "bay": {"kind": "horse", "coat": "#a9683d", "mane": "#3d2c28", "muzzle": "#c79168", "blaze": "#fff6ea", "hoof": "#3a2f2d", "socks": "#4d3630", "tail": "hair"},
@@ -103,9 +104,9 @@ ACTS = ("paw", "push", "wag", "shake", "scratch", "wash", "dig")
 GAITS = ("walk", "trot", "run", "hop", "stalk")
 # rotation of the ears (positive: back and down), and how the tail feels: lift in degrees, times per second and size of its swing
 MOODS: dict[str, tuple[float, float, float, float]] = {
-    **dict.fromkeys(("happy", "joyful", "laugh", "excited", "dazzled", "in_love", "flirty", "moved", "blerp", "delighted", "wink", "smug", "sheepish"), (-4, 14, 3.2, 1.0)),
-    **dict.fromkeys(("curious", "surprised", "determined", "awestruck"), (-8, 10, 0.8, 0.4)), **dict.fromkeys(("sad", "worried", "crying", "embarrassed", "gloomy", "tired", "blushing", "pleading", "exhausted", "dejected", "queasy"), (30, -42, 0.5, 0.25)),
-    "scared": (46, -70, 6, 0.12), **dict.fromkeys(("angry", "furious", "annoyed", "disgusted", "stern"), (38, 0, 1.6, 0.8)), "asleep": (14, -20, 0.3, 0.1),
+    **dict.fromkeys(("happy", "joyful", "laugh", "excited", "dazzled", "in_love", "flirty", "moved", "blerp", "delighted", "wink", "smug", "sheepish", "relieved", "greedy", "hungry"), (-4, 14, 3.2, 1.0)),
+    **dict.fromkeys(("curious", "surprised", "determined", "awestruck"), (-8, 10, 0.8, 0.4)), **dict.fromkeys(("sad", "worried", "crying", "embarrassed", "gloomy", "tired", "blushing", "pleading", "exhausted", "dejected", "queasy", "flushed", "sombre", "vacant", "bored", "speechless"), (30, -42, 0.5, 0.25)),
+    **dict.fromkeys(("scared", "panicked", "shivering"), (46, -70, 6, 0.12)), **dict.fromkeys(("angry", "furious", "annoyed", "disgusted", "stern", "enraged", "seething", "grumpy", "sinister", "cackling"), (38, 0, 1.6, 0.8)), "asleep": (14, -20, 0.3, 0.1),
 }
 
 
@@ -179,6 +180,8 @@ class Beast(Irasuto):
         self.__dict__.setdefault("_names", {})[at] = name
         if changes.get("shade", FEELINGS3.get(name, {}).get("shade")):         # a coat goes blue whole: it has marks that a band would cross
             changes = {"tint": "#5f97d8", "flush": 1.0, **changes}
+        elif changes.get("dusk", FEELINGS3.get(name, {}).get("dusk")):
+            changes = {"tint": "#4d4766", "flush": 0.95, **changes}
         super().feel(name, at, **changes)
         return self
 
@@ -197,29 +200,31 @@ class Beast(Irasuto):
     def _is(self, f: Callable[[Pose], float]) -> Fn:
         return Fn(lambda t: f(self.state(t)))
 
-    def _chain(self, name: str, points: Sequence[str], radii: Sequence[float], fill: str, *, flat: tuple[float, float] | None = None, dy: float = 0.0, ends: bool = True) -> list[Element]:
-        """A soft body through points of the state: a disc at each one and a wedge between them, all in one colour. dy: moved towards the belly, by that part of the radius."""
+    def _chain(self, name: str, points: Sequence[str], radii: Sequence[float], fill: str, *, off: Sequence[float] | None = None, ends: bool = True) -> list[Element]:
+        """A soft body through points of the state: a disc at each one and a wedge between them, all in one colour. off: px that each one moves towards the belly (negative: towards the back)."""
         at = lambda p, c: (p[f"{c}x"], p[f"{c}y"])
 
-        def side(p: Pose, c: str, r: float) -> tuple[float, float]:
+        moved = dict(zip(points, off or (), strict=False))
+
+        def side(p: Pose, c: str) -> tuple[float, float]:
             x, y = at(p, c)
-            if not dy:
+            if not (o := moved.get(c)):
                 return x, y
             a = math.radians(p.get(f"{c}r", 0.0))
-            return x - math.sin(a) * dy * r, y + math.cos(a) * dy * r
+            return x - math.sin(a) * o, y + math.cos(a) * o
 
         els: list[Element] = []
         for j, (c, r) in enumerate(zip(points, radii, strict=True)):
             if ends or 0 < j < len(points) - 1:
-                els.append(Ellipse(f"{self.id}_{name}{j}", x=self._is(lambda p, c=c, r=r: side(p, c, r)[0]), y=self._is(lambda p, c=c, r=r: side(p, c, r)[1]), rx=r, fill=fill))
+                els.append(Ellipse(f"{self.id}_{name}{j}", x=self._is(lambda p, c=c: side(p, c)[0]), y=self._is(lambda p, c=c: side(p, c)[1]), rx=r, fill=fill))
         for j in range(len(points) - 1):
             a, z, r, s = points[j], points[j + 1], radii[j], radii[j + 1]
 
-            def gap(p: Pose, a: str = a, z: str = z, r: float = r, s: float = s) -> tuple[float, float]:
-                (x0, y0), (x1, y1) = side(p, a, r), side(p, z, s)
+            def gap(p: Pose, a: str = a, z: str = z) -> tuple[float, float]:
+                (x0, y0), (x1, y1) = side(p, a), side(p, z)
                 return x1 - x0, y1 - y0
 
-            els.append(Path(f"{self.id}_{name}w{j}", d=f"M0 {-r:.1f}L100 {-s:.1f}V{s:.1f}L0 {r:.1f}Z", fill=fill, x=self._is(lambda p, a=a, r=r: side(p, a, r)[0]), y=self._is(lambda p, a=a, r=r: side(p, a, r)[1]),
+            els.append(Path(f"{self.id}_{name}w{j}", d=f"M0 {-r:.1f}L100 {-s:.1f}V{s:.1f}L0 {r:.1f}Z", fill=fill, x=self._is(lambda p, a=a: side(p, a)[0]), y=self._is(lambda p, a=a: side(p, a)[1]),
                             rotation=self._is(lambda p, g=gap: math.degrees(math.atan2(g(p)[1], g(p)[0]))), scale_x=self._is(lambda p, g=gap: max(0.01, math.hypot(*g(p)) / 100))))
         return els
 
@@ -409,16 +414,16 @@ class Pet(Beast):
         nx, ny, _ = b.head
         lift = {"curl": 108, "plume": 150, "whip": 146, "stub": 150, "tuft": 262, "hair": 236, "corkscrew": 150, "puff": 170, "brush": 196, "pompom": 118}.get(self._tail(), 138)
         p: Pose = {"hx": hx, "hy": hy, "cx": cx, "cy": cy, "arch": b.arch, "nx": nx, "ny": ny, "nod": 0, "tail": lift, "curl": {"curl": -24, "whip": -6, "plume": -8, "brush": -5, "pompom": -4, "tuft": 1, "hair": 5, "corkscrew": -50}.get(self._tail(), -6), "wrap": 0, "wide": 1, "roll": 0, "sx": 0, "sy": 0}
-        flat = kind == "rabbit"
+        flat, tall_ = kind == "rabbit", kind in ("cow", "horse")
         for n, foot in enumerate(FEET):
             far = foot[1] == "f"
-            home = (hx + (18 if flat else -6) if n < 2 else cx + 6) + (17 if far else -5) * (0.6 if flat else 1)
+            home = (hx + (18 if flat else -6) if n < 2 else cx + 6) + (17 if far else -5) * (0.6 if flat else 1.9 if tall_ else 1)
             p |= {f"{foot}x": home, f"{foot}y": 0, f"{foot}a": 0, f"{foot}h": b.heel if n < 2 else 0}
         low, s, chin = -rr + 4, b.back[0] / 46 if kind in HOOFED else 1.0, CHIN.get(kind, 104)
         feet = lambda which, x, y=0, a=0, h=None: {k: v for f in which for k, v in {f"{f}x": x + (14 if f[1] == "f" else 0), f"{f}y": y, f"{f}a": a, **({} if h is None else {f"{f}h": h})}.items()}
         if name == "sit":
             tall = 0.98 * (b.front[0] + b.front[1])
-            up = max(-(tall + rc * 0.62), cy - 18) if not flat else cy - 14
+            up = max(-(tall + b.paw * 0.82 + 12), cy - 18) if not flat else cy - 14
             top = 0.46 * (cx - hx)
             p |= {"hy": low, "hx": hx + (26 if not flat else 6), "cx": hx + 26 + top + (18 if not flat else 34), "cy": up, "nx": nx * 0.72, "ny": ny * 0.98, "wide": 1.05}
             p |= feet(("bf", "bn"), p["hx"] + 40, h=82) | feet(("ff", "fn"), p["cx"] + 12)
@@ -450,7 +455,8 @@ class Pet(Beast):
                 p |= feet(("bf", "bn"), hx + 26, h=b.heel) | {"fnx": p["cx"] + 120, "fny": -p["cy"] - 150, "fna": 50, "ffx": p["cx"] + 96, "ffy": -p["cy"] - 60, "ffa": 60}
         elif name == "sniff":
             k = b.head[2]
-            p |= {"cy": cy * 0.86, "nx": nx + 34, "ny": -cy * 0.86 - (chin + 8) * k, "nod": 12 if s < 1.2 else 4} | feet(("ff", "fn"), cx + 16)
+            stoop = 0.86 if not tall_ else 0.96
+            p |= {"cy": cy * stoop, "nx": nx + 34, "ny": -cy * stoop - (chin + 8) * k, "nod": 12 if s < 1.2 else 4} | feet(("ff", "fn"), cx + 16)
             if s > 1.2:                                                        # a long neck that goes down to the grass
                 p |= {"nx": nx + (40 if kind == "cow" else 70)}
         return p
@@ -503,7 +509,7 @@ class Pet(Beast):
             "walk": ((0.0, 0.5, 0.25, 0.75), 0.62, 20), "stalk": ((0.0, 0.5, 0.25, 0.75), 0.7, 15), "trot": ((0.0, 0.5, 0.5, 0.0), 0.44, 30),
             "run": ((0.0, 0.09, 0.42, 0.52), 0.24, 44), "hop": ((-0.12, -0.12, 0.5, 0.57), 0.46, 24)}[gait]
         size = self.b.back[0] / 47
-        high, w = high * size, m["step"] * stay
+        high, w = high * size * (0.62 if self.kind in ("cow", "horse") else 1), m["step"] * stay
         for n, foot in enumerate(FEET):
             q = (c - lands[n]) % 1.0
             front = n > 1
@@ -522,6 +528,9 @@ class Pet(Beast):
             if not front:
                 p[f"{foot}h"] = max(-10.0, min(88.0, p[f"{foot}h"] + heel * (1.0 if self.kind != "rabbit" else 1.7)))
         beat = TAU * c
+        if self.kind in ("cow", "horse"):                                      # it stands on straight legs: to take a step they need some slack
+            p["hy"] += 16 if gait == "walk" else 26
+            p["cy"] += 13 if gait == "walk" else 24
         if gait in ("walk", "stalk"):
             p["hy"] += 4 + 2.5 * math.cos(2 * beat)
             p["cy"] += 4 - 2.5 * math.cos(2 * beat)
@@ -637,7 +646,8 @@ class Pet(Beast):
             q |= {"nod": p["nod"] + 17 * a, "sx": 4 * a, "roll": p["roll"] + 2.4 * math.sin(TAU * 5.5 * u + 1), "ear": p["ear"] + 26 * math.sin(TAU * 5.5 * u - 1), "tail": p["tail"] + 16 * a}
         elif name == "scratch":
             a = math.sin(TAU * 5 * u)
-            q |= {"bnx": face[0] - 104 * k + 5 * a, "bny": -(face[1] + 52 * k + 46 * k) + 12 * a, "bna": 40, "bnh": 6, "nod": p["nod"] + 17, "nx": p["nx"] - 34 * k, "ny": p["ny"] + 74 * k, "hx": p["hx"] + 14, "hy": p["hy"] - 6}
+            hx, hy = face[0] - 34 * k, face[1] + 74 * k                        # the head comes down to the foot, whose toes look up
+            q |= {"bnx": hx - 108 * k + 5 * a, "bny": -(hy + 50 * k) + 11 * a, "bna": -66, "bnh": 100, "nod": p["nod"] - 11, "nx": p["nx"] - 34 * k, "ny": p["ny"] + 74 * k, "hx": p["hx"] + 14, "hy": p["hy"] - 6}
         elif name == "wash":
             a = 0.5 - 0.5 * math.cos(TAU * 1.5 * u)
             both = ("fn", "ff") if self.kind == "rabbit" else ("fn",)
@@ -675,10 +685,12 @@ class Pet(Beast):
             else:
                 top = (cx + 4, cy + 12)
                 wrist = (tx - b.paw * 0.35, ty - b.paw * 0.3)
-                elbow, end = _joint(top, wrist, b.front[0], b.front[1], -1)
+                elbow, end = _joint(top, wrist, b.front[0], b.front[1], 1 if hoof else -1)    # a hoofed leg folds its knee ahead
                 tx, ty = tx + end[0] - wrist[0], ty + end[1] - wrist[1]
                 elbow = (elbow[0], min(elbow[1], -b.leg[1] * 0.78))
                 pts = (top, elbow, end, (tx - b.paw * 0.35, ty) if not hoof else (tx - 1, ty - b.leg[1] * 0.4))
+            a_, z_, u = (pts[2], pts[3], 0.3) if n < 2 else (pts[1], pts[2], 0.74)     # where a sock begins
+            pts = (*pts, (a_[0] + (z_[0] - a_[0]) * u, a_[1] + (z_[1] - a_[1]) * u))
             for j, (x, y) in enumerate(pts):
                 out[f"{f}{j}x"], out[f"{f}{j}y"] = x, y
             out[f"{f}px"], out[f"{f}py"], out[f"{f}pr"] = tx, ty, math.degrees(a)
@@ -695,6 +707,8 @@ class Pet(Beast):
         for j in range(3):                                                     # the neck, up to the back of the skull
             u = j / 2
             out[f"n{j}x"], out[f"n{j}y"] = cx + 6 + (out["headx"] - 8 - cx - 6) * u, cy - 8 + (out["heady"] + 44 * self.k_head - cy + 8) * u
+        for j in range(3):
+            out[f"n{j}r"] = math.degrees(math.atan2(out["n2y"] - out["n0y"], out["n2x"] - out["n0x"]))
         x, y = out["s0x"] - b.r[0] * 0.62 * math.cos(math.radians(out["s0r"])), out["s0y"] - b.r[0] * 0.62 * math.sin(math.radians(out["s0r"])) - b.r[0] * 0.38
         a = p["tail"] - lift * 0.7
         fast = max((min(ease((t - s) / 0.3), ease((z - t) / 0.3)) for n, s, z in self.acts if n == "wag" and s <= t <= z), default=0.0)
@@ -740,7 +754,8 @@ class Pet(Beast):
             els.append(Path(f"{self.id}_{f}_pawo", d=shape, fill=WHITE_LINE, stroke=WHITE_LINE, stroke_width=6.4, **place_))
         els += self._chain(f"{f}_", pts, radii, base)
         if low != base:
-            els += self._chain(f"{f}_s", pts[2:], [r + 0.4 for r in radii[2:]], low)
+            way, wide = ((f"{f}4", pts[3]), (radii[2], radii[3])) if back else ((f"{f}4", *pts[2:]), (radii[1] * 0.26 + radii[2] * 0.74, *radii[2:]))
+            els += self._chain(f"{f}_s", way, [r + 0.4 for r in wide], low)[1:]        # without the first disc: its edge is straight
         els.append(Path(f"{self.id}_{f}_paw", d=shape, fill=foot, **place_))
         if not far:
             line = {"fill": None, "stroke": ink(foot), "stroke_width": 2.6}
@@ -765,23 +780,27 @@ class Pet(Beast):
         els = [*u1, *u2, *o1, *o2]
         if rear := l.get("rear"):
             els += self._chain("rear", spine[:4], [r + 0.4 for r in radii[:4]], rear)
-        for c, j in l.get("saddle", ()):
-            els += self._chain(f"sad{j}", spine[j - 1:j + 1], [r * v for r, v in zip(radii[j - 1:j + 1], (0.56, 0.8) if j < 4 else (0.8, 0.5), strict=True)], c, dy=-0.18)
-        if belly := l.get("belly"):
-            els += self._chain("belly", spine[1:], [r * (0.46 + 0.12 * u) for r, u in zip(radii[1:], us[1:], strict=True)], belly, dy=0.5)
-            els += self._chain("bib", ("n0", "n1"), (rc * 0.6, rc * 0.5), belly)
+        for c, js, parts in l.get("saddle", ()):                                # it hangs from the back, whose edge it shares
+            wide = [radii[j] * v for j, v in zip(js, parts, strict=True)]
+            els += self._chain(f"sad{js[0]}", [spine[j] for j in js], wide, c, off=[w - radii[j] for j, w in zip(js, wide, strict=True)])
+        if belly := l.get("belly"):                                            # the underside, from the groin to the throat: it shares its edge with the body and thins out behind
+            points, whole = [*spine[1:], "n0", "n1"], [*radii[1:], *neck[:2]]
+            wide = [r * v for r, v in zip(whole, (0.12, 0.3, 0.38, 0.4, 0.4, 0.42, 0.5, 0.44), strict=True)]
+            off = [r - w + 0.4 for r, w in zip(whole, wide, strict=True)]
+            if pale(belly) and not pale(self.skin):
+                els[:0] = self._chain("bellyo", points, [w + 3.2 for w in wide], WHITE_LINE, off=off)
+            els += self._chain("belly", points, wide, belly, off=off)
         if stripes := l.get("stripes"):
             for j in range(1, SPINE - 1):
                 r = radii[j]
                 els.append(Path(f"{i}_str{j}", d=curve([(-6, -r + 1, Q), (6, -r + 1, Q), (4, -r * 0.55), (0, -r * 0.16, Q), (-5, -r * 0.55)]), fill=stripes, x=self._is(lambda p, j=j: p[f"s{j}x"]), y=self._is(lambda p, j=j: p[f"s{j}y"]), rotation=self._is(lambda p, j=j: p[f"s{j}r"])))
         if dots := l.get("dots"):
-            for n, (j, x, y, r) in enumerate(((0, -6, -20, 9), (1, 0, 6, 7), (2, -4, -22, 10), (3, 2, 10, 8), (4, 0, -18, 7), (5, 0, 14, 9), (6, 6, -14, 6), (0, 8, 14, 6), (6, -2, 26, 6))):
+            for n, (j, x, y, r) in enumerate(((0, -14, -29, 8), (1, 6, -27, 6), (2, 2, 6, 7), (2, 14, -24, 9), (3, 0, 22, 8), (3, 12, -4, 6), (4, 8, -27, 7), (4, 6, 14, 6), (5, 0, -10, 7), (6, 6, -32, 8))):
                 els.append(Ellipse(f"{i}_dot{n}", x=self._is(lambda p, j=j, x=x, y=y: p[f"s{j}x"] + x * math.cos(math.radians(p[f"s{j}r"])) - y * math.sin(math.radians(p[f"s{j}r"]))), y=self._is(lambda p, j=j, x=x, y=y: p[f"s{j}y"] + x * math.sin(math.radians(p[f"s{j}r"])) + y * math.cos(math.radians(p[f"s{j}r"]))), rx=r, ry=r * 0.86, fill=dots))
         if blots := l.get("blots"):
-            for n, (j, x, y, rx, ry, a) in enumerate(((2, -18, -0.52, 0.5, 0.36, 8), (3, 4, -0.34, 0.4, 0.46, -8), (3, 34, -0.1, 0.3, 0.28, 20), (5, 0, 0.2, 0.32, 0.4, 10), (2, -14, 0.4, 0.26, 0.24, 0))):
-                r = radii[j]
-                turned = lambda p, j=j, x=x, y=y * r: (p[f"s{j}x"] + x * math.cos(math.radians(p[f"s{j}r"])) - y * math.sin(math.radians(p[f"s{j}r"])), p[f"s{j}y"] + x * math.sin(math.radians(p[f"s{j}r"])) + y * math.cos(math.radians(p[f"s{j}r"])))
-                els.append(Ellipse(f"{i}_blot{n}", x=self._is(lambda p, f=turned: f(p)[0]), y=self._is(lambda p, f=turned: f(p)[1]), rotation=a, rx=rx * r, ry=ry * r, fill=blots))
+            for n, (j, x, y, size) in enumerate(((0, -58, -34, 21), (3, 18, 46, 27))):      # clear of the legs, which would cut them
+                turned = lambda p, j=j, x=x, y=y: (p[f"s{j}x"] + x * math.cos(math.radians(p[f"s{j}r"])) - y * math.sin(math.radians(p[f"s{j}r"])), p[f"s{j}y"] + x * math.sin(math.radians(p[f"s{j}r"])) + y * math.cos(math.radians(p[f"s{j}r"])))
+                els.append(Path(f"{i}_blot{n}", d=place(curve([(-30, -4), (-14, -24), (10, -20), (30, -8), (24, 16), (2, 14), (-14, 26)]), 0, 0, sx=size / 28, sy=size / 28), x=self._is(lambda p, f=turned: f(p)[0]), y=self._is(lambda p, f=turned: f(p)[1]), rotation=self._is(lambda p, j=j: p[f"s{j}r"]), fill=blots))
         if udder := l.get("udder"):
             at = {"x": self._is(lambda p: p["s1x"] + 26), "y": self._is(lambda p: min(p["s1y"] + rr * 0.88, -64))}
             els[:0] = [Path(f"{i}_ud", d=curve([(-40, -20), (40, -20), (34, 14), (18, 24), (14, 40), (6, 40), (4, 26), (-14, 26), (-16, 40), (-24, 40), (-28, 20)]), fill=udder, **at)]
@@ -833,7 +852,7 @@ class Pet(Beast):
         inner = colour.mix(self.skin if not pale(self.skin) else "#ffffff", "#f28d92", 0.6) if self.kind != "fox" else "#5a3a2c"
         big = kind == "big" or self.kind in ("cat", "fox")
         root, out, hole = {
-            "point": ((74, -92), [(26, -106, Q), (82, -190 if not big else -206, Q), (96, -190 if not big else -206, Q), (108, -50, Q)], [(54, -112, Q), (88, -168 if not big else -180, Q), (108, -72, Q)]),
+            "point": ((74, -92), [(26, -106, Q), (68, -168 if not big else -180), (87, -196 if not big else -214, Q), (102, -160 if not big else -172), (108, -50, Q)], [(54, -112, Q), (88, -168 if not big else -180, Q), (108, -72, Q)]),
             "floppy": ((92, -98), [(56, -114, Q), (112, -120), (156, -62), (162, 34), (134, 62), (108, 18), (92, -44)], None),
             "curly": ((98, -84), [(70, -108), (112, -122), (146, -98), (166, -56), (160, -14), (174, 28), (148, 62), (112, 60), (94, 24), (98, -30)], None),
             "long": ((48, -104), [(18, -104, Q), (20, -200), (46, -292), (78, -290), (88, -204), (78, -96, Q)], [(38, -124), (40, -206), (54, -266), (68, -256), (70, -196), (60, -122)]),
@@ -875,8 +894,17 @@ class Pet(Beast):
             out += [Path(f"{i}s{n}", d=curve([(x + fx * 0.6 - 7, -130, Q), (x + fx * 0.6 + 7, -130, Q), (x * 0.86 + fx * 0.8, h, Q)]), fill=stripes) for n, (x, h) in enumerate(((-34, -66), (0, -54), (34, -66)))]
             out += [Path(f"{i}c{s + 1}{n}", d=curve([(s * 150, y - 6, Q), (s * 150, y + 6, Q), (s * 104 + 4 * self.turn, y + 1, Q)]), fill=stripes) for s in (-1, 1) for n, y in enumerate((14, 42))]
         if points := l.get("points"):
-            out.append(Ellipse(f"{i}t", x=fx, y=36, rx=84, ry=84, fill=Gradient(((0, points, 1), (0.55, points, 0.9), (1, points, 0)), radial=True)))
+            out.append(Path(f"{i}t", d=curve([(fx, -34), (fx + 26, 8), (fx + 62, 34), (fx + 60, 78), (fx + 34, 104), (fx, 109), (fx - 34, 104), (fx - 60, 78), (fx - 62, 34), (fx - 26, 8)]), fill=colour.mix(self.skin, points, 0.62)))
         return out
+
+    def _dye(self, rows: list, e: Element) -> None:
+        """The marks of the coat take the colour of the feeling with it: a red dog with a white mask would be half angry."""
+        for k in getattr(e, "children", ()):
+            self._dye(rows, k)
+        if isinstance(fill := getattr(e, "fill", None), str) and re.search(r"_(mk\w+|muzzle|muz|ear\d_f|sp\d|top\d)$", e.id):
+            own, self.skin = self.skin, fill
+            e.fill = self._tinted(rows)                                        # type: ignore[attr-defined]
+            self.skin = own
 
     def _head4(self, duration: float) -> Group:
         i, k, rows, l, a = f"{self.id}_head", self.k_head, self._rows(), self.look, self.accent
@@ -902,6 +930,9 @@ class Pet(Beast):
             mass.append(self._p("muzzle", curve([(fx, 16), (fx + 44, 32), (fx + 58, 70), (fx + 36, 102), (fx, 110), (fx - 36, 102), (fx - 58, 70), (fx - 44, 32)]), l.get("belly") or colour.light(self.skin, 0.45)))
         if spots := l.get("spots"):
             mass += [Ellipse(f"{i}_sp{s + 1}", x=fx + s * 40, y=-44, rx=11, ry=8, fill=spots) for s in (-1, 1)]
+        if any(r.get("flush") for _, r in rows):
+            for e in (*mass, *high):
+                self._dye(rows, e)
         extra: list[Element] = []
         if mane := l.get("mane"):                                              # the hair that falls on the forehead
             extra.append(self._p("forelock", curve([(-34 + fx * 0.4, -128, Q), (4 + fx * 0.4, -142), (40 + fx * 0.4, -124, Q), (32 + fx * 0.6, -76), (14 + fx * 0.8, -34, Q), (2 + fx * 0.7, -66, Q), (-14 + fx * 0.7, -40, Q), (-26 + fx * 0.5, -82)]), mane))
@@ -940,7 +971,11 @@ class Pet(Beast):
             for e in face.children:
                 if "_face_m_" in e.id:
                     e.y, e.x = e.y + down, -fx * 0.3 if self.kind != "pig" else 0
-        kids.append(face)
+        face, cheeks = self._apart(face)
+        kids[:0] = self._effects(rows, True)
+        kids += [cheeks, face] if not high else [face]
+        if high:                                                               # hanging ears fall over the cheeks
+            kids.insert(next(n for n, e in enumerate(kids) if e.id == f"{i}_top"), cheeks)
         if self.carry is not None:
             kids.append(Group(f"{i}_carry", x=fx * 1.2, y=88, children=[self.carry]).scale(1 / k))
         fxs = self._effects(rows)
@@ -983,20 +1018,21 @@ class Pet(Beast):
         spine = [f"s{j}" for j in range(SPINE)]
         hair: list[Element] = []
         if mane := self.look.get("mane"):
-            crest = lambda p, u: (p["n0x"] + (p["n2x"] - p["n0x"]) * u, p["n0y"] + (p["n2y"] - p["n0y"]) * u, math.atan2(p["n2y"] - p["n0y"], p["n2x"] - p["n0x"]))
-            k = self.b.r[2]
-            locks = [Ellipse(f"{i}_mane{j}", x=self._is(lambda p, u=u, h=h: crest(p, u)[0] + h * math.sin(crest(p, u)[2])), y=self._is(lambda p, u=u, h=h: crest(p, u)[1] - h * math.cos(crest(p, u)[2])), rotation=self._is(lambda p, u=u: math.degrees(crest(p, u)[2]) + 14 + 5 * p["wave"]), rx=k * 0.52, ry=k * 0.3, fill=mane)
-                     for j, (u, h) in enumerate((n / 6 * 0.9 + 0.06, k * (0.84 - 0.05 * n)) for n in range(7))]
-            hair = [Group(f"{i}_mane", children=locks)]
+            k = self.b.r[2]                                                     # in the axes of the neck, 100 px long: it grows on its upper edge and falls in locks
+            tips = [q for n in range(5) for q in ((92 - 20 * n, -k * (0.44 + 0.045 * n)), (80 - 20 * n, -k * (0.06 + 0.06 * n), Q))]
+            d = curve([(-12, -k * 0.7, Q), (6, -k * 0.88), (40, -k * 0.9), (104, -k * 0.78, Q), (104, -k * 0.4, Q), *tips, (-8, -k * 0.6)])
+            long = lambda p: math.hypot(p["n2x"] - p["n0x"], p["n2y"] - p["n0y"])
+            hair = [Path(f"{i}_mane", d=d, fill=mane, x=self._is(lambda p: p["n0x"]), y=self._is(lambda p: p["n0y"]), rotation=self._is(lambda p: p["n0r"] + 0.8 * p["wave"]), scale_x=self._is(lambda p: long(p) / 100))]
         crest_ = lambda tail="": [part(f"crest{tail}", [_copy(e, tail) if tail else e for e in hair], 7, ("n0", "n1", "n2"))] if hair else []
         body = [part("tail_part", self._tail4(), 4, [f"t{j}" for j in range(self.links)]), leg("ff"), leg("bf"), part("trunk", self._trunk4(), 6, [*spine[:-1], "n0", "n2", spine[-1]]), *crest_(), leg("bn"), leg("fn"), *self._collar()]
         head = self._head4(duration)
         over = [n for n, s, z in self.acts if n in ("wash", "scratch")]
         kids = [*body, head]
         if over:                                                               # the paw goes in front of the face while it washes or scratches
-            busy = [(s, z) for n, s, z in self.acts if n in ("wash", "scratch")]
-            on = Fn(lambda t: 1.0 if any(s + 0.08 <= t <= z - 0.08 for s, z in busy) else 0.0)
-            kids.append(Group(f"{i}_near_up", opacity=on, children=[*crest_("_up"), leg("bn", "_up"), leg("fn", "_up")]))
+            for act, feet in (("scratch", ("bn",)), ("wash", ("fn",))):
+                busy = [(s, z) for n, s, z in self.acts if n == act]
+                if busy:
+                    kids.append(Group(f"{i}_{act}_up", opacity=Fn(lambda t, busy=busy: 1.0 if any(s + 0.08 <= t <= z - 0.08 for s, z in busy) else 0.0), children=[leg(f, "_up") for f in feet]))
         inner = Group(f"{i}_flip", scale_x=Fn(self.facing) if len(self.turns) > 1 else float(self.turns[0][1]), rotation=0, children=[Group(f"{i}_roll", y=-self.b.r[2], rotation=self._is(lambda p: p["roll"]), children=[Group(f"{i}_all", y=self.b.r[2], children=kids)])])
         moved = bool(self.leaps)
         inner.y = Fn(lambda t: -self.height(t) / self.size) if moved else 0.0

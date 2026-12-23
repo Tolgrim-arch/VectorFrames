@@ -6,27 +6,27 @@ description: Friendly Japanese stock drawings, in vector and moving. Wide heads 
 
 # Style: vector-irasutoya
 
-What the user means by "usa el estilo vector-irasutoya". It follows the visual language of Irasutoya, the free drawings by Takashi Mifune that all Japan uses, with our own vector drawings. What follows is decided. The story, the staging and the visual idea are still yours, and different in every video.
+It follows the visual language of Irasutoya, the free drawings by Takashi Mifune that all Japan uses, with our own vector drawings. What follows is decided; the story, the staging and the visual idea are yours.
 
 ## What never changes
 - **People, and animals who behave like people.** `person()` in look.py: a wide head about a third of the height, a dome on top and a broad chin, a small straight body, chubby hands. Pets, a robot, a grandfather: everybody has the same kind face.
 - **One face for all.** (The rule of other styles, that no two share a face, does not apply here.) Two black dots set wide, a tiny nose, thin brown brows, a thin crimson mouth. An open mouth is one flat crimson shape. Strong feelings have thick black brows. One lash for women. Large diffuse coral cheeks, always. People differ in hair, clothes, extras, age and skin, never in the features.
 - **No black outlines.** Shapes are told by colour. Inside, only a few lines in a darker tone of the same colour, where an arm crosses the body or cloth folds. White things have a grey contour.
-- **Hair is one colour with soft vertical stripes**, cut in a few sharp locks. Ears go over it, except under `sidelocks`.
-- **Hands are flat silhouettes**, open or closed: no lines for the fingers inside (the user had them removed). The contour where a hand crosses the body or the face stays.
+- **Hair is one colour with soft vertical stripes**, cut in a few sharp locks. It falls over the ears.
+- **Hands are flat silhouettes**, without lines for the fingers inside. The contour stays where a hand crosses the body, the face or a thing.
 - **A fine chalk edge** on every person, pet, bird and their signs (finish `soft_chalk`, already on): seen up close, hardly noticed from afar. Each one has a grain of their own, of the same width on the screen at any `size`, that moves with them. Leave it on; never put a finish on a whole scene. More or less: `finish=Finish("soft_chalk", edge=1)`; `"felt"` has a clean edge. Objects are flat, without texture or shadow.
 - **Clear, friendly colours** of middle saturation on white or on one pale tone. Never dark, neon or gradients. A night is lilac and navy.
 - **Feelings are told with small signs**: a drop of sweat, sparkles, hearts, the red mark of anger, a blue forehead, zzz. `feel("angry")` brings its sign.
-- **Rounded letters** (M PLUS Rounded 1c, installed by `python -m vectorframes setup`): `title()` with a white or cream halo, bubbles with a grey contour.
+- **Rounded letters** (M PLUS Rounded 1c, from `setup`): `title()` with a white or cream halo, bubbles with a grey contour.
 
 ## Animals on four legs
-`pet()` in look.py: real dogs, cats, rabbits, foxes, cows, pigs and horses, beside the animals who stand like people (`person(kind="cat")`). Use the first for pets, wildlife and gags where the animal does not know it is funny; the second when the animal has a job or an opinion. Do not mix both for the same animal in one video.
+`pet()` in look.py: real dogs, cats, rabbits, foxes, cows, pigs and horses, beside the animals who stand like people (`person(kind="cat")`). Use the first for pets, wildlife and gags where the animal does not know it is funny; the second when the animal has a job or an opinion.
 - 26 breeds, in `images/pets.jpg` and `images/farm.jpg`. Dogs: shiba retriever corgi dachshund poodle husky dalmatian. Cats: tabby grey black white calico siamese tuxedo. Rabbits: bunny hare lop dutch. Fox: red_fox. Cows: holstein jersey. Pigs: pig black_pig. Horses: bay palomino white_horse. `coat="#..."` and any other colour of the breed can change; `young=True` is a puppy. `extras`: collar bell bow scarf glasses crown cap beanie. `carry=ball("b", 60)` puts a thing in its mouth.
-- With the `size` of a person it has its real scale next to them. Alone on the screen: size 2 to 3; a cow or a horse, 1.2 to 1.6.
+- With the `size` of a person it has its real scale next to them. Alone: 2 to 3; a cow or a horse, 1.2 to 1.6.
 - **Each species moves in its own way**, and its feet do not slide: `.walk(800)` walks, trots or gallops with the speed (`run=True`, or `gait="trot"`), a rabbit hops, a crouching cat stalks. `.walk(until=end, speed=600)` runs on the spot for a background that goes back. If the next place is behind, it turns round by itself.
 - Postures, until the next one: `.stand .sit .lie .sleep .bow .crouch .beg .sniff` (at=). Acts: `.paw .push .wag .shake .scratch .wash .dig` (at, until), `.jump(at, to=, height=, up=, twist=)`, `.pounce(to, at)`. All in `images/pet_moves.jpg`. Cows and horses also `.graze`, a horse `.rear` and paws the ground (`.paw`); what a species does not do raises an error that lists what it does. `up=` lands that many px higher: on a desk, on a sofa.
 - `.feel` moves also the ears and the tail. In `.gaze(1, 0)`, 1 is ahead of the animal.
-- Read the body: a dog that wants to play bows, a cat that is happy lifts its tail, a rabbit that is happy jumps with a twist, all of them lower the ears when afraid.
+- A dog that wants to play bows, a happy cat lifts its tail, a happy rabbit jumps with a twist.
 - A new breed is a row of `BREEDS` and a new species a row of `BODIES` in `vectorframes/irasuto_pets.py`.
 
 ## Birds
@@ -44,7 +44,7 @@ What the user means by "usa el estilo vector-irasutoya". It follows the visual l
 The drawing is sincere. It shows a very specific, even absurd or sad situation with the same calm sweetness as a birthday. That contrast is what makes it funny: a developer who deploys on a Friday, drawn as if for a school leaflet. So:
 - Draw the exact situation, not a symbol of it. One situation per drawing, which is understood in a second without text.
 - No irony in the drawing, no winks at the viewer. The voice may be ironic.
-- Expressions stay ordinary and mild. Keep `scared`, `crying` and `furious` for the one moment that earns them.
+- Expressions stay ordinary and mild. Keep `scared`, `crying`, `enraged` and `sinister` for the one moment that earns them.
 
 ## What each video decides
 - **The visual idea**, from its topic (`vf-art-direction`).
@@ -54,13 +54,13 @@ The drawing is sincere. It shows a very specific, even absurd or sad situation w
 - Real logos stay exact, on an object: a screen, a sign, a parcel (`load_svg`, `screen=`).
 
 ## Staging in 1080 x 1920
-- Two people standing: size 1.4 to 1.5, feet at `FLOOR`, x near 330 and 760. One alone: size 1.8 to 2. Someone who tells or suffers: size 2.6, behind a `desk()` or cut at the waist. An arm that points or presents to a side needs 220 px of air at size 1.
+- Two people standing: size 1.4 to 1.5, feet at `FLOOR`, x near 330 and 760. One alone: size 1.8 to 2. Someone who tells or suffers: 2.6, behind a `desk()`. An arm that points or presents to a side needs 220 px of air at size 1.
 - Title above y 420, captions at y 1590. Leave white around things.
 - Draw behind a desk: the person first, then `desk()`, then `laptop(back=True)`.
 
 ## How it moves
 - Like a paper drawing that came alive: a gesture changes, a sign pops up. Then it holds, to be read. Change `.feel` and `.pose` on the same word.
-- They walk, run, sit, jump and dance (`.walk(700)`, `.sit(at=3).stand(at=5)`, `.jump`, `.dance`). Legs are short, so steps are many and small.
+- They walk, run, sit, jump and dance (`.walk(700)`, `.sit(at=3).stand(at=5)`, `.jump`, `.dance`).
 - Things pop in with `scale=pop_in(t)`. The chalk does not tremble.
 - A cut to a new drawing is as good as a transition: each scene is another sheet.
 
@@ -80,15 +80,15 @@ ana.feel("neutral").feel("surprised", at=s.T("bug")).pose("cheeks", at=s.T("bug"
 ```
 - `kind`: person cat dog rabbit bear fox robot. `age`: adult child elder baby. `woman=True` follows from most long hair.
 - Saved characters: `cast("Makima", x)`.
-- `hair`: short neat spiky boyish bob long hime ponytail twintails bun wolf curly quiff buzz bald none sidelocks (two long locks, a low tail). `fringe`: parted straight zigzag swept side open lock jagged.
+- `hair`: 35 cuts, in `images/hair.jpg`. Each is a `fringe`, a `back`, `locks` (none short blunt long) and a `dome` that combine freely (`images/hair_pieces.jpg`): `hair="bob", fringe="wispy", back="braids"`.
 - `top`: sweater tee polo shirt suit jacket hoodie coat dress none. `bottom`: trousers shorts skirt none. Every garment has its `_color`; `accent` is the tie or the inside.
 - `extras`: glasses moustache beard cap beanie headphones bow earrings scarf backpack crown tie (with `shirt`, an office one) messy (loose hairs). `nose="triangle"`: a red one.
-- `.pose(name)`: rest wave point point_up explain present think hips shrug cheer banzai stop phone offer thumb despair clasp cheeks crossed type guts peace double_peace hold punch cover, and on the face: chin ponder cover_mouth scratch_head like; invite. `held=laptop("l", 200)` puts a thing in the hands of `hold` and `offer`. `reach(x, y, "fist")` makes a new pose.
-- `.feel(name)`: the 46 names are in `images/expressions.jpg`. Add to any of them what is in `images/details.jpg`: `feel("sad", shade=1, fx=("ellipsis", "chill"))`. Pairs: stern ponder, smug chin, queasy cover_mouth, sheepish scratch_head, wink like, delighted invite. Also `.gaze(x, y)` and `.talk(start, end)`, as in `Painted`.
+- `.pose(name)`: rest wave point point_up explain present think hips shrug cheer banzai stop phone offer thumb despair clasp cheeks crossed type guts peace double_peace hold punch cover invite, on the face chin ponder cover_mouth scratch_head like shush facepalm salute, and grab grab_up lean_on ok three rock pray clap no. `reach(x, y, "fist")` makes a new one.
+- **To hold a thing**: `.hold(cup("c", 99), "wrap", at=, until=, hand="left")`, with the fingers in front. One hand: wrap (glass, mic) card (phone) pinch (coin, pen) tray grip (a stick, a handle: `by=(u, v)` says where). `hand="both"`: edge (a box), thumbs (a sheet, a book). All in `images/holds.jpg`; `to=(40, -200)` is the mouth.
+- `.feel(name)`: the 61 names are in `images/expressions.jpg`; the strongest: flushed, sombre, sinister, enraged, panicked. Add to any of them what is in `images/details.jpg`: `feel("sad", shade=1, fx=("ellipsis", "chill"))`. Pairs: stern ponder, smug chin, queasy cover_mouth, sheepish scratch_head, wink like, delighted invite. Also `.gaze(x, y)` and `.talk(start, end)`, as in `Painted`.
 - Things for animals: ball yarn bone carrot bowl cup barn fence hay egg branch envelope.
 - A drink (`images/drinks.jpg`): `can` with your brand (it turns and opens), `vending`, `soap`, `burst`, `ice`; whole: `projects/fizzpop`.
-- Things: laptop monitor phone server gamepad console sheet folder parcel coin bill magnifier bulb trophy lock clock bug fire desk chair bench plant tree building cloud sun flower. All take `id, w`, base at x, y. Screens take `screen=[elements]`.
+- Things: laptop monitor phone server gamepad console sheet folder parcel coin bill magnifier bulb trophy lock clock bug fire desk chair bench plant tree building cloud sun flower; for a hand, mic pen book bag flag. All take `id, w`, base at x, y. Screens take `screen=[elements]`.
 - `title`, `bubble(kind="speech" | "thought" | "shout", tail=(x, y))`, `sparkles`, `petals`.
-- A thing that is missing: the same rules.
 
-Look at `images/` before drawing. Scenes in `examples/gifs/`: `irasutoya_bug.py`, `_gestos.py`, `_repo.py`, `_juego.py`, `_fiesta.py`, `_makima.py`; with pets, `_pelota.py`, `_gato.py`, `_conejo.py`, `_carrera.py`, `_granja.py`; with birds, `_palomas.py`, `_aguila.py`, `_estanque.py`.
+Look at `images/` before drawing. Scenes in `examples/gifs/`: `irasutoya_bug.py`, `_gestos.py`, `_repo.py`, `_juego.py`, `_fiesta.py`, `_makima.py`, `_objetos.py`; with pets, `_pelota.py`, `_gato.py`, `_conejo.py`, `_carrera.py`, `_granja.py`; with birds, `_palomas.py`, `_aguila.py`, `_estanque.py`.

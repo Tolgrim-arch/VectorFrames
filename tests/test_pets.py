@@ -103,3 +103,38 @@ def test_a_species_is_a_breed_too_and_its_colours_can_change():
 @pytest.mark.parametrize("name", ["ball", "yarn", "bone", "carrot", "bowl", "cup"])
 def test_their_things_draw(name):
     ok(getattr(props, name)("a", x=300, y=600))
+
+
+def test_a_belly_shares_the_edge_of_the_body():
+    """It was a white panel in the middle of the flank, with a strip of the coat under it."""
+    p = Pet("p", "shiba")
+    parts = {e.id: e for e in p.element(1).iter()}
+    bottom = lambda e: e.prop("y", 0.5) + e.ry if e.ry is not None else e.prop("y", 0.5) + e.rx
+    for j in range(5):                                                         # the belly begins at the second point of the spine
+        assert bottom(parts[f"p_belly{j}"]) == pytest.approx(bottom(parts[f"p_body{j + 1}"]), abs=2.5)
+
+
+@pytest.mark.parametrize("breed", ["bay", "holstein"])
+def test_a_hoofed_leg_folds_its_knee_ahead_and_stands_straight(breed):
+    p = Pet("p", breed, x=0).walk(1500, run=True)
+    p.element(3)
+    assert max(p.state(k / 30)["fn1x"] - (p.state(k / 30)["fn0x"] + p.state(k / 30)["fn2x"]) / 2 for k in range(5, 40)) > 20
+    still = Pet("q", breed)
+    still.element(1)
+    s = still.state(0.5)
+    way = sum(math.dist((s[f"fn{a}x"], s[f"fn{a}y"]), (s[f"fn{a + 1}x"], s[f"fn{a + 1}y"])) for a in (0, 1))
+    assert math.dist((s["fn0x"], s["fn0y"]), (s["fn2x"], s["fn2y"])) > 0.98 * way
+
+
+def test_it_scratches_behind_the_ear_and_only_that_leg_passes_over_the_head():
+    p = Pet("p", "retriever").sit().scratch(0.2, 1.8)
+    ids = [e.id for e in p.element(2).iter()]
+    assert "p_bn_part_up" in ids and "p_fn_part_up" not in ids
+    s = p.state(1.0)
+    assert s["bnpx"] < s["headx"] - 40 and abs(s["bnpy"] - s["heady"]) < 60
+
+
+def test_the_marks_of_the_coat_take_the_colour_of_the_feeling():
+    fills = lambda p: {e.id: e.fill for e in p.element(1).iter() if e.id.startswith("p_mk") and not getattr(e, "children", None)}
+    calm, red = fills(Pet("p", "husky")), fills(Pet("p", "husky").feel("enraged"))
+    assert calm and calm.keys() == red.keys() and all(calm[k] != red[k] for k in calm)

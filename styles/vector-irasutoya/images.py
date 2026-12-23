@@ -1,7 +1,10 @@
 """The pictures of this style, for the README and for whoever has to draw with it. Run it after changing `irasuto.py` or one of its `irasuto_*.py`:
-python styles/vector-irasutoya/images.py"""
+python styles/vector-irasutoya/images.py [names of some pictures]"""
 
 import io
+import os
+import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path as File
 
 from PIL import Image
@@ -10,7 +13,7 @@ from vectorframes import Text, preview
 from vectorframes import irasuto_drinks as drink
 from vectorframes import irasuto_props as props
 from vectorframes.elements import Ellipse, Group, Rect
-from vectorframes.irasuto import EFFECTS3, FEELINGS3, GESTURES3, HAIRS, Irasuto
+from vectorframes.irasuto import BACKS, EFFECTS3, FEELINGS3, FRINGES, GESTURES3, HAIRS, Irasuto
 from vectorframes.irasuto_birds import BIRDS, FRAMES, Bird
 from vectorframes.irasuto_pets import BREEDS, HOOFED, Pet
 from vectorframes.project import project_look
@@ -42,34 +45,63 @@ def cast():
     return sheet([Irasuto(f"p{n}", x=230 + n % 6 * 400, y=790 + n // 6 * 800, held=held.get(n), **who).pose(poses[n]).feel(feels[n]).element(2) for n, who in enumerate(CAST)], 2460, 1630)
 
 
+def whole(p, x, y):
+    """A head without its body, with what is behind it."""
+    parts = [e for e in reversed(p._head3(2, 0)) if e]
+    for e in parts:
+        e.x, e.y = x, y
+    return Group(f"{p.id}_g", children=parts)
+
+
 def expressions():
-    w, h, els, row = 345, 410, [], 9
+    w, h, els, names, row = 345, 410, [], [], 9                                   # the names go last: flames and long hair would cover them
     for n, name in enumerate(FEELINGS3):
-        p = Irasuto(f"f{n}", **CAST[(n, n + 1, n + 2)[n // 7 % 3] % 7]).feel(name)
-        head = p._head3(2, 0)[0]
-        head.x, head.y = w * (n % row) + w / 2 + 35, h * (n // row) + h - 60
-        els += [Group(f"f{n}_g", children=[head]), label(f"f{n}_t", name, w * (n % row) + w / 2 + 35, h * (n // row) + h - 8)]
-    return sheet(els, w * row + 70, h * -(-len(FEELINGS3) // row) + 30)
+        who = CAST[(n, n + 1, n + 2)[n // 7 % 3] % 7]
+        p = Irasuto(f"f{n}", **{**who, **({"back": "bob"} if who.get("hair") == "hime" else {})}).feel(name)
+        els.append(whole(p, w * (n % row) + w / 2 + 35, h * (n // row) + h - 60))
+        names.append(label(f"f{n}_t", name, w * (n % row) + w / 2 + 35, h * (n // row) + h - 8))
+    return sheet(els + names, w * row + 70, h * -(-len(FEELINGS3) // row) + 30)
 
 
 def details():
     """What can be added to any face, and every sign (`fx`)."""
     boy = {**CAST[1], "hair": "short"}
-    todo = [("nose=\"triangle\"", {"nose": "triangle"}, {}), ("extras: messy", {"extras": ("messy",), "hair": "long"}, {}), *[(f"{k}={v}", {}, {k: v}) for k, v in (("bold", 1), ("shade", 1), ("crease", 1), ("hatch", 1), ("bags", 1), ("bags", 2))], *[(n, {}, {"fx": n}) for n in EFFECTS3]]
+    todo = [("nose=\"triangle\"", {"nose": "triangle"}, {}), ("extras: messy", {"extras": ("messy",), "hair": "bob"}, {}), *[(f"{k}={v}", {}, {k: v}) for k, v in (("bold", 1), ("shade", 1), ("dusk", 1), ("rosy", 1), ("crease", 1), ("hatch", 1), ("bags", 1), ("bags", 2))], *[(n, {}, {"fx": n}) for n in EFFECTS3]]
     els, row = [], 7
     for n, (name, who, change) in enumerate(todo):
-        head = Irasuto(f"d{n}", **{**boy, **who}).feel("neutral", **change)._head3(2, 0)[0]
-        head.x, head.y = 420 * (n % row) + 210, 440 * (n // row) + 380
-        els += [Group(f"d{n}_g", children=[head]), label(f"d{n}_t", name, 420 * (n % row) + 210, 440 * (n // row) + 432, 30)]
+        p = Irasuto(f"d{n}", **{**boy, **who}).feel("neutral", **change)
+        els += [whole(p, 420 * (n % row) + 210, 440 * (n // row) + 380), label(f"d{n}_t", name, 420 * (n % row) + 210, 440 * (n // row) + 432, 30)]
     return sheet(els, 420 * row, 440 * -(-len(todo) // row) + 30)
 
 
-def hair():
+def busts(todo, row, w=440, h=560):
+    """Heads and shoulders with their names: (name, what changes) for each."""
     els = []
-    for n, name in enumerate(HAIRS):
-        x, y = 200 + n % 9 * 390, 770 + n // 9 * 790
-        els += [Irasuto(f"h{n}", x=x, y=y, hair=name, turn=(0, 0.8, -0.8)[n % 3], skin="#ffd2ab").element(2), label(f"h{n}_t", name, x, y + 42, 30)]
-    return sheet(els, 3520, 1640)
+    for n, (name, change) in enumerate(todo):
+        x, y = w * (n % row) + w / 2, h * (n // row)
+        who = {"skin": "#ffd2ab", "top": "sweater", "top_color": ("#e8808a", "#6fa8d6", "#7fb77e", "#f0b95a")[n % 4], "hair_color": ("#231a1d", "#6d4a2c", "#8a6238", "#3b2620")[n % 4], "turn": (0, 0.7, -0.7)[n % 3], **change}
+        els += [Group(f"b{n}_g", children=[Irasuto(f"b{n}", x=x, y=y + 785, shadow=False, **who).element(2)], clip=Rect(f"b{n}_c", x=x, y=y + h / 2, w=w, h=h - 44)), label(f"b{n}_t", name, x, y + h - 8, 30)]
+    return sheet(els, w * row, h * -(-len(todo) // row) + 20)
+
+
+def hair():
+    return busts([(name, {"hair": name}) for name in HAIRS], 9)
+
+
+def hair_pieces():
+    """Every fringe over the same back, and every back under the same fringe: they combine freely."""
+    return busts([*[(f"fringe={n}", {"hair": "bob", "fringe": n}) for n in FRINGES], *[(f"back={n}", {"hair": "bob", "locks": "none", "back": n, "woman": True}) for n in BACKS]], 8)
+
+
+def holds():
+    """Hands that hold: the grip, the thing and where it is taken by."""
+    todo = [("wrap", props.cup("t0", 110, "#6fa8d6"), {}), ("card", props.phone("t1", 56), {}), ("pinch", props.coin("t2", 54), {}), ("tray", props.trophy("t3", 70), {}), ("grip", props.magnifier("t4", 110), {"by": (0.86, 0.86)}), ("grip", props.flag("t5"), {"by": (0.03, 0.88)}),
+            ("edge", props.parcel("t6", 150), {"hand": "both"}), ("thumbs", props.book("t7", 150, open=True), {"hand": "both"}), ("wrap", props.mic("t8"), {"by": (0.5, 0.62), "to": (40, -196)}), ("grip", props.bag("t9"), {"by": (0.5, 0.02), "to": (76, -22)}), ("pinch", props.pen("t10"), {"by": (0.7, 0.3), "angle": 90}), ("wrap, left", props.cup("t11", 110, "#e8606a"), {"hand": "left"})]
+    els = []
+    for n, (grip, thing, how) in enumerate(todo):
+        x, y = 215 + n % 6 * 430, 740 + n // 6 * 790
+        els += [Irasuto(f"o{n}", x=x, y=y, **{**CAST[n % 4], "bottom": "trousers"}).hold(thing, grip.split(",")[0], **how).element(2), label(f"o{n}_t", grip, x, y + 42, 30)]
+    return sheet(els, 2660, 1620)
 
 
 def poses():
@@ -82,11 +114,11 @@ def poses():
 
 def things():
     stands = {"bowl", "cup", "laptop", "monitor", "server", "console", "parcel", "trophy", "fire", "desk", "chair", "bench", "plant", "tree", "building", "barn", "egg", "fence", "hay"}
-    small, els = {"phone", "server", "tree", "chair", "plant", "trophy", "building"}, []
+    small, els = {"phone", "server", "tree", "chair", "plant", "trophy", "building", "bag", "flag"}, []
     names = [n for n in props.__all__ if n not in ("bubble", "title", "petals", "room", "stage", "town", "field", "pond", "sparkles", "cloud")]
     for n, name in enumerate(names):
         x, y = 170 + n % 9 * 300, 170 + n // 9 * 320
-        els += [getattr(props, name)(f"p{n}", *((130, 1.5) if name == "building" else (130 if name in small else 190,)), x=x - 95 * (name == "branch"), y=y + (110 if name in stands else 0)), label(f"t{n}", name, x, y + 150)]
+        els += [getattr(props, name)(f"p{n}", *((130, 1.5) if name == "building" else (78,) if name == "mic" else (130 if name in small else 190,)), x=x - 95 * (name == "branch"), y=y + (110 if name in stands else -62 if name == "bag" else -24 if name == "mic" else 0)), label(f"t{n}", name, x, y + 150)]
     els += [props.bubble("b1", 460, 200, "speech", x=300, y=1780, tail=(-120, 170)), props.bubble("b2", 460, 220, "thought", kind="thought", x=950, y=1780, tail=(170, 210)), props.bubble("b3", 420, 190, "shout", kind="shout", x=1600, y=1780), props.title("ti", "title()", 150, x=2250, y=1780, edge="#fff0a8")]
     return sheet(els, 2740, 2000)
 
@@ -196,19 +228,19 @@ def freeze(e, t):
     return e
 
 
-if __name__ == "__main__":
-    save("pets", pets(), 0.7, 1800)
-    save("farm", farm(), 0.5, 1800)
-    save("birds", birds(), 0.6, 1800)
-    save("bird_moves", bird_moves(), 0.5, 1800)
-    save("pet_moves", pet_moves(), 0.5, 1800)
-    save("cast", cast(), 0.6, 1800)
-    save("expressions", expressions(), 0.5, 1700)
-    save("details", details(), 0.5, 1700)
-    save("hair", hair(), 0.5, 1800)
-    save("poses", poses(), 0.5, 1800)
-    save("things", things(), 0.7, 1800)
-    save("drinks", drinks(), 0.7, 1500)
-    save("places", places(), 0.7, 1800)
-    save("short", short(project_look(HERE)), 0.4, 720)
-    print(*sorted((HERE / "images").glob("*.jpg")), sep="\n")
+SHEETS = {"pets": (pets, 0.7, 1800), "farm": (farm, 0.5, 1800), "birds": (birds, 0.6, 1800), "bird_moves": (bird_moves, 0.5, 1800), "pet_moves": (pet_moves, 0.5, 1800), "cast": (cast, 0.6, 1800), "expressions": (expressions, 0.5, 1700), "details": (details, 0.5, 1700),
+          "hair": (hair, 0.5, 1800), "hair_pieces": (hair_pieces, 0.5, 1800), "holds": (holds, 0.5, 1800), "poses": (poses, 0.5, 1800), "things": (things, 0.7, 1800), "drinks": (drinks, 0.7, 1500), "places": (places, 0.7, 1800), "short": (lambda: short(project_look(HERE)), 0.4, 720)}
+
+
+def draw(name):
+    make, at, width = SHEETS[name]
+    save(name, make(), at, width)
+    return name
+
+
+if __name__ == "__main__":                                                     # images.py [names]: all of them, or only those
+    names = sys.argv[1:] or list(SHEETS)
+    if wrong := set(names) - set(SHEETS):
+        sys.exit(f"no picture {', '.join(sorted(wrong))}: use {', '.join(SHEETS)}")
+    with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
+        print(*pool.map(draw, names), sep="\n")

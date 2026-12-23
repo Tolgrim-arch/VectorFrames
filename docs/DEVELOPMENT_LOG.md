@@ -191,6 +191,9 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
 41. **Faces, hands and signs from eight pictures** (the user sent them to have their vocabulary native in vector-irasutoya; redrawn, not traced). Ten feelings, five hands, six poses. What a face adds (blue forehead, thick brows, bags, cheek strokes, signs) are keys that any `feel` takes, and `fx` takes several.
     A hand at the nape needs the arm under the head: `_napes` draws it twice and switches, with the line of the ear masked by the arm. An elbow without a sleeve had a stray arc round it; the fold is now drawn on one side only.
     The first version of these hands copied the proportions of the pictures and the user found them enormous beside the others: every hand has the size of the fist, and a test measures them.
+42. **The sprites of vector-irasutoya, looked at one by one** (the user asked for hands that hold, stronger faces, hair in two parts and an end to the bugs of arms and quadrupeds). A bent white sleeve showed a circle at the elbow because every piece had its rim: the rims are now one layer behind the body.
+    Elbows are found by `_reach`, which also shortens an arm that comes towards us. `.hold` draws a thing between the palm and the fingers. A cut of hair is a dome, a fringe, a back and locks; `ROLLED` keeps the random choice as it was. The blush is clipped to the skull and goes under the hair.
+    In `Pet`, `off` in `_chain` slides a chain to the edge of the body, so a belly has no strip under it. Hoofed front legs fold ahead; to stand straight they need slack given back in `_step`. Marks take the colour of the feeling (`_dye`).
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.
