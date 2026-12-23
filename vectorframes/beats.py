@@ -91,6 +91,22 @@ pulse = v
 '''
 
 
+# A style that is not pixelbeat, without pixels: only sharp scenes.
+SCENES = re.sub(r"(?m)^from vectorframes import styles\n|^px = .*\n|^def machine.*\n    c\.sky.*\n\n\n", "", MIXED).replace(", with pixelbeat inside", "").replace(", theme=px.THEME, line=px.LINE", "").replace(
+    '    return [s.pixels("window", machine)]', '    return []                                     # elements of VectorFrames at 1080 x 1920')
+
+_MUSIC = r"(?:musica|cancion|ritmo|beat|music|song)"
+_ASKED = (r"\bformato pulse\b", r"\bpulse format\b", rf"\bsincroni[zc]\w*(?: \w+){{0,3}} {_MUSIC}\b", rf"\bal (?:ritmo|compas|son)(?: \w+){{0,2}} {_MUSIC}\b", rf"\b(?:synced|synchroni[sz]ed) (?:to|with)(?: \w+){{0,2}} {_MUSIC}\b", r"\b(?:on|to) the beat\b",
+          r"\bsin (?:voz|narracion|locucion|narrador|texto ni voz)\b", r"\b(?:without|no) (?:a )?(?:voice|narration|voice ?over)\b")
+
+
+def asked_in(request: str) -> bool:
+    """Does a request describe this format without naming it? "todo sincronizado con una musica buenisima", "sin voz, al ritmo de la musica"."""
+    from vectorframes.styles import words
+
+    return any(re.search(p, words(request)) for p in _ASKED)
+
+
 # ----------------------------------------------------------------------------- which projects are of this kind
 def _defines(script: Path) -> bool:
     return script.is_file() and re.search(r"^pulse\s*=", script.read_text(encoding="utf-8"), flags=re.MULTILINE) is not None
@@ -115,13 +131,13 @@ def all_projects() -> list[Path]:
     return [d for d in sorted(Path("projects").glob("*/")) if is_pulse(d)]
 
 
-def scaffold(project: Path, name: str, *, mixed: bool = False) -> None:
-    """Leave in a new project the files of this kind only. mixed: pixelbeat together with another style."""
+def scaffold(project: Path, name: str, *, mixed: bool = False, sharp: bool = False) -> None:
+    """Leave in a new project the files of this kind only. mixed: pixelbeat together with another style. sharp: another style alone, or a look of its own."""
     for f in ("story.md", "script.md", "art.md", "storyboard.md", "sound_design.py"):
         (project / f).unlink(missing_ok=True)
     (project / "audio").rmdir()
     for f, text in TEMPLATES.items():
-        (project / f).write_text((MIXED if mixed and f == "video.py" else text).format(name=name), encoding="utf-8")
+        (project / f).write_text((text if f != "video.py" else SCENES if sharp else MIXED if mixed else text).format(name=name), encoding="utf-8")
     brief = project / "brief.md"
     md = brief.read_text(encoding="utf-8")
     brief.write_text(re.sub(r"^(- Style:.*)$", lambda m: f"{m[1]}\n- Format: {FORMAT}", md, count=1, flags=re.MULTILINE), encoding="utf-8")
@@ -137,6 +153,8 @@ def load(script: str | Path):
         raise FileNotFoundError(f"{script} not found")
     try:
         v = runpy.run_path(str(script)).get("pulse")
+    except ModuleNotFoundError:                                                 # this machine is not ready: the command says how to prepare it
+        raise
     except Exception as exc:
         traceback.print_exc()
         raise RuntimeError(f"{script} failed: {type(exc).__name__}: {exc}") from exc

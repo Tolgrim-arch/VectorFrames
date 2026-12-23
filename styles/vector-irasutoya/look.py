@@ -5,6 +5,7 @@ from vectorframes import Rect
 from vectorframes.irasuto import Irasuto, reach  # noqa: F401 (reach: a pose that puts a hand on a point)
 from vectorframes.irasuto_birds import Bird
 from vectorframes.irasuto_cast import saved
+from vectorframes.irasuto_drinks import burst, can, ice, soap, vending, vending_at  # noqa: F401 (a drink, its machine, bubbles and ice)
 from vectorframes.irasuto_pets import Pet
 from vectorframes.irasuto_props import (  # noqa: F401 (the box of pieces: use what the story needs)
     FONT,

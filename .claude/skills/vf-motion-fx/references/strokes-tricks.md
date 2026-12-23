@@ -20,6 +20,7 @@ Kinds: `underline double zigzag circle box cross strike scratch check burst surp
 from vectorframes.tricks import Glass, Liquid, bars, curtains, iris, peel, scratch, shatter, slice_, splash, spotlight, unroll, zipper
 
 glass = Glass("g", 330, 520, "#f2a33c", shape="mug", foam="#fff4d8", x=540, y=1300).pour(0.4, 1.4, 0.8).slosh(2.4)
+glass.drop(ice("i", 90), at=2.4, x=-40, deep=12)                              # falls in at 2.4 s, splashes, comes up and floats with the waves
 heart = Liquid("l", HEART, "#d9553f", x=540, y=800).pour(0.5, 1.6, 0.9)      # any closed outline; letters: outline.text_path("AGUA", 300)
 elements=[truth, peel("sticker", [old_price], at=s.T("pero"))]              # what is under it is an ordinary element
 ```

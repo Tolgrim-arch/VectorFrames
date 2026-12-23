@@ -19,10 +19,11 @@ v.motor(spin, rasp=0.7, gain=lambda t: ...)   # a dirty exhaust or a saw in wood
 The figure on screen is real: `spin.shown_rpm(t)` for the counter, `spin.divider(t)` for "64× MÁS LENTO".
 
 ## The song
-`Song(ck, style, sections, root=, stops=)`. Styles: `engine` (machines), `arcade` (games, repositories, lists), `curious` (body, nature), `tension` (disputes, countdowns).
-- `sections`: from which bar, which instruments: `[(0, "kick hat bass"), (4, "bass pad"), (12, "all")]`. Instruments: kick, snare, hat, shaker, bass, arp, pad, lead, bell. Take away before you add: a part with only `pad bass` makes the next one large.
+`Song(ck, style, sections, root=, stops=, builds=, sweep=)`. Styles: `engine` (machines), `arcade` (games, repositories, lists), `curious` (body, nature), `tension` (disputes, countdowns).
+- `sections`: from which bar, which instruments: `[(0, "kick hat bass"), (4, "bass pad"), (12, "all")]`. Instruments: kick, snare, hat, shaker, bass, arp, pad, lead, bell, stab (chords in rhythm), answer (a second tune). Take away before you add: a part with only `pad bass` makes the next one large.
 - `root`: the hits per second of the machine (7,200 rpm is 120 Hz: `root=60`), and song and machine are in tune.
 - The song plays with the instruments of `studio.py`, each style its own. A part that adds instruments gets a riser of one bar and a crash by itself; phrases of four bars answer and walk into the next chord.
+- **To make it dance and to tell a story with it**: `builds=[(12, 4)]` a roll of claps that ends on beat 16; `sweep=[(0, 450), (16, 18000)]` the whole band behind a wall that opens; a third item in a section changes the style of that part. All of it, with an example, in `vf-composing`.
 - No silences (the user's rule): where `pad` is not asked for, a quiet one holds. `stops=[(beat, beats)]` is a breath before a big hit: drums and melody hold back, the pad stays. After `mix` or `render`, open `build/music.png`: no black columns.
 - No style fits: give `Song` your own, `dataclasses.replace(STYLES["engine"], chords=(0, 5, 3, 4), lead=((0, 7, 1), (2, 9, 1)))` (from `vectorframes.pulse.song`); measure the render with `python -m vectorframes music analyze video.mp4`.
 - `lead` competes with the sounds of the action: keep it for the end.
@@ -34,6 +35,7 @@ The figure on screen is real: `spin.shown_rpm(t)` for the counter, `spin.divider
 | hard | `clack` `snip` `clank` | latches, keys, relays, blades, metal that rings |
 | weight | `thump` `boom` `kick` `bang` | a turn, something that lands, a new part, an engine that fires |
 | matter | `chop` `splash` | wood that gives way, something that falls into water |
+| a drink | `crack` `fizz` `pour` `ice` `gulp` | a can that opens, its gas, a stream that fills a glass (give it `length=`), a cube against the glass, a swallow |
 | energy | `zap` `servo` `scratch` `whoosh` `swell` | current, small motors, friction, a camera, the wait before a hit |
 | meaning | `coin` `bell` `pluck` `wrong` | a reward, an answer, a note of a melody, a no |
 

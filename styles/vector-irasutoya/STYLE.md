@@ -55,7 +55,7 @@ The drawing is sincere. It shows a very specific, even absurd or sad situation w
 
 ## Staging in 1080 x 1920
 - Two people standing: size 1.4 to 1.5, feet at `FLOOR`, x near 330 and 760. One alone: size 1.8 to 2. Someone who tells or suffers: size 2.6, behind a `desk()` or cut at the waist. An arm that points or presents to a side needs 220 px of air at size 1.
-- Title above y 420, captions at y 1590. Leave white around things: a crowded page stops being this style.
+- Title above y 420, captions at y 1590. Leave white around things.
 - Draw behind a desk: the person first, then `desk()`, then `laptop(back=True)`.
 
 ## How it moves
@@ -86,8 +86,9 @@ ana.feel("neutral").feel("surprised", at=s.T("bug")).pose("cheeks", at=s.T("bug"
 - `.pose(name)`: rest wave point point_up explain present think hips shrug cheer banzai stop phone offer thumb despair clasp cheeks crossed type guts peace double_peace hold punch cover, and on the face: chin ponder cover_mouth scratch_head like; invite. `held=laptop("l", 200)` puts a thing in the hands of `hold` and `offer`. `reach(x, y, "fist")` makes a new pose.
 - `.feel(name)`: the 46 names are in `images/expressions.jpg`. Add to any of them what is in `images/details.jpg`: `feel("sad", shade=1, fx=("ellipsis", "chill"))`. Pairs: stern ponder, smug chin, queasy cover_mouth, sheepish scratch_head, wink like, delighted invite. Also `.gaze(x, y)` and `.talk(start, end)`, as in `Painted`.
 - Things for animals: ball yarn bone carrot bowl cup barn fence hay egg branch envelope.
-- Things: laptop monitor phone server gamepad console sheet folder parcel coin bill magnifier bulb trophy lock clock bug fire desk chair bench plant tree building cloud sun flower. All take `id, w`, and rest on their base at x, y. Screens take `screen=[elements]`.
+- A drink (`images/drinks.jpg`): `can` with your brand (it turns and opens), `vending`, `soap`, `burst`, `ice`; whole: `projects/fizzpop`.
+- Things: laptop monitor phone server gamepad console sheet folder parcel coin bill magnifier bulb trophy lock clock bug fire desk chair bench plant tree building cloud sun flower. All take `id, w`, base at x, y. Screens take `screen=[elements]`.
 - `title`, `bubble(kind="speech" | "thought" | "shout", tail=(x, y))`, `sparkles`, `petals`.
-- A thing that is missing: draw it with the same rules (flat colour, rounded corners, one darker line of its own hue), two or three tones at most.
+- A thing that is missing: the same rules.
 
 Look at `images/` before drawing. Scenes in `examples/gifs/`: `irasutoya_bug.py`, `_gestos.py`, `_repo.py`, `_juego.py`, `_fiesta.py`, `_makima.py`; with pets, `_pelota.py`, `_gato.py`, `_conejo.py`, `_carrera.py`, `_granja.py`; with birds, `_palomas.py`, `_aguila.py`, `_estanque.py`.

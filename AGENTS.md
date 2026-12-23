@@ -47,7 +47,7 @@ review of a stage does not open until its skills have been read.
 | To add, change or remove music | `vf-music` | `## Music` in storyboard.md |
 | Music of high quality, a new song or sound (pixelbeat too) | `vf-composing` | the song, and `build/music.png` opened |
 | To design the sound | `vf-sound-design` | sound_design.py, mix.m4a |
-| A short video without a voice in which everything falls on the music, or the style pixelbeat | `vf-pulse` (instead of the stages above) | beats.md, video.py, MP4 |
+| A short video without a voice in which everything falls on the music (`new` sees it in the request, or `--format pulse`), or the style pixelbeat | `vf-pulse` (instead of the stages above) | beats.md, video.py, MP4 |
 | At each of the five gates | `vf-creative-review` | reviews/ |
 
 `python -m vectorframes skills` prints this from the registry (`.claude/skills/registry.json`).

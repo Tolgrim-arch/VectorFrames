@@ -189,8 +189,10 @@ if __name__ == "__main__":
 }
 
 
-def new_project(root: str | Path, name: str, *, request: str = "", language: str = "es", ask: str = "", mode: str = "", deliver: str = "video", style: str = "") -> Path:
-    """style: a name of styles/; without it, the one that the request names, if it names one."""
+def new_project(root: str | Path, name: str, *, request: str = "", language: str = "es", ask: str = "", mode: str = "", deliver: str = "video", style: str = "", format: str = "") -> Path:
+    """style: a name of styles/; without it, the one that the request names, if it names one. format: "pulse" (no voice, on the beat) or "voice"; without it, what the style or the request asks for."""
+    from vectorframes import beats
+
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name):
         raise ValueError(f"project name {name!r}: use lowercase letters, digits, '-' or '_', e.g. 'my-video'")
     both = [styles.pick(x) for x in style.split(",")] if style else styles.all_named_in(request)
@@ -209,10 +211,9 @@ def new_project(root: str | Path, name: str, *, request: str = "", language: str
         (d / fn).write_text(tpl.format(name=name, request=request or "-", language=language, created=created, mode=mode, ask=ask, deliver=deliver, style=", ".join(both) or "own", tools=", ".join(catalog.named_in(request)) or "none"), encoding="utf-8")
     if style:
         styles.start(d, style)
-        if any(styles.names()[n].get("format") == "pulse" for n in both):
-            from vectorframes import beats
-
-            beats.scaffold(d, name, mixed=len(both) > 1)
+    pixels = any(styles.names()[n].get("format") == "pulse" for n in both)
+    if format == "pulse" or (not format and (pixels or beats.asked_in(request))):
+        beats.scaffold(d, name, mixed=len(both) > 1, sharp=not pixels)
     return d
 
 

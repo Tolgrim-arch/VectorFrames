@@ -64,7 +64,7 @@ TOOLS = (
          ("vf-maps", "", "")),
     Tool("Mapa Animado", ("animated map", "world map", "mapa del mundo", "mapamundi", "mapas animados", "zoom al pais", "ruta con paradas", "travesia en barco", "mapa de datos", "mapas", "mapa"), "vectorframes.WorldMap", "a map with the real countries: it flies to any place, lights up countries, draws journeys and shows data (Zoom al País, Ruta con Paradas, Travesía en Barco, Mapa de Datos)",
          ("vf-maps", "", "")),
-    Tool("Movimientos Vivos", ("living movements", "ready movements", "movimientos listos", "headbop", "head bop", "wiggle", "animaciones listas"), "vectorframes.animate, vectorframes.moves",
+    Tool("Movimientos Vivos", ("living movements", "ready movements", "movimientos listos", "after effects", "alight motion", "headbop", "head bop", "wiggle", "animaciones listas"), "vectorframes.animate, vectorframes.moves",
          "45 movements for anything: entrances with weight, headbop, wiggle, heartbeat, hops, blows, exits", (_FX, "living", "")),
     Tool("Cámara 3D", ("3d camera", "camera 3d", "camara tridimensional", "parallax", "tarjetas 3d", "letras 3d"), "vectorframes.Camera3D", "a camera that flies between layers, cards with two faces, boxes, solid letters and floors", (_FX, "camera", "")),
     Tool("Shaders", ("efectos de luz", "efectos de lente", "shader", "bloom", "neon", "glitch", "luces de neon"), "vectorframes.Shader, vectorframes.shaders", "light, lens and surface: bloom, neon, glitch, chromatic aberration, water, dissolve, motion blur, VHS and more",

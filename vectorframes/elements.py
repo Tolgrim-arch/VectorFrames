@@ -193,36 +193,77 @@ class Element:
 
 
 @dataclass
-class Rect(Element):
-    w: float = 100.0
-    h: float = 100.0
-    r: float = 0.0  # corner radius
-    anchor: str = "center"  # center | top_left | bottom
+class _Sized(Element):
+    """A shape whose measures may move as well: `Ellipse(rx=keys((0, 0), (0.3, 400, "out")))`."""
 
-    def _shape(self, t: float = 0.0, prefix: str = "") -> str:
-        ox = {"center": -self.w / 2, "top_left": 0.0, "bottom": -self.w / 2}[self.anchor]
-        oy = {"center": -self.h / 2, "top_left": 0.0, "bottom": -self.h}[self.anchor]
-        return f'<rect x="{_n(ox)}" y="{_n(oy)}" width="{_n(self.w)}" height="{_n(self.h)}" rx="{_n(self.r)}"{self._paint(prefix, t)}/>'
+    _sizes: ClassVar[tuple[str, ...]] = ()
 
+    def _grows(self) -> bool:
+        return any(isinstance(getattr(self, k), Anim) for k in self._sizes)
 
-    def _local_box(self) -> Extent:
-        s = self.stroke_width / 2
-        x, y = (0.0 if self.anchor == "top_left" else -self.w / 2), {"center": -self.h / 2, "top_left": 0.0, "bottom": -self.h}[self.anchor]
-        return x - s, y - s, x + self.w + s, y + self.h + s
+    _changes = _grows
+
+    def _node(self, t: float) -> dict[str, str]:  # pragma: no cover - abstract
+        """The attributes of its node that come from its measures."""
+        raise NotImplementedError
+
+    def vary(self, t: float) -> dict[str, str]:
+        return {f"_n|{k}": v for k, v in self._node(t).items()} if self._grows() else {}
+
+    def _written(self, t: float, prefix: str) -> str:
+        return (f' id="{prefix}{self.id}_n"' if self._grows() else "") + "".join(f' {k}="{v}"' for k, v in self._node(t).items())
+
+    def _local_box(self) -> Extent | None:
+        moving = [v for k in self._sizes if isinstance(v := getattr(self, k), Anim)]
+        return union([self._box_at(t) for t in (moments(moving) if moving else (0.0,))])
 
 
 @dataclass
-class Ellipse(Element):
-    rx: float = 50.0
-    ry: float | None = None
+class Rect(_Sized):
+    w: Any = 100.0
+    h: Any = 100.0
+    r: Any = 0.0  # corner radius
+    anchor: str = "center"  # center | top_left | bottom
+    _sizes: ClassVar[tuple[str, ...]] = ("w", "h", "r")
 
-    def _local_box(self) -> Extent:
-        a, b = self.rx + self.stroke_width / 2, (self.rx if self.ry is None else self.ry) + self.stroke_width / 2
-        return -a, -b, a, b
+    def corner(self, t: float = 0.0) -> tuple[float, float]:
+        """Its top left corner, from its own origin."""
+        w, h = self.prop("w", t), self.prop("h", t)
+        return (0.0 if self.anchor == "top_left" else -w / 2), {"center": -h / 2, "top_left": 0.0, "bottom": -h}[self.anchor]
+
+    def _node(self, t: float) -> dict[str, str]:
+        x, y = self.corner(t)
+        return {"x": _n(x), "y": _n(y), "width": _n(max(0.0, self.prop("w", t))), "height": _n(max(0.0, self.prop("h", t))), "rx": _n(max(0.0, self.prop("r", t)))}
 
     def _shape(self, t: float = 0.0, prefix: str = "") -> str:
-        ry = self.rx if self.ry is None else self.ry
-        return f'<ellipse cx="0" cy="0" rx="{_n(self.rx)}" ry="{_n(ry)}"{self._paint(prefix, t)}/>'
+        return f"<rect{self._written(t, prefix)}{self._paint(prefix, t)}/>"
+
+    def _box_at(self, t: float) -> Extent:
+        s, (x, y) = self.stroke_width / 2, self.corner(t)
+        return x - s, y - s, x + self.prop("w", t) + s, y + self.prop("h", t) + s
+
+
+@dataclass
+class Ellipse(_Sized):
+    rx: Any = 50.0
+    ry: Any = None  # the same as rx
+    _sizes: ClassVar[tuple[str, ...]] = ("rx", "ry")
+
+    def radii(self, t: float = 0.0) -> tuple[float, float]:
+        a = max(0.0, self.prop("rx", t))
+        return a, a if self.ry is None else max(0.0, self.prop("ry", t))
+
+    def _node(self, t: float) -> dict[str, str]:
+        a, b = self.radii(t)
+        return {"rx": _n(a), "ry": _n(b)}
+
+    def _box_at(self, t: float) -> Extent:
+        s, (a, b) = self.stroke_width / 2, self.radii(t)
+        return -a - s, -b - s, a + s, b + s
+
+    def _shape(self, t: float = 0.0, prefix: str = "") -> str:
+        still = "" if self._grows() else ' cx="0" cy="0"'
+        return f"<ellipse{still}{self._written(t, prefix)}{self._paint(prefix, t)}/>"
 
 
 class Outline:
@@ -350,7 +391,7 @@ class Group(Element):
         for el, ink in ((self.mask, "#ffffff"), (self.hole, "#000000")):
             for e in el.iter() if el is not None else ():
                 e.fill, e.stroke = ink if e.fill else None, ink if e.stroke else None
-        if self.clip is not None and (isinstance(self.clip, (Group, Text)) or self.clip.animated_props()):
+        if self.clip is not None and (isinstance(self.clip, (Group, Text)) or self.clip.animated_props() or self.clip._changes()):
             raise ValueError(f"clip of {self.id!r} must be a still Rect, Ellipse or Path; move the children or the group instead")
 
     def _local_box(self) -> Extent | None:

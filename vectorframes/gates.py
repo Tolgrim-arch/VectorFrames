@@ -200,8 +200,8 @@ def problems(project: str | Path, gate: str, r: Review) -> list[str]:
     # Correcting a defect removes the sentence that showed it: what was reviewed is kept next to the round and still counts.
     seen_then = _snapshot(r.path)
     corpus = _flat(_quotable(d, spec) + "\n" + (seen_then.read_text(encoding="utf-8") if seen_then.is_file() else ""))
-    images = [p.name for p in (d / "review").glob("*.png")] if spec["images"] else []
-    need = "quote the deliverable" + (" or name an image in review/ and say what is seen in it" if spec["images"] else "")
+    images = [p.name for k in ("review", "build") for p in (d / k).glob("*.png")] if spec["images"] else []      # build/music.png: the picture of the sound, which a question names
+    need = "quote the deliverable" + (" or name an image in review/ or build/ and say what is seen in it" if spec["images"] else "")
     out = []
     if not r.reviewer:
         out.append("'Reviewer' is blank: independent (another agent, clean context) or same agent")

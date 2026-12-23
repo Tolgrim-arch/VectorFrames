@@ -127,12 +127,53 @@ def _whistle(hz, sec, vel, side):
     return (np.sin(math.tau * ph) + 0.08 * np.sin(math.tau * 2 * ph) + 0.35 * breath) * _adsr(len(t), 0.04, 0.6, 0.85, 0.1)
 
 
+def _piano(hz, sec, vel, side):
+    """A bright upright, as in house and city pop."""
+    t = _t(min(sec + 0.35, 3.0))
+    x = np.zeros_like(t)
+    for h in range(1, min(14, int(9500 / hz)) + 1):
+        f = hz * h * math.sqrt(1 + 0.0004 * h * h)
+        x += (0.9 ** h / h**0.7) * (0.55 + 0.45 * vel if h > 3 else 1) * np.sin(math.tau * f * t + h * 0.7) * np.exp(-t * (1.6 + 0.75 * h)) * (1 + 0.25 * np.sin(math.tau * 0.7 * h * t))
+    k = int(0.012 * SR)
+    x[:k] += 0.35 * vel * synth.band(np.random.default_rng(7).uniform(-1, 1, k), 900, 4500) * np.linspace(1, 0, k)
+    return x * _adsr(len(t), 0.0015, 9, 1, 0.12)
+
+
+def _brass(hz, sec, vel, side):
+    """A small section that opens with the attack: stabs of funk."""
+    t = _t(sec + 0.12)
+    x = _saws(hz * 1.0, t - 0.0006 * np.exp(-t * 40), (-6, 5 * side, 6), 0.17 * (side + 2), 7000)
+    dark, bright = synth.band(x, 120, 900, 0.5), synth.band(x, 120, 2600 + 2600 * vel, 0.6)
+    open_ = np.clip(t / 0.035, 0, 1) * np.exp(-t * 3.2) * 0.75 + 0.2
+    return np.tanh(1.4 * (dark * (1 - open_) + bright * open_)) * _adsr(len(t), 0.012, 0.5, 0.7, 0.1)
+
+
+def _steel(hz, sec, vel, side):
+    """A steel drum: sun and sea."""
+    t = _t(1.1)
+    x = np.sin(math.tau * hz * t + 0.5 * np.exp(-t * 30)) * np.exp(-t * 3.6)
+    for ratio, level, fall, late in ((2.0, 0.62, 4.2, 0.012), (3.01, 0.34, 6.5, 0.006), (4.02, 0.2, 9, 0.0), (5.4, 0.08, 16, 0.0)):
+        if hz * ratio < 16000:
+            x += level * np.sin(math.tau * hz * ratio * t) * np.exp(-t * fall) * np.clip(t / max(late, 1e-4), 0, 1) * (1 + 0.12 * np.sin(math.tau * 6.5 * t + side))
+    k = int(0.01 * SR)
+    x[:k] += 0.22 * vel * synth.band(np.random.default_rng(11).uniform(-1, 1, k), 1200, 5000) * np.linspace(1, 0, k)
+    return x * _adsr(len(t), 0.002, 9, 1, 0.25)
+
+
+def _super(hz, sec, vel, side):
+    """Seven saws side by side: the wide lead of a chorus."""
+    t = _t(sec + 0.16)
+    x = _saws(hz, t, (-19, -11, -4, 0, 5, 12, 18), 0.11 * (side + 3), 9000)
+    return synth.band(x, 180, 3800 + 4200 * vel, 0.6) * _adsr(len(t), 0.006, 0.7, 0.75, 0.14)
+
+
 # name -> (voice, level, room send, echo send, width of the two sides in a held chord)
 VOICES = {
     "pad": (_pad, 0.30, 0.35, 0.0, True), "strings": (_strings, 0.28, 0.28, 0.0, True), "epiano": (_epiano, 0.42, 0.2, 0.06, False),
     "marimba": (_marimba, 0.68, 0.18, 0.1, False), "bell": (_bell, 0.30, 0.4, 0.16, False), "pluck": (_pluck, 0.72, 0.18, 0.18, False),
     "bass": (_bass, 0.23, 0.0, 0.0, False), "bass_pluck": (_bass_pluck, 0.30, 0.02, 0.0, False), "chip": (_chip, 0.30, 0.08, 0.14, False),
     "chip_soft": (_chip_soft, 0.28, 0.1, 0.0, True), "whistle": (_whistle, 0.26, 0.3, 0.2, False),
+    "piano": (_piano, 0.34, 0.16, 0.06, False), "brass": (_brass, 0.34, 0.14, 0.04, False), "steel": (_steel, 0.40, 0.24, 0.16, False), "super": (_super, 0.34, 0.2, 0.14, True),
 }
 
 

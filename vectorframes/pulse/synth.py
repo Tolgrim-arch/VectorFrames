@@ -295,8 +295,62 @@ def splash(hz, sec, rng):
     return _norm(x)
 
 
+def crack(hz, sec, rng):
+    """The tab of a can: the lid that gives way, two clicks of tin, and the gas that escapes."""
+    t = _t(max(sec, 0.55))
+    x = 0.55 * band(_noise(len(t), rng), 2600, 12000) * np.where(t < 0.02, 0, np.exp(-(t - 0.02) * 7)) * np.clip((t - 0.02) / 0.006, 0, 1)
+    for at, a in ((0.0, 1.0), (0.05, 0.6)):
+        k = int(at * SR)
+        u = t[: len(t) - k]
+        x[k:] += a * (np.sin(math.tau * 1850 * u) * np.exp(-u * 95) + 0.7 * np.sin(math.tau * 3270 * u) * np.exp(-u * 130) + 0.9 * np.sin(math.tau * np.cumsum(170 + 420 * np.exp(-u * 90)) / SR) * np.exp(-u * 38))
+    return _norm(np.tanh(1.5 * x)) * _env(len(t), 0.0004, 3 * t[-1])
+
+
+def fizz(hz, sec, rng):
+    """A drink that has just been poured: thin hiss and hundreds of bubbles that burst, fewer and fewer."""
+    t = _t(max(sec, 0.3))
+    fade = np.exp(-2.6 * t / t[-1])
+    x = 0.32 * band(_noise(len(t), rng), 5200, 15000) * fade
+    for at in t[-1] * rng.beta(1.0, 1.9, int(150 * t[-1]) + 20):
+        k = int(at * SR)
+        u = t[: min(int(0.012 * SR), len(t) - k)]
+        if len(u) > 8:
+            x[k : k + len(u)] += rng.uniform(0.15, 0.6) * np.sin(math.tau * rng.uniform(2600, 7600) * u) * np.exp(-u * 520)
+    return _norm(x) * _env(len(t), 0.008, 5 * t[-1])
+
+
+def gulp(hz, sec, rng):
+    """A swallow, in tune: a throat is a tube that closes and opens."""
+    t = _t(0.2)
+    f = hz / 2 * (0.75 + 0.75 * np.clip(t / 0.09, 0, 1) ** 2 - 0.3 * np.clip((t - 0.1) / 0.1, 0, 1))
+    x = np.sin(math.tau * np.cumsum(f) / SR) + 0.35 * np.sin(math.tau * np.cumsum(2.7 * f) / SR)
+    return _norm(x + 0.12 * band(_noise(len(t), rng), 300, 1500)) * _env(len(t), 0.012, 0.24, 0.06)
+
+
+def ice(hz, sec, rng):
+    """A cube that touches the glass, in tune."""
+    t = _t(0.55)
+    x = sum(a * np.sin(math.tau * hz * 2 * r * t) * np.exp(-t * d) for r, a, d in ((1, 1, 13), (2.32, 0.6, 18), (4.25, 0.35, 26)) if hz * 2 * r < 16000)
+    k = int(0.055 * SR)
+    x[k:] += 0.4 * x[:-k]
+    return _norm(x + 0.3 * band(_noise(len(t), rng), 3500, 11000) * _env(len(t), 0.0003, 0.02)) * _env(len(t), 0.0005, 0.6)
+
+
+def pour(hz, sec, rng):
+    """A liquid that fills something: the note climbs while there is less air left."""
+    t = _t(max(sec, 0.4))
+    u = t / t[-1]
+    x = 0.5 * band(_noise(len(t), rng), 500, 3800) + 0.25 * band(_noise(len(t), rng), 4500, 12000) * u
+    for at in rng.uniform(0, t[-1] - 0.08, int(26 * t[-1]) + 4):
+        k = int(at * SR)
+        w = t[: int(0.07 * SR)]
+        f = (330 + 620 * at / t[-1]) * rng.uniform(0.85, 1.2)
+        x[k : k + len(w)] += 0.6 * np.sin(math.tau * np.cumsum(f * (1 + 4 * w)) / SR) * np.exp(-w * 52) * np.clip(w / 0.004, 0, 1)
+    return _norm(x * np.clip(t / 0.05, 0, 1) * np.clip((t[-1] - t) / 0.08, 0, 1))
+
+
 DRUMS = {f.__name__: f for f in (kick, snare, clap, hat, open_hat, shaker)}
-EVENTS = {f.__name__: f for f in (tick, clack, clank, thump, boom, pop, blip, coin, zap, whoosh, swell, snip, servo, scratch, bubble, wrong, bang, chop, splash, bell, pluck, kick, snare, clap, hat)}
+EVENTS = {f.__name__: f for f in (tick, clack, clank, thump, boom, pop, blip, coin, zap, whoosh, swell, snip, servo, scratch, bubble, wrong, bang, chop, splash, crack, fizz, gulp, ice, pour, bell, pluck, kick, snare, clap, hat)}
 ENDS = {"whoosh": 0.7, "swell": 1.0}                         # share of the sound that comes before the instant it belongs to
 
 

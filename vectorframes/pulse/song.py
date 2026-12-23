@@ -8,7 +8,7 @@ The instruments are those of `vectorframes/studio.py`. The sound never stops: wh
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -19,7 +19,7 @@ from vectorframes.pulse.clock import Clock
 MODES = {"minor": (0, 2, 3, 5, 7, 8, 10), "dorian": (0, 2, 3, 5, 7, 9, 10), "major": (0, 2, 4, 5, 7, 9, 11), "phrygian": (0, 1, 3, 5, 7, 8, 10)}
 GAIN = 1.3                                   # brings the sum to the strength the events were balanced against
 KEYS, WIDE = 0.45, 0.8                       # melody and pad under the events: their hits live at 900-3000 Hz and have to be heard over the music
-LAYERS = ("kick", "snare", "hat", "shaker", "bass", "arp", "pad", "lead", "bell")
+LAYERS = ("kick", "snare", "hat", "shaker", "bass", "arp", "pad", "lead", "bell", "stab", "answer")
 
 
 @dataclass(frozen=True)
@@ -38,6 +38,13 @@ class Style:
     voices: tuple[str, str, str, str, str] = ("pad", "bass_pluck", "pluck", "chip", "bell")   # pad, bass, arp, lead, bell: names of studio.VOICES
     seventh: bool = False                # the chords carry their seventh
     swing: float = 0.0                   # share of a sixteenth that the even ones wait
+    stab: str = ""                       # short whole chords, sixteenths of a bar: x hit, o soft. What makes a groove dance. Silent while it is empty
+    stab_voice: str = "piano"
+    answer: tuple[tuple[float, int, float], ...] = ()    # a second tune, for the rests of the first
+    answer_voice: str = "marimba"
+    phrase: int = 2                      # bars of `lead` and of `answer` before they repeat: 4 gives a real melody
+    tune: str = "chord"                  # degrees of both: over the "chord" of each bar, or over the "key", as a singer thinks
+    lead_double: str = ""                # another voice that plays the lead with it, an octave lower
 
 
 STYLES = {
@@ -54,13 +61,16 @@ STYLES = {
 
 class Song:
     """sections: [(bar, "kick bass hat")]: from that bar on, those instruments ("" = silence, "all" = every one).
+    A third item changes the style of that part only: (6, "kick snare bell pad", {"kick": "x...............", "snare": "........x......."}) is a half-time part.
 
     root: frequency of the tonic. Give the one of the machine (its hits per second, any octave) and the music is in tune with what it moves.
     stops: a breath before a hit: [(beat, beats)]. Drums and melody hold back and only the pad sounds; it is never silence.
+    builds: a roll that climbs into a hit: [(beat, beats)]: claps on the quarters, then eighths, then sixteenths, louder and louder.
+    sweep: the music heard through a filter that opens or closes: [(beat, hz), ...]; it travels between them. 400 is "behind a wall", 18000 is open.
     """
 
-    def __init__(self, clock: Clock, style: str | Style, sections: list[tuple[float, str]], *, root: float = 110.0, seed: int = 1, stops: list[tuple[float, float]] | None = None,
-                 fills: bool = True, volume: float = 1.0) -> None:
+    def __init__(self, clock: Clock, style: str | Style, sections: list[tuple], *, root: float = 110.0, seed: int = 1, stops: list[tuple[float, float]] | None = None,
+                 fills: bool = True, volume: float = 1.0, builds: list[tuple[float, float]] | None = None, sweep: list[tuple[float, float]] | None = None) -> None:
         if isinstance(style, str) and style not in STYLES:
             raise ValueError(f"no style of song {style!r}: use {', '.join(STYLES)}")
         self.clock, self.seed, self.stops, self.fills, self.volume = clock, seed, stops or [], fills, volume
@@ -71,12 +81,22 @@ class Song:
         while root < 49:
             root *= 2
         self.root = root                                                     # the octave of the bass
+        self.builds, self.sweep = builds or [], sorted(sweep or [])
         self.sections = []
-        for bar, names in sorted(sections):
+        self.looks: list[tuple[float, Style]] = []                           # the style of each part
+        for bar, names, *more in sorted(sections, key=lambda s: s[0]):
+            changes = more[0] if more else {}
+            if wrong := set(changes) - set(Style.__dataclass_fields__):
+                raise ValueError(f"no field {', '.join(sorted(wrong))} in a Style: use {', '.join(Style.__dataclass_fields__)}")
+            self.looks.append((bar, replace(self.style, **changes)))
             on = set(LAYERS) if names.strip() == "all" else set(names.split())
             if bad := on - set(LAYERS):
                 raise ValueError(f"no instrument {', '.join(sorted(bad))}: use {', '.join(LAYERS)}")
             self.sections.append((bar, on))
+
+    def at(self, beat: float) -> Style:
+        """The style in this beat: the one of the song with the changes of its part."""
+        return next((s for bar, s in reversed(self.looks) if beat >= bar * self.clock.per_bar - 1e-6), self.style)
 
     def layers(self, beat: float) -> set[str]:
         on: set[str] = set()
@@ -91,15 +111,17 @@ class Song:
 
     def chord(self, bar: int) -> list[int]:
         """Degrees of the chord of a bar, over the root of the style, each voice as near as it can be to the chord before: the pad moves little."""
-        degrees = (0, 2, 4, 6) if self.style.seventh else (0, 2, 4)
-        base = self.style.chords[bar % len(self.style.chords)]
+        st = self.at(bar * self.clock.per_bar)
+        degrees = (0, 2, 4, 6) if st.seventh else (0, 2, 4)
+        base = st.chords[bar % len(st.chords)]
         first = self.style.chords[0]
         centre = first + sum(degrees) / len(degrees)
         return sorted(min((base + d + k for k in (-7, 0, 7)), key=lambda x: abs(x - centre)) for d in degrees)
 
     def hz(self, beat: float, step: int, octave: int = 2) -> float:
         """A note over the chord of this beat: step 0, 2, 4, 7... are its own notes. octave 2 is where a phone is loudest."""
-        chord = self.style.chords[int(beat // self.clock.per_bar) % len(self.style.chords)]
+        chords = self.at(beat).chords
+        chord = chords[int(beat // self.clock.per_bar) % len(chords)]
         return self._degree(chord + step, octave)
 
     def _degree(self, d: int, octave: int) -> float:
@@ -108,12 +130,11 @@ class Song:
 
     def render(self) -> tuple[np.ndarray, np.ndarray]:
         """The music (n, 2) and the curve with which its kick pushes everything else. Everything closes on itself, so the video loops without a seam."""
-        ck, st, sr = self.clock, self.style, synth.SR
+        ck, sr = self.clock, synth.SR
         rng = np.random.default_rng(self.seed)
         drums, low, keys, wide = (synth.Track(ck.duration) for _ in range(4))
         push = np.ones(drums.n)
         six, per = ck.beat / 4, ck.per_bar
-        pad, bass, arp, lead, bell = st.voices
         cache: dict = {}
 
         def note(tr, name, hz, sec, t, gain, pan=0.0, vel=0.7, side=0):
@@ -139,7 +160,8 @@ class Song:
 
         for s in range(ck.beats * 4):
             beat, k = s / 4, s % (4 * per) % 16
-            bar, on, held = int(beat // per), self.layers(beat), self.held(beat)
+            bar, on, held, st = int(beat // per), self.layers(beat), self.held(beat), self.at(beat)
+            pad, bass, arp, _, bell = st.voices
             if k == 0 or (held and not self.held(beat - 0.25)):               # the harmony, once a bar, and again where a breath opens
                 level = 1.0 if "pad" in on or held else 0.45                  # never silence: a quiet bed when no pad was asked for
                 left = ck.beat * (per - (beat % per))
@@ -149,7 +171,7 @@ class Song:
             if held:
                 continue
             t = ck.at(beat) + (six * st.swing if s % 2 else 0)
-            fill = self.fills and any(0 < b - beat <= 1 and len(self.layers(b)) > len(on) for b in starts)
+            fill = self.fills and any(0 < b - beat <= 1 and len(self.layers(b)) > len(on) for b in starts) and not any(a - 1e-6 <= beat < a + n for a, n in self.builds)
             turn = bar % 4 == 3 and k >= 14                                    # the end of a phrase of four bars
             if "kick" in on and st.kick[k] in "xo" and not fill:
                 hit("kick", t, 1.6 if st.kick[k] == "x" else 1.0, take=s % 2)
@@ -175,26 +197,66 @@ class Song:
                     n += 1
                 note(low, bass, self.hz(beat, int(ch), 0), six * n * 0.9, t, 1.8, vel=0.8 if k % 4 == 0 else 0.6)
             elif "bass" in on and turn:                                        # it walks to the chord of the next bar
-                goal = st.chords[(bar + 1) % len(st.chords)]
+                after = self.at((bar + 1) * per % ck.beats).chords
+                goal = after[(bar + 1) % len(after)]
                 note(low, bass, self._degree(goal + (-2 if k == 14 else -1), 0), six * 0.9, t, 1.4)
             if "arp" in on and (d := st.arp[k]) > -9:
                 up = 1 if bar % 8 >= 4 and k >= 8 else 0                       # every other phrase answers an octave higher
                 note(keys, arp, self.hz(beat, d, 2 + up), six * 1.6, t, (0.34 if s % 4 == 0 else 0.25) * (0.75 if up else 1), 0.45 * math.sin(s * 0.7), 0.8 if s % 4 == 0 else 0.5)
             if "bell" in on and k in (0, 6, 12):
                 note(keys, bell, self.hz(beat, {0: 7, 6: 9, 12: 4}[k], 2), 0.5, t, 0.5, -0.25)
-        if any("lead" in on for _, on in self.sections):
-            for p in range(math.ceil(ck.beats / 8)):
-                for i, (b, d, n) in enumerate(st.lead):
-                    beat = p * 8 + b
-                    if beat < ck.beats and "lead" in self.layers(beat) and not self.held(beat):
-                        if p % 2 and i == len(st.lead) - 1:                     # the second time the phrase comes home
-                            d = 7
-                        note(keys, lead, self.hz(beat, d, 2), ck.beat * n * 0.9, ck.at(beat), 0.55, 0.1)
+            if "stab" in on and st.stab and st.stab[k] in "xo":
+                for i, d in enumerate(self.chord(bar)):
+                    note(keys, st.stab_voice, self._degree(d, 2), six * (1.5 if st.stab[k] == "x" else 0.8), t, (0.5 if st.stab[k] == "x" else 0.3) / (1 + 0.1 * i), -0.35 + 0.23 * i, 0.8 if st.stab[k] == "x" else 0.5)
+        for name in ("lead", "answer"):
+            self._sing(name, note, keys)
+        for a, n in self.builds:                                               # quarters, eighths, sixteenths: each half of what is left is twice as fast
+            b, i = 0.0, 0
+            while b < n - 1e-6:
+                u = b / n
+                hit("clap", ck.at(a + b), 0.35 + 0.95 * u, 0.2 * (-1) ** i, take=i % 3)
+                hit("snare", ck.at(a + b), 0.2 + 0.7 * u, 0.0, take=i % 3)
+                b, i = b + (1.0 if u < 0.5 else 0.5 if u < 0.75 else 0.25), i + 1
+            drums.put(studio.riser(round(ck.beat * n * 100)), ck.at(a), 0.1, 0.0)
         keys.echo(ck.beat * 0.75, 0.3)
         keys.room(0.16)
         wide.room(0.3, 1.4)
-        x = drums.a + (low.a + keys.a * KEYS + wide.a * WIDE) * push[:, None]
+        x = self._swept(drums.a + (low.a + keys.a * KEYS + wide.a * WIDE) * push[:, None])
         return x * GAIN * self.volume, push
+
+    def _sing(self, name: str, note, keys) -> None:
+        """`lead` and `answer`, phrase by phrase, each part with its own."""
+        ck = self.clock
+        for bar in range(ck.bars):
+            st = self.at(bar * ck.per_bar)
+            tune, size = getattr(st, name), st.phrase * ck.per_bar
+            start = bar * ck.per_bar // size * size
+            for i, (b, d, n) in enumerate(tune):
+                beat = start + b
+                if not bar * ck.per_bar - 1e-6 <= beat < (bar + 1) * ck.per_bar - 1e-6 or name not in self.layers(beat) or self.held(beat):
+                    continue
+                if name == "lead" and st.phrase == 2 and st.tune == "chord" and start // size % 2 and i == len(tune) - 1:     # the second time the phrase comes home
+                    d = 7
+                hz = lambda octave, beat=beat, d=d, st=st: self._degree(d, octave) if st.tune == "key" else self.hz(beat, d, octave)
+                if name == "answer":
+                    note(keys, st.answer_voice, hz(2), ck.beat * n * 0.9, ck.at(beat), 0.5, -0.35)
+                    continue
+                note(keys, st.voices[3], hz(2), ck.beat * n * 0.9, ck.at(beat), 0.55, 0.1)
+                if st.lead_double:
+                    note(keys, st.lead_double, hz(1), ck.beat * n * 0.9, ck.at(beat), 0.4, -0.1)
+
+    def _swept(self, x: np.ndarray) -> np.ndarray:
+        """The mix through a low-pass that moves: copies closed at fixed points, and at each instant the two nearest ones."""
+        if not self.sweep:
+            return x
+        hz = np.interp(np.arange(len(x)) / synth.SR, [self.clock.at(b) for b, _ in self.sweep], [math.log2(max(120.0, min(h, 18000.0))) for _, h in self.sweep])
+        knots = np.linspace(hz.min(), hz.max(), max(2, math.ceil((hz.max() - hz.min()) * 1.5) + 1))
+        step = max(knots[1] - knots[0], 1e-9)
+        out = np.zeros_like(x)
+        for k in knots:
+            share = np.clip(1 - np.abs(hz - k) / step, 0, 1)[:, None]
+            out += share * (x if 2**k > 17000 else np.stack([synth.band(x[:, c], 0, 2**k, 0.3) for c in (0, 1)], 1))
+        return out
 
 
 __all__ = ["LAYERS", "MODES", "STYLES", "Song", "Style"]

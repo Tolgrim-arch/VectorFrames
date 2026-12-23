@@ -463,6 +463,11 @@ def main(argv: list[str] | None = None) -> int:
     except StoryboardError as exc:
         print(exc, file=sys.stderr)
         return 1
+    except ModuleNotFoundError as exc:
+        if os.environ.get("VECTORFRAMES_DEBUG"):
+            raise
+        print(f"error: this machine lacks the Python package {exc.name}. Prepare it with: python3 -m vectorframes setup", file=sys.stderr)
+        return 2
     except (RuntimeError, ValueError, FileNotFoundError, FileExistsError, subprocess.CalledProcessError) as exc:
         if os.environ.get("VECTORFRAMES_DEBUG"):
             raise
@@ -569,6 +574,7 @@ def _main(argv: list[str] | None = None) -> int:
     nw.add_argument("--deliver", default="video", choices=["video", "script", "storyboard", "boards"], help="where to stop: storyboard is the written one, boards the drawn one")
     nw.add_argument("--ask", default="", help="gates the user wants to approve, e.g. script,storyboard (implies assisted)")
     nw.add_argument("--style", default="", help="a named style (see `styles`); default: the one that the request names, or a look of its own")
+    nw.add_argument("--format", default="", choices=["", "voice", "pulse"], help="pulse: no voice, everything on the beat of the music; default: what the style or the request asks for")
     sy = sub.add_parser("styles", help="named looks that the user can ask for: list them, or print one to draw with it")
     sy.add_argument("name", nargs="?")
     sy.add_argument("--project", help="use it in this project: written in brief.md, its look.py put in place, and recorded")
@@ -751,13 +757,15 @@ def _main(argv: list[str] | None = None) -> int:
             print(pj.voice_request(proj))
         return 0
     if a.cmd == "new":
-        from vectorframes import catalog, styles
+        from vectorframes import beats, catalog, styles
         from vectorframes.project import new_project
 
-        d = new_project(a.root, a.name, request=a.request, language=a.language, mode=a.mode, ask=a.ask, deliver=a.deliver, style=a.style)
+        d = new_project(a.root, a.name, request=a.request, language=a.language, mode=a.mode, ask=a.ask, deliver=a.deliver, style=a.style, format=a.format)
         print(d)
         if style := ", ".join(styles.all_of(d)):
             print(f"Style: {style} (its pieces are in look.py)")
+        if beats.is_pulse(d):
+            print("Format: pulse (no voice, everything on the beat: the plan is beats.md, the skill vf-pulse). If they do want a voice: delete the folder and use --format voice")
         if tools := catalog.of(d):
             print(f"Tools: {', '.join(t.name for t in tools)}")
         print(f"Next: python -m vectorframes status {d}", file=sys.stderr)

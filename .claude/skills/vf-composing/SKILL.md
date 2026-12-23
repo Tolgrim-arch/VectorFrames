@@ -14,7 +14,7 @@ Which mood a voiced video needs, and where it rises, is `vf-music`. The clock an
 | pixelbeat (no voice) | `Song(ck, style, sections, root=)` in video.py | `python -m vectorframes mix <slug>` |
 | with a voice | `## Music` in storyboard.md, or `<slug>/song.md` (`music new <slug> --like <mood>`) | `python -m vectorframes music analyze <slug>` |
 
-Instruments are synthesized in `vectorframes/studio.py`: pad, strings, epiano, marimba, bell, pluck, bass, bass_pluck, chip, chip_soft, whistle; real drums, riser, crash.
+Instruments are synthesized in `vectorframes/studio.py`: pad, strings, epiano, marimba, bell, pluck, bass, bass_pluck, chip, chip_soft, whistle, piano, brass, steel (drums of the Caribbean), super (a wide, bright saw); real drums, riser, crash.
 
 ## What makes it good
 1. **Harmony that moves little and never stops.** Four bars, one chord each, voices going to the nearest note; sevenths for warmth. The pad is the floor: the sound never goes silent (the user's rule).
@@ -36,6 +36,15 @@ mine = dataclasses.replace(STYLES["arcade"], chords=(0, 3, 4, 0), seventh=True,
                            lead=((0, 7, 1), (1.5, 9, 0.5), (2, 11, 2), (4, 9, 1), (5.5, 8, 0.5), (6, 7, 2)))  # beat in 2 bars, scale step, beats
 song = Song(ck, mine, [(0, "pad hat"), (2, "pad arp hat"), (4, "kick snare hat bass arp"), (8, "pad bass"), (10, "all")], root=60)   # 16 bars
 ```
+**A real pop song** (commercials, parties, games) needs four things more. The whole of it is in `projects/fizzpop/video.py`:
+```python
+pop = dataclasses.replace(STYLES["arcade"], chords=(3, 4, 2, 5), stab="x..x..x...x..x..", stab_voice="piano",      # the chords in syncopation: what makes one dance
+                          lead=TUNE, phrase=4, tune="key", answer=REPLY, answer_voice="marimba")               # a melody of 4 bars, in degrees of the key; REPLY sings in its rests
+song = Song(ck, pop, [(0, "pad arp kick"), (4, "all"), (6, "kick snare pad bell", {"kick": "x...............", "snare": "........x.......", "clap": False}), (8, "all", {"lead_double": "super"})],   # half time, then the tune doubled
+            builds=[(12, 4)], sweep=[(0, 450), (12, 700), (16, 18000)], root=78)                              # a roll, and the filter that opens with the picture
+```
+Tie `sweep` to the story: closed while something is shut, hot or far away, open when it is freed.
+
 Also in a Style: `mode`, `kick`, `snare`, `hat`, `bass` (16 sixteenths), `arp`, `swing`, `clap`. For a voiced video the same choices are lines of `song.md`.
 
 ## Measure, then look, every time
@@ -55,7 +64,7 @@ The meter finds faults; it does not know if the tune is good. Never say that it 
 2. Give the user **the same video before and after**, and two or three candidates when the taste is in doubt (`music audition <slug> --seeds 3` for voiced videos). Their ear decides; write what they liked in the table of taste below.
 3. A sound that is missing is a function and a row in `VOICES` (or `DRUMS`) of `studio.py`; a new style of song is a row in `STYLES` of `pulse/song.py`. Then measure every style, `pytest tests/test_pulse.py tests/test_music.py`, and commit.
 
-Ideas not yet built: filter sweeps that open into a part, side-chain on the arpeggio, call and answer between two instruments, a half-time part, a tape stop on the last bar, styles for culture and history topics.
+Ideas not yet built: side-chain on the arpeggio, a change of key for the last chorus, a tape stop on the last bar, styles for culture and history topics.
 
 ## Taste of this user
 - Likes: continuous chords, rises before each new part, presence on the phone, every action in time with the music.

@@ -24,3 +24,7 @@ In pixelrestore the rash, the cure and the wrong grid are real results: they gav
 
 ## L006 · storyboard · 2026-12-23 · Before building a machine, find out which side of it is seen and which way it turns from there
 the first saw of motosierra showed its clutch side with the nose to the left, which no saw does; everything had to be turned round
+
+## L007 · storyboard · 2026-12-23 · Write skin and hair_color of every character in one table before the first scene
+- Seen in: fizzpop
+in fizzpop the same worker had brown hair in one scene and black in the next: what is not said is picked from the id, and each scene had its own id

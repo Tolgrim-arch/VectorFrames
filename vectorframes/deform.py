@@ -438,7 +438,7 @@ class Deform(Group):
 
     def _bent(self, shape: Element, chain: tuple[Element, ...], owner: tuple[str, ...]) -> Outline:
         straight = all(w.straight for w in self.warps)
-        moves = isinstance(shape, Path) and (shape.bends() or shape.morphs() or isinstance(shape.draw, Anim))
+        moves = shape._changes() or isinstance(shape, Path) and (shape.morphs() or isinstance(shape.draw, Anim))
         still = None if moves else path_of(shape)
         big = max(max(math.hypot(m[0], m[1]), math.hypot(m[2], m[3])) for m in (_chain(chain, i * 0.5) for i in range(6 if any(e.animated_props() for e in chain) else 1)))
         step = self.detail / max(big, 1e-3)

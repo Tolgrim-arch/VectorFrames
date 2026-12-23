@@ -9,6 +9,7 @@ Each one is a mechanism with a cause and a consequence: use it when the story sa
 
 from __future__ import annotations
 
+import itertools
 import math
 import random
 from collections.abc import Sequence
@@ -39,6 +40,17 @@ def _u(t: float, at: float, dur: float) -> float:
 
 def _poly(pts: Sequence[Point]) -> str:
     return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts) + "Z"
+
+
+def _run(pts: Sequence[Point]) -> str:
+    """A soft line along the points, to continue a path that is already at the first one: it passes halfway between them, so no wave has a corner."""
+    mid = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in itertools.pairwise(pts)]
+    return "".join(f"Q{x:.1f} {y:.1f} {mx:.1f} {my:.1f}" for (x, y), (mx, my) in zip(pts[1:-1], mid[1:], strict=True)) + f"L{pts[-1][0]:.1f} {pts[-1][1]:.1f}"
+
+
+def _soft(*lines: Sequence[Point]) -> str:
+    """A closed shape made of soft lines joined by straight ones."""
+    return "M" + "L".join(f"{line[0][0]:.1f} {line[0][1]:.1f}" + _run(line) for line in lines) + "Z"
 
 
 # ----------------------------------------------------------------------------- liquid
@@ -76,6 +88,18 @@ class Liquid(Group):
         """y of the surface, in the coordinates of the outline."""
         return self.box[3] - (self.box[3] - self.box[1]) * self._rise.value(t)
 
+    def surface(self, x: float, t: float) -> tuple[float, float]:
+        """Height (y) of the surface at that x, waves included, and its slope in degrees: for what floats."""
+        pts = self._surface(t, False)
+        k = max(0, min(len(pts) - 2, int((x - pts[0][0]) / (pts[1][0] - pts[0][0]))))
+        (xa, ya), (xb, yb) = pts[k], pts[k + 1]
+        return ya + (yb - ya) * (x - xa) / (xb - xa), math.degrees(math.atan2(yb - ya, xb - xa))
+
+    def body(self, back: bool = False) -> Outline:
+        """The outline of the liquid, before the vessel cuts it."""
+        x0, _, x1, y1 = self.box
+        return Outline(lambda t: _soft(self._surface(t, back), [(x1 + 10, y1 + 60), (x0 - 10, y1 + 60)]) if self._rise.value(t) > 0.002 else "M0 0")
+
     def _force(self, t: float) -> float:
         f = 0.16
         for at, dur, k in self._waves:
@@ -99,10 +123,9 @@ class Liquid(Group):
     def _draw(self) -> None:
         x0, _, x1, y1 = self.box
         self._rise = Anim(list(self._level))
-        body = lambda back: Outline(lambda t: _poly([*self._surface(t, back), (x1 + 10, y1 + 60), (x0 - 10, y1 + 60)]) if self._rise.value(t) > 0.002 else "M0 0")
         deep = Gradient(((0, colour.light(self.color, 0.12)), (0.55, self.color), (1, colour.shadow(self.color, 0.45))))
         rng, w = random.Random(self.seed), x1 - x0
-        kids: list[Element] = [Path(f"{self.id}_b", d=body(True), fill=colour.light(self.color, 0.45)), Path(f"{self.id}_f", d=body(False), fill=deep)]
+        kids: list[Element] = [Path(f"{self.id}_b", d=self.body(True), fill=colour.light(self.color, 0.45)), Path(f"{self.id}_f", d=self.body(), fill=deep)]
         for i in range(self._bubbles):
             r, x, trip, start = rng.uniform(0.008, 0.024) * w + 2, rng.uniform(x0 + w * 0.12, x1 - w * 0.12), rng.uniform(1.3, 2.6), rng.uniform(0, 2.6)
             where = lambda t, trip=trip, start=start: ((t + start) / trip) % 1.0
@@ -110,13 +133,15 @@ class Liquid(Group):
             kids.append(Ellipse(f"{self.id}_o{i}", rx=r, fill="#ffffff", x=_Fn(lambda t, x=x, i=i, where=where: x + 7 * math.sin(9 * where(t) + i)), y=_Fn(lambda t, where=where, top=top: y1 - 8 + (top(t) - y1 + 8) * where(t)),
                                 opacity=_Fn(lambda t, where=where, top=top: (0.42 * min(1.0, where(t) * 8, (1 - where(t)) * 8)) if y1 - top(t) > 30 else 0.0)))
         if self._foam:
-            line = lambda t: _poly([*self._surface(t, False), *((x, y - (16 + 9 * _noise1(x / 24, 3)) * min(1.0, self._rise.value(t) * 4) * (1 + 0.9 * self._rise.value(t))) for x, y in reversed(self._surface(t, False)))])
+            big = max(1.0, w / 330)                                            # a glass that fills the frame has more foam
+            line = lambda t: _soft(self._surface(t, False), [(x, y - big * (16 + 9 * _noise1(x / 24 / big, 3)) * min(1.0, self._rise.value(t) * 4) * (1 + 0.9 * self._rise.value(t))) for x, y in reversed(self._surface(t, False))])
             kids.append(Path(f"{self.id}_s", d=Outline(lambda t: line(t) if self._rise.value(t) > 0.02 else "M0 0"), fill=self._foam))
         self.children = kids
 
 
 class Glass(Group):
-    """A glass on a table that fills: origin at the middle of its base. shape: "glass" | "mug" | "bottle" | "jar". `.pour(at, dur, level)` fills it, with the stream that falls from above (`stream=False`: without it)."""
+    """A glass on a table that fills: origin at the middle of its base. shape: "glass" | "mug" | "bottle" | "jar". `.pour(at, dur, level)` fills it, with the stream that falls from above (`stream=False`: without it).
+    `.drop(ice, at, x)` lets something fall into it, and it floats there."""
 
     def __init__(self, id: str, w: float = 320, h: float = 520, color: str = "#f2a33c", *, shape: str = "glass", glass: str = "#e8f3ff", foam: str | None = None, bubbles: int = 9, seed: int = 1, **kw: Any) -> None:
         super().__init__(id, **kw)
@@ -135,7 +160,8 @@ class Glass(Group):
         gleam = lambda k, x, wide, op: Rect(f"{id}_g{k}", x=x, y=-b * 0.42, w=wide, h=b * 0.5, r=wide / 2, fill="#ffffff", opacity=op, rotation=-3 if shape == "glass" else 0)
         handle = [Path(f"{id}_h", d=f"M{a} {-b * 0.78}C{a * 1.75} {-b * 0.8} {a * 1.75} {-b * 0.22} {a} {-b * 0.24}", fill=None, stroke=glass, stroke_width=w * 0.09, opacity=0.55)] if shape == "mug" else []
         self._stream = Path(f"{id}_st", d=Outline(self._falling), fill=color)
-        self.children = [*handle, Path(f"{id}_back", d=d, fill=glass, opacity=0.2), self._stream, self.liquid, Path(f"{id}_edge", d=d, fill=None, stroke=glass, stroke_width=max(5, w * 0.026), opacity=0.8), gleam(1, -a * 0.62, w * 0.055, 0.5),
+        self._floats = Group(f"{id}_floats", clip=Path(f"{id}_fc", d=f"M{-9 * w} {-b}V{-9 * h}H{9 * w}V{-b}H{a * 0.98}L{a * (0.79 if shape == 'glass' else 0.98)} {-w * 0.02}H{-a * (0.79 if shape == 'glass' else 0.98)}L{-a * 0.98} {-b}Z"))      # what floats stays inside; above the rim it may be anywhere
+        self.children = [*handle, Path(f"{id}_back", d=d, fill=glass, opacity=0.2), self._stream, self.liquid, self._floats, Path(f"{id}_edge", d=d, fill=None, stroke=glass, stroke_width=max(5, w * 0.026), opacity=0.8), gleam(1, -a * 0.62, w * 0.055, 0.5),
                          gleam(2, -a * 0.44, w * 0.022, 0.4), Ellipse(f"{id}_rim", y=-b, rx=rim, ry=max(5, w * 0.022), fill=None, stroke=glass, stroke_width=max(4, w * 0.018))]
 
     def pour(self, at: float, dur: float = 1.4, level: float = 0.82, *, stream: bool = True, ease: Any = (0.35, 0.0, 0.4, 1.0)) -> Glass:
@@ -149,16 +175,35 @@ class Glass(Group):
         self.liquid.slosh(at, power)
         return self
 
+    def drop(self, e: Element, at: float, x: float = 0.0, *, deep: float = 0.0, high: float = 900.0, power: float = 0.8, spin: float = 60.0) -> Glass:
+        """Something that floats (ice, a slice of lemon, a duck), drawn around its middle: it falls from `high` px above the rim, hits the surface at `at`, sinks, comes up and goes with the waves.
+        x: from the middle of the glass. deep: px of its middle below the surface. power: of the waves that it raises. spin: degrees that it turns as it falls."""
+        fall = 0.3
+
+        def place(t: float) -> tuple[float, float]:
+            y, q = self.liquid.surface(x, max(t, at))
+            u = t - at
+            if u < 0:
+                top = -self.h - high
+                return top + (y + deep - top) * max(0.0, 1 + u / fall) ** 2, -spin * u / fall
+            return y + deep + 0.16 * self.h * power * math.exp(-3.4 * u) * math.sin(8.5 * u), 0.6 * q + 14 * math.exp(-1.6 * u) * math.sin(6 * u)
+
+        if not self._floats.children:
+            self._floats.children.append(Path(f"{self.id}_veil", d=self.liquid.body(), fill=self.color, opacity=0.5))
+        self._floats.children.insert(-1, Group(f"{self.id}_drop{len(self._floats.children)}", x=x, y=_Fn(lambda t: place(t)[0]), rotation=_Fn(lambda t: place(t)[1]), opacity=_Fn(lambda t: float(t >= at - fall)), children=[e]))
+        self.liquid.slosh(at, power)
+        return self
+
     def _falling(self, t: float) -> str:
         for a, b in self._streams:
             if a - 0.22 <= t <= b + 0.16:
                 top = -self.h - 1500 + (1500 + self.h * 0.9) * _u(t, b, 0.16) ** 2
                 low = -self.h - 1500 + (1500 + self.h + self.liquid.level_at(t)) * _u(t, a - 0.22, 0.22) ** 2 + 12
-                k, pts = self.w * 0.055, []
-                for i in range(15):
-                    y = top + (low - top) * i / 14
-                    pts.append((k * (1 + 0.22 * _noise1(y / 90 - t * 14, 2)) * (1.15 - 0.3 * i / 14) + 3 * _noise1(y / 160 - t * 9, 5), y))
-                return _poly([*pts, *((-x, y) for x, y in reversed(pts))])
+                k, big, pts = self.w * 0.055, max(1.0, self.w / 330), []
+                for i in range(25):
+                    y = top + (low - top) * i / 24
+                    pts.append((k * (1 + 0.22 * _noise1(y / 90 / big - t * 14, 2)) * (1.15 - 0.3 * i / 24) + 3 * _noise1(y / 160 - t * 9, 5), y))
+                return _soft(pts, [(-x, y) for x, y in reversed(pts)])
         return "M0 0"
 
 

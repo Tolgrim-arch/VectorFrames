@@ -83,9 +83,9 @@ def path_of(e: Element, t: float = 0.0) -> str:
     if isinstance(e, Text):
         return text_path(e.text, e.size, e.weight, e.family, e.align, e.letter_spacing)
     if isinstance(e, Rect):
-        return _rounded(0.0 if e.anchor == "top_left" else -e.w / 2, {"center": -e.h / 2, "top_left": 0.0, "bottom": -e.h}[e.anchor], e.w, e.h, e.r)
+        return _rounded(*e.corner(t), e.prop("w", t), e.prop("h", t), e.prop("r", t))
     if isinstance(e, Ellipse):
-        a, b = e.rx, e.rx if e.ry is None else e.ry
+        a, b = e.radii(t)
         return f"M{-a} 0A{a} {b} 0 1 1 {a} 0A{a} {b} 0 1 1 {-a} 0Z"
     if isinstance(e, Path):
         d = e.d_at(t)

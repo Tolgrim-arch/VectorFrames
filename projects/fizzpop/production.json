@@ -1,0 +1,76 @@
+{
+ "reads": [
+  {
+   "doc": "vf-research",
+   "version": "39245d708c72",
+   "at": "2026-12-23T09:02:56"
+  },
+  {
+   "doc": "vf-pulse",
+   "version": "bdd075c53400",
+   "at": "2026-12-23T09:02:56"
+  },
+  {
+   "doc": "vf-motion-fx",
+   "version": "e62a5737630c",
+   "at": "2026-12-23T09:02:56"
+  },
+  {
+   "doc": "vf-composing",
+   "version": "e505b2e16a03",
+   "at": "2026-12-23T09:02:56"
+  },
+  {
+   "doc": "vf-illustration",
+   "version": "166323f8cb8f",
+   "at": "2026-12-23T09:02:56"
+  },
+  {
+   "doc": "vf-giant-props",
+   "version": "9cabc21df895",
+   "at": "2026-12-23T09:02:57"
+  },
+  {
+   "doc": "vf-art-direction",
+   "version": "7649900980e3",
+   "at": "2026-12-23T09:02:57"
+  },
+  {
+   "doc": "vf-motion-design",
+   "version": "b3fb56bb25a2",
+   "at": "2026-12-23T09:02:57"
+  },
+  {
+   "doc": "style/vector-irasutoya",
+   "version": "e886321cde87",
+   "at": "2026-12-23T09:02:57"
+  },
+  {
+   "doc": "tool/movimientos-vivos",
+   "version": "c41ea87c36f0",
+   "at": "2026-12-23T09:02:57"
+  },
+  {
+   "doc": "vf-pulse/api",
+   "version": "d8c20f00003a",
+   "at": "2026-12-23T09:15:53"
+  },
+  {
+   "doc": "vf-creative-review",
+   "version": "7245cf0bb091",
+   "at": "2026-12-23T09:15:53"
+  },
+  {
+   "doc": "vf-creative-review/generic",
+   "version": "5706b15bad26",
+   "at": "2026-12-23T09:15:53"
+  }
+ ],
+ "approvals": [],
+ "events": [
+  {
+   "at": "2026-12-23T09:27:38",
+   "what": "rendered, quality standard"
+  }
+ ]
+}

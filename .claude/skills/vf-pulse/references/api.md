@@ -52,7 +52,7 @@ def opening(s):
 ```
 Elements of VectorFrames at 1080x1920: characters, hands, shaders, deformations, finishes. `s.at(beat)` is the second of the scene (for `keys`, `at=`); `s.of(f)` an animation that is a function of the beat of the video; `Beat(f)` the same with the seconds
 of the scene; `s.duration`, `s.start`. `s.pixels(id, draw, w=1080)` is a window: `draw(c, t)` is a drawing as always, with t in seconds of the video. `v.glow`, `v.count` and the rest also take seconds of the video: `t + s.start`.
-Signs are sharp cards; `v.tag` and `v.say` are for videos that are all pixels. `@v.overlay` goes above every scene. If a hand pushes something, take the contact from it: `hand.where(t)`. A whole one: `projects/siete-estilos/video.py`.
+Signs are sharp cards; `v.tag` and `v.say` are for videos that are all pixels. `@v.overlay` goes above every scene. If a hand pushes something, take the contact from it: `hand.where(t)`. Whole ones: `projects/siete-estilos/video.py`, and a commercial, `projects/fizzpop/video.py` (a camera that leaves a poster and closes the loop, a crowd that dances, 134 sounds).
 
 ## Speed
 A frame with one machine takes 0.1 to 0.3 s; the render uses every core and writes `video_part.mp4` until it ends. 34 s took a few minutes on 4 cores. Sharp scenes full of finishes, neon or water take 1 to 5 s a frame: 38 s of them, under 7 minutes on 4 cores. Run `render` in the background with a limit of one hour; it says how much is left. Meanwhile nothing in the project may change: write its texts and notes before. Drawings that are held (`stepped`, `boil=8`) are drawn once. Try parts: `preview --beats`, or `v.render(out, start=, end=)` in Python.

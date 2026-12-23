@@ -7,6 +7,7 @@ from pathlib import Path as File
 from PIL import Image
 
 from vectorframes import Text, preview
+from vectorframes import irasuto_drinks as drink
 from vectorframes import irasuto_props as props
 from vectorframes.elements import Ellipse, Group, Rect
 from vectorframes.irasuto import EFFECTS3, FEELINGS3, GESTURES3, HAIRS, Irasuto
@@ -88,6 +89,18 @@ def things():
         els += [getattr(props, name)(f"p{n}", *((130, 1.5) if name == "building" else (130 if name in small else 190,)), x=x - 95 * (name == "branch"), y=y + (110 if name in stands else 0)), label(f"t{n}", name, x, y + 150)]
     els += [props.bubble("b1", 460, 200, "speech", x=300, y=1780, tail=(-120, 170)), props.bubble("b2", 460, 220, "thought", kind="thought", x=950, y=1780, tail=(170, 210)), props.bubble("b3", 420, 190, "shout", kind="shout", x=1600, y=1780), props.title("ti", "title()", 150, x=2250, y=1780, edge="#fff0a8")]
     return sheet(els, 2740, 2000)
+
+
+def drinks():
+    """A brand that does not exist, in every piece of a commercial."""
+    can = lambda i, w, **k: drink.can(i, w, "#2fb9ac", **{"name": "Fizz\nPop", **k})
+    small = lambda i, w: can(i, w, name="", drops=False)
+    x, y = 330, 1020
+    poster = Group("po", children=[Rect("pr", w=170, h=300, fill="#fbe08c"), can("pc", 110, y=100)])
+    names = [("vending(can=, poster=, lit=)", 330), ("can(name=)", 850), ("can(turn=70)", 1230), ("can(color=, tab=1)", 1610)]
+    els = [drink.vending("v", 500, can=small, poster=poster, lit=1, x=x, y=y), can("c1", 300, x=850, y=y), can("c2", 300, turn=70, x=1230, y=y), drink.can("c3", 300, "#e8606a", name="Kola", cola="#46525c", tab=1, x=1610, y=y),
+           Rect("sky", x=2010, y=400, w=380, h=560, r=40, fill="#8fcdec"), drink.soap("s", 160, inside=Pet("d", "corgi", x=0, y=90, size=0.85).element(1), x=2010, y=400), drink.ice("i", 190, x=2010, y=900)]
+    return sheet([*els, *(label(f"t{n}", s, a, y + 60) for n, (s, a) in enumerate(names)), label("s_t", "soap(inside=)", 2010, 730), label("i_t", "ice", 2010, y + 60)], 2240, 1130)
 
 
 def places():
@@ -195,6 +208,7 @@ if __name__ == "__main__":
     save("hair", hair(), 0.5, 1800)
     save("poses", poses(), 0.5, 1800)
     save("things", things(), 0.7, 1800)
+    save("drinks", drinks(), 0.7, 1500)
     save("places", places(), 0.7, 1800)
     save("short", short(project_look(HERE)), 0.4, 720)
     print(*sorted((HERE / "images").glob("*.jpg")), sep="\n")
