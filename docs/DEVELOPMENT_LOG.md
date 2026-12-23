@@ -169,6 +169,8 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     Movement comes from the geometry (involute teeth, slider and crank, pins in the gaps of the sprocket, a field ahead of the rotor), and the tests measure it: teeth do not cross, rods keep their length, coils always push forward.
     A cut is not made in the mesh. In each pixel, the renderer counts how many times the ray enters and leaves each part beyond the plane; if it leaves once more, that pixel is solid. So any closed piece can be cut in any frame, even pieces that cross.
     The same count gives the thickness for X-rays. Found on the way: `tube` and `ground` were open at an end, so a cut would have shown them hollow; they are closed now.
+35. **X-rays with a glass shell** (the user sent a picture: a dark shell with a bright edge, parts in full colour, and asked to cut them in half too). The first X-rays measured thickness: true, but the parts lost their colour and nobody could tell them apart. `Paint.veil` and `xray.see` replace them; `radiograph` stays for bodies.
+    The light of the shell was measured in the picture: a narrow glow and a wide one inwards from the silhouette (blurs of the mask, so a box has it as well as a cylinder), and a line of one pixel. The merge of two features also taught that a method that `Coarse` overrides must not call itself through `self`: the camera would be converted twice.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

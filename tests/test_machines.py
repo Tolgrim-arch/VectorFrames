@@ -11,8 +11,9 @@ np = pytest.importorskip("numpy")
 from PIL import Image, ImageDraw
 
 from vectorframes.pulse import Camera, Canvas, Clock, Paint, Pulse, Spin, ball, box, copies, cylinder, join
-from vectorframes.pulse.machines import Chain, ElectricMotor, Engine, GearTrain, Planetary, Rack, Ram, involute
-from vectorframes.pulse.xray import Layer, Layers, lens, sweep
+from vectorframes.pulse.canvas import Coarse
+from vectorframes.pulse.machines import Chain, ElectricMotor, Engine, GearTrain, Planetary, Rack, Ram, battery, involute
+from vectorframes.pulse.xray import Layer, Layers, lens, see, sweep, veil
 
 RED, BLUE, GREEN = (Paint((c,), flat=1) for c in ("#ff0000", "#0000ff", "#00ff00"))
 FRONT = Camera((0, 0, 0), 0.0, 0.0, 20, centre=(180, 320))
@@ -197,14 +198,57 @@ def test_x_rays_measure_thickness_and_density():
     assert light(1, 2) > light(1, 1) > light(0.2, 1) > 0 and light(0.5, 2) == pytest.approx(light(1, 1), abs=2)
 
 
-def test_the_windows_of_x_rays_leave_the_rest_alone():
-    m = box(10, 10, 4, RED)
-    for f in (lambda c: lens(c, m, FRONT, 180, 320, 40), lambda c: sweep(c, m, FRONT, 0.5, top=240, bottom=400)):
-        c = drawn(m)
-        before = c.image()
+SHELL, HEART = box(10, 10, 6, RED, name="shell"), box(4, 4, 4, GREEN, name="heart")
+
+
+def test_in_x_rays_the_shell_is_dark_with_a_bright_edge_and_the_inside_keeps_its_colours():
+    c = Canvas()
+    see(c, SHELL, HEART, FRONT)
+    im = c.image().astype(int)
+    row = im[320].sum(1)
+    left = int(np.nonzero(row)[0][0])
+    assert row[left] > 450 > 3 * row[left + 25] > 0                              # the line of the edge, and hardly anything a little further in
+    assert row[left + 1] > row[left + 6] > row[left + 25]                        # its light fades inwards
+    g = im[320, 180]
+    assert g[1] > g[0] and np.abs(g - drawn(HEART).image()[320, 180]).max() < 70
+
+
+def test_x_rays_cut_the_inside_and_leave_the_shell_and_what_must_stay_whole():
+    pin = cylinder(0.5, 5, BLUE, name="pin")
+    c, d = Canvas(), Canvas()
+    see(c, SHELL, HEART, FRONT, cut="z>0", whole=pin)
+    see(d, SHELL, HEART, FRONT, whole=pin)
+    assert c.section.any() and not c.section[320, 180] and not d.section.any()
+    assert (c.image()[320, :100] == d.image()[320, :100]).all()                  # the shell is the same
+
+
+def test_the_windows_of_x_rays_leave_the_rest_closed():
+    closed = Canvas().solids(join([SHELL, HEART]), FRONT).image()
+    for f in (lambda c: lens(c, SHELL, HEART, FRONT, 180, 320, 40), lambda c: sweep(c, SHELL, HEART, FRONT, 0.5, top=240, bottom=400)):
+        c = Canvas()
         f(c)
         after = c.image()
-        assert (after[300, 180] != before[300, 180]).any() and (after[395, 100] == before[395, 100]).all()
+        assert (after[300, 180] != closed[300, 180]).any() and (after[395, 100] == closed[395, 100]).all()
+    c = Canvas()
+    sweep(c, SHELL, HEART, FRONT, 0)
+    assert (c.image() == closed).all()
+
+
+def test_a_shell_dissolves_and_works_with_large_pixels():
+    closed = Canvas().solids(SHELL, FRONT).image()
+    same = [(Canvas().solids(join([veil(SHELL, a), HEART]), FRONT).image() == closed).all(2).mean() for a in (0.0, 0.3, 0.7, 1.0)]
+    assert same[0] == 1 and same[0] > same[1] > same[2] > same[3]
+    for a in (0.5, 1.0):
+        small, large = Canvas(), Coarse(6)
+        for c in (small, large):
+            see(c, SHELL, HEART, FRONT, amount=a)
+        lit = [np.argwhere(c.image().sum(2) > 0) * c.k for c in (small, large)]
+        assert np.abs(lit[0].min(0) - lit[1].min(0)).max() <= 2 and np.abs(lit[0].max(0) - lit[1].max(0)).max() <= 3
+
+
+def test_a_battery_in_half_shows_its_sheets():
+    c = drawn(battery(2, 8).turn("x", -math.pi / 2).cut("z>0"))
+    assert c.section.sum() > 0.7 * 4 * 8 * 14 ** 2 * 0.5
 
 
 # ----------------------------------------------------------------------------- layers

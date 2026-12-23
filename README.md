@@ -7,6 +7,9 @@ captions, reveals and procedural sound effects on the exact word.
 
 ![demo](examples/spot_demo.gif)
 
+<p align="center"><a href="#pixelbeat"><img src="styles/pixelbeat/images/rayos_x.gif" width="360" alt="Video style pixelbeat: the shell of a drill turns to glass, and its motor, gears and batteries are cut in half"></a><br>
+<b>Estilo de video: <a href="#pixelbeat">pixelbeat</a></b> · Rayos X de un taladro, con cada paso al ritmo de la música</p>
+
 Built to be operated by AI coding agents; the production workflow and its skills live in
 [`AGENTS.md`](AGENTS.md) and [`.claude/skills/`](.claude/skills). `python -m vectorframes status` tells any agent where
 a project is and what to do next.
@@ -512,6 +515,9 @@ Big pixels, few colours, and **everything on the beat**: each latch, turn, spark
 
 > **Usa el estilo pixelbeat para crear un video de** ...
 
+<p align="center"><img src="styles/pixelbeat/images/rayos_x.gif" width="360" alt="The shell of a drill turns to glass, and its motor, gears and batteries are cut in half"><br>
+<b>Estilo de video: pixelbeat</b> · <i>"Usa el estilo pixelbeat para mostrar qué hay dentro de un taladro: pásale rayos X y corta las piezas por la mitad"</i></p>
+
 What it is and what each video decides: [`styles/pixelbeat/STYLE.md`](styles/pixelbeat/STYLE.md). What was measured in the references: [`docs/research/PULSE.md`](docs/research/PULSE.md).
 
 | How a hard disk works | The head reads the bits | A character |
@@ -530,13 +536,15 @@ What it is and what each video decides: [`styles/pixelbeat/STYLE.md`](styles/pix
 |---|---|---|
 | <img src="styles/pixelbeat/images/engranajes.gif" width="260" alt="Four gears push one another"> | <img src="styles/pixelbeat/images/cadena.gif" width="260" alt="A chain runs around two sprockets and a tensioner"> | <img src="styles/pixelbeat/images/motor.gif" width="260" alt="The block of an engine opens in three hits while its pistons fire"> |
 
-**Cortes y Rayos X**: any object opens layer by layer, one per beat, or is seen through with a scanner that measures how thick it is.
+**Cortes y Rayos X**: any object opens layer by layer, one per beat, or a scanner turns its shell to glass and then cuts in half what is inside.
 
-> **Usa el estilo pixelbeat y ábrelo por capas al ritmo**, o **pásale rayos X** para ver qué tiene dentro
+> **Usa el estilo pixelbeat y ábrelo por capas al ritmo**, o **pásale rayos X y corta las piezas por la mitad** para ver qué tiene dentro
 
-| Capas al ritmo | Rayos X |
-|---|---|
-| <img src="styles/pixelbeat/images/capas.gif" width="260" alt="An electric motor loses its cover and its case, and its coils and magnets get their names"> | <img src="styles/pixelbeat/images/rayos_x.gif" width="260" alt="A scanner goes down a drill and shows its motor, its gears and its battery"> |
+| Capas al ritmo |
+|---|
+| <img src="styles/pixelbeat/images/capas.gif" width="260" alt="An electric motor loses its cover and its case, and its coils and magnets get their names"> |
+
+The X-rays are the drill at the [start of this section](#pixelbeat).
 
 Do you want a voice, or another style in pixels? That is the [Filtro Dithering](#surface-and-energy), over any video.
 
