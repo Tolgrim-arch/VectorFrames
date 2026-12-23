@@ -13,12 +13,14 @@ what a viewer would notice: events off the grid, long stretches where nothing ha
 from __future__ import annotations
 
 import bisect
+import hashlib
 import itertools
 import math
 import multiprocessing as mp
 import os
 import subprocess
-from collections.abc import Callable
+import time
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -334,6 +336,22 @@ class Pulse:
         with mp.get_context("fork").Pool(cores) as pool:
             yield from pool.imap(f, jobs, chunksize=2)
 
+    def _frames(self, times: list[float], scale: int) -> Iterator[bytes]:
+        """The frames as bytes, in order. In sharp scenes, those that only differ in their signs (drawings held at 8 per second) are drawn together."""
+        if not self.film:
+            yield from self._map(_small, [(t, scale) for t in times])
+            return
+        runs: list[list[float]] = []
+        before = b""
+        for t, key in zip(times, self._map(_key, times), strict=True):
+            if key == before and len(runs[-1]) < 8:
+                runs[-1].append(t)
+            else:
+                runs.append([t])
+            before = key
+        for many in self._map(_held, [(r, scale) for r in runs]):
+            yield from many
+
     # ------------------------------------------------------------------------- sound
     def mix(self) -> np.ndarray:
         """Music and events, (n, 2). The events are above the music and in its key."""
@@ -411,9 +429,13 @@ class Pulse:
                "-vf", f"scale=iw*{up}:ih*{up}:flags=neighbor:out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-tune", "animation",
                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-c:a", "aac", "-b:a", "256k", "-t", str((last - first) / fps), "-movflags", "+faststart", str(part)]
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        began, told = time.monotonic(), {round((last - first) * k / 10) for k in range(1, 10)} if last - first > 300 else set()
         try:
-            for raw in self._map(_small, [(i / fps, SCALE // up) for i in range(first, last)]):
+            for done, raw in enumerate(self._frames([i / fps for i in range(first, last)], SCALE // up), 1):
                 p.stdin.write(raw)
+                if done in told:
+                    spent = time.monotonic() - began
+                    print(f"  {done} of {last - first} frames, {spent / 60:.1f} min; about {spent / done * (last - first - done) / 60:.0f} min more", flush=True)
         except BrokenPipeError:
             pass
         finally:
@@ -513,6 +535,18 @@ MUSIC_OVER = 6.0      # dB: over this, the music hides the ticks and clacks of t
 # Loudness of each sound, so that gain=1 is the same importance for all of them.
 LEVEL = {"tick": 0.5, "pop": 0.8, "blip": 0.5, "coin": 0.55, "zap": 0.6, "whoosh": 0.6, "swell": 0.55, "servo": 0.4, "scratch": 0.6, "boom": 1.5, "thump": 1.2, "wrong": 0.5, "hat": 0.5, "bell": 0.7, "bang": 1.1, "chop": 0.9, "splash": 0.6}
 _VIDEO: Pulse | None = None
+
+
+def _key(t: float) -> bytes:
+    from vectorframes.pulse import film
+
+    return hashlib.sha1(film.scene_svg(_VIDEO, t).encode()).digest()
+
+
+def _held(job: tuple[list[float], int]) -> list[bytes]:
+    from vectorframes.pulse import film
+
+    return [np.array(im).tobytes() for im in film.held(_VIDEO, job[0], job[1] / SCALE)]
 
 
 def _small(job: tuple[float, int]) -> bytes:

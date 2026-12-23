@@ -176,6 +176,7 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
 37. **Styles that mix** (the user asked for the giant hand, living movement, pixelbeat, shaders, deformations, handmade and vector-irasutoya in one video). `new` kept only the first style and missed five of the seven names; now brief.md holds them all.
     `pulse/film.py` puts sharp scenes on the clock of pixelbeat, with windows of pixels inside, and crisp signs. `retimed`, `stepped` and `contour` came from the same video: a character frozen, held drawings, and line art of something that has no lines.
     A finish cut with straight edges what a blow widened for one drawing, because its filter was measured every 0.3 s: it now looks at the keys of the animations and at the moment that is drawn.
+    The render was killed at a time limit of 30 minutes: resvg worked on filters far outside the picture. `crop.py` cuts them to the frame (a page of outlines went from 30 to 8 s), scenes that are held are drawn once, and `render` says how much is left.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

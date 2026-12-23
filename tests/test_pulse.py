@@ -378,3 +378,16 @@ def test_the_size_that_the_user_chose_is_the_one_of_every_new_video():
     v = _sized(4)
     assert (Pulse(Clock(112.5, 16)).pixel, Pulse(Clock(112.5, 16)).mixing) == (v.pixel, v.mixing) == (4, 0.75)
     assert v.image(0.5, 1).size == (360, 640) and v.image(0.5).size == (1080, 1920)
+
+
+def test_drawings_that_are_held_are_drawn_once_and_the_signs_still_move():
+    from vectorframes.pulse import film
+
+    v = mixed()
+    times = [2.1, 2.2, 2.3]                                                      # the second scene stands still; no sign is open there
+    v.sign(4.3, 5, ["*DOS*"])
+    together = film.held(v, times, 1 / 3)
+    alone = [film.frame(v, t, 1 / 3) for t in times]
+    for a, b in zip(together, alone, strict=True):
+        assert np.abs(np.asarray(a).astype(int) - np.asarray(b).astype(int)).max() < 12
+    assert list(v._frames(times, 1)) == [np.array(x).tobytes() for x in together]
