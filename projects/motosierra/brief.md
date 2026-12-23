@@ -7,10 +7,10 @@
 - Tools: none
 - Language: es
 - Platform: TikTok / Reels / YouTube Shorts (9:16, 1080x1920, 30 fps)
-- Length: up to 60 s
-- Source material:
-- Audience:
-- What we want them to do afterwards:
+- Length: 37.8 s, a loop
+- Source material: manuals and data sheets quoted in research.md
+- Audience: people who like how things work, on a phone, with or without sound
+- What we want them to do afterwards: watch it again
 - Deliver: video
 - Mode: autonomous
 - Ask approval at: 

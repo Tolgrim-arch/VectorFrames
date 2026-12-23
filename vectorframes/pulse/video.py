@@ -260,7 +260,8 @@ class Pulse:
         n, folder = round(self.clock.beats * per_beat), Path(folder)
         for old in folder.glob("beats_*.png"):
             old.unlink()
-        bs = [i / per_beat + 0.35 / per_beat for i in range(n)]
+        phase = (0.1, 0.6, 0.35, 0.85)                                            # not always the same part of the beat: what repeats on each beat would look frozen
+        bs = [(i + phase[i % 4]) / per_beat for i in range(n)]
         return [self.sheet(folder / f"beats_{k // 24 + 1}.png", beats=bs[k:k + 24], columns=8) for k in range(0, n, 24)]
 
     def _map(self, f, jobs: list):
