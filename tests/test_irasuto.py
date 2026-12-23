@@ -11,6 +11,7 @@ from vectorframes.faces import alike
 from vectorframes.finish import Finish
 from vectorframes.irasuto import AGES, BOTTOMS3, EXTRA3, FEELINGS3, FRINGES, GESTURES3, HAIRS, HANDS3, KINDS, TOPS3, Irasuto
 from vectorframes.irasuto_birds import Bird
+from vectorframes.irasuto_cast import SAVED, saved
 from vectorframes.irasuto_pets import Pet
 from vectorframes.painted import Painted
 from vectorframes.svgfile import illustration, svg_text
@@ -136,3 +137,12 @@ def test_sidelocks_fall_over_the_shoulders_and_move_with_the_head():
 
 def test_a_new_cut_does_not_change_who_was_drawn_before():
     assert "sidelocks" not in {Irasuto(f"n{k}").hair for k in range(300)}
+
+
+@pytest.mark.parametrize("name", SAVED)
+def test_a_saved_character_is_always_the_same(name):
+    a, b = saved(name.title(), x=300), saved(name, "again", x=800, size=2, turn=0.5)
+    assert a.traits == b.traits and (a.id, b.id) == (name, "again")
+    ok(a.feel("sly").pose("think").element(2))
+    with pytest.raises(ValueError, match=name):
+        saved("nobody")

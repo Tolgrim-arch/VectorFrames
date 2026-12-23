@@ -26,6 +26,9 @@ SOUND = {"musica-original", "efectos-de-sonido"}
     ("utiliza vuelo por el globo para ir de Lima a Madrid", ["Globo Terráqueo"]),
     ("Utiliza la goma gigante para una animación de borrar las palabras finales", ["Goma Gigante"]),
     ("Utiliza la Mano Gigante con la lupa para leer el contrato", ["Mano Gigante", "Lupa Gigante"]),
+    ("Usa a Makima para explicar el precio", ["Makima"]),
+    ("Haz un video con Makima y la mano gigante", ["Mano Gigante", "Makima"]),
+    ("Un video sobre Makima y el final del manga", []),
 ])
 def test_a_request_names_its_tools(request_, tools):
     assert catalog.named_in(request_) == tools

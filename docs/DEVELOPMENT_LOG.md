@@ -187,6 +187,7 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     With the chalk on, the user found the short finger lines of closed hands ugly and unnecessary: `Irasuto._hand` no longer draws them, and a test keeps every hand flat.
 40. **A character from a picture** (the user sent a drawing and asked for its red-haired woman). What was missing went into `Irasuto`, not into one drawing: hair `sidelocks`, fringe `jagged`, feeling `sly`, a tie with a knot for shirts, and brows and stripes that keep the hue of dyed hair.
     Locks that fall over the shoulders are drawn twice, with the head and, under the chin, over the arms, so a hand on the cheek stays in front. New cuts stay out of the random choice: an id without `hair=` must keep the hair it had.
+    The user named her Makima and asked to keep her: `irasuto_cast.py` holds the characters with a name, and `catalog.TOOLS` recognises them in a request ("usa a Makima").
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

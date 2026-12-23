@@ -79,6 +79,7 @@ leo = person("leo", 760, hair="short", top="suit", extras=("glasses",), turn=-0.
 ana.feel("neutral").feel("surprised", at=s.T("bug")).pose("cheeks", at=s.T("bug"))
 ```
 - `kind`: person cat dog rabbit bear fox robot. `age`: adult child elder baby. `woman=True` follows from most long hair.
+- Saved characters: `cast("Makima", x)`.
 - `hair`: short neat spiky boyish bob long hime ponytail twintails bun wolf curly quiff buzz bald none sidelocks (two long locks, a low tail). `fringe`: parted straight zigzag swept side open lock jagged.
 - `top`: sweater tee shirt suit jacket hoodie coat dress none. `bottom`: trousers shorts skirt none. Every garment has its `_color`; `accent` is the tie or the inside.
 - `extras`: glasses moustache beard cap beanie headphones bow earrings scarf backpack crown tie (with `shirt`, an office one).
@@ -89,4 +90,4 @@ ana.feel("neutral").feel("surprised", at=s.T("bug")).pose("cheeks", at=s.T("bug"
 - `title`, `bubble(kind="speech" | "thought" | "shout", tail=(x, y))`, `sparkles`, `petals`.
 - A thing that is missing: draw it with the same rules (flat colour, rounded corners, one darker line of its own hue), two or three tones at most.
 
-Look at `images/` before drawing. Complete scenes in `examples/gifs/`: `irasutoya_bug.py`, `_repo.py`, `_juego.py`, `_fiesta.py`, `_pelirroja.py`; with animals on four legs, `_pelota.py`, `_gato.py`, `_conejo.py`, `_carrera.py`, `_granja.py`; with birds, `_palomas.py`, `_aguila.py`, `_estanque.py`.
+Look at `images/` before drawing. Complete scenes in `examples/gifs/`: `irasutoya_bug.py`, `_repo.py`, `_juego.py`, `_fiesta.py`, `_makima.py`; with animals on four legs, `_pelota.py`, `_gato.py`, `_conejo.py`, `_carrera.py`, `_granja.py`; with birds, `_palomas.py`, `_aguila.py`, `_estanque.py`.

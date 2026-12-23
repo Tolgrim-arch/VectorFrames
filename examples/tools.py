@@ -41,6 +41,7 @@ from vectorframes.character import Character
 from vectorframes.charts import bars
 from vectorframes.deform import squash, wave
 from vectorframes.drawing import contact
+from vectorframes.irasuto_cast import saved
 from vectorframes.motion import SplitText, counter, rise, spread
 from vectorframes.moves import bounce, drop, headbop, heartbeat, pop, wiggle
 from vectorframes.nature import bush, cloud, grass, ridge, tree, water
@@ -155,6 +156,8 @@ logo = load_svg("logo", "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10
 for piece, t in zip(logo.parts, spread(4, 0.2, 0.5), strict=True):
     piece.scale(keys((t, 0), (t + 0.45, 1, "spring")))
 show("logo-vectorial", logo)
+
+show("makima", Ellipse("mk_halo", x=540, y=560, rx=430, fill="#ffffff"), saved("Makima", x=540, y=1010, size=1.32, turn=-0.5).feel("neutral", mouth="flat").feel("sly", at=0.5).pose("think", at=0.5).pose("point", at=1.7).element(D), background="#f3c9cc")
 
 globe = Globe("globe", y=540, r=400, view="Madrid", tilt=-10, frame=(W, W)).route(["Madrid", "Nueva York"], at=0.2, dur=1.8, follow=True, size=1.4)
 show("globo-terraqueo", globe.element(D), background="#101b33")

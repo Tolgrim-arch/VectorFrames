@@ -30,7 +30,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | A big gesture | [Mano Gigante](#mano-gigante) · [Lápiz Gigante · Goma Gigante · Imán Gigante · Lupa Gigante](#giant-things) |
 | Movement, 3D and light | [Movimientos Vivos · Cámara 3D · Shaders · Deformación Elástica · Trazos a Mano · Trucos Visuales](#movement) |
 | Maps and globe | [Globo Terráqueo](#maps-and-globe): Vuelo por el Globo · Giro al Lugar<br>[Mapa Animado](#maps-and-globe): Zoom al País · Ruta con Paradas · Travesía en Barco · Mapa de Datos |
-| Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters) |
+| Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters)<br>Saved, by their name: [Makima](#saved-characters) |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
 | To tell what happened | [Línea de Tiempo en Camino · en Cinta · en Sendero · en Horizonte · en Épocas](#línea-de-tiempo) |
 | To explain | [Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
@@ -397,6 +397,15 @@ The agent finds them in the skill [`vf-motion-fx`](.claude/skills/vf-motion-fx/S
 | Clean, bright people with a face: 30 expressions and 15 gestures. They look, talk and react. | Faceless figures in profile that walk, sit, type, push or point. | Any thing with a face: a blob, a logo or a box that jumps, trembles and feels. |
 | *"Usa los Personajes Geométricos para que Ana descubra el error"* | *"Usa las Siluetas Articuladas para mostrar el despido"* | *"Convierte el logo en una Mascota Expresiva"* |
 
+#### Saved characters
+They keep their hair, clothes and colours in every video. Ask for them by their name.
+
+| Makima |
+|---|
+| <img src="docs/images/tools/makima.gif" width="260" alt="A red-haired woman in a shirt and black tie smiles, thinks and points"> |
+| A person of vector-irasutoya, with all its poses, expressions and movements. |
+| *"Usa a Makima para presentar el repositorio"* |
+
 ### Places
 | Escenario en Perspectiva | Naturaleza Viva | Paisaje Píxel |
 |---|---|---|
@@ -493,7 +502,7 @@ What it is and what each video decides: [`styles/vector-irasutoya/STYLE.md`](sty
 |---|---|---|
 | <img src="styles/vector-irasutoya/images/bug.gif" width="260" alt="A programmer finishes and a ladybird walks onto the desk"> | <img src="styles/vector-irasutoya/images/repo.gif" width="260" alt="A boy brings a parcel, opens it and stars come out"> | <img src="styles/vector-irasutoya/images/juego.gif" width="260" alt="A child loses a game at night"> |
 
-**35 expressions, 27 poses, 16 cuts of hair**, and [things](styles/vector-irasutoya/images/things.jpg) and [places](styles/vector-irasutoya/images/places.jpg) to match.
+**36 expressions, 26 poses, 17 cuts of hair**, and [things](styles/vector-irasutoya/images/things.jpg) and [places](styles/vector-irasutoya/images/places.jpg) to match.
 
 **Animals on four legs**: seven dogs, seven cats, four rabbits and a fox. Each species moves in its own way: `pet("misu", "tuxedo").crouch().jump(1.3, to=905, up=350).sit(2.5).paw(3.6)`. [Everything they do](styles/vector-irasutoya/images/pet_moves.jpg).
 

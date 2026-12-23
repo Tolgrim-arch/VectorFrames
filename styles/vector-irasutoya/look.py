@@ -4,6 +4,7 @@ Add the people, objects and places of this story below, and the frames in STYLEF
 from vectorframes import Rect
 from vectorframes.irasuto import Irasuto, reach  # noqa: F401 (reach: a pose that puts a hand on a point)
 from vectorframes.irasuto_birds import Bird
+from vectorframes.irasuto_cast import saved
 from vectorframes.irasuto_pets import Pet
 from vectorframes.irasuto_props import (  # noqa: F401 (the box of pieces: use what the story needs)
     FONT,
@@ -69,6 +70,11 @@ TEXT_STYLE = {"size": 92, "weight": 800, "color": INK, "y": 330, "family": FONT}
 def person(id, x, y=FLOOR, size=1.5, **who):
     """who: hair, top, top_color, extras, age, kind="cat"... Say them once, here, and the same person returns in every scene. Then .feel, .pose, .gaze, .talk, .walk and .element(seconds)."""
     return Irasuto(id, x=x, y=y, size=size, **who)
+
+
+def cast(name, x, y=FLOOR, size=1.5, **changes):
+    """A saved character, always the same: cast("Makima", 540). Then as a person: .feel, .pose, .walk and .element(seconds)."""
+    return saved(name, x=x, y=y, size=size, **changes)
 
 
 def pet(id, breed="shiba", x=W / 2, y=FLOOR, size=1.5, **what):

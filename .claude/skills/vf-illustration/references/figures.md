@@ -31,3 +31,14 @@ A hand that holds: thumb on one side, fingers on the other, and the object betwe
 **Three styles of people.** `Character`: clean, bright, geometric; for technology, explanations and humour. `Painted`: brush edges, muted colours, big eyes; for stories, culture and memory. `Irasuto`: clean Japanese stock drawings with dot eyes and coral cheeks; for friendly explanations and deadpan humour; there everybody shares one face, and hair, clothes and age tell people apart. Choose one per video and keep it: mixed, they look like two borrowed pictures. If a reference picture is given, take its language (proportion, edge, colour), never its characters.
 
 **Test.** Fill it black (`draw --of <id>`). Who is it? What do they feel? What are they doing? If the outline does not answer two of the three, change the pose.
+
+## Makima
+A character that the user saved by this name. When they ask for her, draw exactly this one: do not design another, nor change her hair or clothes unless they say so.
+```python
+makima = cast("Makima", 540).feel("sly").pose("think", at=1.2)      # look.py of vector-irasutoya
+makima = saved("Makima", x=540, y=1500, size=1.6)                   # any other video: from vectorframes.irasuto_cast import saved
+```
+- She is a person of `Irasuto`: `.feel .pose .gaze .talk .walk .sit .jump`, then `.element(seconds)`. Her own faces: `feel("sly")` and `feel("neutral", mouth="flat", blush=-0.3)`. Calm, few gestures.
+- `turn=-0.5` or `0.5` looks to one side; the tail goes to the other. `held=`, `size=` as for anybody.
+- Seen moving in `examples/gifs/irasutoya_makima.py`. She is a fan drawing of a character of Chainsaw Man, by Tatsuki Fujimoto: never present her as official.
+- To save another character: see `vectorframes/irasuto_cast.py`.

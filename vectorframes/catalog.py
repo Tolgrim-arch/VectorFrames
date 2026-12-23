@@ -46,6 +46,8 @@ TOOLS = (
     Tool("Siluetas Articuladas", ("jointed silhouettes", "siluetas de perfil"), "vectorframes.people.person",
          "faceless figures in profile that walk, sit, type, push or point", (*_KIT, "`vectorframes.people`")),
     Tool("Mascota Expresiva", ("expressive mascot", "actor"), "vectorframes.Actor", "any thing with a face: a blob, a logo or a box that jumps, trembles and feels", (*_API, "")),
+    Tool("Makima", ("personaje makima", "personaje de makima", "con makima", "character makima", "with makima"), "vectorframes.irasuto_cast.saved",
+         "a saved character of vector-irasutoya: red hair with two long locks, shirt and black tie, a smile that knows more than you", ("vf-illustration", "figures", "Makima")),
     Tool("Escenario en Perspectiva", ("perspective stage", "perspectiva"), "vectorframes.space.Space", "rooms, streets and buildings measured in metres", (*_DRAW, "`vectorframes.space`")),
     Tool("Naturaleza Viva", ("living nature", "naturaleza"), "vectorframes.nature", "trees, hills, clouds, grass and water that sway", (*_DRAW, "`vectorframes.nature`")),
     Tool("Paisaje Píxel", ("pixel landscape", "pixelscape", "paisaje pixel art"), "vectorframes.pixelscape.pixelscape", "pixel-art backgrounds with parallax: mountains, city, forest, sea, space, cave",
