@@ -95,8 +95,10 @@ class Pulse:
         self._sounds.append(f)
         return f
 
-    def motor(self, spin: Spin, per_turn: int = 1, *, gain: float = 1.0) -> None:
-        """The voice of a machine that turns: its own hits per second, as a note. Under 16 a second it is silent, because there each hit is heard alone (`on`)."""
+    def motor(self, spin: Spin, per_turn: int = 1, *, gain: float | Callable[[float], float] = 1.0, rasp: float = 0.0) -> None:
+        """The voice of a machine that turns: its own hits per second, as a note. Under 16 a second it is silent, because there each hit is heard alone (`on`).
+
+        gain: a number or a function of the seconds (it works harder, it stops). rasp: 0 a clean electric hum .. 1 a dirty exhaust, a saw in wood."""
         def add(tr: synth.Track) -> None:
             coarse = np.arange(0, self.clock.duration + 0.002, 0.002)
             turns = np.array([spin.turns(t) for t in coarse]) * per_turn
@@ -104,7 +106,12 @@ class Pulse:
             phase = np.interp(at, coarse, turns)
             rate = np.interp(at, coarse, np.gradient(turns, 0.002))
             x = sum(np.sin(math.tau * h * phase) / h**0.8 * np.clip((5200 - rate * h) / 1200, 0, 1) for h in range(1, 15))
-            tr.a += (synth.band(x, 90, 4200) * np.clip((rate - 12) / 24, 0, 1) * 0.075 * gain)[:, None]
+            if rasp:
+                puff = np.exp(-6 * (phase % 1))                                   # each explosion is a puff of noise, never the same twice
+                noise = synth.band(np.random.default_rng(self.seed + 77).uniform(-1, 1, tr.n), 500, 6500)
+                x = np.tanh(x * (1 + 0.6 * rasp)) * (1 - 0.35 * rasp) + 5.0 * rasp * puff * noise
+            force = np.interp(at, coarse, [gain(t) for t in coarse]) if callable(gain) else gain
+            tr.a += (synth.band(x, 90, 4200) * np.clip((rate - 12) / 24, 0, 1) * 0.075 * force)[:, None]
         self._sounds.append(add)
 
     def _need(self, name: str) -> list[float]:
@@ -422,7 +429,7 @@ class Pulse:
 
 
 # Loudness of each sound, so that gain=1 is the same importance for all of them.
-LEVEL = {"tick": 0.5, "pop": 0.8, "blip": 0.5, "coin": 0.55, "zap": 0.6, "whoosh": 0.6, "swell": 0.55, "servo": 0.4, "scratch": 0.6, "boom": 1.5, "thump": 1.2, "wrong": 0.5, "hat": 0.5, "bell": 0.7}
+LEVEL = {"tick": 0.5, "pop": 0.8, "blip": 0.5, "coin": 0.55, "zap": 0.6, "whoosh": 0.6, "swell": 0.55, "servo": 0.4, "scratch": 0.6, "boom": 1.5, "thump": 1.2, "wrong": 0.5, "hat": 0.5, "bell": 0.7, "bang": 1.1, "chop": 0.9, "splash": 0.6}
 _VIDEO: Pulse | None = None
 
 

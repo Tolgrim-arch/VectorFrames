@@ -266,8 +266,37 @@ def wrong(hz, sec, rng):
     return _norm(x * (np.sin(math.tau * 7 * t) > -0.2)) * _env(len(t), 0.002, 0.6, 0.18)
 
 
+def bang(hz, sec, rng):
+    """A small explosion shut in metal: the cylinder of an engine, a popgun."""
+    t = _t(0.24)
+    x = np.sin(math.tau * np.cumsum(82 + 260 * np.exp(-t * 48)) / SR) * _env(len(t), 0.0006, 0.2)
+    x += 0.8 * band(_noise(len(t), rng), 380, 3600) * _env(len(t), 0.0004, 0.07) + 0.35 * np.sin(math.tau * 640 * t) * _env(len(t), 0.0004, 0.05)
+    return _norm(np.tanh(2.2 * x))
+
+
+def chop(hz, sec, rng):
+    """Wood that gives way: a hollow knock and three fibres that break after it."""
+    t = _t(0.16)
+    x = sum(a * np.sin(math.tau * f * t) * np.exp(-t * d) for f, a, d in ((420, 1, 48), (905, 0.7, 62), (1610, 0.4, 85)))
+    for at, a in ((0.0, 0.9), (0.019, 0.55), (0.034, 0.4), (0.055, 0.25)):
+        k = int(at * SR)
+        x[k:] += a * band(_noise(len(t) - k, rng), 1300, 8000) * _env(len(t) - k, 0.0003, 0.02)
+    return _norm(np.tanh(1.5 * x))
+
+
+def splash(hz, sec, rng):
+    """Something that falls into water: the body, and its drops."""
+    t = _t(0.42)
+    x = band(_noise(len(t), rng), 700, 6500) * _env(len(t), 0.006, 0.26)
+    for _ in range(7):
+        k = int(rng.uniform(0.03, 0.26) * SR)
+        u = t[: len(t) - k]
+        x[k:] += 0.3 * np.sin(math.tau * np.cumsum(rng.uniform(700, 1500) * (1 + 5 * u)) / SR) * _env(len(u), 0.002, 0.05)
+    return _norm(x)
+
+
 DRUMS = {f.__name__: f for f in (kick, snare, clap, hat, open_hat, shaker)}
-EVENTS = {f.__name__: f for f in (tick, clack, clank, thump, boom, pop, blip, coin, zap, whoosh, swell, snip, servo, scratch, bubble, wrong, bell, pluck, kick, snare, clap, hat)}
+EVENTS = {f.__name__: f for f in (tick, clack, clank, thump, boom, pop, blip, coin, zap, whoosh, swell, snip, servo, scratch, bubble, wrong, bang, chop, splash, bell, pluck, kick, snare, clap, hat)}
 ENDS = {"whoosh": 0.7, "swell": 1.0}                         # share of the sound that comes before the instant it belongs to
 
 

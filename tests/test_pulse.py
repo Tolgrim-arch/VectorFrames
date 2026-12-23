@@ -12,7 +12,28 @@ from PIL import Image
 from vectorframes import beats, dither, rhythm, styles
 from vectorframes.cli import main
 from vectorframes.guide import status
-from vectorframes.pulse import Camera, Canvas, Clock, Paint, Pulse, Song, Spin, box, gear, hud, join, letters, step, synth, tempo_for, track
+from vectorframes.pulse import (
+    Belt,
+    Camera,
+    Canvas,
+    Clock,
+    Paint,
+    Pulse,
+    Song,
+    Spin,
+    box,
+    copies,
+    gear,
+    ground,
+    hud,
+    join,
+    letters,
+    ribbon,
+    step,
+    synth,
+    tempo_for,
+    track,
+)
 
 RED = Paint(("#400000", "#a00000", "#ff4040"))
 
@@ -205,3 +226,52 @@ def test_a_sign_may_cross_the_loop_and_one_that_does_not_is_a_jump():
     assert not np.array_equal(text(good, 7.8), text(bad, 7.8))
     with pytest.raises(ValueError, match="less than the video"):
         good.sign(1, 10, ["NO"])
+
+
+# ----------------------------------------------------------------------------- pieces for machines that cut
+def test_a_belt_closes_and_its_links_keep_their_distance_and_look_outwards():
+    b = Belt(3, 2, 30)
+    p = np.array([b.at(s)[:2] for s in np.linspace(0, b.length, 1500)])
+    d = np.hypot(*np.diff(p, axis=0).T)
+    assert np.allclose(p[0], p[-1], atol=1e-6) and np.ptp(d) < 1e-4
+    _x, y, a = b.at(b.straight / 2)
+    assert y < 0 and abs(a) < 0.1                                            # along the bottom towards wheel 2
+    assert np.allclose(b.links(20, b.length / 20)[0], b.links(20)[1])
+    with pytest.raises(ValueError, match="Belt"):
+        Belt(5, 1, 3)
+
+
+def test_copies_are_the_same_as_moving_one_by_one():
+    m, places = box(2, 1, 1, RED), [(0, 0, 0.0), (5, 1, 0.7, 2), (-3, 2, -1.2)]
+    one = join([m.turn("z", q[2]).move(q[0], q[1], q[3] if len(q) > 3 else 0) for q in places])
+    many = copies(m, places)
+    assert np.allclose(one.v, many.v) and np.allclose(one.n, many.n) and len(set(many.g)) == 3 * len(set(m.g))
+    assert len(copies(m, []).f) == 0
+
+
+def test_ribbon_and_ground_show_their_outside():
+    for m in (ribbon([(-3, 0), (0, 0.5), (3, 0)], 4, 0.5, RED), ground([-3, 0, 3], [0, 1, 0], -2, 4, RED)):
+        q = m.v[m.f]
+        volume = np.einsum("ij,ij->i", q[:, 0], np.cross(q[:, 1], q[:, 2])).sum() / 6
+        assert volume > 0
+        c = Canvas()
+        c.solids(m, Camera((0, 0, 0), 0.4, 0.4, 20))
+        assert c.px.any()
+
+
+def test_a_motor_can_be_silenced_and_rasp_dirties_it():
+    ck = Clock(120, 2)
+    spin = Spin(ck, 12000, [(0, 1)])
+
+    def sound(**kw):
+        v = Pulse(ck, None)
+        v.motor(spin, **kw)
+        tr = synth.Track(ck.duration)
+        v._sounds[0](tr)
+        return tr.a[:, 0]
+
+    half = sound(gain=lambda t: 0.0 if t < 2 else 1.0)
+    n = len(half) // 2
+    assert np.abs(half[: n - 200]).max() < 1e-6 < np.abs(half[n + 200:]).max()
+    high = lambda x: (synth.band(x, 1500, 4000) ** 2).sum() / (x**2).sum()
+    assert high(sound(rasp=1.0)) != pytest.approx(high(sound()), rel=0.05)

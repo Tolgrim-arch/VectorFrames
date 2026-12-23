@@ -24,6 +24,8 @@ pulse = v                                    # the name that the commands look f
 ## Solids (x right, y up, z towards you; units are free)
 Builders, centred, with their axis along z: `box(w, h, d, paint, round_=)`, `cylinder(r, depth, paint, bevel=, inner=, a0=, a1=)`, `ball`, `gear(teeth, r, depth, paint, hole=)`, `coil(r, length, turns, wire, paint)`,
 `tube(points, r, paint)`, `lathe([(radius, z), ...], paint, a0=, a1=)` for bottles, wheels, or a cut that shows the inside, `slab(outline, depth, paint, round_=)` for any outline, `ring(outer, inner, depth, paint)`.
+**What runs, curls or is cut**: `Belt(r1, r2, distance)` is the path of a chain, a conveyor or a track (`outline()` is the bar inside; wheel 1 at the origin, along the bottom towards wheel 2). `copies(mesh, belt.links(n, moved, every=2))` puts the links on it, fast;
+`copies` takes any list of (x, y, angle, z). `ribbon(points, width, thick, paint)` is a shaving, a tape, a page; `ground(xs, ys, bottom, depth, paint)` a block with any profile on top. A saw, an engine and a clutch made with them: `projects/motosierra/video.py`.
 Outlines: `circle`, `sector(r, inner, a0, a1)`, `rounded(w, h, r)`, `smooth_path(points)`, `gear_outline`.
 - `mesh.turn("z", angle).move(x, y, z).scale(k)`, `join([...])`. `name=` gives a piece its own outline: use it for pieces that touch.
 - `Paint(ramp, shine=0, ghost=0, glow=0, flat=0)`: 3 to 6 colours from shadow to light. `ghost=0.9` is clear: a case that shows its inside. `brushed(mesh)` puts the reflections of a polished disc.
