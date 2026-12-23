@@ -87,7 +87,8 @@ _JOBS: dict[int, Composition] = {}
 
 def render_gif(comp: Composition, out: str | Path, *, width: int = 540, fps: float = 100 / 6, colors: int = 160, start: float = 0.0, end: float | None = None, cover: float | None = None) -> tuple[Path, float]:
     """An animated GIF that repeats, and how much it jumps when it begins again: the last step against an ordinary one (about 1 is a perfect loop).
-    cover: the second with which the file begins, seen while it loads or where animations are off; the loop is the same."""
+    cover: the second with which the file begins, seen while it loads or where animations are off; the loop is the same.
+    What repeats itself is written once: three seconds of a dance of one second are a file of one."""
     import os
     from multiprocessing import get_context
 
@@ -115,6 +116,11 @@ def render_gif(comp: Composition, out: str | Path, *, width: int = 540, fps: flo
         del _JOBS[key]
     frames = [Image.open(io.BytesIO(p)).convert("RGB").resize((width, h)) for p in pngs]
     far = lambda a, b: sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3
+    repeats = lambda p: n % p == 0 and all(far(frames[i], frames[i + p]) < 0.02 for i in range(n - p))
+    once = next((p for p in range(max(2, 20 // delay), n // 2 + 1) if repeats(p)), n)
+    if once < n and any(far(frames[0], f) > 0.02 for f in frames[1:once]):     # a still picture keeps its duration
+        frames, n = frames[:once], once
+        cover = None if cover is None else start + (cover - start) % (once * delay / 100)
     steps = sorted(far(a, b) for a, b in pairwise(frames)) or [0.0]
     jump = far(frames[-1], frames[0]) / max(0.05, steps[len(steps) * 9 // 10])
     first = min(n - 1, round((cover - start) * 100 / delay)) if cover is not None else 0

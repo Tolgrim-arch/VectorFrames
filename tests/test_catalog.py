@@ -73,7 +73,7 @@ def test_every_tool_is_explained_and_shown(tool):
 
 def test_the_pictures_of_the_readme_exist_and_every_visual_tool_has_a_scene():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    pictures = re.findall(r"docs/images/tools/[\w.-]+", readme)
+    pictures = re.findall(r"docs/images/tools/[\w./-]+", readme)
     assert pictures and all((ROOT / p).is_file() for p in pictures)
     scenes = [s.id for s in load(str(ROOT / "examples" / "tools.py")).scenes]
     assert sorted(scenes) == sorted(t.slug for t in catalog.TOOLS if t.slug not in SOUND)

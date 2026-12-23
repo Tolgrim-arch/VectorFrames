@@ -87,6 +87,8 @@ def test_a_gif_repeats_and_says_if_it_jumps(tmp_path):
     assert render_gif(box((0, 50), (1, 250, "linear")), tmp_path / "b.gif", width=150, fps=10)[1] > 1.5
     with pytest.raises(ValueError, match="nothing between"):
         render_gif(box((0, 50), (1, 60)), tmp_path / "c.gif", start=2)
+    twice, _ = render_gif(box((0, 50), (0.25, 250, "linear"), (0.5, 50, "linear"), (0.75, 250, "linear"), (1, 50, "linear")), tmp_path / "e.gif", width=150, fps=20)
+    assert Image.open(twice).n_frames == 10                                    # what repeats itself is written once
     covered, _ = render_gif(box((0, 50), (1, 250, "linear")), tmp_path / "d.gif", width=150, fps=10, cover=0.5)
     with Image.open(covered) as d, Image.open(tmp_path / "b.gif") as b:
         assert d.n_frames == b.n_frames

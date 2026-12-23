@@ -38,6 +38,8 @@ def place(where: str | Sequence[Any], t: float, box: Extent) -> Point:
         if where not in SIDES:
             raise ValueError(f"no side {where!r}: use {', '.join(SIDES)} or (u, v)")
         where = SIDES[where]
+    elif any(isinstance(q, (int, float)) and abs(q) > 5 for q in where):
+        raise ValueError(f"the point {tuple(where)} is in px: here it is a fraction of the drawing, (0, 0) its upper left corner and (1, 1) the lower right one")
     return box[0] + (box[2] - box[0]) * at(where[0], t), box[1] + (box[3] - box[1]) * at(where[1], t)
 
 
@@ -297,7 +299,8 @@ def cylinder(turn: Any = 0.0, radius: float | None = None, distance: float = 140
 
 
 def ball(turn: Any = 0.0, tip: Any = 0.0, radius: float | None = None) -> Warp:
-    """The drawing printed on a ball that turns: degrees sideways (`turn`) and forwards (`tip`). Put a circle with a gradient under it and a gleam above."""
+    """The drawing printed on a ball that turns: degrees sideways (`turn`) and forwards (`tip`). Put a circle with a gradient under it and a gleam above.
+    Nothing of it should pass exactly behind: a pattern of up to 5 radii wide, turned a little to each side. For the world, `Globe`."""
 
     def make(t: float, box: Extent) -> Map:
         ox, oy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
