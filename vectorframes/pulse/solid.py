@@ -357,6 +357,107 @@ def coil(r: float, length: float, turns: float, wire: float, paint: Paint, *, si
     return tube(np.stack([r * np.cos(a), r * np.sin(a), (u - 0.5) * length], 1), wire, paint, sides=sides, name=name or f"coil{turns}")
 
 
+def ribbon(path, width: float, thick: float, paint: Paint, *, name: str = "", edge: Paint | None = None) -> Mesh:
+    """A strip that follows points (x, y), `width` wide in z and `thick` on the left of its travel: a shaving that curls, a tape, a spring of sheet, a page."""
+    p = np.asarray(path, float)
+    d = np.gradient(p, axis=0)
+    d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
+    q = p + np.stack([-d[:, 1], d[:, 0]], 1) * thick
+    n = len(p)
+    v = np.concatenate([np.concatenate([a, np.full((n, 1), z)], 1) for a in (p, q) for z in (width / 2, -width / 2)])     # rows: right front, right back, left front, left back
+    i = np.arange(n - 1)
+    quad = lambda a, b: np.concatenate([np.stack([a * n + i, b * n + i, b * n + i + 1], 1), np.stack([a * n + i, b * n + i + 1, a * n + i + 1], 1)])
+    ends = [(0, 2 * n, 3 * n), (0, 3 * n, n), (n - 1, 2 * n - 1, 4 * n - 1), (n - 1, 4 * n - 1, 3 * n - 1)]
+    name = name or f"ribbon{n}"
+    faces = _soft(_mesh(v, np.concatenate([quad(0, 1), quad(3, 2)]), paint, None, name), 0.5)
+    return join([faces, _mesh(v, np.concatenate([quad(2, 0), quad(1, 3), np.array(ends)]), edge or paint, None, name)])
+
+
+def ground(xs, ys, bottom: float, depth: float, paint: Paint, *, top: Paint | None = None, name: str = "ground") -> Mesh:
+    """A block whose upper side follows any profile ys over the rising xs: wood that is being cut, a road, waves, a graph with thickness. Cheap with hundreds of points."""
+    x, y = np.asarray(xs, float), np.asarray(ys, float)
+    n = len(x)
+    row = lambda h, z: np.stack([x, h, np.full(n, z)], 1)
+    low = np.full(n, float(bottom))
+    v = np.concatenate([row(y, depth / 2), row(low, depth / 2), row(y, -depth / 2), row(low, -depth / 2)])
+    i = np.arange(n - 1)
+    quad = lambda a, b: np.concatenate([np.stack([a * n + i, b * n + i, b * n + i + 1], 1), np.stack([a * n + i, b * n + i + 1, a * n + i + 1], 1)])
+    ends = [(2 * n, 3 * n, n), (2 * n, n, 0), (n - 1, 2 * n - 1, 4 * n - 1), (n - 1, 4 * n - 1, 3 * n - 1)]
+    walls = _mesh(v, np.concatenate([quad(0, 1), quad(3, 2), np.array(ends)]), paint, None, name)
+    return join([walls, _soft(_mesh(v, quad(2, 0), top or paint, None, name), 0.8)])
+
+
+def copies(mesh: Mesh, places) -> Mesh:
+    """The same piece many times (links, teeth, bolts, bricks): places are (x, y, angle) or (x, y, angle, z). Each copy keeps its own outline.
+
+    Much faster than joining `mesh.turn().move()` one by one."""
+    q = np.array([(*p, 0.0)[:4] for p in places], float).reshape(-1, 4)
+    k = len(q)
+    if not k or not len(mesh.f):
+        return join([])
+    c, s, o, i = np.cos(q[:, 2]), np.sin(q[:, 2]), np.zeros(k), np.ones(k)
+    r = np.stack([np.stack([c, -s, o], 1), np.stack([s, c, o], 1), np.stack([o, o, i], 1)], 1)
+    v = np.einsum("kij,nj->kni", r, mesh.v) + q[:, None, [0, 1, 3]]
+    n = np.einsum("kij,mcj->kmci", r, mesh.n)
+    f = mesh.f[None] + np.arange(k)[:, None, None] * len(mesh.v)
+    return Mesh(v.reshape(-1, 3), f.reshape(-1, 3), n.reshape(-1, 3, 3), mesh.paint, np.tile(mesh.m, k), (mesh.g[None] + np.arange(k)[:, None] * 1000033).ravel())
+
+
+@dataclass(frozen=True)
+class Belt:
+    """What runs around two wheels: the chain of a saw or of a bicycle, a conveyor, the track of a tank. Wheel 1 is at (0, 0) and wheel 2 at (distance, 0).
+
+    It runs counterclockwise: along the bottom towards wheel 2 and back over the top. `belt.links(n, moved)` gives the places of n equal links for `copies`,
+    with x of the piece along the belt and -y outwards (the outside is on the right of its travel). Its speed is the radius of the wheel times its angle."""
+
+    r1: float
+    r2: float
+    distance: float
+
+    def __post_init__(self) -> None:
+        if min(self.r1, self.r2) <= 0 or self.distance <= abs(self.r1 - self.r2):
+            raise ValueError("a Belt needs two radii over 0 and wheels that are not one inside the other")
+
+    @property
+    def _tilt(self) -> float:
+        return math.asin((self.r1 - self.r2) / self.distance)
+
+    @property
+    def straight(self) -> float:
+        return math.sqrt(self.distance**2 - (self.r1 - self.r2) ** 2)
+
+    @property
+    def length(self) -> float:
+        return 2 * self.straight + self.r1 * (math.pi + 2 * self._tilt) + self.r2 * (math.pi - 2 * self._tilt)
+
+    def at(self, s: float) -> tuple[float, float, float]:
+        """Point and direction (radians) at a distance s along the belt; s = 0 is where it leaves wheel 1 at the bottom."""
+        s, a, l = s % self.length, self._tilt, self.straight
+        x0, y0 = self.r1 * math.cos(-math.pi / 2 + a), self.r1 * math.sin(-math.pi / 2 + a)
+        if s < l:
+            return x0 + s * math.cos(a), y0 + s * math.sin(a), a
+        s, turn = s - l, self.r2 * (math.pi - 2 * a)
+        if s < turn:
+            w = -math.pi / 2 + a + s / self.r2
+            return self.distance + self.r2 * math.cos(w), self.r2 * math.sin(w), w + math.pi / 2
+        s, d = s - turn, math.pi - a
+        if s < l:
+            return self.distance + self.r2 * math.cos(math.pi / 2 - a) + s * math.cos(d), self.r2 * math.sin(math.pi / 2 - a) + s * math.sin(d), d
+        w = math.pi / 2 - a + (s - l) / self.r1
+        return self.r1 * math.cos(w), self.r1 * math.sin(w), w + math.pi / 2
+
+    def links(self, n: int, moved: float = 0.0, every: int = 1, first: int = 0) -> list[tuple[float, float, float]]:
+        """Places of the links first, first + every... of a belt of n links that has moved this much."""
+        return [self.at(moved + i * self.length / n) for i in range(first, n, every)]
+
+    def outline(self, extra: float = 0.0, n: int = 14) -> np.ndarray:
+        """The closed shape that the belt surrounds, `extra` wider: the bar, the table of the conveyor."""
+        b = Belt(self.r1 + extra, self.r2 + extra, self.distance)
+        l, w = b.straight, b.r2 * (math.pi - 2 * b._tilt)
+        s = [0.0, *(l + w * i / n for i in range(n + 1)), *(2 * l + w + b.r1 * (math.pi + 2 * b._tilt) * i / n for i in range(n))]
+        return np.array([b.at(x)[:2] for x in s])
+
+
 # ----------------------------------------------------------------------------- camera
 @dataclass(frozen=True)
 class Camera:
@@ -389,5 +490,5 @@ class Camera:
         return float(q[0]), float(q[1])
 
 
-__all__ = ["Camera", "Mesh", "Paint", "ball", "box", "brushed", "circle", "coil", "cylinder", "gear", "gear_outline", "join", "lathe", "ring", "rounded",
+__all__ = ["Belt", "Camera", "Mesh", "Paint", "ball", "box", "brushed", "circle", "coil", "copies", "cylinder", "gear", "gear_outline", "ground", "join", "lathe", "ribbon", "ring", "rounded",
            "sector", "slab", "smooth_path", "tube"]

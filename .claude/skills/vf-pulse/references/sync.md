@@ -13,6 +13,7 @@ spin = Spin(ck, 7200, [(0, 1), (8, 64), (48, 32), (49, 16), (50, 8)], glide=[0, 
 disc.turn("z", -spin.angle(t))                # what is seen
 v.on("turn", [t for t in spin.hits() if 6 < t < 14], "thump", seconds=True)      # what is heard: the same turns
 v.motor(spin)                                 # over 16 hits a second they join in one note, which this plays
+v.motor(spin, rasp=0.7, gain=lambda t: ...)   # a dirty exhaust or a saw in wood; gain may change with the seconds
 ```
 `glide` is how many beats a change takes. After it the phase is corrected so that the turn falls on the beat again. End in the speed of the start or the loop will jump (`spin.loops`).
 The figure on screen is real: `spin.shown_rpm(t)` for the counter, `spin.divider(t)` for "64× MÁS LENTO".
@@ -31,7 +32,8 @@ The figure on screen is real: `spin.shown_rpm(t)` for the counter, `spin.divider
 |---|---|---|
 | small | `tick` `pop` `blip` `bubble` | teeth, letters, bits, tags, cells |
 | hard | `clack` `snip` `clank` | latches, keys, relays, blades, metal that rings |
-| weight | `thump` `boom` `kick` | a turn, something that lands, a new part |
+| weight | `thump` `boom` `kick` `bang` | a turn, something that lands, a new part, an engine that fires |
+| matter | `chop` `splash` | wood that gives way, something that falls into water |
 | energy | `zap` `servo` `scratch` `whoosh` `swell` | current, small motors, friction, a camera, the wait before a hit |
 | meaning | `coin` `bell` `pluck` `wrong` | a reward, an answer, a note of a melody, a no |
 

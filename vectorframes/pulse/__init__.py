@@ -15,6 +15,7 @@ from vectorframes.pulse.canvas import Canvas
 from vectorframes.pulse.clock import Clock, Spin, back, out, smooth, step, tempo_for, track
 from vectorframes.pulse.hud import Theme
 from vectorframes.pulse.solid import (
+    Belt,
     Camera,
     Mesh,
     Paint,
@@ -23,11 +24,14 @@ from vectorframes.pulse.solid import (
     brushed,
     circle,
     coil,
+    copies,
     cylinder,
     gear,
     gear_outline,
+    ground,
     join,
     lathe,
+    ribbon,
     ring,
     rounded,
     sector,
@@ -38,5 +42,4 @@ from vectorframes.pulse.solid import (
 from vectorframes.pulse.song import STYLES, Song
 from vectorframes.pulse.video import Pulse
 
-__all__ = ["STYLES", "Camera", "Canvas", "Clock", "Mesh", "Paint", "Pulse", "Song", "Spin", "Theme", "back", "ball", "box", "brushed", "circle", "coil", "cylinder", "gear", "gear_outline",
-           "hud", "join", "lathe", "out", "ring", "rounded", "sector", "slab", "smooth", "smooth_path", "step", "synth", "tempo_for", "track", "tube"]
+__all__ = ["STYLES", "Belt", "Camera", "Canvas", "Clock", "Mesh", "Paint", "Pulse", "Song", "Spin", "Theme", "back", "ball", "box", "brushed", "circle", "coil", "copies", "cylinder", "gear", "gear_outline", "ground", "hud", "join", "lathe", "out", "ribbon", "ring", "rounded", "sector", "slab", "smooth", "smooth_path", "step", "synth", "tempo_for", "track", "tube"]
