@@ -1,13 +1,13 @@
 ---
-name: pulso
-aliases: dithering, pixel dithering, dithering pixelado, pixelado dithering, pixelado con dithering, dither, dithered, pulse, pixel sincronizado, satisfying pixel
+name: pixelbeat
+aliases: pulso, dithering, pixel dithering, dithering pixelado, pixelado dithering, pixelado con dithering, dither, dithered, pulse, pixel sincronizado, satisfying pixel
 format: pulse
 description: Dithered pixels tied to the music. A machine, a body or a mechanism in 360x640 big pixels, few colours per material and dark outlines, where EVERY action falls on the beat and is heard. No voice; it loops. For how things work, repositories, games, counts and processes.
 ---
 
-# Style: Pulso
+# Style: pixelbeat
 
-What the user means by "the style Pulso" (first called "dithering", which still works) or "pixelado, sincronizado con la música": videos in which nothing happens without its sound and nothing sounds without being seen. They asked for it
+What the user means by "the style pixelbeat" (first called "dithering", then "Pulso"; both still work) or "pixelado, sincronizado con la música": videos in which nothing happens without its sound and nothing sounds without being seen. They asked for it
 with six references that they called "extremely satisfying". It has no voice, so it is a format of its own: `new` leaves a project with `beats.md` in place of script and storyboard, and the skill is `vf-pulse`.
 
 The user approved `projects/disco-duro/` as exactly what they wanted, picture, sound and music (December 2026): it is the reference of this style, to match or beat.

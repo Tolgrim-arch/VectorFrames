@@ -2,7 +2,7 @@
 
 - Created: 2026-12-22T22:37:03
 - Request: Analizar seis videos pixelados con dithering, sincronizados con música y efectos, y desarrollar las herramientas para crear videos como ellos. Este es el video de prueba.
-- Style: pulso
+- Style: pixelbeat
 - Format: pulse
 - Tools: none
 - Language: es

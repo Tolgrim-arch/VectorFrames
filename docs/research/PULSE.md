@@ -43,7 +43,7 @@ Energy by band against the total (dB), in the drill and the clipper: under 60 Hz
 | Events that are heard and move the picture from one list | `Pulse.on` |
 | To check it without ears | `rhythm`, `check <slug>` |
 | The look over any other video | `dither`, `render --dither` |
-| The method, for any agent | skill `vf-pulse`, style `styles/pulso` |
+| The method, for any agent | skill `vf-pulse`, style `styles/pixelbeat` |
 
 The first video made with them, `projects/disco-duro`, prints the same figures after its render (`python -m vectorframes rhythm`).
 
