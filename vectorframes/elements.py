@@ -9,7 +9,7 @@ SVG transform order: translate(x, y) rotate(r) scale(sx, sy) -> pivot is always 
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 from xml.sax.saxutils import escape
@@ -51,6 +51,23 @@ class Gradient:
         return f'<linearGradient id="{gid}" gradientTransform="rotate({_n(self.angle)} 0.5 0.5)">{body}</linearGradient>'
 
 
+def moments(moving: Iterable[Any]) -> list[float]:
+    """The seconds at which a movement is measured: a grid over the first nine, and the keys of its animations, where the extremes are."""
+    out = {i * 0.3 for i in range(30)}
+    todo, done = list(moving), set()
+    while todo:
+        if id(a := todo.pop()) in done:
+            continue
+        done.add(id(a))
+        out.update(k.t for k in a.keys)
+        todo += [x for v in vars(a).values() for x in (v if isinstance(v, (list, tuple)) else (v,)) if isinstance(x, Anim)]
+    return sorted(out)
+
+
+def union(boxes: Sequence[Extent]) -> Extent | None:
+    return (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)) if boxes else None
+
+
 @dataclass
 class Element:
     id: str
@@ -67,6 +84,7 @@ class Element:
     finish: Any = field(default=None, kw_only=True)  # "gouache" | "cutout" | "chalk" | "handmade" or a finish.Finish: ragged edges and grain
 
     _area: ClassVar[Any] = None
+    _live: ClassVar[bool] = False
     _cap: ClassVar[str] = "round"
     _join: ClassVar[str] = "round"
 
@@ -106,7 +124,7 @@ class Element:
             out += (f'<filter id="{prefix}{self.id}_blur" x="-100%" y="-100%" width="300%" height="300%">'
                     f'<feGaussianBlur stdDeviation="{_n(self.blur)}"/></filter>')
         if self.finish:
-            out = self.finish.svg(f"{prefix}{self.id}_finish", t, self._finish_box()) + out
+            out = self.finish.svg(f"{prefix}{self.id}_finish", t, self._finish_box(t)) + out
         return f"<defs>{out}</defs>" if out else ""
 
     # -- extent --------------------------------------------------------------
@@ -119,21 +137,38 @@ class Element:
         box = self._local_box()
         if box is None:
             return None
-        xs, ys = [], []
-        for t in (i * 0.3 for i in range(30 if self.animated_props() else 1)):
-            x, y, r, sx, sy = (self.prop(p, t) for p in ANIMATABLE[:5])
-            c, s = math.cos(math.radians(r)), math.sin(math.radians(r))
-            for px, py in ((box[0], box[1]), (box[2], box[1]), (box[0], box[3]), (box[2], box[3])):
-                xs.append(x + px * sx * c - py * sy * s)
-                ys.append(y + px * sx * s + py * sy * c)
-        return min(xs), min(ys), max(xs), max(ys)
+        moving = [getattr(self, p) for p in self.animated_props()]
+        return union([self._carried(box, t) for t in (moments(moving) if moving else (0.0,))])
 
-    def _finish_box(self) -> tuple[float, float, float, float] | None:
-        """Where the filter works. The browser's own measure ignores clips (a `solid` would need a canvas 9 times larger) and loses lines without area."""
+    def _carried(self, box: Extent, t: float) -> Extent:
+        """A box around its origin, in the coordinates of its parent at t."""
+        x, y, r, sx, sy = (self.prop(p, t) for p in ANIMATABLE[:5])
+        c, s = math.cos(math.radians(r)), math.sin(math.radians(r))
+        ps = [(x + px * sx * c - py * sy * s, y + px * sx * s + py * sy * c) for px, py in ((box[0], box[1]), (box[2], box[1]), (box[0], box[3]), (box[2], box[3]))]
+        return min(p[0] for p in ps), min(p[1] for p in ps), max(p[0] for p in ps), max(p[1] for p in ps)
+
+    def _box_at(self, t: float) -> Extent | None:
+        """What it covers around its own origin at t, exactly."""
+        return self._local_box()
+
+    def _changes(self) -> bool:
+        """Whether what it covers around its own origin depends on the time."""
+        return False
+
+    def _finish_box(self, t: float = 0.0) -> tuple[float, float, float, float] | None:
+        """Where the filter works: what is covered over the first seconds, and what is covered at t, which can be more for an instant (a blow, a stretch).
+        The browser's own measure ignores clips (a `solid` would need a canvas 9 times larger) and loses lines without area."""
+        m = 12 + self.stroke_width + 2 * self.finish.v["edge"]
         if self._area is None and (box := self._local_box()) is not None:
-            m = 12 + self.stroke_width + 2 * self.finish.v["edge"]
             self._area = (box[0] - m, box[1] - m, box[2] - box[0] + 2 * m, box[3] - box[1] + 2 * m)
-        return self._area
+            self._live = self._changes()
+        if self._area is None or not self._live or (now := self._box_at(t)) is None:
+            return self._area
+        x, y, w, h = self._area
+        if now[0] >= x and now[1] >= y and now[2] <= x + w and now[3] <= y + h:
+            return self._area
+        x0, y0, x1, y1 = union([(x, y, x + w, y + h), (now[0] - m, now[1] - m, now[2] + m, now[3] + m)])
+        return x0, y0, x1 - x0, y1 - y0
 
     def _paint(self, prefix: str = "", t: float = 0.0) -> str:
         ref = lambda paint, k: f"url(#{prefix}{self.id}_{k})" if isinstance(paint, Gradient) else paint.at(t) if isinstance(paint, Colours) else paint
@@ -196,8 +231,9 @@ class Outline:
     The function depends only on t and always writes the same commands, so that an animated SVG can go from one to the next.
     What does not bend should stay a fixed `d`: every different outline is stored in the video."""
 
-    def __init__(self, fn: Callable[[float], str]) -> None:
-        self.fn, self._made = fn, {}
+    def __init__(self, fn: Callable[[float], str], times: tuple[float, ...] = ()) -> None:
+        """times: seconds at which it reaches an extreme, if they are known: its box is measured there too."""
+        self.fn, self._made, self.times = fn, {}, times
 
     def at(self, t: float) -> str:
         t = round(t, 5)
@@ -248,11 +284,23 @@ class Path(Element):
     def _local_box(self) -> Extent | None:
         if self.d == "M0 0":                                                   # nothing to draw
             return None
-        shapes = {self.d.at(i * 0.3) for i in range(30)} if self.bends() else {d for d in (self.d, self.to) if d}
+        shapes = {self.d.at(t) for t in (*moments(()), *self.d.times)} if self.bends() else {d for d in (self.d, self.to) if d}
         boxes, w = [bounds(d) for d in shapes if d != "M0 0"], self.stroke_width / 2
         if not boxes:
             return None
         return min(b[0] for b in boxes) - w, min(b[1] for b in boxes) - w, max(b[2] for b in boxes) + w, max(b[3] for b in boxes) + w
+
+    def _changes(self) -> bool:
+        return self.bends()
+
+    def _box_at(self, t: float) -> Extent | None:
+        if not self.bends():
+            return self._local_box()
+        d, w = self.d.at(t), self.stroke_width / 2
+        if d == "M0 0":
+            return None
+        b = bounds(d)
+        return b[0] - w, b[1] - w, b[2] + w, b[3] + w
 
     def _shape(self, t: float = 0.0, prefix: str = "") -> str:
         dash = ""
@@ -306,8 +354,15 @@ class Group(Element):
             raise ValueError(f"clip of {self.id!r} must be a still Rect, Ellipse or Path; move the children or the group instead")
 
     def _local_box(self) -> Extent | None:
-        boxes = [b for c in ([self.clip] if self.clip is not None else self.children) if (b := c._outer_box()) is not None]
-        return (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)) if boxes else None
+        return union([b for c in ([self.clip] if self.clip is not None else self.children) if (b := c._outer_box()) is not None])
+
+    def _changes(self) -> bool:
+        return self.clip is None and any(c.animated_props() or c._changes() for c in self.children)
+
+    def _box_at(self, t: float) -> Extent | None:
+        if self.clip is not None:
+            return self._local_box()
+        return union([c._carried(b, t) for c in self.children if (b := c._box_at(t)) is not None])
 
     def add(self, *els: Element) -> Group:
         self.children.extend(els)

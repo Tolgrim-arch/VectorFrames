@@ -13,7 +13,7 @@ from pathlib import Path
 from vectorframes import skills
 from vectorframes.styles import USED_BY, words
 
-_CUE = r"\b(?:usa(?:r|ndo|ndola|ndolo)?|use|using|utiliza(?:r|ndo)?|aplica(?:r|ndo)?|herramientas?|tools?)\b"
+_CUE = r"\b(?:usa(?:r|ndo|ndola|ndolo)?|use|using|utiliza(?:r|ndo)?|aplica(?:r|ndo)?|herramientas?|tools?|mezcl(?:a|ar|ando)|combin(?:a|ar|ando)|mix|combine)\b"
 _STOP = r"\b(?:para|sobre|about|to)\b"
 
 
@@ -65,16 +65,16 @@ TOOLS = (
     Tool("Movimientos Vivos", ("living movements", "ready movements", "movimientos listos", "headbop", "head bop", "wiggle", "animaciones listas"), "vectorframes.animate, vectorframes.moves",
          "45 movements for anything: entrances with weight, headbop, wiggle, heartbeat, hops, blows, exits", (_FX, "living", "")),
     Tool("Cámara 3D", ("3d camera", "camera 3d", "camara tridimensional", "parallax", "tarjetas 3d", "letras 3d"), "vectorframes.Camera3D", "a camera that flies between layers, cards with two faces, boxes, solid letters and floors", (_FX, "camera", "")),
-    Tool("Shaders", ("efectos de luz", "efectos de lente", "bloom", "neon", "glitch", "luces de neon"), "vectorframes.Shader, vectorframes.shaders", "light, lens and surface: bloom, neon, glitch, chromatic aberration, water, dissolve, motion blur, VHS and more",
+    Tool("Shaders", ("efectos de luz", "efectos de lente", "shader", "bloom", "neon", "glitch", "luces de neon"), "vectorframes.Shader, vectorframes.shaders", "light, lens and surface: bloom, neon, glitch, chromatic aberration, water, dissolve, motion blur, VHS and more",
          (_FX, "shaders", ""), True),
-    Tool("Deformación Elástica", ("elastic deformation", "deformacion", "estirar y aplastar", "squash and stretch", "rigging", "titere de pines", "puppet"), "vectorframes.Deform, Puppet, Rig",
+    Tool("Deformación Elástica", ("elastic deformation", "deformacion", "deformaciones", "deformaciones elasticas", "estirar y aplastar", "squash and stretch", "rigging", "titere de pines", "puppet"), "vectorframes.Deform, Puppet, Rig",
          "drawings that squash, stretch, wave, melt and turn, with pins or bones", (_FX, "elastic", "")),
     Tool("Trazos a Mano", ("hand drawn lines", "hand drawn strokes", "lineas a mano", "trazos", "marcas a mano"), "vectorframes.strokes", "circles, underlines, arrows, crossings-out, markers and bursts that draw themselves around the exact words",
          (_FX, "strokes-tricks", "Trazos")),
     Tool("Trucos Visuales", ("visual tricks", "cremallera", "zipper", "vaso que se llena", "fill the glass", "telon"), "vectorframes.tricks", "a zipper that opens the scene, a glass that fills, curtains, breaking, cutting, peeling, and transitions of paint, bars and iris",
          (_FX, "strokes-tricks", "Trucos")),
     Tool("Partículas", ("particles", "confeti", "confetti"), "vectorframes.particles", "confetti, sparks, dust, shock waves, rays and snow", (*_DRAW, "`vectorframes.particles`"), True),
-    Tool("Hecho a Mano", ("handmade", "acabado a mano", "gouache"), "finish=", "a painted, cut-paper, chalk or trembling surface on the element you choose", (*_DRAW, "`finish=`"), True),
+    Tool("Hecho a Mano", ("handmade", "hand made", "acabado a mano", "gouache"), "finish=", "a painted, cut-paper, chalk or trembling surface on the element you choose", (*_DRAW, "`finish=`"), True),
     Tool("Filtro Dithering", ("dithering filter", "filtro pixelado", "filtro pixel", "filtro de dithering"), "python -m vectorframes render <slug> --dither", "the finished video in big pixels, few colours and woven tones",
          (*_KIT, "`--dither`")),
     Tool("Texturas de Imprenta", ("print textures", "texturas"), "vectorframes.textures", "halftone, hatching, grain and misregistered ink", (*_KIT, "`vectorframes.textures`")),

@@ -44,6 +44,16 @@ lines is lost with some sizes. There is no 4.5: only sizes that divide 1080 and 
 - **Everything else of VectorFrames**: `c.vector([elements], t, colours=[...])` turns characters, charts, logos and pictures into dithered pixels. Give it `colours`, or they may change between frames.
 - `hud`: `write`, `badge`, `counter`, `levels`, `gauge`, `chips` (steps of a process), `sparks`, `wave`, `balloon`, `plate`, `label`.
 
+## Sharp scenes on the beat (another style, with pixels inside)
+```python
+@v.scene(0, 8, "#fdf0d8")                    # from beat 0 to 8, with its background; the scenes cover every beat, and there is no @v.draw
+def opening(s):
+    return [table, Group("dog", y=s.of(lambda b: 1400 - 80 * abs(math.sin(math.pi * b))), children=[dog]), s.pixels("tv", machine, w=540)]
+```
+Elements of VectorFrames at 1080x1920: characters, hands, shaders, deformations, finishes. `s.at(beat)` is the second of the scene (for `keys`, `at=`); `s.of(f)` an animation that is a function of the beat of the video; `Beat(f)` the same with the seconds
+of the scene; `s.duration`, `s.start`. `s.pixels(id, draw, w=1080)` is a window: `draw(c, t)` is a drawing as always, with t in seconds of the video. `v.glow`, `v.count` and the rest also take seconds of the video: `t + s.start`.
+Signs are sharp cards; `v.tag` and `v.say` are for videos that are all pixels. `@v.overlay` goes above every scene. If a hand pushes something, take the contact from it: `hand.where(t)`. A whole one: `projects/siete-estilos/video.py`.
+
 ## Speed
 A frame with one machine takes 0.1 to 0.3 s; the render uses every core and writes `video_part.mp4` until it ends. 34 s took a few minutes on 4 cores. Try parts: `preview --beats`, or `v.render(out, start=, end=)` in Python.
 **Gears, engines, motors, pistons, chains, cuts and X-rays already exist**: `references/machines.md`.

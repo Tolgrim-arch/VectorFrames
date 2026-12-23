@@ -19,8 +19,12 @@ Every effect with its arguments: `python -m vectorframes moves shaders`. Numbers
 | Volume | `extrude shadow outline relief` |
 | Colour | `grade duotone posterize` |
 | Combining | `Matte` (only seen where another thing is), `Blend` ("screen" for light, "multiply" for ink), `delayed` (a copy that arrives later) |
+| Time | `retimed` (a copy that is frozen, slower or backwards, a character too), `stepped` (held drawings, as paper moved by hand) |
+| Only lines | `contour` |
 
 ## Recipes
+- **A still, or slow motion**: `retimed(dog, lambda t: 0.4)`, `retimed(dog, lambda t: t / 4)`. Eight drawings per second: `stepped(dog, 8)`.
+- **Line art, or a tube of anything**: `Shader("s", [dog], contour("#ffffff", 7), neon("#ff5fb0"))`. Without `neon`, a sketch.
 - **Neon sign**: dark wall, `neon(power=flicker(0.2))`, a radial gradient behind with the same `flicker` as opacity, and a second colour inside a `Blend(..., "screen")`: two lights that touch add up; without it one covers the other in grey.
 - **Blow**: `chroma(keys((0, 0), (t, 0), (t + 0.02, 18), (t + 0.35, 0, "out")))` over the whole group, `flash`, `cam.shake`.
 - **Picture inside letters**: `Matte("m", [picture], Text(...))`; the picture and the letters can both move.

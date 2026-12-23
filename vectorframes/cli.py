@@ -756,7 +756,7 @@ def _main(argv: list[str] | None = None) -> int:
 
         d = new_project(a.root, a.name, request=a.request, language=a.language, mode=a.mode, ask=a.ask, deliver=a.deliver, style=a.style)
         print(d)
-        if style := styles.of(d):
+        if style := ", ".join(styles.all_of(d)):
             print(f"Style: {style} (its pieces are in look.py)")
         if tools := catalog.of(d):
             print(f"Tools: {', '.join(t.name for t in tools)}")

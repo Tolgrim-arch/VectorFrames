@@ -1,0 +1,81 @@
+{
+ "reads": [
+  {
+   "doc": "vf-research",
+   "version": "39245d708c72",
+   "at": "2026-12-23T02:02:47"
+  },
+  {
+   "doc": "vf-pulse",
+   "version": "c36bdff24114",
+   "at": "2026-12-23T02:02:47"
+  },
+  {
+   "doc": "vf-pulse/api",
+   "version": "c5bf9b51e090",
+   "at": "2026-12-23T02:02:47"
+  },
+  {
+   "doc": "vf-pulse/sync",
+   "version": "4dff6686728e",
+   "at": "2026-12-23T02:02:47"
+  },
+  {
+   "doc": "tool/mano-gigante",
+   "version": "22d619afa4c7",
+   "at": "2026-12-23T02:02:47"
+  },
+  {
+   "doc": "tool/movimientos-vivos",
+   "version": "c41ea87c36f0",
+   "at": "2026-12-23T02:02:47"
+  },
+  {
+   "doc": "tool/shaders",
+   "version": "15901007fa61",
+   "at": "2026-12-23T02:02:47"
+  },
+  {
+   "doc": "tool/deformacion-elastica",
+   "version": "bbe1a3f70f6d",
+   "at": "2026-12-23T02:02:48"
+  },
+  {
+   "doc": "tool/hecho-a-mano",
+   "version": "4e866906cdf8",
+   "at": "2026-12-23T02:02:48"
+  },
+  {
+   "doc": "vf-composing",
+   "version": "e505b2e16a03",
+   "at": "2026-12-23T02:02:48"
+  },
+  {
+   "doc": "style/pixelbeat",
+   "version": "160aca45a76e",
+   "at": "2026-12-23T02:02:48"
+  },
+  {
+   "doc": "style/vector-irasutoya",
+   "version": "ef203abeafff",
+   "at": "2026-12-23T02:02:48"
+  },
+  {
+   "doc": "vf-creative-review",
+   "version": "7245cf0bb091",
+   "at": "2026-12-23T02:14:07"
+  },
+  {
+   "doc": "vf-creative-review/generic",
+   "version": "5706b15bad26",
+   "at": "2026-12-23T02:14:14"
+  },
+  {
+   "doc": "vf-creative-review/pulse",
+   "version": "354a316e10ce",
+   "at": "2026-12-23T02:14:14"
+  }
+ ],
+ "approvals": [],
+ "events": []
+}

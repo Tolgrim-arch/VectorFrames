@@ -140,6 +140,20 @@ def neon(color: str = "#ff4fd8", radius: float = 14, power: Any = 1.0) -> Effect
     return Effect(make, radius * 12)
 
 
+def contour(color: str = "#ffffff", width: float = 4, detail: float = 5.0, paper: str = "#2b6b3a") -> Effect:
+    """Only the lines of a drawing that has none: every border between two of its colours becomes a line, the rest is transparent. Follow it with `neon` for a sign of anything,
+    or with nothing for a sketch. detail: 2 only strong borders, 8 the faint ones too. paper: a colour that the drawing does not have, against which its outline is found."""
+
+    def make(b: _Nodes, src: str, t: float) -> str:
+        r = max(0.5, width / 2)
+        flat = b.merge(b.flood(paper), src)
+        steps = b.add("feBlend", in_=b.add("feMorphology", in_=flat, operator="dilate", radius=r), in2=b.add("feMorphology", in_=flat, operator="erode", radius=r), mode="difference")
+        red, green, blue = (v for v in rgb(color))
+        return b.matrix(steps, (0, 0, 0, 0, red), (0, 0, 0, 0, green), (0, 0, 0, 0, blue), (detail, detail, detail, 0, -0.9))
+
+    return Effect(make, width + 2)
+
+
 def relief(angle: Any = -120, height: float = 5, shine: float = 1.0, color: str = "#ffffff", soft: float = 4) -> Effect:
     """The edges take volume and catch the light: embossed metal, wet paint, plastic. Animate `angle` and the light runs around the letters."""
 
@@ -515,44 +529,56 @@ class Shine(Group):
 
 
 # ----------------------------------------------------------------------------- copies in time
-class _Late(Anim):
-    def __init__(self, a: Anim, delay: float) -> None:
+class _Later(Anim):
+    def __init__(self, a: Anim, clock: Callable[[float], float]) -> None:
         super().__init__([])
-        self.a, self.delay = a, delay
+        self.a, self.clock = a, clock
 
     def value(self, t: float) -> float:
-        return self.a.value(t - self.delay)
+        return self.a.value(self.clock(t))
 
 
-class _LateColours(Colours):
-    def __init__(self, c: Colours, delay: float) -> None:
+class _LaterColours(Colours):
+    def __init__(self, c: Colours, clock: Callable[[float], float]) -> None:
         self.__dict__.update(c.__dict__)
-        self.place = _Late(c.place, delay)
+        self.place = _Later(c.place, clock)
 
 
-def delayed(e: Element, delay: float, suffix: str = "_late") -> Element:
-    """A copy of an element, with all that it contains, that does everything `delay` seconds later. For crowds, trails and choruses."""
+def retimed(e: Element, clock: Callable[[float], float], suffix: str = "_re") -> Element:
+    """A copy of an element, with all that it contains, that lives in another time: `clock(t)` is the second of its own movement that is seen at t.
+
+    retimed(dog, lambda t: 0.4) a still drawing; lambda t: t / 4 slow motion; lambda t: -t backwards; stepped(dog, 8) eight drawings per second."""
     c = copy.copy(e)
     c.id = e.id + suffix
     names = [f.name for f in fields(c)] if is_dataclass(c) else list(vars(c))
     for name in {*names, *vars(c)}:
         v = getattr(c, name, None)
         if isinstance(v, Anim):
-            setattr(c, name, _Late(v, delay))
+            setattr(c, name, _Later(v, clock))
         elif isinstance(v, Colours):
-            setattr(c, name, _LateColours(v, delay))
+            setattr(c, name, _LaterColours(v, clock))
         elif isinstance(v, Outline):
-            setattr(c, name, Outline(lambda t, v=v: v.at(t - delay)))
+            setattr(c, name, Outline(lambda t, v=v: v.at(clock(t))))
         elif isinstance(v, Element):
-            setattr(c, name, delayed(v, delay, suffix))
+            setattr(c, name, retimed(v, clock, suffix))
         elif name == "children":
-            setattr(c, name, [delayed(k, delay, suffix) for k in v])
+            setattr(c, name, [retimed(k, clock, suffix) for k in v])
         elif name == "effects":
-            setattr(c, name, [Effect(lambda b, s, t, x=x: x.make(b, s, t - delay), x.reach) for x in v])
+            setattr(c, name, [Effect(lambda b, s, t, x=x: x.make(b, s, clock(t)), x.reach) for x in v])
     if (go := getattr(e, "go", None)) is not None:                             # the tiles of a picture that is deformed
-        c.go = lambda t: go(t - delay)
+        c.go = lambda t: go(clock(t))
     c._area = None
     return c
+
+
+def delayed(e: Element, delay: float, suffix: str = "_late") -> Element:
+    """A copy of an element, with all that it contains, that does everything `delay` seconds later. For crowds, trails and choruses."""
+    return retimed(e, lambda t: t - delay, suffix)
+
+
+def stepped(e: Element, fps: float = 12, suffix: str = "_step") -> Element:
+    """The same movement in fewer drawings per second, each one held: 12 is a cartoon "on twos", 8 is paper moved by hand, 4 is a slide show."""
+    return retimed(e, lambda t: math.floor(t * fps + 1e-6) / fps, suffix)
 
 
 def echo(e: Element, n: int = 4, delay: float = 0.05, fade: float = 0.55, tint: str | None = None) -> Group:
@@ -603,5 +629,4 @@ def leak(id: str, w: float = 1080, h: float = 1920, color: str = "#ff7a3c", at: 
     return Blend(id, [spot(0, color, w * 0.7, h * 0.35), spot(1, "#ffd9a0", w * 0.35, h * 0.55), spot(2, "#ff3c6a", w * 0.5, h * 0.8)], "screen")
 
 
-__all__ = ["Blend", "Effect", "Matte", "Shader", "Shine", "bloom", "chroma", "delayed", "dissolve", "duotone", "echo", "extrude", "film", "flicker", "focus", "glitch", "glow", "goo", "grade", "heat", "leak",
-           "motion_blur", "neon", "outline", "posterize", "relief", "scanlines", "shadow", "vhs", "vignette", "water", "zoom_blur"]
+__all__ = ["Blend", "Effect", "Matte", "Shader", "Shine", "bloom", "chroma", "contour", "delayed", "dissolve", "duotone", "echo", "extrude", "film", "flicker", "focus", "glitch", "glow", "goo", "grade", "heat", "leak", "motion_blur", "neon", "outline", "posterize", "relief", "retimed", "scanlines", "shadow", "stepped", "vhs", "vignette", "water", "zoom_blur"]

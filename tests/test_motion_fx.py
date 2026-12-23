@@ -35,9 +35,11 @@ from vectorframes.cli import load, main
 from vectorframes.svgfile import svg_text
 
 pytest.importorskip("resvg_py")
+import numpy as np
 from PIL import Image
 
 from vectorframes import preview
+from vectorframes.pulse import Beat
 
 ROOT = File(__file__).parents[1]
 SKILL = ROOT / ".claude/skills/vf-motion-fx"
@@ -130,7 +132,7 @@ def test_the_region_of_a_filter_is_as_large_in_the_svg_as_in_the_video():
 
 
 # ---------------------------------------------------------------- shaders
-@pytest.mark.parametrize("name", [n for n in library.GROUPS["shaders"][1] if n not in ("flicker", "Matte", "Blend", "Shine", "echo", "delayed", "zoom_blur", "vignette", "leak")])
+@pytest.mark.parametrize("name", [n for n in library.GROUPS["shaders"][1] if n not in ("flicker", "Matte", "Blend", "Shine", "echo", "delayed", "retimed", "stepped", "contour", "zoom_blur", "vignette", "leak")])
 def test_every_effect_draws_something_of_its_own(name):
     given = {"dissolve": (0.4,), "focus": (12,), "motion_blur": (None, None, 0.5, 30, 60, 0), "glitch": (0.0, 3.0), "shadow": (0, 26, 20, "#ffffff")}.get(name, ())
     kids = lambda: [Ellipse("a", x=-60, rx=50, fill="#e4452f"), Ellipse("b", x=62, rx=50, fill="#4fd8ff")]
@@ -153,6 +155,32 @@ def test_a_matte_shows_only_where_it_is_and_its_inverse_the_rest():
 def test_without_deformation_letters_are_where_text_puts_them():
     text = lambda: Text("t", text="Año 2026", size=80, fill="#ffffff")
     assert same(picture(at_center(text()), 0), picture(at_center(Deform("d", [text()], d.squash(0.0))), 0), 0.6)
+
+
+def widest(e, t):
+    im = np.array(picture(at_center(e), t)).astype(int)
+    return int((np.abs(im - im[0, 0]).sum(axis=2) > 90).any(axis=0).sum())
+
+
+@pytest.mark.parametrize("amount", [keys((0, 0), (0.95, 0), (1.0, 0.6, "in"), (1.05, 0)), Beat(lambda t: 0.6 if abs(t - 1.0) < 0.03 else 0.0)])
+def test_a_finish_covers_a_blow_that_lasts_one_drawing(amount):
+    """The filter of a finish was measured every 0.3 s, and what a squash widened for an instant was cut with straight edges."""
+    body = lambda finish: [Group("g", children=[Rect("r", w=100, h=160, y=-80, fill="#ffffff")], finish=finish)]
+    plain, painted = (widest(Deform("d", body(f), d.squash(amount, "bottom")), 1.0) for f in (None, "gouache"))
+    assert plain > 200 and abs(painted - plain) < 14
+
+
+def test_another_time_and_drawings_that_are_held():
+    ball = lambda: Ellipse("b", x=keys((0, -100), (1, 100)), rx=20, fill="#ffffff")
+    assert same(picture(at_center(x.retimed(ball(), lambda t: 1 - t)), 0.2), picture(at_center(ball()), 0.8))
+    held = x.stepped(ball(), 4)
+    assert same(picture(at_center(held), 0.26), picture(at_center(held), 0.49)) and not same(picture(at_center(held), 0.49), picture(at_center(held), 0.51), 0.3)
+    assert x.retimed(ball(), lambda t: t, "").id == "b"
+
+
+def test_the_contour_leaves_only_lines():
+    im = picture(at_center(x.Shader("s", [Rect("r", w=200, h=200, fill="#ffcc00")], x.contour("#ffffff", 4))), 0)
+    assert im.getpixel((200, 200)) == im.getpixel((5, 5)) and seen(im) > 200
 
 
 def test_squash_keeps_the_base_and_the_mass():

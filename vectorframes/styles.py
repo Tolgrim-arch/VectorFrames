@@ -39,23 +39,38 @@ def pick(name: str) -> str:
     raise ValueError(f"no style {name!r}: use {', '.join(known)} (python -m vectorframes styles)")
 
 
-def named_in(request: str) -> str:
-    """The style that a request asks for, or "": the name has to come with the word style, because "vecinos" may be the topic."""
-    said = words(request)
+def all_named_in(request: str) -> list[str]:
+    """The styles that a request asks for: the name has to come with the word style, because "vecinos" may be the topic. In a mix ("mezcla el estilo pixelbeat, shaders y vecinos") one
+    "estilo" is enough for the whole list. The one that decides how the video is drawn goes first; pixelbeat, which is a format and lives inside any other, goes last."""
     link = r"(?:(?:de|visual|grafico|llamado|the|called|named|of|is|es) ){0,2}"
-    for n, head in names().items():
-        for call in map(re.escape, _calls(n, head)):
-            if re.search(rf"\b(?:estilo|style) {link}{call}\b|\b{call} style\b", said):
-                return n
-    return ""
+    known, found = names(), []
+    for part in re.split(r"[.;:!?\n]+", request) + [request]:
+        said = words(part)
+        mix = re.search(r"\b(?:mezcl|combin|mix)\w*\b.*\b(?:estilos?|styles?)\b.*", said)
+        listed = re.split(r"\b(?:para|sobre|about)\b", mix[0])[0] if mix else ""
+        for n, head in known.items():
+            for call in map(re.escape, _calls(n, head)):
+                if n not in found and (re.search(rf"\b(?:estilo|style) {link}{call}\b|\b{call} style\b", said) or re.search(rf"\b{call}\b", listed)):
+                    found.append(n)
+    return sorted(found, key=lambda n: known[n].get("format") == "pulse")
+
+
+def named_in(request: str) -> str:
+    """The style that a request asks for, or ""."""
+    return next(iter(all_named_in(request)), "")
 
 
 def of(project: str | Path) -> str:
-    """The style of a production: the `- Style:` line of its brief.md, or ""."""
+    """The style of a production: the `- Style:` line of its brief.md, or "". In a mix, the first of them."""
+    return next(iter(all_of(project)), "")
+
+
+def all_of(project: str | Path) -> list[str]:
+    """Every style of a production: `- Style: vector-irasutoya, pixelbeat`."""
     from vectorframes.gates import setting
 
     said = setting(project, "Style")
-    return "" if normalize(said) in ("", "own") else pick(said)
+    return [] if normalize(said) in ("", "own") else [pick(x) for x in said.split(",") if x.strip()]
 
 
 def command(name: str, project: str | Path | None = None) -> str:
@@ -67,9 +82,9 @@ def read(name: str, project: str | Path | None = None) -> str:
     name = pick(name)
     path, tail = HOME / name / "STYLE.md", ""
     if project is not None:
-        if of(project) != name:
+        if name not in all_of(project):
             _write_brief(Path(project) / "brief.md", name)
-        if start(project, name):
+        if name == of(project) and start(project, name):
             tail = f"\n{Path(project) / 'look.py'} now has the palette and the pieces of this style."
         skills.record_read(project, f"style/{name}", path)
     return f"{skills.body(path.read_text(encoding='utf-8'))}\n{tail}\n[end of style {name}. Its images: {HOME / name / 'images'}]"
@@ -94,10 +109,11 @@ def start(project: str | Path, name: str) -> bool:
 
 
 def missing(project: str | Path, stage_skills: list[str]) -> list[str]:
-    """The command that delivers the style, if this stage draws and the production has not read it."""
-    if not (name := of(project)) or not set(stage_skills) & set(USED_BY):
+    """The commands that deliver the styles, if this stage draws and the production has not read it."""
+    if not set(stage_skills) & set(USED_BY):
         return []
-    return [] if any(r["doc"] == f"style/{name}" for r in skills.load_log(project)["reads"]) else [command(name, project)]
+    seen = {r["doc"] for r in skills.load_log(project)["reads"]}
+    return [command(name, project) for name in all_of(project) if f"style/{name}" not in seen]
 
 
-__all__ = ["named_in", "names", "of", "pick", "read", "start", "words"]
+__all__ = ["all_named_in", "all_of", "named_in", "names", "of", "pick", "read", "start", "words"]

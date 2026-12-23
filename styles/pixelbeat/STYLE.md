@@ -33,6 +33,10 @@ Do not reuse the palette of `look.py` as it is if the topic has colours of its o
 **Máquinas** (gears, chains, engines, pistons, electric motors, with their real movement) and **Cortes y Rayos X** (cuts, layers that open one per beat, X-rays with a glass shell and the inside cut in half) are ready: `references/machines.md` of the skill, `examples/machines.py`.
 A finished video to read before writing one: `projects/disco-duro/` (its `beats.md` and `video.py`). A second one, with an engine, a clutch, a chain, shavings and a clear body: `projects/motosierra/`.
 
+## Mixed with another style
+"Mezcla pixelbeat con vector-irasutoya": `new` writes both in brief.md and leaves a video.py of `@v.scene`: sharp 1080x1920 scenes drawn with the other style, on the same clock, events and song, and windows of pixels with `s.pixels(id, draw)`.
+Give each look a reason to be there: in `projects/siete-estilos/` seven looks are seven answers to one question and one character crosses all of them. How: `python -m vectorframes read vf-pulse api`.
+
 ## With a voice, or over another style
 This format has no narration. If the user wants a voice too, make a normal video (`new` without this style, `- Tools: Filtro Dithering`) and finish it with `render <slug> --dither`: the look, without the tie to the music.
 Say which of the two you chose. The same filter works on any MP4 or image: `python -m vectorframes dither <file>`.

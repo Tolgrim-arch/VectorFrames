@@ -19,6 +19,8 @@ python -m vectorframes render <slug>                    # MP4 in build/, with it
 python -m vectorframes rhythm <any.mp4> --sheet         # the same measure for a reference that the user gives
 ```
 
+Pixels mixed with another style, characters or the giant hand: "Sharp scenes on the beat" in `references/api.md`.
+
 ## 1. Research (vf-research)
 Three facts or more with their source. This format needs **a real number that can be seen and heard**: turns per minute, beats per day, stars per week, frames per second. If the topic has none, it is a topic for another format.
 

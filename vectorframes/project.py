@@ -193,7 +193,9 @@ def new_project(root: str | Path, name: str, *, request: str = "", language: str
     """style: a name of styles/; without it, the one that the request names, if it names one."""
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name):
         raise ValueError(f"project name {name!r}: use lowercase letters, digits, '-' or '_', e.g. 'my-video'")
-    style = styles.pick(style) if style else styles.named_in(request)
+    both = [styles.pick(x) for x in style.split(",")] if style else styles.all_named_in(request)
+    both.sort(key=lambda n: styles.names()[n].get("format") == "pulse")
+    style = both[0] if both else ""
     mode = mode or ("assisted" if ask else "autonomous")
     d = Path(root) / name
     if d.exists():
@@ -204,13 +206,13 @@ def new_project(root: str | Path, name: str, *, request: str = "", language: str
 
     created = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
     for fn, tpl in TEMPLATES.items():
-        (d / fn).write_text(tpl.format(name=name, request=request or "-", language=language, created=created, mode=mode, ask=ask, deliver=deliver, style=style or "own", tools=", ".join(catalog.named_in(request)) or "none"), encoding="utf-8")
+        (d / fn).write_text(tpl.format(name=name, request=request or "-", language=language, created=created, mode=mode, ask=ask, deliver=deliver, style=", ".join(both) or "own", tools=", ".join(catalog.named_in(request)) or "none"), encoding="utf-8")
     if style:
         styles.start(d, style)
-        if styles.names()[style].get("format") == "pulse":
+        if any(styles.names()[n].get("format") == "pulse" for n in both):
             from vectorframes import beats
 
-            beats.scaffold(d, name)
+            beats.scaffold(d, name, mixed=len(both) > 1)
     return d
 
 

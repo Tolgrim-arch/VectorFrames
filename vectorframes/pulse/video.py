@@ -70,6 +70,10 @@ class Pulse:
         self._over: Callable[[Canvas, float], None] | None = None
         self._blur: Callable[[float], int] = lambda t: 1
         self._sounds: list[Callable[[synth.Track], None]] = []
+        self.letters = LETTERS                                                   # the signs of a video with scenes (pulse/film.py)
+        self.parts: list[tuple[float, float, str, Callable]] = []
+        self.above: Callable | None = None
+        self._film = None
 
     # ------------------------------------------------------------------------- events
     def on(self, name: str, beats, sound: str = "", *, seconds: bool = False, step: int | list[int] | None = None, climb: bool = False, octave: int = 2, hz: float = 0.0,
@@ -192,16 +196,52 @@ class Pulse:
         self._blur = f
         return f
 
-    def _signs(self, c: Canvas, now: float) -> None:
-        at = lambda p: p(now) if callable(p) else p
+    # ------------------------------------------------------------------------- sharp scenes with pixels inside (pulse/film.py)
+    def scene(self, a: float, b: float, background: str = "#ffffff"):
+        """Decorator: f(s) returns the elements of a sharp 1080x1920 scene from beat a to beat b. With scenes there is no @v.draw: pixels go in `s.pixels(id, draw)`."""
+        if not 0 <= a < b <= self.clock.beats:
+            raise ValueError(f"scene from beat {a} to {b}: it has to fit in 0..{self.clock.beats}")
+
+        def keep(f):
+            self.parts.append((a, b, background, f))
+            self._film = None
+            return f
+        return keep
+
+    def overlay(self, f):
+        """Decorator: f(s) returns elements that go above every scene, in seconds of the video."""
+        self.above, self._film = f, None
+        return f
+
+    @property
+    def film(self):
+        """The Composition of the scenes, or None in a video that is all pixels."""
+        if self._film is None and self.parts:
+            from vectorframes.pulse import film
+
+            self._film = film.build(self)
+        return self._film
+
+    def painted(self, draw: Callable[[Canvas, float], None], t: float, sharp: bool = False) -> np.ndarray:
+        """What `draw` paints at a moment, one value per pixel of its own."""
+        c = Canvas(line=self.line, mix=self.mixing) if sharp else self.blank()
+        draw(c, t)
+        if isinstance(c, Coarse) and c.late:                                      # letters stay fine, over pixels that are not
+            c = c.fine()
+        return c.image()
+
+    def open_signs(self, now: float):
+        """The signs that are seen at a moment, with the seconds since they opened and until they close."""
         for s in self.signs:
             t = now + self.clock.duration if now < self.clock.at(s.a) - 1e-6 and s.b > self.clock.beats else now
-            a, b, d = self.clock.at(s.a), self.clock.at(s.b), s.data
-            if not a - 1e-6 <= t < b - 1e-6:
-                continue
-            since, left = t - a, b - t
-            if s.a == 0:
-                since += 0.35                                                 # what is there from the start is already open: the first frame is the cover
+            a, b = self.clock.at(s.a), self.clock.at(s.b)
+            if a - 1e-6 <= t < b - 1e-6:
+                yield s, t - a + (0.35 if s.a == 0 else 0), b - t                # what is there from the start is already open: the first frame is the cover
+
+    def _signs(self, c: Canvas, now: float) -> None:
+        at = lambda p: p(now) if callable(p) else p
+        for s, since, left in self.open_signs(now):
+            d, t = s.data, now + self.clock.duration if now < self.clock.at(s.a) - 1e-6 else now
             if s.kind == "sign":
                 n = None if d["note_at"] is None else t - self.clock.at(d["note_at"])
                 hud.plate(c, d["lines"], d["y"], since, self.theme, number=d["number"], note=d["note"], note_since=n, until=left, size=d["size"])
@@ -244,6 +284,10 @@ class Pulse:
     def image(self, t: float, scale: int = SCALE):
         from PIL import Image
 
+        if self.film:
+            from vectorframes.pulse import film
+
+            return film.frame(self, t, scale / SCALE)
         if scale == SCALE:
             return Image.fromarray(self.canvas(t).full())
         if self.pixel % SCALE:                                                   # smaller than the video, its pixels cannot all be equal: average them, do not drop some
@@ -282,6 +326,7 @@ class Pulse:
         """In parallel where the system can copy this process (Linux, macOS); one by one elsewhere."""
         global _VIDEO
         _VIDEO = self
+        self.film                                                                 # built once, before this process is copied  # noqa: B018
         cores = os.cpu_count() or 1
         if cores < 2 or len(jobs) < 4 or "fork" not in mp.get_all_start_methods():
             yield from map(f, jobs)
@@ -361,7 +406,7 @@ class Pulse:
         part = out.with_stem(out.stem + "_part")                                 # a render that is interrupted must not look like a finished video
         out.unlink(missing_ok=True)
         first, last = round(start * fps), min(self.clock.frames, round((self.clock.duration if end is None else end) * fps))
-        up = 1 if self.pixel % SCALE else SCALE                                    # pixels that are not a multiple of the small ones arrive already large
+        up = 1 if self.pixel % SCALE or self.film else SCALE                                    # pixels that are not a multiple of the small ones arrive already large
         cmd = [_ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{1080 // up}x{1920 // up}", "-r", str(fps), "-i", "-", "-ss", str(first / fps), "-i", str(track),
                "-vf", f"scale=iw*{up}:ih*{up}:flags=neighbor:out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-tune", "animation",
                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-c:a", "aac", "-b:a", "256k", "-t", str((last - first) / fps), "-movflags", "+faststart", str(part)]
@@ -387,7 +432,7 @@ class Pulse:
         return min(abs(b * n - round(b * n)) / n for n in (4, 6, *([round(1 / near)] if near < 0.2 else []))) * self.clock.beat
 
     def _whole(self, t: float) -> np.ndarray:
-        return self.canvas(t).image().astype(float)
+        return (np.array(self.image(t, 1)) if self.film else self.canvas(t).image()).astype(float)
 
     def gif(self, out: str | Path, *, start: float = 0.0, end: float | None = None, width: int = 360, fps: float = 100 / 6, colors: int = 96) -> Path:
         """A part of the video as an animated GIF. With the pixels of the style (4) they stay whole in 270 and 540 of width; with 3, in 360."""
@@ -428,6 +473,10 @@ class Pulse:
             if s.kind != "shout" and have < need:
                 out.append(f"{text!r} is on screen {have:.1f} s and needs about {need:.1f} s to be read")
         for s in self.signs:
+            if self.film and s.kind == "sign" and (low := s.data["y"] + 40 * len(s.data["lines"]) + (24 if s.data["note"] else 0)) > SAFE[3]:
+                out.append(f"the sign of beat {s.a:g} reaches y {low:g} of 640, under the texts of the app: the limit is {SAFE[3]}")
+            if self.film:                                                         # a sharp plate is made to fit in width
+                continue
             t = min(ck.at(s.a) + 0.4, ck.at(s.b) - 0.08) % ck.duration
             c = Canvas(line=self.line)
             keep, self.signs = self.signs, [s]
@@ -459,6 +508,7 @@ class Pulse:
                 f"({len(heard) / self.clock.duration:.1f} per second), {len(self.signs)} signs; music: {self.song.name if self.song else 'none'}")
 
 
+LETTERS = "'Rounded Mplus 1c', 'M PLUS Rounded 1c', Nunito, Inter, sans-serif"
 MUSIC_OVER = 6.0      # dB: over this, the music hides the ticks and clacks of the action
 # Loudness of each sound, so that gain=1 is the same importance for all of them.
 LEVEL = {"tick": 0.5, "pop": 0.8, "blip": 0.5, "coin": 0.55, "zap": 0.6, "whoosh": 0.6, "swell": 0.55, "servo": 0.4, "scratch": 0.6, "boom": 1.5, "thump": 1.2, "wrong": 0.5, "hat": 0.5, "bell": 0.7, "bang": 1.1, "chop": 0.9, "splash": 0.6}

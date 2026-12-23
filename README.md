@@ -285,15 +285,20 @@ Everything that an expert in After Effects or Alight Motion would do, ready to u
 <td align="center"><img src="docs/images/tools/motion/shaders-motion-blur.gif" width="136" alt="desenfoque de movimiento"><br><b>desenfoque de movimiento</b><br><code>motion_blur</code></td>
 </tr>
 <tr>
+<td align="center"><img src="docs/images/tools/motion/shaders-retimed.gif" width="136" alt="otro tiempo"><br><b>otro tiempo</b><br><code>retimed</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-stepped.gif" width="136" alt="a saltos"><br><b>a saltos</b><br><code>stepped</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-contour.gif" width="136" alt="solo líneas"><br><b>solo líneas</b><br><code>contour</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-zoom-blur.gif" width="136" alt="zoom veloz"><br><b>zoom veloz</b><br><code>zoom_blur</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-echo.gif" width="136" alt="estela"><br><b>estela</b><br><code>echo</code></td>
+</tr>
+<tr>
 <td align="center"><img src="docs/images/tools/motion/shaders-delayed.gif" width="136" alt="en cadena"><br><b>en cadena</b><br><code>delayed</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-grade.gif" width="136" alt="cambio de color"><br><b>cambio de color</b><br><code>grade</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-duotone.gif" width="136" alt="dos tintas"><br><b>dos tintas</b><br><code>duotone</code></td>
-</tr>
-<tr>
 <td align="center"><img src="docs/images/tools/motion/shaders-posterize.gif" width="136" alt="pocos tonos"><br><b>pocos tonos</b><br><code>posterize</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-vignette.gif" width="136" alt="viñeta"><br><b>viñeta</b><br><code>vignette</code></td>
+</tr>
+<tr>
 <td align="center"><img src="docs/images/tools/motion/shaders-leak.gif" width="136" alt="fuga de luz"><br><b>fuga de luz</b><br><code>leak</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-matte.gif" width="136" alt="relleno en la forma"><br><b>relleno en la forma</b><br><code>Matte</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-blend.gif" width="136" alt="mezcla de luz"><br><b>mezcla de luz</b><br><code>Blend</code></td>
@@ -440,6 +445,8 @@ A video has its own art direction by default. When you already know the look you
 
 > **Usa el estilo Vecinos para crear un video de** ...
 > *(Use the style Vecinos to make a video about ...)*
+
+Two of them, and as many tools as you want, can live in one video: "Mezcla pixelbeat, vector-irasutoya y la mano gigante" keeps sharp scenes and windows of dithered pixels on the same beat.
 
 ### Vecinos
 Painted neighbours: people with big heads, expressive eyes and bodies of every kind, brushed in gouache with ragged edges, in a quiet, warm world.

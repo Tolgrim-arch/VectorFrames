@@ -16,7 +16,7 @@ Then repeat: `status <slug>`, do what it says, `status <slug>`. If `python` does
 ## The user names a style
 "Usa el estilo Vecinos para crear un video de..." (or vector-irasutoya) asks for a look that is already decided, in `styles/`. `new --request "<their words>"` recognises it, writes it in brief.md and
 puts its pieces in look.py; `status` then tells you when to read it. For a project that exists: `python -m vectorframes styles vecinos --project <slug>`. For a picture without a video:
-`python -m vectorframes styles vecinos`, then draw with its rules. `python -m vectorframes styles` lists them all. A name that is not there: say so and show the list, do not invent it.
+`python -m vectorframes styles vecinos`, then draw with its rules. `python -m vectorframes styles` lists them all. Two styles can be mixed ("mezcla pixelbeat y vector-irasutoya", `--style a,b`): brief.md names both and video.py is ready for it. A name that is not there: say so and show the list, do not invent it.
 
 ## The user names a tool
 "Usa la Mano Gigante para llevarse la palabra" asks for one piece, by the name it has in README.md; several can be combined, with or without a style. `new --request "<their words>"` writes them in brief.md (`- Tools:`) and `status` tells you when to read each one.

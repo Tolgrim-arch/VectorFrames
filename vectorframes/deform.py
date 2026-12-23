@@ -19,7 +19,7 @@ from dataclasses import replace
 from typing import Any
 
 from vectorframes.animation import Anim, _noise1
-from vectorframes.elements import Element, Extent, Group, Outline, Path, _n
+from vectorframes.elements import Element, Extent, Group, Outline, Path, _n, moments
 from vectorframes.images import Picture
 from vectorframes.outline import ID, Matrix, can, matrix_at, mul, path_of, pieces
 from vectorframes.pathmath import Point, bounds
@@ -48,6 +48,11 @@ class Warp:
 
     def __init__(self, make: Callable[[float, Extent], Map], straight: bool = False) -> None:
         self.make, self.straight = make, straight
+
+    def moving(self) -> list[Anim]:
+        """The animations that it was given, whatever the deformation."""
+        cells = [c.cell_contents for c in getattr(self.make, "__closure__", None) or ()]
+        return [x for v in cells for x in (v if isinstance(v, (list, tuple)) else (v,)) if isinstance(x, Anim)]
 
     def map(self, t: float, box: Extent, owner: tuple[str, ...]) -> Map:
         return self.make(t, box)
@@ -445,7 +450,7 @@ class Deform(Group):
                 out.append(cmd + " ".join(self._num.format(*go(a * x + c * y + e, b * x + d * y + f)) for x, y in pts))
             return "".join(out)
 
-        return Outline(draw)
+        return Outline(draw, tuple(moments([a for w in self.warps for a in w.moving()])))
 
     def _copy(self, e: Element, chain: tuple[Element, ...], owner: tuple[str, ...]) -> Element:
         """The same tree with every shape already in the coordinates of this group and bent; transforms are absorbed, the rest is kept."""

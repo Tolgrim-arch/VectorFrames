@@ -13,6 +13,7 @@ except ImportError as exc:  # pragma: no cover
 from vectorframes.pulse import hud, machines, synth, xray
 from vectorframes.pulse.canvas import Canvas
 from vectorframes.pulse.clock import Clock, Spin, back, out, smooth, step, tempo_for, track
+from vectorframes.pulse.film import Beat
 from vectorframes.pulse.hud import Theme
 from vectorframes.pulse.solid import (
     Belt,
@@ -43,4 +44,4 @@ from vectorframes.pulse.solid import (
 from vectorframes.pulse.song import STYLES, Song
 from vectorframes.pulse.video import Pulse
 
-__all__ = ["STYLES", "Belt", "Camera", "Canvas", "Clock", "Cut", "Mesh", "Paint", "Pulse", "Song", "Spin", "Theme", "back", "ball", "box", "brushed", "circle", "coil", "copies", "cylinder", "gear", "gear_outline", "ground", "hud", "join", "lathe", "machines", "out", "ribbon", "ring", "rounded", "sector", "slab", "smooth", "smooth_path", "step", "synth", "tempo_for", "track", "tube", "xray"]
+__all__ = ["STYLES", "Beat", "Belt", "Camera", "Canvas", "Clock", "Cut", "Mesh", "Paint", "Pulse", "Song", "Spin", "Theme", "back", "ball", "box", "brushed", "circle", "coil", "copies", "cylinder", "gear", "gear_outline", "ground", "hud", "join", "lathe", "machines", "out", "ribbon", "ring", "rounded", "sector", "slab", "smooth", "smooth_path", "step", "synth", "tempo_for", "track", "tube", "xray"]

@@ -22,6 +22,22 @@ def test_the_request_names_a_style(request_, found):
     assert styles.named_in(request_) == found
 
 
+def test_a_request_that_mixes_everything_keeps_both_styles_and_every_tool(tmp_path, monkeypatch, capsys):
+    said = "mezcla el estilo mano gigante, movimientos vivos, pixelbeat, shaders, deformaciones, handmade y vector-irasutoya, todo en un solo video"
+    assert set(styles.all_named_in(said)) == {"pixelbeat", "vector-irasutoya"}
+    monkeypatch.chdir(tmp_path)
+    assert main(["new", "mezcla", "--request", said]) == 0
+    d = tmp_path / "projects" / "mezcla"
+    tools = next(x for x in (d / "brief.md").read_text(encoding="utf-8").splitlines() if x.startswith("- Tools:"))
+    for one in ("Mano Gigante", "Movimientos Vivos", "Shaders", "Deformación Elástica", "Hecho a Mano"):
+        assert one in tools
+    assert set(styles.all_of(d)) == {"pixelbeat", "vector-irasutoya"}
+    video = (d / "video.py").read_text(encoding="utf-8")
+    assert "@v.scene" in video and (d / "beats.md").is_file() and not (d / "script.md").exists()
+    assert main(["preview", "mezcla", "--beats", "0"]) == 0
+    capsys.readouterr()
+
+
 def test_new_applies_the_style_and_the_drawing_stages_wait_for_it(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     assert main(["new", "viernes", "--request", ASK]) == 0

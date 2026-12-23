@@ -173,6 +173,9 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     The light of the shell was measured in the picture: a narrow glow and a wide one inwards from the silhouette (blurs of the mask, so a box has it as well as a cylinder), and a line of one pixel. The merge of two features also taught that a method that `Coarse` overrides must not call itself through `self`: the camera would be converted twice.
 36. **One size of pixel for pixelbeat** (the user did not notice the dithering, asked for larger pixels, found the double too much and chose 4 over 5 on the same video). The picture is drawn in `Coarse`, a canvas of fewer pixels that takes the same
     numbers as before, and the letters go on a canvas of 3 above it. 4.5 was not offered: pixels that do not divide 1080 and 1920 come out unequal.
+37. **Styles that mix** (the user asked for the giant hand, living movement, pixelbeat, shaders, deformations, handmade and vector-irasutoya in one video). `new` kept only the first style and missed five of the seven names; now brief.md holds them all.
+    `pulse/film.py` puts sharp scenes on the clock of pixelbeat, with windows of pixels inside, and crisp signs. `retimed`, `stepped` and `contour` came from the same video: a character frozen, held drawings, and line art of something that has no lines.
+    A finish cut with straight edges what a blow widened for one drawing, because its filter was measured every 0.3 s: it now looks at the keys of the animations and at the moment that is drawn.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

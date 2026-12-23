@@ -325,6 +325,55 @@ def test_a_pixel_that_does_not_fill_the_frame_is_refused():
         _sized(7)
 
 
+# ---------------------------------------------------------------- sharp scenes with pixels inside
+def mixed():
+    from vectorframes import Rect
+
+    ck = Clock(120, 2)
+    v = Pulse(ck, Song(ck, "arcade", [(0, "hat")]))
+    v.on("hit", [0, 4], "clack")
+    v.sign(0, 4, ["*UNO*"], number=1)
+
+    @v.scene(0, 4, "#ff0000")
+    def one(s):
+        return [Rect("r", x=s.of(lambda b: 200 + 100 * b), y=1500, w=200, h=200, fill="#00ff00")]
+
+    @v.scene(4, 8, "#0000ff")
+    def two(s):
+        return [s.pixels("w", lambda c, t: c.rect(0, 0, 360, 640, "#ffff00"), w=540)]
+
+    return v
+
+
+def test_sharp_scenes_and_pixels_live_in_the_same_video(tmp_path):
+    v = mixed()
+    a, b, c = (np.asarray(v.image(v.clock.at(beat), 1).convert("RGB")).astype(int) for beat in (1, 3, 5))
+    assert a.shape == (640, 360, 3) and tuple(a[10, 350]) == (255, 0, 0)
+    assert tuple(a[500, 100]) == (0, 255, 0) and tuple(b[500, 100]) == (255, 0, 0) and tuple(b[500, 166]) == (0, 255, 0)
+    assert tuple(c[10, 10]) == (0, 0, 255) and tuple(c[320, 180]) == (255, 255, 0)
+    assert (np.abs(a[60:180] - [255, 0, 0]).sum(axis=2) > 60).any(), "the sign is above the scene"
+    v.render(tmp_path / "x.mp4", start=1.8, end=2.2)
+    assert (tmp_path / "x.mp4").stat().st_size > 1000
+
+
+def test_scenes_cover_every_beat_once():
+    ck = Clock(120, 2)
+    for parts, why in (([(0, 4), (5, 8)], "4"), ([(0, 5), (4, 8)], "4")):
+        v = Pulse(ck, Song(ck, "arcade", [(0, "hat")]))
+        for a, b in parts:
+            v.scene(a, b)(lambda s: [])
+        with pytest.raises(ValueError, match=why):
+            v.image(0.0, 1)
+    with pytest.raises(ValueError, match="fit"):
+        v.scene(4, 9)
+
+
+def test_a_sign_is_a_card_from_its_first_drawing():
+    v = mixed()
+    first = np.asarray(v.image(v.clock.at(0), 1).convert("RGB")).astype(int)[:200]
+    assert (np.abs(first - [255, 0, 0]).sum(axis=2) > 60).any(axis=0).sum() > 40
+
+
 def test_the_size_that_the_user_chose_is_the_one_of_every_new_video():
     v = _sized(4)
     assert (Pulse(Clock(112.5, 16)).pixel, Pulse(Clock(112.5, 16)).mixing) == (v.pixel, v.mixing) == (4, 0.75)

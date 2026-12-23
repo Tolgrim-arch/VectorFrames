@@ -60,6 +60,36 @@ pulse = v
 ''',
 }
 
+MIXED = '''"""{name}. The plan is beats.md. Sharp scenes on the beat, with pixelbeat inside (vectorframes/pulse/film.py).
+Look at it: python -m vectorframes boards {name}. Make it: python -m vectorframes render {name}"""
+
+from pathlib import Path
+
+from vectorframes import styles
+from vectorframes.project import project_look
+from vectorframes.pulse import Clock, Pulse, Song
+
+look = project_look(Path(__file__).parent)      # the style that draws the scenes
+px = project_look(styles.HOME / "pixelbeat")    # materials, skies and signs of pixelbeat
+ck = Clock(120, 16)                             # bpm, bars: 32 s
+song = Song(ck, "arcade", [(0, "kick hat bass")])
+v = Pulse(ck, song, theme=px.THEME, line=px.LINE)
+
+# Declare what happens: v.on("name", [beats], "clack"), v.sign(0, 7.75, ["TITLE"]). Then draw it with the same names.
+
+
+def machine(c, t):
+    c.sky(px.SKY)
+
+
+@v.scene(0, 64)                                 # one function for each part; together they cover every beat
+def part(s):
+    return [s.pixels("window", machine)]
+
+
+pulse = v
+'''
+
 
 # ----------------------------------------------------------------------------- which projects are of this kind
 def _defines(script: Path) -> bool:
@@ -85,13 +115,13 @@ def all_projects() -> list[Path]:
     return [d for d in sorted(Path("projects").glob("*/")) if is_pulse(d)]
 
 
-def scaffold(project: Path, name: str) -> None:
-    """Leave in a new project the files of this kind only."""
+def scaffold(project: Path, name: str, *, mixed: bool = False) -> None:
+    """Leave in a new project the files of this kind only. mixed: pixelbeat together with another style."""
     for f in ("story.md", "script.md", "art.md", "storyboard.md", "sound_design.py"):
         (project / f).unlink(missing_ok=True)
     (project / "audio").rmdir()
     for f, text in TEMPLATES.items():
-        (project / f).write_text(text.format(name=name), encoding="utf-8")
+        (project / f).write_text((MIXED if mixed and f == "video.py" else text).format(name=name), encoding="utf-8")
     brief = project / "brief.md"
     md = brief.read_text(encoding="utf-8")
     brief.write_text(re.sub(r"^(- Style:.*)$", lambda m: f"{m[1]}\n- Format: {FORMAT}", md, count=1, flags=re.MULTILINE), encoding="utf-8")
@@ -155,7 +185,7 @@ def status(project: Path):
     if bad := gates.mode_error(d):
         return stop("brief", "fix that line of brief.md", problems=[bad])
     try:
-        style = styles.of(d)
+        style = ", ".join(styles.all_of(d))
     except ValueError as exc:
         return stop("brief", "fix the Style line of brief.md", problems=[str(exc)])
     st.done.append(f"brief ({gates.mode(d)} mode, format pulse: no voice, every action on the music{f', style {style}' if style else ''})")
