@@ -13,7 +13,6 @@ what a viewer would notice: events off the grid, long stretches where nothing ha
 from __future__ import annotations
 
 import bisect
-import hashlib
 import itertools
 import math
 import multiprocessing as mp
@@ -324,7 +323,7 @@ class Pulse:
         bs = [(i + phase[i % 4]) / per_beat for i in range(n)]
         return [self.sheet(folder / f"beats_{k // 24 + 1}.png", beats=bs[k:k + 24], columns=8) for k in range(0, n, 24)]
 
-    def _map(self, f, jobs: list):
+    def _map(self, f, jobs: list, together: int = 2):
         """In parallel where the system can copy this process (Linux, macOS); one by one elsewhere."""
         global _VIDEO
         _VIDEO = self
@@ -334,22 +333,20 @@ class Pulse:
             yield from map(f, jobs)
             return
         with mp.get_context("fork").Pool(cores) as pool:
-            yield from pool.imap(f, jobs, chunksize=2)
+            yield from pool.imap(f, jobs, chunksize=together)
 
     def _frames(self, times: list[float], scale: int) -> Iterator[bytes]:
         """The frames as bytes, in order. In sharp scenes, those that only differ in their signs (drawings held at 8 per second) are drawn together."""
         if not self.film:
             yield from self._map(_small, [(t, scale) for t in times])
             return
-        runs: list[list[float]] = []
-        before = b""
-        for t, key in zip(times, self._map(_key, times), strict=True):
-            if key == before and len(runs[-1]) < 8:
-                runs[-1].append(t)
+        runs: list[tuple[list[float], int, str]] = []
+        for t, svg in zip(times, self._map(_scene, times), strict=True):
+            if runs and svg == runs[-1][2] and len(runs[-1][0]) < 8:
+                runs[-1][0].append(t)
             else:
-                runs.append([t])
-            before = key
-        for many in self._map(_held, [(r, scale) for r in runs]):
+                runs.append(([t], scale, svg))
+        for many in self._map(_held, runs, 5):                                   # neighbours share what does not move
             yield from many
 
     # ------------------------------------------------------------------------- sound
@@ -537,16 +534,16 @@ LEVEL = {"tick": 0.5, "pop": 0.8, "blip": 0.5, "coin": 0.55, "zap": 0.6, "whoosh
 _VIDEO: Pulse | None = None
 
 
-def _key(t: float) -> bytes:
+def _scene(t: float) -> str:
     from vectorframes.pulse import film
 
-    return hashlib.sha1(film.scene_svg(_VIDEO, t).encode()).digest()
+    return film.scene_svg(_VIDEO, t)
 
 
-def _held(job: tuple[list[float], int]) -> list[bytes]:
+def _held(job: tuple[list[float], int, str]) -> list[bytes]:
     from vectorframes.pulse import film
 
-    return [np.array(im).tobytes() for im in film.held(_VIDEO, job[0], job[1] / SCALE)]
+    return [np.array(im).tobytes() for im in film.held(_VIDEO, job[0], job[1] / SCALE, job[2])]
 
 
 def _small(job: tuple[float, int]) -> bytes:

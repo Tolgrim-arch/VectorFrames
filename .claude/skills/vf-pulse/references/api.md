@@ -55,6 +55,6 @@ of the scene; `s.duration`, `s.start`. `s.pixels(id, draw, w=1080)` is a window:
 Signs are sharp cards; `v.tag` and `v.say` are for videos that are all pixels. `@v.overlay` goes above every scene. If a hand pushes something, take the contact from it: `hand.where(t)`. A whole one: `projects/siete-estilos/video.py`.
 
 ## Speed
-A frame with one machine takes 0.1 to 0.3 s; the render uses every core and writes `video_part.mp4` until it ends. 34 s took a few minutes on 4 cores. Sharp scenes full of finishes, neon or water take 3 to 12 s a frame: 38 s took over twenty minutes, so run `render` in the background with a limit of two hours; it says how much is left. Drawings that are held (`stepped`, `boil=8`) are drawn once. Try parts: `preview --beats`, or `v.render(out, start=, end=)` in Python.
+A frame with one machine takes 0.1 to 0.3 s; the render uses every core and writes `video_part.mp4` until it ends. 34 s took a few minutes on 4 cores. Sharp scenes full of finishes, neon or water take 1 to 5 s a frame: 38 s of them, under 7 minutes on 4 cores. Run `render` in the background with a limit of one hour; it says how much is left. Meanwhile nothing in the project may change: write its texts and notes before. Drawings that are held (`stepped`, `boil=8`) are drawn once. Try parts: `preview --beats`, or `v.render(out, start=, end=)` in Python.
 **Gears, engines, motors, pistons, chains, cuts and X-rays already exist**: `references/machines.md`.
 If a piece is missing, add it to `vectorframes/pulse/solid.py` and not to the video: the next one will need it.

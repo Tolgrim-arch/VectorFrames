@@ -11,6 +11,7 @@ from pathlib import Path
 
 from vectorframes.composition import Composition
 from vectorframes.crop import visible
+from vectorframes.fastfilter import flatten
 from vectorframes.tools import require
 
 
@@ -27,7 +28,7 @@ def frame_png(comp: Composition, t: float, *, scale: float = 1.0) -> bytes:
 
 def svg_png(svg: str, zoom: float = 1.0) -> bytes:
     """Each clip costs a pass over the whole canvas, so a picture with many `solid` is much faster at a small zoom."""
-    svg = visible(svg)                                                          # resvg also computes what falls outside the picture
+    svg = flatten(visible(svg), zoom)                                           # resvg is slow with filters, and also computes what falls outside the picture
     # resvg applies the scale of a displacement twice (measured with 0.5.0: 4 moves like 16); browsers do it right, so only this copy is corrected
     svg = re.sub(r'(<feDisplacementMap [^>]*scale=")([\d.]+)', lambda m: f"{m[1]}{math.sqrt(float(m[2])):.4f}", svg)
     return bytes(_need("resvg_py").svg_to_bytes(svg_string=svg, zoom=zoom))

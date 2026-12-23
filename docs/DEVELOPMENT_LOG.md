@@ -177,6 +177,9 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     `pulse/film.py` puts sharp scenes on the clock of pixelbeat, with windows of pixels inside, and crisp signs. `retimed`, `stepped` and `contour` came from the same video: a character frozen, held drawings, and line art of something that has no lines.
     A finish cut with straight edges what a blow widened for one drawing, because its filter was measured every 0.3 s: it now looks at the keys of the animations and at the moment that is drawn.
     The render was killed at a time limit of 30 minutes: resvg worked on filters far outside the picture. `crop.py` cuts them to the frame (a page of outlines went from 30 to 8 s), scenes that are held are drawn once, and `render` says how much is left.
+38. **A video like that in half an hour** (the user asked why it had taken more than one). Half of the work had been the export, and nearly all of the export was resvg computing filters (385 ms for each million pixels of noise).
+    `fastfilter.py` paints each filtered element with numpy, keeps what does not move, and gives resvg a picture. The same 38 s: from about 20 minutes to 6.6, with a similarity (SSIM) of 0.996 to the delivered video. Previews and boards gain the same.
+    What it does not know (lights, linear colour) stays with resvg. Two traps: a pattern that is displaced needs the whole region of the filter, not only the part under the drawing, and an erosion must ignore what is outside the region.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

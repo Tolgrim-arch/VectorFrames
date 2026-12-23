@@ -125,16 +125,17 @@ def scene_svg(v: Pulse, t: float) -> str:
     return v.film.frame_svg(min(t + 1e-6, v.clock.duration - 1e-6))               # a cut on a beat belongs to the scene that begins
 
 
-def held(v: Pulse, times: list[float], scale: float = 1.0) -> list:
-    """The pictures of moments in which only the signs change: the scene, which costs seconds when it is full of finishes, is drawn once."""
+def held(v: Pulse, times: list[float], scale: float = 1.0, under: str = "") -> list:
+    """The pictures of moments in which only the signs change: the scene is drawn once. under: its `scene_svg`, if it is known."""
     from PIL import Image
 
     from vectorframes.preview import svg_png
 
+    under = under or scene_svg(v, times[0])
     if len(times) == 1:
-        return [frame(v, times[0], scale)]
+        return [frame(v, times[0], scale, under)]
     size = (round(W * scale), round(H * scale))
-    base = Image.open(io.BytesIO(svg_png(scene_svg(v, times[0]), scale))).convert("RGB").resize(size)
+    base = Image.open(io.BytesIO(svg_png(under, scale))).convert("RGB").resize(size)
     out = []
     for t in times:
         im = base.copy()
@@ -145,13 +146,13 @@ def held(v: Pulse, times: list[float], scale: float = 1.0) -> list:
     return out
 
 
-def frame(v: Pulse, t: float, scale: float = 1.0):
+def frame(v: Pulse, t: float, scale: float = 1.0, under: str = ""):
     """The picture at a moment, as an image of 1080x1920 (times `scale`)."""
     from PIL import Image
 
     from vectorframes.preview import svg_png
 
-    svg = scene_svg(v, t)
+    svg = under or scene_svg(v, t)
     plates = "".join(e.to_svg(0.0, "sign_") for e in signs(v, t))
     svg = svg[: -len("</svg>")] + plates + "</svg>"
     size = (round(W * scale), round(H * scale))
