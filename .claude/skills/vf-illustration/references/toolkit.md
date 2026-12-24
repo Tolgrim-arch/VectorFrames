@@ -59,7 +59,7 @@ ana.element(seconds)
 
 ## `finish=`: handmade surface on a chosen element
 Any element or group accepts it; put other pieces in a `Group`: `Rect(..., finish="cutout")`, `Group("g", children=[tree("oak")], finish="gouache")`. It sticks to the object and moves with it.
-- `gouache` ragged dry brush and patches of paint · `cutout` paper cut with scissors · `chalk` grainy and dusty · `soft_chalk` the same, fine and subtle, for characters · `handmade` it trembles, redrawn 3 times per second.
+- `gouache` ragged dry brush and patches of paint · `cutout` paper cut with scissors · `chalk` grainy and dusty · `crayon` small wax crayon for a whole place, the characters apart · `soft_chalk` the same as chalk, fine and subtle, for characters · `handmade` it trembles, redrawn 3 times per second.
 - `from vectorframes.finish import Finish`: `Finish("gouache", edge=5, scale=20, bristle=2, grain=0.3, speck=2, wash=0.5, boil=3, seed=2)`; `speck` = px between grains. `edge` = px that the outline wanders; lower it when small features break.
 - Sizes are in the element's units: a figure at size 2 has a finish twice as coarse (in vector-irasutoya, the same at any size).
 

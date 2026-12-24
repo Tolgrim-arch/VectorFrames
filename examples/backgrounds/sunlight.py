@@ -144,12 +144,12 @@ class Place:
             name = f"{prefix}{i}"
             if s.figure is not None or not getattr(s, "seen", True):
                 continue
-            shape = "".join(self.space.outline(p) for p, _ in s.body)
+            shape = "".join(_grown(self.space.outline(p)) for p, _ in s.body)           # half a pixel more: neighbours overlap and no seam of what is behind shows
             if not shape or not _meet(_box(shape), (0, 0, 1080, 1920)):
                 continue
             g = Group(name, clip=Path(f"{name}_c", d=shape) if s.marks else None)
             for k, (p, c) in enumerate([*s.body, *s.marks]):
-                if line := self.space.outline(p):
+                if line := _grown(self.space.outline(p)) if k < len(s.body) else self.space.outline(p):
                     g.add(Path(f"{name}_{k}", d=line, fill=c))
             out.append(g)
             if not (shadows and s.takes):
@@ -191,6 +191,26 @@ def _box(d: str) -> tuple[float, float, float, float]:
 
 def _meet(a, b) -> bool:
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def _grown(d: str, by: float = 0.6) -> str:
+    """The outline moved outwards by a hair."""
+    if not d:
+        return d
+    n = [float(v) for v in d[1:-1].replace("L", " ").split()]
+    q = list(zip(n[::2], n[1::2], strict=True))
+    p = [a for a, before in zip(q, [q[-1], *q[:-1]], strict=True) if a != before]
+    if len(p) < 3:
+        return d
+    turn = 1 if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, [*p[1:], p[0]], strict=True)) >= 0 else -1
+    out = []
+    for i, (x, y) in enumerate(p):
+        (ax, ay), (bx, by_) = p[i - 1], p[(i + 1) % len(p)]
+        u, v = math.hypot(x - ax, y - ay), math.hypot(bx - x, by_ - y)
+        nx, ny = (y - ay) / u + (by_ - y) / v, -(x - ax) / u - (bx - x) / v
+        k = by * 2 / max(nx * nx + ny * ny, 0.5) * turn
+        out.append(f"{x + nx * k:.1f} {y + ny * k:.1f}")
+    return "M" + "L".join(out) + "Z"
 
 
 def _same_way(d: str) -> str:

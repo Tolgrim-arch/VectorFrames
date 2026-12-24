@@ -26,7 +26,8 @@ storyboards were found superficial.
 
 ## 3c. Lit places
 - Done: the technique, compared on one scene (`docs/research/BACKGROUNDS.md`), and `reference` to open and measure the pictures of the user.
-- Next: `places.py` with the light, pieces in metres that bring their shadow, `place.stand(character)`, plates, and five places for the channel. The plan is in that document.
+- Done: a small crayon for whole places, and real 3D tried inside a HyperFrames video.
+- Next: `places.py` with the light and the 3D painter as an element of a scene, pieces in metres that bring their shadow, `place.stand(character)`, and five places for the channel. The plan is in that document.
 
 ## 4. Sound
 - Done: videos without a voice in which every action falls on the music (`vf-pulse`, style `pixelbeat`), and `rhythm`, which measures it in any video.

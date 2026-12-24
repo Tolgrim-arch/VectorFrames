@@ -22,6 +22,7 @@ FINISHES: dict[str, dict[str, float]] = {
     "cutout": {"edge": 7, "scale": 46, "bristle": 1.0, "grain": 0.22, "wash": 0.12, "boil": 0, "speck": 1.82},
     "chalk": {"edge": 4, "scale": 6, "bristle": 1.0, "grain": 1.0, "wash": 0.3, "boil": 0, "speck": 1.82},
     "soft_chalk": {"edge": 1.3, "scale": 5, "bristle": 1.0, "grain": 0.42, "wash": 0.18, "boil": 0, "speck": 1.82},     # a fine stick on smooth paper: seen up close, not a texture from afar
+    "crayon": {"edge": 1.7, "scale": 4.3, "bristle": 1.0, "grain": 0.6, "wash": 0.2, "boil": 0, "speck": 2.3},     # small wax crayon for whole places: the outline trembles, never waves
     "handmade": {"edge": 4, "scale": 13, "bristle": 1.0, "grain": 0.5, "wash": 0.0, "boil": 3, "speck": 1.82},   # the author's favourite preset of VectorAI-Tools
 }
 VARIANTS = 6                                                                   # drawings that take turns when it boils

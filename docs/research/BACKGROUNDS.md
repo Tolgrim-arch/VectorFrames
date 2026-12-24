@@ -10,31 +10,34 @@ in 3D with shaders. One own scene (a console repair shop) was drawn in three way
 | Shadows | placed by hand, right for one arrangement | exact | exact, and equal to those of B |
 | Depth | a front, like a stage | full | full |
 | Camera | slides and zooms | goes round things, shadows and hidden sides follow | slides and zooms over a plate; a turn needs every frame drawn again |
-| One still, 1080x1920, this machine without GPU | about 1.6 s | 0.6 to 0.7 s | about 2 s (once, if it is kept as a plate) |
-| Works with the rest of the engine | yes | another renderer: WebGL inside the page, not yet tried in a HyperFrames render | yes: SVG, resvg preview, `draw`, finishes, props |
+| What hides what | by the order of the file | solved for each pixel | by the order of the file: a pole passed in front of the plants |
+| One still, 1080x1920, this machine without GPU | about 1.6 s | 0.6 to 0.7 s | about 2 s |
+| In a video | yes | yes: 90 frames of a walking camera rendered by HyperFrames in 152 s, 1.7 s each (`clip.py`) | yes |
+| Leaves the engine as | SVG, PNG | PNG, video | SVG, PNG |
 
-B and C differ by 2.4 % on average (mean absolute difference at a quarter of the size, mostly grain and wobble). **The look does not come from the technique. It comes from one sun, the colour of the shadow and the brush.**
-Two independent calculations of the shadows agree, so either can check the other.
+With the same brush B and C are nearly the same picture. **The look does not come from the technique. It comes from one sun, the colour of the shadow and the brush.** Two independent calculations of the shadows agree, so either can check the other.
 
 ## Decision
-**Describe a place once, in metres, as flat sheets with a colour. Paint it as vector (C) by default. Paint the same description in 3D (B) only for the shots where the camera goes round something.**
-A is still right for title cards and diagrams.
+**Describe a place once, in metres, as flat sheets with a colour: that is all the work, and it is the same for B and C. Paint it in 3D (B) in videos. Paint it as vector (C) when an SVG is asked for, or a still on a machine without a browser.**
+The first round preferred C, because B had not been tried inside a video and its edges waved too much. The user liked both, accepts B if the handmade edge is small and subtle like a crayon, finds C a little faulty, and put A behind the two. Both objections to B are now solved.
+Drawing A by hand is still right for title cards and diagrams.
 
 ## The recipe that worked
 - Sun from a front corner, low enough for its shadows to cross two or three objects. Something out of the picture (the house next door, a branch) throws the large ones: that is what gives the references their drama.
 - Shadow = multiply `#aecaf2`, then a coat of opaque `#6fa6dc` at 18 %. Multiplying alone turns cream walls grey; the coat makes them blue.
 - Edge = ember `#f0946c` right at the border, blue from about 10 px inwards, a breath of peach outside. 16 px on walls, half on the floor, a third for the shadow of a character. On thin bars there is no edge: they would turn all orange.
 - The four pictures of the user have no measurable warm band at their shadows. It is the user's own addition, read here as the edge of the shadows and not of the objects.
-- The whole place goes through one dry brush (`Finish("gouache")` on a group). The character stays out of it and keeps its chalk. The rule "never a finish on a whole scene" keeps holding for scenes with characters and text inside the group.
+- The brush is a **small crayon**: the outline trembles under 2 px every 4 px, and the wax leaves short slanted marks. Waves of 5 px every 13 were rejected ("very large, not subtle at all"). In vector it is `Finish("crayon")` on one group with the whole place.
+- In 3D the crayon travels with the front of the house. Fixed to the screen it looks like a dirty glass when the camera moves.
+- The character stays out of that group and keeps its own chalk, which is of the same size.
 - Measured (`python -m vectorframes reference`): the pictures of the user have a mean saturation of .31 to .46 and shadows that multiply by `#5a718f` to `#7596cc`; the study has .25 and lighter shadows, as asked ("low opacity"). There is room for more colour.
-- Characters have no shadow inside. Outside there are three choices: their own silhouette thrown by the sun, only a patch under the feet, or nothing.
+- Characters have no shadow inside, and **throw their own silhouette** on the place. The patch under the feet was discarded by the user.
 
 ![Thrown, contact, none](../images/backgrounds/character_shadow.jpg)
 
 ## Plan
-1. `vectorframes/places.py`: `Place`, the light and the edge out of `sunlight.py`, with moments of the day (noon, late afternoon, night with lamps) as one word.
+1. `vectorframes/places.py`: `Place`, the light, both painters, with moments of the day (noon, late afternoon, night with lamps) as one word. The 3D painter becomes an element of a scene, with keyframes for its camera, and the core keeps no dependency: it is one script inside the page.
 2. Pieces in metres: house, shop, street, room, desk, tree, pots, pole and wires, machines. Every piece brings its shadow because it is geometry.
-3. Characters and props of vector-irasutoya stand in a place with `place.stand(ana, x, z)`: size, shadow and what passes in front are solved. Today each copy that throws a shadow makes `draw` warn about "the same person"; the copies must not count.
-4. The plate: what does not move is painted once and kept as a PNG, so that a still camera costs nothing per frame. Moving shadows go on top.
-5. A place in the storyboard and in vf-illustration, with a page of its own, and a first set of five for the videos of the channel: shop, room of a player, office of a studio, street at night, server room.
-6. Last, and only if a video asks for it: the 3D painter inside HyperFrames for turning shots.
+3. Characters and props of vector-irasutoya stand in a place with `place.stand(ana, x, z)`: size, shadow, what passes in front, and staying on their feet when the camera moves. Today each copy that throws a shadow in vector makes `draw` warn about "the same person"; the copies must not count.
+4. Frames with a still camera paint the place once and keep it, so that they cost nothing.
+5. A page in vf-illustration and a place in the storyboard, and a first set of five for the videos of the channel: shop, room of a player, office of a studio, street at night, server room.

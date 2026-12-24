@@ -8,11 +8,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from shop import H, W, build, girl, painted, sky, stand, wires
+from shop import H, W, build, girl, painted, sky, stand
 
 from vectorframes.svgfile import illustration
 
 place = build()
 mia = girl()
 mia.x, mia.y, mia.size = stand(place)
-composition = illustration(painted(*sky(), *place.elements(), wires(place)), mia.element(1), width=W, height=H)
+composition = illustration(painted(*sky(), *place.elements()), mia.element(1), width=W, height=H)

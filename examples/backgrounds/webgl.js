@@ -7,18 +7,19 @@
   const depthP = prog(`in vec3 pos; in vec2 uv; out vec2 q; ${LIGHT} void main(){ q=uv; gl_Position=vec4(sun(pos),1.); }`, `in vec2 q; uniform sampler2D girl; out vec4 o; void main(){ if(q.x>=0. && texture(girl,q).a<.5) discard; o=vec4(1.); }`);
   const mainP = prog(`in vec3 pos,col,nor; in vec2 uv; out vec3 P,C,N; out vec2 q; uniform vec3 eye; uniform vec2 cam; uniform float yaw; void main(){ P=pos;C=col;N=nor;q=uv; vec3 d=pos-eye; float c=cos(yaw),s=sin(yaw); vec3 r=vec3(d.x*c-d.z*s, d.y, d.x*s+d.z*c); float n=.3,f=60.; gl_Position=vec4(r.x*cam.x, r.y*cam.x*${(W / H).toFixed(5)}+cam.y*r.z, r.z*(f+n)/(f-n)-2.*f*n/(f-n), r.z); }`,
     `in vec3 P,C,N; in vec2 q; out vec4 o; ${LIGHT} uniform sampler2D map,girl; uniform vec3 blue,ember,peach,veil;
-    float hit(vec2 a,float z){ return texture(map,a).r<z-.0009?1.:0.; }
+    float hit(vec3 s,vec2 d,vec2 tilt){ return texture(map,s.xy+d).r<s.z+dot(tilt,d)-.0003?1.:0.; }      // tilt: the depth of the surface itself at each sample, so that it never shades itself
     void main(){
       float k=-dot(N,L), hard=1., soft=1.;
       if(N==vec3(0.)){ o=vec4(C,1.); return; }
-      if(k>.02){ vec3 s=sun(P+N*.012)*.5+.5; hard=0.; soft=0.;
-        for(int i=0;i<4;i++) hard+=hit(s.xy+(vec2(i&1,i>>1)-.5)/4096.,s.z)*.25;
-        for(int i=0;i<40;i++){ float a=float(i)*2.39996, r=sqrt((float(i)+.5)/40.)*.0024; soft+=hit(s.xy+vec2(cos(a),sin(a))*r,s.z)/40.; } }
+      if(k>.02){ vec3 s=sun(P+N*.006)*.5+.5; hard=0.; soft=0.; vec2 tilt=vec2(dot(N,U),dot(N,V))/k*22./32.;
+        for(int i=0;i<4;i++) hard+=hit(s,(vec2(i&1,i>>1)-.5)/4096.,tilt)*.25;
+        for(int i=0;i<40;i++){ float a=float(i)*2.39996, r=sqrt((float(i)+.5)/40.)*.0024; soft+=hit(s,vec2(cos(a),sin(a))*r,tilt)/40.; } }
       vec3 edge=mix(ember,mix(ember,blue,.62),smoothstep(.5,.68,soft)); edge=mix(edge,blue,smoothstep(.66,.86,soft));
       vec3 out_=mix(vec3(1.),peach,smoothstep(0.,.5,soft)); vec3 c=C*mix(out_,edge,hard); o=vec4(mix(c,veil,.18*hard),1.); }`);
-  const postP = prog(`in vec3 pos; void main(){ gl_Position=vec4(pos.xy,0.,1.); }`, `uniform sampler2D img,sky; uniform float on; out vec4 o; float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+  const postP = prog(`in vec3 pos; void main(){ gl_Position=vec4(pos.xy,0.,1.); }`, `uniform sampler2D img,sky; uniform float on; uniform vec2 slide; uniform vec3 turn; out vec4 o; float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
     float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y); }
-    void main(){ vec2 p=gl_FragCoord.xy; vec2 d=vec2(n(p/13.)+.5*n(p/6.)-.75,n(p/13.+70.)+.5*n(p/6.+70.)-.75)*5.*on; vec2 u=(p+d)/vec2(${W}.,${H}.); vec4 a=texture(img,u); vec3 c=a.rgb+texture(sky,vec2(u.x,1.-u.y)).rgb*(1.-a.a); c*=1.+on*((n(p/1.6)-.5)*.09+(n(p/90.)-.5)*.07); o=vec4(c,1.); }`);
+    void main(){ vec2 g=gl_FragCoord.xy, p=g-slide; vec2 d=vec2(n(p/4.3)+.6*n(p/2.1)-.8,n(p/4.3+70.)+.6*n(p/2.1+70.)-.8)*1.9*on; vec2 s=vec2(p.x*.82+p.y*.57,p.y*.82-p.x*.57);      // a small crayon: the edge trembles, the wax leaves short slanted marks
+      vec2 u=(g+d)/vec2(${W}.,${H}.); vec4 a=texture(img,u); vec3 c=a.rgb+texture(sky,vec2((u.x*${W}.+turn.x)/turn.y,1.-u.y)).rgb*(1.-a.a); c*=1.+on*((n(p/1.7)-.5)*.10+(n(s/vec2(8.,2.))-.5)*.08+(n(p/90.)-.5)*.05); o=vec4(c,1.); }`);
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const n = Math.hypot(...a) || 1; return a.map(v => v / n); };
   function ears(p, n) {                                                          // triangles of any simple polygon
@@ -44,18 +45,21 @@
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
     const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), gl.STATIC_DRAW);
     const girl = tex(0, gl.RGBA8, 0, img.width, img.height, gl.LINEAR); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    const sky = tex(0, gl.RGBA8, 0, W, H, gl.LINEAR); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, back);
+    const sky = tex(0, gl.RGBA8, 0, back.width, H, gl.LINEAR); ready = { wide: back.width }; gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, back);
     const map = tex(0, gl.DEPTH_COMPONENT32F, 0, SM, SM, gl.NEAREST), mf = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, mf); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, map, 0);
     const ms = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, ms);
     for (const [at, f] of [[gl.COLOR_ATTACHMENT0, gl.RGBA8], [gl.DEPTH_STENCIL_ATTACHMENT, gl.DEPTH24_STENCIL8]]) { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, f, W, H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r); }
     const flat = tex(0, gl.RGBA8, 0, W, H, gl.LINEAR), ff = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, ff); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, flat, 0);
     const U = unit(cross([0, 1, 0], L)), V = cross(L, U);
-    ready = { S, b, quad, runs, casts, girl, map, mf, ms, flat, ff, L, U, V, sky };
+    ready = { ...ready, S, b, quad, runs, casts, girl, map, mf, ms, flat, ff, L, U, V, sky };
   }
   const point = b => { gl.bindBuffer(gl.ARRAY_BUFFER, b); };
   window.load = load;
+  // where a point of the place is on the screen, and the px per metre there
+  window.at = (p, yaw = 0, dx = 0) => { const { S } = ready, c = Math.cos(S.yaw + yaw), s = Math.sin(S.yaw + yaw), x = p[0] - S.eye[0] - dx, y = p[1] - S.eye[1], z = p[2] - S.eye[2], d = x * s + z * c, m = S.cam[0] * W / 2 / d; return [W / 2 + m * (x * c - z * s), (1 - S.cam[1]) * H / 2 - m * y, m]; };
   window.draw = (yaw = 0, dx = 0) => {
-    const { S, b, quad, runs, casts, girl, map, mf, ms, flat, ff, L, U, V, sky } = ready;
+    const wall = [-2.9, 2.6, 7], a0 = at(wall), a1 = at(wall, yaw, dx);          // the crayon travels with the front of the house: still on the screen, it would look like a dirty glass
+    const { S, b, quad, runs, casts, girl, map, mf, ms, flat, ff, L, U, V, sky, wide } = ready;
     const attrs = () => { point(b); [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 2, 36]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, o); }); };
     const set = (p, o) => { gl.useProgram(p); for (const [k, v] of Object.entries(o)) { const l = gl.getUniformLocation(p, k); if (Array.isArray(v)) gl["uniform" + v.length + "fv"](l, v); else if (Number.isInteger(v) && k !== "on") gl.uniform1i(l, v); else gl.uniform1f(l, v); } };
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, map); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, girl);
@@ -70,6 +74,6 @@
     gl.disable(gl.STENCIL_TEST); gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, ff); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.DEPTH_TEST); point(quad); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); [1, 2, 3].forEach(i => gl.disableVertexAttribArray(i));
-    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, flat); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, sky); set(postP, { img: 2, sky: 3, on: 1 }); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish(); const px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, flat); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, sky); set(postP, { img: 2, sky: 3, on: 1, turn: [(wide - W) / 2 + Math.tan(yaw) * S.cam[0] * W / 2, wide, 0], slide: [a1[0] - a0[0], a0[1] - a1[1]] }); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish(); const px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
   };
 })();

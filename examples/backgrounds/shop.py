@@ -160,19 +160,24 @@ def build(sun=SUN, rim: float = 16) -> Place:
         p.box(x, 0, 5.95, 0.08, 0.4, 0.34, DARK)
     p.box(bx, 0.4, 5.9, 1.45, 0.07, 0.42, "#dba06c", top="#e9b783")
     p.box(bx + 0.2, 0.47, 5.98, 0.36, 0.2, 0.28, "#8f8aa6", top="#b3aec6", marks=[(front(bx + 0.24, 0.52, bx + 0.4, 0.55, 5.98), DARK), (front(bx + 0.46, 0.53, bx + 0.5, 0.57, 5.98), CORAL)])
+    # pole, behind the plants: the vector painter goes from far to near in the order of this file
+    px, pz = 0.42, 6.35
+    p.box(px, 0, pz, 0.13, 8.6, 0.13, "#a99a96", side="#a99a96")
+    p.box(px - 0.75, 6.35, pz - 0.03, 1.7, 0.12, 0.12, "#8c7f86")
+    p.box(px - 0.06, 1.3, pz - 0.02, 0.29, 0.42, 0.2, BUTTER)
     for x, z, h, w, c in ((-0.42, 6.2, 0.34, 0.44, "#cf7f5c"), (0.12, 5.85, 0.26, 0.34, TEAL), (-0.1, 5.35, 0.22, 0.3, "#d99a6c")):
         p.add(([(x, 0, z), (x + w, 0, z), (x + w * 1.14, h, z), (x - w * 0.14, h, z)], c), marks=[(front(x - w, h * 0.8, x + 2 * w, h, z), mix(c, "#ffffff", 0.25))])
         leaves(x + w / 2, h + w * 1.0, z - 0.01, w * 2.1, w * 2.2, 60, ("#5f9069", LEAF, LEAF, "#c3d67c"), (w * 0.38, w * 0.62))
     leaves(0.33, 0.62, 5.83, 0.5, 0.34, 9, (CORAL, "#f3a08c"), (0.07, 0.11))
 
-    # pole and wires, near the viewer; and a block on the left, out of the picture, whose shadow crosses the house
-    px, pz = 0.42, 6.35
-    p.box(px, 0, pz, 0.13, 8.6, 0.13, "#a99a96", side="#a99a96")
-    p.box(px - 0.75, 6.35, pz - 0.03, 1.7, 0.12, 0.12, "#8c7f86")
-    p.box(px - 0.06, 1.3, pz - 0.02, 0.29, 0.42, 0.2, BUTTER)
+    # a block on the left, out of the picture, whose shadow crosses the house
     p.add(([(-12, 0, 3.2), (-6.2, 0, 3.2), (-6.2, 5.0, 3.2), (-8.2, 7.2, 3.2), (-12, 7.6, 3.2)], DARK), takes=False)
     p.add(([(-6.2, 0, 1.2), (-6.2, 0, 3.2), (-6.2, 5.0, 3.2), (-6.2, 5.0, 1.2)], DARK), takes=False)
     leaves(-2.4, 2.75, 0.6, 3.0, 1.5, 100, (DARK,), (0.22, 0.4), takes=False)       # a branch out of the picture: dapples on the road
+    for dx, far in ((-0.65, 0), (0.1, 0.3), (0.8, 0.1)):                      # wires: ribbons that sag in the upright plane of their two ends
+        for ends, sag in ((((0.5 + dx, 6.47, 6.35), (-8.5 + dx, 7.0 + far, 4.2)), 0.5), (((0.5 + dx, 6.47, 6.35), (9.0 + dx, 7.2 + far, 6.9)), 0.5)):
+            line = [tuple(ends[0][c] + (ends[1][c] - ends[0][c]) * k / 16 - (4 * sag * k / 16 * (1 - k / 16) if c == 1 else 0) for c in range(3)) for k in range(17)]
+            p.add((line + [(x, y + 0.028, z) for x, y, z in reversed(line)], "#6d7796"), casts=False, takes=False)
     return p
 
 
@@ -188,9 +193,10 @@ def stand(p: Place, x: float = -1.75, z: float = 4.95, tall: float = 1.5, throws
     return sx, sy, size
 
 
-def sky() -> list[Element]:
+def sky(more: float = 0) -> list[Element]:
+    """more: px of extra sky at each side, for a camera that turns."""
     r = random.Random(4)
-    out: list[Element] = [Rect("sky", x=W / 2, y=H / 2, w=W + 80, h=H + 80, fill="#7fb9d8")]
+    out: list[Element] = [Rect("sky", x=W / 2, y=H / 2, w=W + 80 + 2 * more, h=H + 80, fill="#7fb9d8")]
     for n in range(26):                                                        # strokes of a wide brush
         y, x, w = r.uniform(0, 1000), r.uniform(-100, W), r.uniform(160, 520)
         out.append(Path(f"sk{n}", d=f"M{x:.0f} {y:.0f}l{w:.0f} {r.uniform(-14, 14):.0f}l{r.uniform(-30, 30):.0f} {r.uniform(24, 70):.0f}l{-w:.0f} {r.uniform(-14, 14):.0f}Z", fill=r.choice(("#8bc2dc", "#78b2d4", "#93c8dc")), opacity=0.6))
@@ -199,18 +205,13 @@ def sky() -> list[Element]:
         out.extend([Path(f"{id}a", d=ring(0, 0, 1), fill="#fdf6e6"), Path(f"{id}b", d=ring(34, 46, 0.8), fill="#c5dbe6")])
     cloud("c1", [(880, 520, 130), (1010, 400, 170), (1090, 560, 190), (780, 640, 120), (960, 660, 170), (1000, 860, 230)], 1100)
     cloud("c2", [(120, 150, 70), (210, 120, 90), (310, 165, 66)], 200)
+    if more:
+        cloud("c3", [(-250, 420, 90), (-150, 380, 120), (-40, 440, 80)], 480)
+        cloud("c4", [(1290, 700, 160), (1420, 780, 190), (1240, 850, 170)], 1100)
     return out
 
 
-def wires(p: Place) -> Path:
-    d = ""
-    for dx, far in ((-0.65, 0), (0.1, 0.3), (0.8, 0.1)):
-        a, b = p.space.point(0.5 + dx, 6.5, 6.35), p.space.point(-6.5 + dx, 6.9 + far, 4.4)
-        d += f"M{a[0]:.0f} {a[1]:.0f}Q{(a[0] + b[0]) / 2:.0f} {(a[1] + b[1]) / 2 + 70:.0f} {b[0]:.0f} {b[1]:.0f}M{a[0]:.0f} {a[1]:.0f}Q{a[0] + 90:.0f} {a[1] + 30:.0f} 1140 {a[1] - 70 - far * 90:.0f}"
-    return Path("wires", d=d, fill=None, stroke="#6d7796", stroke_width=5)
-
-
 def painted(*els: Element) -> Group:
-    """The whole place goes through one dry brush: one filter for everything, and none for the character."""
+    """The whole place goes through one small crayon: one filter for everything, and none for the character."""
     from vectorframes.finish import Finish
-    return Group("place", children=list(els), finish=Finish("gouache", edge=3.4, scale=13, grain=0.22, wash=0.4))
+    return Group("place", children=list(els), finish=Finish("crayon"))

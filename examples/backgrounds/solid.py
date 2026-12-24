@@ -12,9 +12,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 import sunlight
-from shop import H, W, build, girl, sky, stand, wires
+from shop import H, W, build, girl, sky, stand
 
+from vectorframes.elements import Group
 from vectorframes.svgfile import illustration, svg_text
+
+MORE = 320                                                                     # px of sky at each side, for a camera that turns
 
 
 def page() -> str:
@@ -31,7 +34,7 @@ def page() -> str:
     return f"""<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas width="{W}" height="{H}" style="position:absolute;left:0;top:0"></canvas>
 <div style="position:absolute;left:0;top:0">{svg(front.element(1))}</div><script>{js}</script><script>
 const picture = async (u, w, h) => {{ const i = new Image(); i.src = u; await i.decode(); const c = new OffscreenCanvas(w, h); c.getContext("2d").drawImage(i, 0, 0, w, h); return c; }};
-(async () => {{ load({json.dumps(scene)}, await picture("{url(svg(cut.element(1), w=w, h=h))}", 924, 1320), await picture("{url(svg(*sky(), wires(p), clear=False))}", {W}, {H})); draw(); document.title = "ready"; }})();
+(async () => {{ load({json.dumps(scene)}, await picture("{url(svg(cut.element(1), w=w, h=h))}", 924, 1320), await picture("{url(svg(Group("sky_all", x=MORE, children=sky(MORE)), w=W + 2 * MORE, clear=False))}", {W + 2 * MORE}, {H})); draw(); document.title = "ready"; }})();
 </script></body>"""
 
 
