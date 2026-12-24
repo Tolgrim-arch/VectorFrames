@@ -24,7 +24,7 @@ D = 4.0
 ana = Irasuto("ana", hair="ponytail", top="tee", top_color="#f2b84f", finish="soft_chalk").feel("happy").pose("wave")
 stall = scenery("noodle-stall", "night")                          # dawn morning noon afternoon night, or amanecer mañana mediodía tarde noche
 stall.stand(ana, "guest", tall=1.5)                               # or stand(ana, x, z, tall): metres
-walk = Camera(x=keys((0, -.35), (D, .25, "smooth")), turn=keys((0, -2.5), (D, 2, "smooth")))
+walk = Camera(x=keys((0, -.6), (D, -.05, "smooth")), turn=keys((0, -4), (D, 0, "smooth")))
 composition = Composition(scenes=[Scene("s", D, background="#000000", elements=[stall.element("stall", D, walk)])])
 ```
 `python -m vectorframes place` lists them, and `place noodle-stall` paints its five moments in one sheet. The same lines go in a scene of video.py, with `s.duration`. To pass from one hour to another, cut or dissolve between two scenes of the same place with the same camera.
@@ -77,6 +77,7 @@ Changing it: both painters together (the vector one in `places.py`, the 3D one i
 ## Traps
 - `video.py` paints in 3D; previews, `boards` and SVG files use the vector painter: the same picture, but slow (8 s a frame, 25 at night). Judge with `place` and draw few frames.
 - A render costs 2 to 4 s per frame here without a graphics card, only while the camera or somebody moves. A camera that rests costs nothing: move, then stop.
+- Look at the first and the last frame of the camera: whoever stands near the edge gets cut (`--turn`, `--slide`).
 - Small movements: `x` up to 0.6 m, `turn` up to 10 degrees, `zoom` up to 1.3. A place is a set: beyond that there is nothing built.
 - Do not put a `finish`, a filter or a `Shadow` on the element or on its characters' floor: it already has them.
 - One place per scene. For two at once, two scenes.

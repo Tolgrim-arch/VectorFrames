@@ -19,7 +19,7 @@ def cook(id):
     return Irasuto(id, hair="short", top="tee", top_color="#f6efe2", bottom="trousers", bottom_color="#474665", hair_color="#3b3540", finish="soft_chalk").feel("joyful")
 
 
-def scene(name, light, spot, slide=(-0.35, 0.25), turn=(-2.5, 2)):
+def scene(name, light, spot, slide=(-0.6, -0.05), turn=(-4, 0)):
     id = f"{name}-{light}"
     place = scenery(name, light)
     if "cook" in place.spots:
