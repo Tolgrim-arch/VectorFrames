@@ -68,6 +68,7 @@ class Light:
     cloud: tuple[str, str] = ("#fdf6e6", "#c5dbe6")
     haze: str = "#a9cfe0"
     stars: int = 0
+    cover: float = 0.0                                                         # how covered the sky is: a room under rain loses the warmth of its shade
 
     def lit(self, c: str) -> str:
         return c if isinstance(c, Glow) else _over(_times(c, self.key), self.air, self.aired)
@@ -117,6 +118,8 @@ def indoors(li: Light, window: str, sun: P3 | None = None, awake: float = 0.0) -
     table = FROM_BEHIND if window == "back" else INDOORS
     x, y, z = sun or table.get(li.name, table["morning"])
     warm = {"dawn": "#efc6bd", "morning": "#f3d8be", "noon": "#f6e0c9", "afternoon": "#eab592", "night": "#7f719f"}.get(li.name, "#f3d8be")
+    if li.cover:
+        warm = _over(warm, "#8088a8" if li.name != "night" else "#5d6390", 0.75 * li.cover)
     if li.name == "night" and awake:
         day = lambda c, to: _over(c, to, awake)
         li, warm = li.but(key=day(li.key, "#f4ecdf"), blue=day(li.blue, "#dcd3cd"), veiled=li.veiled * (1 - awake), aired=li.aired * (1 - awake), ember=day(li.ember, "#c9a59c"), peach=day(li.peach, "#f4e6d6")), day(warm, "#dcd3cd")
@@ -299,6 +302,7 @@ class Place:
         self._frame: tuple[float, float, float, float, float] | None = None         # where `at` puts what is being built
         self.w, self.h, self.space, self.sun, self.rim = width, height, Space(width, height, horizon=horizon, eye=eye, turn=turn, lens=lens), unit(self.light.sun), rim
         self._awake = 0.0                                                          # inside `awake`
+        self.inside = window is not None                                           # a room: weather stays behind its windows
         self._move: tuple[float, float, float, float] | None = None
         self.sheets: list[Sheet] = []
         self.lamps: list[Lamp] = []
@@ -588,8 +592,8 @@ class Place:
             before = max(before, now)
         return out
 
-    def painted(self, t: float = 0.0, camera: Camera | None = None, prefix: str = "p", *, nearer: float | None = None) -> Group:
-        """Everything as vector shapes under one crayon. nearer: only what is closer to the camera than so many metres, to be put over a figure."""
+    def painted(self, t: float = 0.0, camera: Camera | None = None, prefix: str = "p", *, nearer: float | None = None, bare: bool = False) -> Group:
+        """Everything as vector shapes under one crayon. nearer: only what is closer to the camera than so many metres, to be put over a figure. bare: without its sky."""
         from vectorframes.finish import Finish
 
         cam = (camera or Camera()).at(t)
@@ -599,7 +603,7 @@ class Place:
         out: list[Element] = []
         if nearer is None:
             turned = math.tan(math.radians(cam[3])) * self.space.f
-            out.append(Group(f"{prefix}_sky", x=-turned, children=self.sky(prefix)))
+            out += [] if bare else [Group(f"{prefix}_sky", x=-turned, children=self.sky(prefix))]
         else:
             shown = [s for s in shown if max(eye._view(q)[2] for p, _ in s.body for q in p) < nearer]
         for i, s in enumerate(_far_first(shown, eye)):
@@ -648,8 +652,9 @@ class Place:
         return out
 
     # ------------------------------------------------------------------ for a scene
-    def element(self, id: str, dur: float = 4.0, camera: Camera | None = None, *, shadow_fps: float = 8) -> Group:
-        """The place with its figures, as one element of a scene. shadow_fps: new silhouettes per second for the shadow of a figure that moves."""
+    def element(self, id: str, dur: float = 4.0, camera: Camera | None = None, *, shadow_fps: float = 8, behind: Sequence[Element] = (), within: Sequence[tuple[float, Sequence[Element]]] = ()) -> Group:
+        """The place with its figures, as one element of a scene. shadow_fps: new silhouettes per second for the shadow of a figure that moves.
+        behind: elements in px between the sky and everything that is built (a bolt, a balloon, a plane). within: (metres, elements): the same, at a distance: what is nearer covers them. `weather.over` uses both."""
         cam = camera or Camera()
         for f in self.figures:
             if f.el is None:
@@ -659,7 +664,12 @@ class Place:
                     f.who.x, f.who.y, f.who.size = 0, 0, k
                     f.el = f.who.element(dur)
         depth = lambda f, t=0.0: _Eye(self.space, cam.at(t))._view((_at(f.x, t), 0, _at(f.z, t)))[2]
-        kids: list[Element] = [_Layer(f"{id}_l0", place=self, camera=cam, dur=dur, shadow_fps=shadow_fps)]
+        kids: list[Element] = [_Layer(f"{id}_l0", place=self, camera=cam, dur=dur, shadow_fps=shadow_fps, bare=bool(behind))]
+        if behind:
+            turned = _Shift(self, cam) if isinstance(cam.turn, Anim) else _Shift(self, cam).value(0.0)
+            kids = [Group(f"{id}_sky", x=turned, children=self.sky(f"{id}s", MORE)), *behind, *kids]
+        for k, (far, things) in enumerate(sorted(within, key=lambda w: -w[0])):
+            kids += [*things, _Layer(f"{id}_w{k}", place=self, camera=cam, dur=dur, shadow_fps=shadow_fps, cut=far)]
         for i, f in enumerate(sorted(self.figures, key=depth, reverse=True)):
             put = [_Foot(self, cam, f, k) for k in range(3)]
             moves = any(isinstance(v, Anim) for v in (cam.x, cam.y, cam.z, cam.turn, cam.zoom, f.x, f.y, f.z))
@@ -737,6 +747,17 @@ class _Foot(Anim):
         return self.all(t)[self.what]
 
 
+class _Shift(Anim):
+    """How far the sky goes when the camera turns."""
+
+    def __init__(self, place: Place, cam: Camera) -> None:
+        super().__init__([])
+        self.place, self.cam = place, cam
+
+    def value(self, t: float) -> float:
+        return -math.tan(math.radians(self.cam.at(t)[3])) * self.place.space.f
+
+
 class _Sheared(Element):
     """A copy of a figure as a shadow. It is not in `iter`: it is nobody."""
 
@@ -771,13 +792,15 @@ def _bare(svg: str) -> str:
 
 @dataclass
 class _Layer(Element):
-    """The picture of a place: a canvas painted by places_gl.js in a page, vector shapes everywhere else. over: only what is nearer than this figure."""
+    """The picture of a place: a canvas painted by places_gl.js in a page, vector shapes everywhere else. over: only what is nearer than this figure; cut: than so many metres. bare: without its sky."""
 
     place: Any = None
     camera: Any = None
     dur: float = 4.0
     shadow_fps: float = 8
     over: Any = None
+    cut: float | None = None
+    bare: bool = False
 
     def __post_init__(self) -> None:
         super().__post_init__()
@@ -798,6 +821,8 @@ class _Layer(Element):
             out += [round(_at(f.x, t), 3), round(_at(f.y, t), 3), round(_at(f.z, t), 3), self._which(f, max(0, min(len(ts) - 1, int(t / self.dur * len(ts) + 1e-6))))]
         if self.over is not None:
             out += [round(_Eye(p.space, self.camera.at(t))._view((_at(self.over.x, t), 0, _at(self.over.z, t)))[2] - 0.02, 3), *(round(v) for v in p._around(self.over, t, self.camera))]
+        elif self.cut is not None:
+            out += [self.cut, 0, 0, p.w, p.h]
         if any(s.move for s in p.sheets):
             out.append(round(t, 4))
         return " ".join(_n(v) for v in out)
@@ -823,12 +848,12 @@ class _Layer(Element):
     def _shape(self, t: float = 0.0, prefix: str = "") -> str:
         p, page = self.place, PAGE.get()
         if page is None:
-            far = None if self.over is None else _Eye(p.space, self.camera.at(t))._view((_at(self.over.x, t), 0, _at(self.over.z, t)))[2]
+            far = self.cut if self.over is None else _Eye(p.space, self.camera.at(t))._view((_at(self.over.x, t), 0, _at(self.over.z, t)))[2]
             moving = [(_at(f.x, t), _at(f.y, t), _at(f.z, t), f.el.to_svg(t) if f.casts else "") for f in p.figures]
             key = (self.camera.at(t), str(moving), prefix, t if any(s.move for s in p.sheets) else 0)
             if key not in self._drawn:
                 self._drawn.clear()
-                self._drawn[key] = p.painted(t, self.camera, f"{self.id}p", nearer=far).to_svg(t, prefix)
+                self._drawn[key] = p.painted(t, self.camera, f"{self.id}p", nearer=far, bare=self.bare).to_svg(t, prefix)
             return self._drawn[key]
         from vectorframes.svgfile import illustration, svg_text
 
@@ -841,7 +866,8 @@ class _Layer(Element):
         key = hashlib.sha1(text.encode()).hexdigest()[:10]
         page.scripts.setdefault("places", (File(__file__).parent / "places_gl.js").read_text(encoding="utf-8"))
         page.scripts.setdefault(f"place {key}", f'window.VFPlaces.add("{key}",{text});')
-        return (f'<foreignObject x="0" y="0" width="{p.w}" height="{p.h}"><canvas id="{prefix}{self.id}_c" class="vf-place" data-place="{key}" data-over="{int(self.over is not None)}" data-now="{self._state(t)}" '
+        bare = 'data-bare="1" ' if self.bare else ""
+        return (f'<foreignObject x="0" y="0" width="{p.w}" height="{p.h}"><canvas id="{prefix}{self.id}_c" class="vf-place" data-place="{key}" data-over="{int(self.over is not None or self.cut is not None)}" {bare}data-now="{self._state(t)}" '
                 f'width="{p.w}" height="{p.h}" style="display:block"></canvas></foreignObject>')
 
 

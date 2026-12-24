@@ -62,6 +62,7 @@ def room(self: Place, a: float, b: float, d: float, h: float, floor: str | Seque
     left, right: holes in the side walls, (z0, y0, z1, y1); back: (x0, y0, x1, y1). Frame them with `sash`, `shoji` or `doorway`. floor: "boards", "tatami", "tiles", or marks of your own over a cream floor.
     low: height and colour of a wooden base along the walls. marks, over: paint on the back wall and on the ceiling."""
     side = side or shadow(wall, 0.06)
+    self.deep = max(self.placed((x, 0, d))[0] * self.space.s + self.placed((x, 0, d))[2] * self.space.c for x in (a, b))      # where the outside begins, for the weather
     kind = floor if isinstance(floor, str) else "own"
     base = {"boards": "#c1895c", "tatami": "#cfc48d", "tiles": "#e4e2da"}.get(kind, "#e8d8bd")
     self.add((self.lay(a, front, b, d), base), marks=floor if kind == "own" else FLOORS[kind](self, a, b, 0.4, d), casts=False)

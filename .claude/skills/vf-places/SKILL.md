@@ -17,6 +17,7 @@ The user approved this look after rejecting others. It is already in the code: *
 - **Noticias**: `news-set` (spots `anchor`, `left anchor`, `right anchor`)
 - **Laboratorio**: `laboratory`, `lab-inside`
 - **Hospital**: `hospital`, `hospital-reception`, `surgery`, `consultation`
+- **Desierto**: `desert`, `desert-road`
 - **Policía**: `police-station`, `police-inside`
 
 ```python
@@ -33,7 +34,7 @@ stall.stand(ana, "guest", tall=1.5)                               # or stand(ana
 walk = Camera(x=keys((0, -.6), (D, -.05, "smooth")), turn=keys((0, -4), (D, 0, "smooth")))
 composition = Composition(scenes=[Scene("s", D, background="#000000", elements=[stall.element("stall", D, walk)])])
 ```
-`python -m vectorframes place noodle-stall` paints its five moments in one sheet. The same lines go in a scene of video.py, with `s.duration`. To pass from one hour to another, cut or dissolve between two scenes of the same place with the same camera.
+`python -m vectorframes place noodle-stall` paints its five moments in one sheet. The same lines go in a scene of video.py, with `s.duration`. **Rain, a storm, a tornado, heat, sand** over any of them, with their light: skill `vf-weather`, or `place noodle-stall --weather storm`. To pass from one hour to another, cut or dissolve between two scenes of the same place with the same camera.
 
 ## The five moments are the norm
 **Every ready-made place exists at dawn, morning, noon, afternoon and night**: the user asked for it. One function `place(light)` builds them all; `p.light.name` says which one it is, for the few things that change:

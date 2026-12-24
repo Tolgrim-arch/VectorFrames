@@ -114,7 +114,7 @@ window.VFPlaces = (() => {
 
   // ------------------------------------------------------------------ painting
   function project(S, c, p) { const a = S.yaw + c[3] * Math.PI / 180, x = p[0] - c[0], y = p[1] - S.eye[1] - c[1], z = p[2] - c[2], d = x * Math.sin(a) + z * Math.cos(a), m = S.f * c[4] / d; return [S.cx + m * (x * Math.cos(a) - z * Math.sin(a)), S.horizon - m * y]; }
-  function draw(R, now, over) {
+  function draw(R, now, over, bare) {
     const { S, runs, casts, figures } = R, W = S.w, H = S.h, c = now.slice(0, 5), poses = figures.map((_, i) => now.slice(5 + 4 * i, 9 + 4 * i)), rest = now.slice(5 + 4 * figures.length), time = now[now.length - 1];
     const attrs = () => { gl.bindBuffer(gl.ARRAY_BUFFER, R.b); [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 2, 36]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, o); }); };
     const plain = b => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); [1, 2, 3].forEach(i => gl.disableVertexAttribArray(i)); };
@@ -157,14 +157,14 @@ window.VFPlaces = (() => {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); if (box) gl.enable(gl.SCISSOR_TEST);
     const a = project(S, [0, 0, 0, 0, 1], S.focus), b = project(S, c, S.focus);  // the crayon travels with the place: still on the screen, it would look like a dirty glass
     plain(P.quad); bind(8, P.flat); bind(9, R.sky);
-    use(P.post, { img: 8, sky: 9, size: [W, H], slide: [b[0] - a[0], a[1] - b[1]], turn: [S.more + Math.tan(c[3] * Math.PI / 180) * S.f, R.wide, over ? 0 : 1] });
+    use(P.post, { img: 8, sky: 9, size: [W, H], slide: [b[0] - a[0], a[1] - b[1]], turn: [S.more + Math.tan(c[3] * Math.PI / 180) * S.f, R.wide, over || bare ? 0 : 1] });
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
   }
   function paint(all) {
     for (const el of document.querySelectorAll("canvas.vf-place")) {
       const R = places[el.dataset.place], scene = el.closest(".vf-scene");
       if (!R || !R.S || el.shown === el.dataset.now || (!all && scene && scene.style.display === "none")) continue;
-      draw(R, el.dataset.now.split(" ").map(Number), el.dataset.over === "1");
+      draw(R, el.dataset.now.split(" ").map(Number), el.dataset.over === "1", el.dataset.bare === "1");
       const g = el.getContext("2d"); g.clearRect(0, 0, el.width, el.height); g.drawImage(own, 0, own.height - el.height, el.width, el.height, 0, 0, el.width, el.height); el.shown = el.dataset.now;
     }
   }

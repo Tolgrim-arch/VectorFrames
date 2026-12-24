@@ -154,6 +154,18 @@ The room where a doctor talks with somebody: the desk, the bed behind its curtai
 
 ![consulta medica](images/tools/escenarios-3d-consultation.jpg)
 
+## Desierto
+
+### Desierto · `desert`
+Dunes under a wide sky, with giant cacti, rocks and the skull of a cow.
+
+![desierto](images/tools/escenarios-3d-desert.jpg)
+
+### Carretera del desierto · `desert-road`
+A straight road through dry land that goes to the horizon between poles, with mesas behind.
+
+![carretera del desierto](images/tools/escenarios-3d-desert-road.jpg)
+
 ## Policía
 
 ### Estacion de policia · `police-station`

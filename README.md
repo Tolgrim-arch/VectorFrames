@@ -33,6 +33,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | Things with a personality | [ShapeGuys](#shapeguys): 40 shapes and objects that feel, fly and walk |
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters)<br>Saved, by their name: [Makima](#saved-characters) |
 | Places with light | [Escenarios 3D](#escenarios-3d): [every ready place](docs/PLACES.md), at five hours of the day |
+| Weather | [Efectos Climáticos](#efectos-climáticos): rain, storm and thunder, tornado, heat, sandstorm |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
 | To tell what happened | [Línea de Tiempo en Camino · en Cinta · en Sendero · en Horizonte · en Épocas](#línea-de-tiempo) |
 | To explain | [Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
@@ -139,6 +140,20 @@ Places in flat, warm art with a real sun: shadows of sky blue with a thin red-or
 
 Say *"Usa los Escenarios 3D: el puesto de fideos japoneses de noche, con la chica en el mostrador"*, or ask for a new one: *"Haz un Escenario 3D de una estación de tren al atardecer"*.
 `python -m vectorframes place noodle-stall` paints this sheet, and `place my_place.py` that of your own. The agent finds how to build them, with the exact look, in the skill [`vf-places`](.claude/skills/vf-places/SKILL.md). Source: [`examples/places.py`](examples/places.py); a small one to copy: [`examples/place_starter.py`](examples/place_starter.py).
+
+### Efectos Climáticos
+*(weather effects)* Rain, a storm with bolts and thunder, a tornado, a day of heat and a sandstorm, over any Escenario 3D or flat scene. The light changes with them, lamps turn on, the floor fills with puddles, and each one brings its sound.
+
+| Lluvia | Tormenta y truenos | Tornado | Día caluroso | Tormenta de arena |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/images/tools/efectos-climaticos-lluvia.gif" width="170" alt="Rain over a Japanese noodle stall, with puddles"> | <img src="docs/images/tools/efectos-climaticos-tormenta.gif" width="170" alt="Bolts over a street of Tokyo at night"> | <img src="docs/images/tools/efectos-climaticos-tornado.gif" width="170" alt="A tornado on a desert road takes a sign that says Tornado"> | <img src="docs/images/tools/efectos-climaticos-calor.gif" width="170" alt="A great sun over the desert and a tumbleweed that rolls"> | <img src="docs/images/tools/efectos-climaticos-arena.gif" width="170" alt="Sand runs through the air of the desert"> |
+| *"Usa los Efectos Climáticos: lluvia sobre el puesto de fideos"* | *"Haz una tormenta y truenos cuando se cae el servidor"* | *"Con el efecto de un tornado que se lleve la palabra gratis"* | *"Muestra un día caluroso en el desierto"* | *"Con una tormenta de arena en la carretera del desierto"* |
+
+They work at the five moments of the day; in a room or a train they stay behind the windows. The tornado takes away what you say. Over any drawing, too:
+
+<img src="docs/images/tools/efectos-climaticos.gif" width="260" alt="A storm over a small house and a tree, with two bolts">
+
+`python -m vectorframes place noodle-stall --weather storm` paints a place under a weather. Source: [`examples/weather.py`](examples/weather.py). The agent finds them in the skill [`vf-weather`](.claude/skills/vf-weather/SKILL.md).
 
 ### Movement
 Everything that an expert in After Effects or Alight Motion would do, ready to use on a word, a character, a logo or a picture. **The name to say is over each GIF.** Put it in this sentence:

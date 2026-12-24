@@ -19,6 +19,7 @@ import json
 import math
 import re
 import subprocess
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -41,6 +42,15 @@ class Cue:
     pan: float = 0.0            # -1 .. 1
     align: str = "start"        # start | peak | end  (which point of the sound lands on t)
     tweaks: dict[str, Any] = field(default_factory=dict)  # sfx.preset(...) kwargs: seed, pitch, length, reverb
+    duck: bool = True           # attenuated while the narrator speaks
+
+
+@dataclass
+class Track:
+    """Sound that is already made and keeps its own level: a bed of rain, a thunder, a recording."""
+    t: float                    # seconds on the video timeline
+    sound: Any                  # (left, right) at 48 kHz, or a function that makes them when the mix is rendered
+    gain: float = 1.0
     duck: bool = True           # attenuated while the narrator speaks
 
 
@@ -145,6 +155,7 @@ class SoundDesign:
         self.music_db = music_db
         self.polish = polish        # False: raw effects and voice at their own levels
         self.cues: list[Cue] = []
+        self.tracks: list[Track] = []
         self._rr: dict[str, int] = {}
 
     # -- authoring ------------------------------------------------------------
@@ -159,6 +170,12 @@ class SoundDesign:
                 tweaks.setdefault("pitch", (-0.6, 0.5, -0.3, 0.8, 0.2)[k % 5])
         c = Cue(t, sound, gain, max(-1.0, min(1.0, pan)), align, tweaks, duck)
         self.cues.append(c)
+        return c
+
+    def track(self, t: float, sound: tuple[Sequence[float], Sequence[float]] | Callable[[], tuple[Sequence[float], Sequence[float]]], *, gain: float = 1.0, duck: bool = True) -> Track:
+        """Add sound that is already made, (left, right) at 48 kHz, or a function that returns it: `design.track(2, lambda: thunder(seed=3))`. It is not levelled, unlike the cues."""
+        c = Track(t, sound, gain, duck)
+        self.tracks.append(c)
         return c
 
     def ladder(self, times: list[float], sound: str, *, start: int = 0, gain: float = 1.0, pans: list[float] | None = None,
@@ -291,6 +308,14 @@ class SoundDesign:
             for out, m in zip((L, R), self._music(n, venv), strict=True):
                 for i in range(n):
                     out[i] += m[i]
+        for c in self.tracks:
+            sl, sr = c.sound() if callable(c.sound) else c.sound
+            start = round(c.t * SR)
+            first, last = max(0, -start), min(len(sl), len(sr), n - start)
+            for i, (a, b) in enumerate(zip(map(float, sl[first:max(first, last)]), map(float, sr[first:max(first, last)]), strict=True), start + first):
+                d = c.gain * (1 - (1 - duck_lin) * venv[i]) if c.duck else c.gain
+                L[i] += a * d
+                R[i] += b * d
         cache: dict[str, tuple[list[float], list[float]]] = {}
         for c in sorted(self.cues, key=lambda c: c.t):
             key = repr((c.sound if isinstance(c.sound, str) else id(c.sound), sorted(c.tweaks.items())))

@@ -66,4 +66,5 @@ Same way: `p.name(x, z, ..., y=0, turn=0)`.
 - `casts=False` for something that floats, like a hologram. `tint=False` for what shines by itself.
 
 ## Another light
-The five moments are enough for nearly everything. For a special one: `MOMENTS["night"].but(name="storm", sky=("#39415f", "#7c88a6"), stars=0, lamps=1.0)` passed as the light. A room without sun by the window: `sun=(x, y, z)` in `Place` changes only its direction. A shadow stays blue or violet, never black.
+The five moments are enough for nearly everything, and `weather_light("storm", "night")` gives each of them under another sky (`vf-weather`). For a special one: `MOMENTS["night"].but(sky=("#39415f", "#7c88a6"), stars=0, lamps=1.0)` passed as the light.
+Elements of your own inside the place: `place.element(id, dur, camera, behind=[...], within=[(26, [...])])`, over its sky and behind all of it, or behind what is nearer than 26 m. A room without sun by the window: `sun=(x, y, z)` in `Place` changes only its direction. A shadow stays blue or violet, never black.

@@ -57,6 +57,7 @@ from vectorframes.svgfile import load_svg
 from vectorframes.technical import Iso, leader, phone, terminal
 from vectorframes.textures import grain, halftone, hatch, misprint
 from vectorframes.tricks import Glass, zipper
+from vectorframes.weather import weather
 
 W, D = 1080, 2.8
 INK, PAPER, RED, GOLD, TEAL, BLUE = "#22304a", "#f5efe2", "#d9553f", "#f2c14e", "#8fc1b5", "#3f6f9a"
@@ -168,6 +169,10 @@ show("shapeguys", Rect("sgf", x=540, y=970, w=W, h=220, fill="#c5e3c4"), flies.e
 stall = scenery("noodle-stall", "night")
 stall.stand(saved("Makima", size=1), "guest", tall=1.62)
 show("escenarios-3d", Group("stall3d", y=-660, children=[stall.element("stall", D)]))
+
+gale = weather("storm", "afternoon", strikes=(0.9, 2.1), seed=3)
+soil = [ridge("hills", "#5f7583", height=260, seed=3, y=900), Rect("soil", x=540, y=990, w=W, h=240, fill="#5b6b5a"), tree("elm", "round", 560, "#5f8170", x=800, y=960), Group("home", x=330, y=900, children=[Rect("hw", y=-90, w=300, h=200, fill="#c9a98c"), Path("hr", d="M-190 -180L0 -330L190 -180Z", fill="#8a4f4a"), Rect("hd", x=-70, y=-60, w=74, h=140, fill="#6d4a3f"), Rect("hn", x=70, y=-100, w=84, h=84, fill="#ffdf8f")])]
+show("efectos-climaticos", *gale.around(D, *soil, floor=930, horizon=880, w=W, h=W))
 
 globe = Globe("globe", y=540, r=400, view="Madrid", tilt=-10, frame=(W, W)).route(["Madrid", "Nueva York"], at=0.2, dur=1.8, follow=True, size=1.4)
 show("globo-terraqueo", globe.element(D), background="#101b33")

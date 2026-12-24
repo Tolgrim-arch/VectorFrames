@@ -274,6 +274,26 @@
     ]
    }
   },
+  "vf-weather": {
+   "stage": "look",
+   "use_when": "the user names Efectos Climáticos, rain, a storm, thunder, a tornado, a day of heat, a desert or a sandstorm, or a scene needs weather or the mood that it gives",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "a scene of video.py",
+    "its sound in sound_design.py"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "bolts are at least 1 s apart"
+    ],
+    "judged": [
+     "the weather means something in the story",
+     "faces and letters are read through it"
+    ]
+   }
+  },
   "vf-places": {
    "stage": "look",
    "use_when": "a place, a set, a background or a street, shop or room is seen, a character stands in a world with light and shadow, or the user names Escenarios 3D, a moment of the day, the tienda de consolas or the puesto de fideos",

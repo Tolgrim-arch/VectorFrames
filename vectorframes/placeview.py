@@ -2,6 +2,7 @@
 
     python -m vectorframes place console-shop                       # build/place/console-shop.png: dawn, morning, noon, afternoon, night
     python -m vectorframes place console-shop --moment night        # one, large
+    python -m vectorframes place console-shop --weather storm --at 1.23        # with rain, storm, tornado, heat or sandstorm, at that second
     python -m vectorframes place my_place.py --vector               # a file with a function `place(light)`; painted as in previews and SVG
 
 The 3D picture is the one of the video, so it is the one to judge. Any Chrome, Chromium or Edge will do, also the one that HyperFrames downloaded.
@@ -89,8 +90,8 @@ def builder(what: str) -> Callable[..., Place]:
     return mod.place
 
 
-def look(what: str, moments: Sequence[str] = (), out: str | Path | None = None, *, vector: bool = False, camera: Camera | None = None, someone: bool = True, at: float = 0.0) -> list[Path]:
-    """The pictures of a place, and a sheet if there are several. A person stands in it, to judge sizes and the shadow."""
+def look(what: str, moments: Sequence[str] = (), out: str | Path | None = None, *, vector: bool = False, camera: Camera | None = None, someone: bool = True, at: float = 0.0, weather: str | None = None) -> list[Path]:
+    """The pictures of a place, and a sheet if there are several. A person stands in it, to judge sizes and the shadow. weather: rain, storm, tornado, heat or sandstorm over it."""
     from PIL import Image, ImageDraw
 
     from vectorframes.preview import frame_png
@@ -100,15 +101,25 @@ def look(what: str, moments: Sequence[str] = (), out: str | Path | None = None, 
     folder = Path(out or "build/place")
     folder.mkdir(parents=True, exist_ok=True)
     stem, files, pictures = Path(what).stem.replace(" ", "-"), [], []
+    if weather:
+        from vectorframes.weather import kind_of
+        from vectorframes.weather import weather as sky_of
+
+        weather = kind_of(weather)
+        stem += f"-{weather}"
 
     def ready(name: str) -> Composition:
-        p = build(name)
+        sky = sky_of(weather, name) if weather else None
+        p = build(sky.light if sky else name)
         if someone and not p.figures:
             from vectorframes.irasuto import Irasuto
 
             p.stand(Irasuto("someone", x=0, y=0, size=1, hair="ponytail", top="tee", top_color="#f2b84f", bottom="shorts", bottom_color="#5a77a8", hair_color="#5b3a34", extras=("backpack",), finish="soft_chalk").feel("happy").pose("wave"),
                     *((next(iter(p.spots)), None) if p.spots else (0, 5)), 1.5)
-        return composition(p, camera, max(1.0, at + 0.5))
+        dur = max(1.0, at + 0.5)
+        if sky:
+            return Composition(p.w, p.h, 30, [Scene("place", dur, background="#000000", elements=sky.over(p, dur, camera))])
+        return composition(p, camera, dur)
 
     comps = [ready(name) for name in names]
     with ThreadPoolExecutor(1 if vector else min(4, os.cpu_count() or 1)) as several:       # a browser for each moment

@@ -8,6 +8,7 @@ from collections.abc import Callable
 from vectorframes.places import Light, Place
 from vectorframes.scenery.city import old_street, shibuya, tokyo_street
 from vectorframes.scenery.console_shop import console_shop
+from vectorframes.scenery.desert import desert, desert_road
 from vectorframes.scenery.hospital import consultation, hospital, hospital_reception, surgery
 from vectorframes.scenery.japanese_house import bathroom, bedroom, dining_room, entrance, kitchen
 from vectorframes.scenery.laboratory import lab_inside, laboratory
@@ -46,6 +47,8 @@ SCENERY: dict[str, tuple[Callable[..., Place], tuple[str, ...], str]] = {       
     "hospital-reception": (hospital_reception, ("recepcion del hospital", "pasillo del hospital", "pasillo de recepcion", "interior del hospital", "hospital corridor"), "the reception of the hospital and its long corridor, with doors, benches and lines on the floor to follow"),
     "surgery": (surgery, ("sala de cirugia", "quirofano", "sala de operaciones", "operating room"), "an operating theatre: the table under its great lamp, machines that beat and lit plates"),
     "consultation": (consultation, ("consulta medica", "consultorio", "sala de consulta", "sala de conversacion con medico", "doctor's office"), "the room where a doctor talks with somebody: the desk, the bed behind its curtain, the letters for the eyes"),
+    "desert": (desert, ("desierto", "dunas", "dunes", "desierto con cactus"), "dunes under a wide sky, with giant cacti, rocks and the skull of a cow"),
+    "desert-road": (desert_road, ("carretera del desierto", "carretera en el desierto", "ruta del desierto", "carretera", "desert highway"), "a straight road through dry land that goes to the horizon between poles, with mesas behind"),
     "police-station": (police_station, ("estacion de policia", "comisaria", "policia", "koban"), "a police station from the street, with its patrol car, its red lamps and its board of notices"),
     "police-inside": (police_inside, ("interior de la estacion de policia", "interior de la comisaria", "comisaria por dentro", "inside the police station"), "inside the police station: the counter, desks, a case joined by a red thread and the bars of a cell"),
 }
@@ -60,6 +63,7 @@ GROUPS: dict[str, tuple[str, ...]] = {                                          
     "Noticias": ("news-set",),
     "Laboratorio": ("laboratory", "lab-inside"),
     "Hospital": ("hospital", "hospital-reception", "surgery", "consultation"),
+    "Desierto": ("desert", "desert-road"),
     "Policía": ("police-station", "police-inside"),
 }
 
