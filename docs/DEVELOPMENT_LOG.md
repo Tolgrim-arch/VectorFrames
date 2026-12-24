@@ -194,6 +194,9 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
 42. **The sprites of vector-irasutoya, looked at one by one** (the user asked for hands that hold, stronger faces, hair in two parts and an end to the bugs of arms and quadrupeds). A bent white sleeve showed a circle at the elbow because every piece had its rim: the rims are now one layer behind the body.
     Elbows are found by `_reach`, which also shortens an arm that comes towards us. `.hold` draws a thing between the palm and the fingers. A cut of hair is a dome, a fringe, a back and locks; `ROLLED` keeps the random choice as it was. The blush is clipped to the skull and goes under the hair.
     In `Pet`, `off` in `_chain` slides a chain to the edge of the body, so a belly has no strip under it. Hoofed front legs fold ahead; to stand straight they need slack given back in `_step`. Marks take the colour of the feeling (`_dye`).
+43. **Hands that hold, drawn again** (the user: thumbs on the wrong side, things taken badly, the dark fire out). The first grips were drawn as symbols; now each follows which way the palm looks. A palm to us (phone, coin) has its thumb on the inner side; one that looks inwards (mug, stick) passes the fingers in front and hides the thumb; whoever shows a sheet has the thumbs behind it.
+    The elbow stays outside the body (`_bend`), and the forearm shortens instead. A box goes between the arms and the fingers. Each prop carries its grip (`held`), so `hold(thing)` is enough, and `held=` with the pose `hold` is the same thing.
+    `timeline()` resolves each arm on its own: to let go of one thing used to take down the arms that held the next. A strip of frames of the change found that; a still picture did not.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

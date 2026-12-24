@@ -94,14 +94,14 @@ def hair_pieces():
 
 
 def holds():
-    """Hands that hold: the grip, the thing and where it is taken by."""
-    todo = [("wrap", props.cup("t0", 110, "#6fa8d6"), {}), ("card", props.phone("t1", 56), {}), ("pinch", props.coin("t2", 54), {}), ("tray", props.trophy("t3", 70), {}), ("grip", props.magnifier("t4", 110), {"by": (0.86, 0.86)}), ("grip", props.flag("t5"), {"by": (0.03, 0.88)}),
-            ("edge", props.parcel("t6", 150), {"hand": "both"}), ("thumbs", props.book("t7", 150, open=True), {"hand": "both"}), ("wrap", props.mic("t8"), {"by": (0.5, 0.62), "to": (40, -196)}), ("grip", props.bag("t9"), {"by": (0.5, 0.02), "to": (76, -22)}), ("pinch", props.pen("t10"), {"by": (0.7, 0.3), "angle": 90}), ("wrap, left", props.cup("t11", 110, "#e8606a"), {"hand": "left"})]
-    els = []
-    for n, (grip, thing, how) in enumerate(todo):
-        x, y = 215 + n % 6 * 430, 740 + n // 6 * 790
-        els += [Irasuto(f"o{n}", x=x, y=y, **{**CAST[n % 4], "bottom": "trousers"}).hold(thing, grip.split(",")[0], **how).element(2), label(f"o{n}_t", grip, x, y + 42, 30)]
-    return sheet(els, 2660, 1620)
+    """Things in the hand, each with the grip that it brings; the last four, in the other hand or in another place."""
+    todo = [("cup", props.cup("t0", 90, "#6fa8d6"), {}), ("phone", props.phone("t1", 58), {}), ("coin", props.coin("t2", 54), {}), ("trophy", props.trophy("t3", 80), {}), ("magnifier", props.magnifier("t4", 100), {}), ("flag", props.flag("t5", 130), {}), ("mic", props.mic("t6"), {}), ("bag", props.bag("t7"), {}),
+            ("pen", props.pen("t8"), {}), ("parcel", props.parcel("t9", 150), {}), ("book", props.book("t10", 150, open=True), {}), ("gamepad", props.gamepad("t11", 130), {}), ("hand=left", props.phone("t12", 58), {"hand": "left"}), ("to=mouth", props.cup("t13", 80, "#6fa8d6"), {"to": "mouth"}), ("to=up", props.trophy("t14", 80), {"grip": "wrap", "to": "up", "by": (0.5, 0.75)}), ("bill", props.bill("t15", 100), {})]
+    els, row = [], 8
+    for n, (name, thing, how) in enumerate(todo):
+        x, y = 215 + n % row * 440, 740 + n // row * 790
+        els += [Irasuto(f"o{n}", x=x, y=y, **{**CAST[(n + n // row) % 4], "bottom": "trousers"}).hold(thing, **how).element(2), label(f"o{n}_t", name, x, y + 42, 30)]
+    return sheet(els, 440 * row + 40, 1620)
 
 
 def poses():

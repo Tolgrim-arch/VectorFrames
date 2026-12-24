@@ -58,8 +58,12 @@ class _Kit:
         self.els.append(Group(self._name(), children=list(els)).scale(1 / self.k))
         return self
 
-    def done(self) -> Group:
-        return Group(self.id, children=[Group(f"{self.id}_in", children=self.els).scale(self.k)], **self.kw)
+    def done(self, grip: str = "", **held: Any) -> Group:
+        """grip and what follows: how a hand takes it, as in `Irasuto.hold`; mirror=True if the other hand needs it turned round."""
+        g = Group(self.id, children=[Group(f"{self.id}_in", children=self.els).scale(self.k)], **self.kw)
+        if grip:
+            g.held = {"grip": grip, **held}
+        return g
 
 
 def _on(screen: Any) -> list[Element]:
@@ -85,7 +89,7 @@ def monitor(id: str, w: float = 420, color: str = "#4c5560", *, screen: Any = No
 
 def phone(id: str, w: float = 90, color: str = "#4c5560", *, screen: Any = None, glass: str = "#eaf4fa", **kw: Any) -> Group:
     k = _Kit(id, w, **kw).box(0, 0, 100, 188, color, 16).box(0, -2, 86, 158, glass, 5, False)
-    return k.add(*_on(screen)).done()
+    return k.add(*_on(screen)).done("card")
 
 
 def server(id: str, w: float = 220, color: str = "#6b7885", *, n: int = 4, alarm: bool = False, **kw: Any) -> Group:
@@ -105,7 +109,7 @@ def gamepad(id: str, w: float = 260, color: str = "#6fa8d6", **kw: Any) -> Group
     k.fill(soft([(-31, -18), (-24, -18), (-24, -11), (-17, -11), (-17, -4), (-24, -4), (-24, 3), (-31, 3), (-31, -4), (-38, -4), (-38, -11), (-31, -11)], 1.5), ink(color))
     for x, y, c in ((28, -16, "#e8606a"), (36, -8, YELLOW), (20, -8, "#7cc46a"), (28, 0, "#ffffff")):
         k.els.append(Ellipse(k._name(), x=x, y=y, rx=4.4, fill=c))
-    return k.line("M-6 -12H-1M4 -12H9", ink(color), 3).done()
+    return k.line("M-6 -12H-1M4 -12H9", ink(color), 3).done("sheet", to=(0, -92))
 
 
 def console(id: str, w: float = 300, color: str = "#4c5560", **kw: Any) -> Group:
@@ -120,11 +124,11 @@ def sheet(id: str, w: float = 200, *, lines: int = 5, color: str = PAPER, title:
         k.els.append(Text(f"{id}_t", text=title, x=-2, y=-44, size=15, weight=800, family=FONT, fill="#4a4a52"))
     for j in range(lines):
         k.line(f"M-36 {-20 + 15 * j}H{36 if j % 3 != 2 else 8}", WHITE_LINE, 3)
-    return k.done()
+    return k.done("sheet")
 
 
 def folder(id: str, w: float = 240, color: str = "#f5c65a", **kw: Any) -> Group:
-    return _Kit(id, w, **kw).fill(soft([(-50, -36), (-14, -36), (-6, -27), (50, -27), (50, 36), (-50, 36)], 4), ink(color)).box(0, 7, 100, 58, color, 4).done()
+    return _Kit(id, w, **kw).fill(soft([(-50, -36), (-14, -36), (-6, -27), (50, -27), (50, 36), (-50, 36)], 4), ink(color)).box(0, 7, 100, 58, color, 4).done("sheet")
 
 
 def parcel(id: str, w: float = 260, color: str = "#d3a26a", *, label: str = "", open: bool = False, **kw: Any) -> Group:
@@ -137,23 +141,23 @@ def parcel(id: str, w: float = 260, color: str = "#d3a26a", *, label: str = "", 
         k.box(0, -29, 14, 58, colour.light(color, 0.5), 0.5)
     if label:
         k.box(0, -24, 64, 24, "#fff6e2", 2, False).els.append(Text(f"{id}_t", text=label, y=-24, size=min(16, 98 / max(4, len(label))), weight=800, family=FONT, fill="#5a4632"))
-    return k.done()
+    return k.done("edge")
 
 
 def coin(id: str, w: float = 110, sign: str = "$", **kw: Any) -> Group:
     k = _Kit(id, w, **kw).dot(0, 0, 50, "#dfa52a").dot(0, 0, 41, YELLOW)
     k.els.append(Text(f"{id}_t", text=sign, y=2, size=54, weight=800, family=FONT, fill="#c98a1c"))
-    return k.done()
+    return k.done("pinch")
 
 
 def bill(id: str, w: float = 220, color: str = "#a9cf9a", sign: str = "$", **kw: Any) -> Group:
     k = _Kit(id, w, **kw).box(0, 0, 100, 48, color, 3).box(0, 0, 90, 38, colour.light(color, 0.5), 2).dot(0, 0, 14, color)
     k.els.append(Text(f"{id}_t", text=sign, y=1, size=20, weight=800, family=FONT, fill=ink(ink(color))))
-    return k.done()
+    return k.done("pinch", by=(0.84, 0.9))
 
 
 def magnifier(id: str, w: float = 200, color: str = "#6b7885", **kw: Any) -> Group:
-    return _Kit(id, w, **kw).line("M20 20L46 46", "#a8683c", 13).line("M20 20L27 27", ink(color), 11).dot(-8, -8, 36, color).dot(-8, -8, 28, "#dff0fa").line("M-26 -12Q-23 -25 -10 -27", "#ffffff", 5).done()
+    return _Kit(id, w, **kw).line("M20 20L56 56", "#a8683c", 13).line("M20 20L27 27", ink(color), 11).dot(-8, -8, 36, color).dot(-8, -8, 28, "#dff0fa").line("M-26 -12Q-23 -25 -10 -27", "#ffffff", 5).done("grip", by=(0.87, 0.87), angle=33, mirror=True)
 
 
 def bulb(id: str, w: float = 150, *, lit: bool = True, **kw: Any) -> Group:
@@ -167,7 +171,7 @@ def bulb(id: str, w: float = 150, *, lit: bool = True, **kw: Any) -> Group:
 def trophy(id: str, w: float = 200, color: str = YELLOW, **kw: Any) -> Group:
     """On the floor of (x, y)."""
     k = _Kit(id, w, **kw).line("M-28 -96C-58 -96 -50 -56 -22 -58M28 -96C58 -96 50 -56 22 -58", ink(color), 7).fill(curve([(-32, -104, Q), (32, -104, Q), (28, -66), (0, -44), (-28, -66)]), color).box(0, -36, 12, 20, ink(color), 2)
-    return k.box(0, -22, 38, 9, color, 3).box(0, -9, 50, 18, "#8a5a3a", 3).line("M-20 -94Q-20 -74 -12 -64", "#fff3c0", 5).done()
+    return k.box(0, -22, 38, 9, color, 3).box(0, -9, 50, 18, "#8a5a3a", 3).line("M-20 -94Q-20 -74 -12 -64", "#fff3c0", 5).done("tray")
 
 
 def lock(id: str, w: float = 150, color: str = YELLOW, *, open: bool = False, **kw: Any) -> Group:
@@ -233,7 +237,7 @@ def bowl(id: str, w: float = 130, color: str = "#6fa8d6", *, food: str = "#a9713
 
 def cup(id: str, w: float = 70, color: str = "#ffffff", **kw: Any) -> Group:
     """On the table of (x, y)."""
-    return _Kit(id, w, **kw).line("M34 -62C62 -64 62 -22 30 -24", WHITE_LINE if pale(color) else ink(color), 9).fill(soft([(-40, -84), (36, -84), (32, 0), (-36, 0)], 9), color).done()
+    return _Kit(id, w, **kw).line("M34 -62C62 -64 62 -22 30 -24", WHITE_LINE if pale(color) else ink(color), 9).fill(soft([(-40, -84), (36, -84), (32, 0), (-36, 0)], 9), color).done("handle", by=(0.96, 0.5), mirror=True)
 
 
 # ----------------------------------------------------------------------------- furniture and outdoors, on the floor of (x, y)
@@ -315,33 +319,33 @@ def envelope(id: str, w: float = 120, color: str = PAPER, *, seal: str = "#e8606
 
 # ----------------------------------------------------------------------------- for a hand: `ana.hold(mic("m", 44))`
 def mic(id: str, w: float = 46, color: str = "#4a5560", **kw: Any) -> Group:
-    """Held by its handle: `hold(mic("m"), "wrap", by=(0.5, 0.62), to=(40, -196))`."""
-    return _Kit(id, w, **kw).fill(soft([(-24, -34), (24, -34), (15, 120), (-15, 120)], 10), color).dot(0, -66, 46, "#c3cbd2").line("M-34 -86Q0 -72 34 -86M-43 -62Q0 -46 43 -62", "#97a2ab", 6).box(0, -28, 60, 18, YELLOW, 7).done()
+    """`hold(mic("m"))` takes it to the mouth."""
+    return _Kit(id, w, **kw).fill(soft([(-24, -34), (24, -34), (15, 120), (-15, 120)], 10), color).dot(0, -66, 46, "#c3cbd2").line("M-34 -86Q0 -72 34 -86M-43 -62Q0 -46 43 -62", "#97a2ab", 6).box(0, -28, 60, 18, YELLOW, 7).done("grip", by=(0.5, 0.66), angle=-16, to="mouth")
 
 
 def pen(id: str, w: float = 118, color: str = "#3f8fc4", **kw: Any) -> Group:
-    """Its tip looks down and to the left. With it up, in the hand: `hold(pen("p"), "pinch", by=(0.7, 0.3), angle=90)`."""
-    return _Kit(id, w, **kw).fill("M-50 50L-40 24L-24 40Z", "#f3dcc0").fill("M-50 50L-46.500 41L-41 46.500Z", "#3a3236").fill("M-40 24L32 -48L48 -32L-24 40Z", color).fill("M22 -38L32 -48L48 -32L38 -22Z", ink(color)).done()
+    """Its tip looks down and to the left. `hold(pen("p"))` takes it as to write."""
+    return _Kit(id, w, **kw).fill("M-50 50L-40 24L-24 40Z", "#f3dcc0").fill("M-50 50L-46.500 41L-41 46.500Z", "#3a3236").fill("M-40 24L32 -48L48 -32L-24 40Z", color).fill("M22 -38L32 -48L48 -32L38 -22Z", ink(color)).done("pen", by=(0.36, 0.64), mirror=True)
 
 
 def book(id: str, w: float = 130, color: str = "#d9606a", *, open: bool = False, **kw: Any) -> Group:
-    """Shut, or `open=True` seen from the side of who does not read it: `hold(book("b", open=True), "thumbs", hand="both")`."""
+    """Shut, or `open=True` with its pages to us: `hold(book("b", open=True))`."""
     if open:
         page = lambda s: f"M0 -26Q{s * 24} -40 {s * 47} -30V32Q{s * 24} 24 0 36Z"
         k = _Kit(id, w, **kw).fill("M-52 -30Q-24 -38 0 -26Q24 -38 52 -30V40Q24 32 0 42Q-24 32 -52 40Z", color)
-        return k.fill(page(-1), PAPER, True).fill(page(1), PAPER, True).line("".join(f"M{x} {y}Q{x + 14} {y - 4} {x + 28} {y}" for x in (-39, 11) for y in (-14, 0, 14)), WHITE_LINE, 3).done()
+        return k.fill(page(-1), PAPER, True).fill(page(1), PAPER, True).line("".join(f"M{x} {y}Q{x + 14} {y - 4} {x + 28} {y}" for x in (-39, 11) for y in (-14, 0, 14)), WHITE_LINE, 3).done("sheet")
     k = _Kit(id, w, **kw).fill(soft([(-40, -54), (40, -54), (40, 54), (-40, 54)], 5), color).box(0, 47, 74, 9, PAPER, 2).box(-33, 0, 10, 108, ink(color), 3)
-    return k.box(6, -20, 46, 24, colour.light(color, 0.6), 3).done()
+    return k.box(6, -20, 46, 24, colour.light(color, 0.6), 3).done("sheet")
 
 
 def bag(id: str, w: float = 120, color: str = "#e7b04f", **kw: Any) -> Group:
-    """A shopping bag that hangs from the hand: (x, y) is its handle. `hold(bag("b"), "grip", by=(0.5, 0.02), to=(76, -22))`."""
-    return _Kit(id, w, **kw).line("M-20 34C-20 -10 20 -10 20 34", ink(color), 7).fill(soft([(-44, 30), (44, 30), (50, 130), (-50, 130)], 6), color).fill("M-44 30H44L45 44H-45Z", ink(color)).done()
+    """A shopping bag that hangs from the hand: (x, y) is its handle. `hold(bag("b"))`."""
+    return _Kit(id, w, **kw).line("M-20 34C-20 -10 20 -10 20 34", ink(color), 7).fill(soft([(-44, 30), (44, 30), (50, 130), (-50, 130)], 6), color).fill("M-44 30H44L45 44H-45Z", ink(color)).done("hang")
 
 
 def flag(id: str, w: float = 150, color: str = "#e8606a", **kw: Any) -> Group:
-    """A small one, to wave: `hold(flag("f"), "grip", by=(0.04, 0.88))`."""
-    return _Kit(id, w, **kw).line("M-46 -60V78", "#a8683c", 7).fill(curve([(-46, -60, Q), (-14, -68), (18, -56), (50, -64, Q), (50, -4, Q), (18, 4), (-14, -8), (-46, 0, Q)]), color).dot(-46, -63, 6, YELLOW).done()
+    """A small one, to wave: `hold(flag("f"))`."""
+    return _Kit(id, w, **kw).line("M-46 -60V78", "#a8683c", 7).fill(curve([(-46, -60, Q), (-14, -68), (18, -56), (50, -64, Q), (50, -4, Q), (18, 4), (-14, -8), (-46, 0, Q)]), color).dot(-46, -63, 6, YELLOW).done("grip", by=(0.045, 0.82), angle=6, mirror=True)
 
 
 def egg(id: str, w: float = 60, color: str = "#fff3e2", **kw: Any) -> Group:

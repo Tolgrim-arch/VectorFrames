@@ -14,6 +14,7 @@ from vectorframes.irasuto import (
     BACKS,
     BOTTOMS3,
     DOMES,
+    EFFECTS3,
     EXTRA3,
     FEELINGS3,
     FRINGES,
@@ -209,7 +210,7 @@ def test_the_hair_falls_over_the_ears_and_the_blush_under_the_hair(hair):
 
 @pytest.mark.parametrize("grip", GRIPS)
 def test_a_hand_holds_a_thing_between_its_palm_and_its_fingers(grip):
-    both = grip in ("edge", "thumbs")
+    both = grip in ("edge", "sheet")
     p = Irasuto("p").hold(props.cup("c", 60), grip, at=0.5, until=1.5, hand="both" if both else "left")
     figure = p.element(2)
     ok(figure)
@@ -255,3 +256,76 @@ def test_a_saved_character_is_always_the_same(name):
     ok(a.feel("sly").pose("think").element(2))
     with pytest.raises(ValueError, match=name):
         saved("nobody")
+
+
+HOLDABLE = {"cup": 90, "phone": 58, "coin": 54, "trophy": 80, "magnifier": 100, "flag": 140, "mic": 46, "bag": 120, "pen": 118, "bill": 90, "parcel": 150, "book": 140, "sheet": 110, "gamepad": 130, "folder": 130}
+
+
+@pytest.mark.parametrize("name", HOLDABLE)
+def test_a_thing_knows_how_it_is_taken(name):
+    """An agent writes hold(cup("c")) and it is right: no grip, point or place to guess."""
+    p = Irasuto("p").hold(getattr(props, name)("thing", HOLDABLE[name]))
+    assert "thing" in _ids(p) and p.holds[0]["grip"] == getattr(props, name)("x", 50).held["grip"]
+    for arm in p.timeline()[-1][1]:                                              # the elbow is never in front of the chest
+        assert arm[0] >= 8
+
+
+@pytest.mark.parametrize("grip", GRIPS)
+def test_a_hand_that_holds_is_as_small_as_a_fist(grip):
+    p = Irasuto("p")
+    for s in (-1, 1):
+        for back_front in p._fingers("h", grip, s):
+            for e in back_front:
+                x0, y0, x1, y1 = e._local_box()
+                assert x1 - x0 < 74 and y1 - y0 < (84 if grip == "card" else 62)
+
+
+@pytest.mark.parametrize("grip", ["card", "pinch"])
+def test_the_thumb_is_on_the_inner_side_of_a_palm_that_looks_at_us(grip):
+    """It was on the outer side: the hand of the other arm."""
+    for s in (-1, 1):
+        thumb = [e for e in Irasuto("p")._fingers("h", grip, s)[1] if e.id.startswith("h_f")][4 if grip == "card" else 0]
+        x0, _, x1, _ = thumb._local_box()
+        assert (x0 + x1) / 2 * -s > 0
+    card = [e for e in Irasuto("p")._fingers("h", "card", 1)[1] if e.id.startswith("h_f")][:4]
+    assert all(e._local_box()[0] > 0 for e in card)                            # and the four fingers on the outer one
+
+
+def test_a_box_is_between_the_arms_and_the_fingers():
+    ids = _ids(Irasuto("p").hold(props.parcel("box", 150)))
+    assert ids.index("p_arm1") < ids.index("box") < ids.index("p_armf1")
+
+
+def test_what_the_other_hand_takes_is_mirrored():
+    right, left = Irasuto("p").hold(props.cup("c", 90)), Irasuto("p").hold(props.cup("c", 90), hand="left")
+    assert right.timeline()[-1][1][1] == left.timeline()[-1][1][0]
+    flip = lambda p: next(e for e in p.element(1).iter() if e.id == "p_thing0_m").scale_x
+    assert (flip(right), flip(left)) == (1, -1)
+    assert not Irasuto("p").hold(props.phone("c", 58), hand="left").holds[0]["flip"]       # what is on a screen has to be read
+
+
+def test_a_hand_goes_down_for_a_thing_and_opens_when_it_has_left():
+    p = Irasuto("p").hold(props.phone("tel", 58), at=1, until=3)
+    fore = [g[1][1] for _, g in p.timeline()][1:]
+    assert abs(fore[0]) < 20 < abs(fore[1]) and p.timeline()[-1][1][1][2] == "relaxed"
+    with pytest.raises(ValueError, match="mouth"):
+        Irasuto("p").hold(props.cup("c", 60), to="nose")
+
+
+def test_held_and_the_pose_hold_are_the_same_as_hold():
+    p = Irasuto("p", held=props.sheet("s", 110)).pose("hold").pose("wave", at=2)
+    assert p.holds[0]["grip"] == "sheet" and p.holds[0]["until"] == 2 and "s" in _ids(p)
+
+
+def test_only_anger_burns():
+    assert [n for n, f in FEELINGS3.items() if "flames" in f.get("fx", ())] == ["enraged"] and "murk" not in EFFECTS3
+
+
+def test_one_thing_after_another_and_each_hand_on_its_own():
+    """To let go of the first took the arms down in the middle of the second."""
+    p = Irasuto("p").hold(props.cup("a", 90), until=1).hold(props.book("b", 140, open=True), at=1, until=2).pose("guts", at=2)
+    arms = lambda t: [g for k, g in p.timeline() if k <= t][-1]
+    assert [a[2] for a in arms(1.9)] == ["sheet", "sheet"] and arms(3) == GESTURES3["guts"]
+    ok(p.element(3))
+    q = Irasuto("q").hold(props.cup("c", 90), hand="left").hold(props.phone("d", 58), at=1, until=2)
+    assert all(g[0][2] == "handle" for _, g in q.timeline())                  # the left one does not let go
