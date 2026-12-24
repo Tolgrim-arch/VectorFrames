@@ -935,11 +935,11 @@ class Irasuto(Painted):
             # between the tips of the thumb and the first finger; the other three open behind
             "pinch": ([tube([(-10, 24), (-23, 8), (-23, -12)], (16, 14, 11.5)), tube([(-10, 28), (-31, 18), (-40, 3)], (15, 13, 11)), tube([(-8, 32), (-30, 29), (-43, 18)], (15, 12.5, 10.5)), tube([(-6, 36), (-25, 38), (-38, 32)], (14, 12, 10))], [tube([(7, 30), (17, 12), (8, -6)], (19, 16, 13))], [curve([(-16, 20), (-3, 15), (10, 20), (17, 30), (12, 43), (0, 48), (-13, 43), (-19, 32)])]),
             # the first finger over the pen and the thumb under it; the rest is folded
-            "pen": ([tube([(-22, 22), (-6, 18), (6, 14)], (14, 12, 10))], [tube([(-32, 8), (-29, -16), (-5, -10)], (17, 14, 11.5)), tube([(-24, 22), (-8, 21), (7, 10)], (18, 15, 12))], [curve([(-39, 8), (-30, -2), (-19, 8), (-13, 20), (-14, 31), (-21, 35), (-26, 41), (-36, 38), (-42, 24)])]),
+            "pen": ([tube([(-22, 22), (-6, 18), (6, 14)], (14, 12, 10))], [tube([(-32, 8), (-29, -16), (-5, -10)], (17, 14, 11.5)), tube([(-24, 22), (-8, 21), (7, 10)], (18, 15, 12))], [curve([(-39, 8), (-30, -2), (-19, 8), (-13, 20), (-14, 31), (-21, 35), (-26, 41), (-36, 38), (-42, 24)]), curve([(-24, 20), (-10, 20), (-1, 25), (-2, 33), (-12, 39), (-26, 38)])]),
             # an arm that hangs: we see the back of the hand, and the fingers go down in front of the handle
             "hang": ([], [*[tube([(x * 0.72, -6), (x * 0.95, 6), (x, y)], (13, 11, 9.5)) for x, y in ((-22.5, 14), (-7.5, 20), (7.5, 20), (22.5, 14))], tube([(12, -20), (25, -11), (27, 3)], (15, 13, 11))], [curve([(-14, -28), (0, -31), (14, -28), (21, -14), (20, 5), (8, 9), (-8, 9), (-20, 5), (-21, -14)])]),
             # palm up: the thing stands on it, between the thumb and the fingers
-            "tray": ([tube([(-8, 16), (-28, 9), (-33, -9)], (16, 13, 11)), tube([(8, 18), (25, 11), (29, -7)], (18, 15, 12))], [tube([(-8, 19), (-29, 15), (-42, -1)], (15, 13, 10)), tube([(-8, 24), (-30, 26), (-48, 14)], (15, 13, 10)), curve([(-10, 14), (-28, 14), (-37, 9), (-39, 17), (-28, 27), (-10, 28)])], [curve([(-19, 5), (0, 1), (19, 5), (18, 20), (12, 33), (0, 37), (-12, 34), (-20, 22)])]),
+            "tray": ([tube([(-8, 16), (-25, 8), (-28, -13)], (16, 13, 10.5)), tube([(8, 18), (25, 11), (29, -7)], (18, 15, 12))], [tube([(-8, 18), (-28, 13), (-42, -5)], (15, 13, 10)), tube([(-8, 24), (-30, 26), (-50, 14)], (15, 13, 10))], [curve([(-19, 5), (0, 1), (19, 5), (18, 20), (12, 33), (0, 37), (-12, 34), (-20, 22)]), curve([(-10, 9), (-22, 3), (-31, 3), (-37, 11), (-36, 19), (-28, 27), (-10, 30)])]),
             # under the corner of a box: the tips come up in front of it and the thumb goes up its side
             "edge": ([curve([(-12, -4), (4, -8), (44, -6), (53, 6), (40, 15), (10, 19), (-8, 15), (-15, 4)])], [*[tube([(x, 8), (x + 1, -2), (x + 1.5, y)], (12, 11, 9.5)) for x, y in ((7, -14), (22, -18), (37, -17), (51, -11.5))], tube([(-6, 8), (-13, -10), (-8, -27)], (19, 14, 11.5))], [curve([(-13, 0), (-4, -3), (8, -5), (47, -4), (55, 7), (42, 15), (10, 19), (-8, 15), (-15, 7)])]),
             # the sides of a sheet, with the fingers stretched on it. The thumbs are on the side of who holds it, and we do not see them
@@ -950,7 +950,7 @@ class Irasuto(Painted):
         if out:
             out = RIM
             return [paint(f"o{k}", d) for k, d in enumerate((*behind, *front, *joins))], []
-        lined = front if _kind(shape) in ("card", "pinch", "tray") else (*front, *joins)       # one line round the whole hand; where the palm is behind the thing, only round what is over it
+        lined = () if _kind(shape) == "tray" else front if _kind(shape) in ("card", "pinch") else (*front, *joins[:1])       # one line round the whole hand; where the palm is behind the thing, only round what is over it
         return [paint(f"b{k}", d) for k, d in enumerate(behind)], [*[paint(f"r{k}", d, RIM) for k, d in enumerate(lined)], *[paint(f"f{k}", d) for k, d in enumerate((*front, *joins))]]
 
     def _arm3(self, s: int, ks: list[tuple[float, tuple]], out: float = 0.0, tag: str = "") -> Group:
