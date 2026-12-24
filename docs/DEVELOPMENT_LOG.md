@@ -209,6 +209,7 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     `timeline()` resolves each arm on its own: to let go of one thing used to take down the arms that held the next. A strip of frames of the change found that; a still picture did not.
 48. **Twelve grips, one hand for each** (the user asked for hard criticism, and it was deserved: nearly the same block of a fist was glued to every thing). Each grip is now drawn from how that thing is taken: three fingers in the handle of a mug, tips that come round the edge of a phone, a pinch with three free fingers, a palm with fingers under a trophy, open hands under a box, a thumb on the buttons (`pad`, new).
     The user wants no lines inside a hand, so the fingers are apart by their silhouette: they open like a fan with a web at the root, and a test measures the gap. One thin line goes round the whole hand. Hands also reach a thing on a wide body, which they missed before.
+49. **The ball of the sign of peace holds everything** (the user: the hands of 48 were out of the style, "uncanny valley"). They were correct and that was the fault: a figure with dots for eyes cannot have knuckles. `BALL` is now one shape for the fist, the signs and the eleven grips, with three low bumps for the shut fingers and at most a thumb or a first finger as thin as those of the sign of peace. The line of the hand is a crescent on the side of the thing, not a ring.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

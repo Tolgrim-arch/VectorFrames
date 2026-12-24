@@ -3,12 +3,10 @@
 import math
 import re
 import xml.etree.ElementTree as ET
-from itertools import pairwise
 
 import pytest
 
 from vectorframes import irasuto_props as props
-from vectorframes.drawing import flatten
 from vectorframes.elements import Group
 from vectorframes.faces import alike
 from vectorframes.finish import Finish
@@ -29,7 +27,6 @@ from vectorframes.irasuto import (
     LOCKS,
     PAIRS,
     PLACES,
-    RIM,
     TOPS3,
     Irasuto,
 )
@@ -286,27 +283,27 @@ def test_a_hand_that_holds_is_as_small_as_a_fist(grip):
                 assert x1 - x0 < 74 and y1 - y0 < (84 if grip == "card" else 62)
 
 
-@pytest.mark.parametrize("grip", ["card", "pinch"])
-def test_the_thumb_is_on_the_inner_side_of_a_palm_that_looks_at_us(grip):
+def test_the_thumb_is_on_the_inner_side_of_a_palm_that_looks_at_us():
     """It was on the outer side: the hand of the other arm."""
     for s in (-1, 1):
-        thumb = [e for e in Irasuto("p")._fingers("h", grip, s)[1] if e.id.startswith("h_f")][4 if grip == "card" else 0]
+        thumb = next(e for e in Irasuto("p")._fingers("h", "card", s)[1] if e.id == "h_f0")
         x0, _, x1, _ = thumb._local_box()
         assert (x0 + x1) / 2 * -s > 0
-    card = [e for e in Irasuto("p")._fingers("h", "card", 1)[1] if e.id.startswith("h_f")][:4]
-    assert all(e._local_box()[0] > 0 for e in card)                            # and the four fingers on the outer one
 
 
-@pytest.mark.parametrize("grip", ["wrap", "grip", "sheet", "handle", "card"])
-def test_what_is_behind_is_seen_between_the_tips_of_the_fingers(grip):
-    """The user wants no line inside a hand: at their tips the fingers are further from each other than the two lines round them."""
-    ends = []
-    for k in range(3 if grip == "handle" else 4):
-        points = flatten(next(e for e in Irasuto("p")._fingers("h", grip, -1)[1] if e.id == f"h_f{k}").d)[0]
-        tip = max(x for x, _ in points)
-        ends.append([y for x, y in points if x > tip - 7])
-    for above, below in pairwise(ends):
-        assert min(below) - max(above) > RIM
+@pytest.mark.parametrize("grip", GRIPS)
+def test_what_holds_is_the_ball_of_the_sign_of_peace_and_a_short_finger(grip):
+    """The user: hands with their four fingers drawn fell out of the style. As many as the gesture needs, and no thicker than those of that sign."""
+    def measures(shapes):
+        boxes = [e._local_box() for e in shapes]
+        return sorted(((b[2] - b[0], b[3] - b[1]) for b in boxes), key=lambda b: b[0] * b[1])
+
+    p = Irasuto("p")
+    ball = measures(p._hand("h", "peace", 1, False))[-1]
+    behind, front = p._fingers("h", grip, 1)
+    *fingers, palm = measures([*behind, *(e for e in front if e.id.startswith("h_f"))])
+    assert 0.85 * ball[0] < palm[0] <= ball[0] and 0.85 * ball[1] < palm[1] <= ball[1]
+    assert sum(max(f) > 20 for f in fingers) <= (2 if grip == "tray" else 1) and all(min(f) < 36 and max(f) < 50 for f in fingers)
 
 
 @pytest.mark.parametrize("place", PLACES)
