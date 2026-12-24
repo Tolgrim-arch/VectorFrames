@@ -13,6 +13,7 @@ from vectorframes.elements import Ellipse, Gradient, Group, Outline, Path, Rect,
 from vectorframes.images import Picture, sprite
 from vectorframes.moves import animate
 from vectorframes.shaders import Shader
+from vectorframes.shapeguys import ShapeGuy
 from vectorframes.storyboard import Storyboard
 from vectorframes.world import Globe, WorldMap
 
@@ -46,6 +47,7 @@ __all__ = [
            "Rig",
            "Scene",
            "Shader",
+           "ShapeGuy",
            "Storyboard",
            "Text",
            "WorldMap",

@@ -28,6 +28,7 @@ SOUND = {"musica-original", "efectos-de-sonido"}
     ("Utiliza la Mano Gigante con la lupa para leer el contrato", ["Mano Gigante", "Lupa Gigante"]),
     ("Usa a Makima para explicar el precio", ["Makima"]),
     ("Haz un video con Makima y la mano gigante", ["Mano Gigante", "Makima"]),
+    ("Haz un comercial con los ShapeGuys: una zanahoria y un bolso", ["ShapeGuys"]),
     ("Un video sobre Makima y el final del manga", []),
 ])
 def test_a_request_names_its_tools(request_, tools):

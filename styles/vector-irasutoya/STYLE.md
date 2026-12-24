@@ -43,13 +43,13 @@ It follows the visual language of Irasutoya, the free drawings by Takashi Mifune
 ## The humour of it
 The drawing is sincere. It shows a very specific, even absurd or sad situation with the same calm sweetness as a birthday. That contrast is what makes it funny: a developer who deploys on a Friday, drawn as if for a school leaflet. So:
 - Draw the exact situation, not a symbol of it. One situation per drawing, which is understood in a second without text.
-- No irony in the drawing, no winks at the viewer. The voice may be ironic.
+- No irony or winks in the drawing. The voice may be ironic.
 - Expressions stay ordinary and mild. Keep `scared`, `crying`, `enraged` and `sinister` for the one moment that earns them.
 
 ## What each video decides
 - **The visual idea**, from its topic (`vf-art-direction`).
 - **The cast**: two or three, with a role that is seen in the clothes: lab coat, suit, hoodie, cap. A company can be a person in a suit or a building with a sign.
-- **The place**: `stage()` (a pale page with a floor), `room()`, `town()`, both with `night=True`, `field()` (a farm; `farm=False`, only grass), `pond()`, or only `page()`. Most drawings of this kind need no background: use a place only when it says something.
+- **The place**: `stage()` (a pale page with a floor), `room()`, `town()`, both with `night=True`, `field()` (a farm; `farm=False`, only grass), `pond()`, or only `page()`. Most of these drawings need none: use a place only when it says something.
 - **The accent colours**, two or three per scene, over a pale page.
 - Real logos stay exact, on an object: a screen, a sign, a parcel (`load_svg`, `screen=`).
 
@@ -65,7 +65,7 @@ The drawing is sincere. It shows a very specific, even absurd or sad situation w
 - A cut to a new drawing is as good as a transition: each scene is another sheet.
 
 ## Our own drawings only
-- Never download, trace or embed an original illustration, and do not copy a known one figure by figure. Do not write "Irasutoya" in the video as if it were official or by its author.
+- Never download, trace or embed an original illustration, nor copy a known one. Do not write "Irasutoya" in the video as if it were official or by its author.
 - If the user adds original images: up to 20 in one work, also monetised; more is paid; never to attack a person or a company. Check https://www.irasutoya.com/p/terms.html.
 - In a controversy, draw the facts and the people affected, never a caricature of a real person.
 
@@ -89,6 +89,7 @@ ana.feel("neutral").feel("surprised", at=s.T("bug")).pose("cheeks", at=s.T("bug"
 - Things for animals: ball yarn bone carrot bowl cup barn fence hay egg branch envelope.
 - A drink (`images/drinks.jpg`): `can` with your brand (it turns and opens), `vending`, `soap`, `burst`, `ice`; whole: `projects/fizzpop`.
 - Things: laptop monitor phone server gamepad console sheet folder parcel coin bill magnifier bulb trophy lock clock bug fire desk chair bench plant tree building cloud sun flower; for a hand, mic pen book bag flag. All take `id, w`, base at x, y. Screens take `screen=[elements]`.
+- A thing that lives: `ShapeGuy` (`vf-shapeguys`).
 - `title`, `bubble(kind="speech" | "thought" | "shout", tail=(x, y))`, `sparkles`, `petals`.
 
 Look at `images/` before drawing. Scenes in `examples/gifs/`: `irasutoya_bug.py`, `_gestos.py`, `_repo.py`, `_juego.py`, `_fiesta.py`, `_makima.py`, `_objetos.py`; with pets, `_pelota.py`, `_gato.py`, `_conejo.py`, `_carrera.py`, `_granja.py`; with birds, `_palomas.py`, `_aguila.py`, `_estanque.py`.

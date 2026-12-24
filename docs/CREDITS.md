@@ -22,6 +22,8 @@ The style `vector-irasutoya` (`irasuto.py` and its `irasuto_*.py`) follows the v
 The saved character Makima is a fan drawing, made by code, of the character of *Chainsaw Man* by Tatsuki Fujimoto, who keeps the rights on her.
 Its letters are M PLUS Rounded 1c (SIL Open Font License), downloaded by `setup` from [google/fonts](https://github.com/google/fonts); it is not in this repository.
 
+The `ShapeGuys` follow a common language of flat mascots (shapes with eyes, brows and short legs), studied in pictures that the user sent, whose authors were not named. None of those characters is copied: every body, mood and movement here is drawn by code.
+
 The style `pixelbeat` studies the format of the videos of @engineeredwithin1 and @science_in_8bit: length in bars, slow motion tied to the tempo, big pixels. They were measured; no picture, sound, text or subject of theirs is used, and they have no relation with this project.
 
 Sources on scriptwriting are listed at the end of `vf-scriptwriting/references/masters.md` and in `docs/research/STORYTELLING.md`.
