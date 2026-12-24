@@ -13,6 +13,7 @@ from vectorframes import BigHand, Composition, Group, Rect, Scene, ShapeGuy, Tex
 from vectorframes.bighand import POSES
 from vectorframes.cli import load
 from vectorframes.shapeguys_bodies import BODIES
+from vectorframes.shapeguys_brows import BROWS
 from vectorframes.shapeguys_face import MOODS
 
 HOME, ROOT = File(__file__).parent / "tools", File(__file__).parents[2]
@@ -22,7 +23,7 @@ SAYS = {"relaxed": "relajada", "open": "abierta", "reach": "va a tomar", "pinch"
 COVER = {"mano-gigante-person": 1.6, "mano-gigante-cards": 1.4, "mano-gigante-flick": 0.8, "mano-gigante-pencil": 3.9, "mano-gigante-eraser": 1.9, "mano-gigante-magnet": 2.9, "mano-gigante-lens": 3.4,
          "globo-terraqueo-flight": 1.6, "globo-terraqueo-place": 3.3, "mapa-animado-country": 3.0, "mapa-animado-journey": 3.9, "mapa-animado-data": 3.0, "mapa-animado-voyage": 3.8,
          "linea-de-tiempo-road": 4.9, "linea-de-tiempo-tape": 7.2, "linea-de-tiempo-path": 5.2, "linea-de-tiempo-depth": 2.8, "linea-de-tiempo-lanes": 4.6,
-         "shapeguys-wake": 1.8, "shapeguys-kinds": 3.2, "shapeguys-moods": 2.8, "shapeguys-love": 3.2, "shapeguys-temper": 1.5, "shapeguys-present": 3.4, "shapeguys-dance": 2.4}     # the moment seen before the file moves; else at 60 %
+         "shapeguys-wake": 1.8, "shapeguys-kinds": 3.2, "shapeguys-moods": 2.8, "shapeguys-brows": 2.0, "shapeguys-love": 3.2, "shapeguys-temper": 1.5, "shapeguys-present": 3.4, "shapeguys-dance": 2.4}     # the moment seen before the file moves; else at 60 %
 
 def poses():
     """The ten poses, with the name that the code uses and what it means."""
@@ -39,8 +40,15 @@ def poses():
 
 
 def shapeguys():
-    """Every body and every mood of the ShapeGuys, with the names that the code uses."""
+    """Every body, mood and shape of brow of the ShapeGuys, with the names that the code uses."""
     paints = ("#f08a3c", "#5f9bd1", "#fbc93d", "#8cc474", "#f28bab", "#a78bc4")
+    cells = []
+    for k, name in enumerate(BROWS):
+        cells += [ShapeGuy(f"g{k}_{n}", "circle" if k % 2 else "square", x=135 + k * 260, y=230 + n * 235, size=190, color=paints[k % 6], brows=name, idle=0, shadow=0, hover=0).feel(mood, 0).element(1)
+                  for n, mood in enumerate(("neutral", "angry", "sad", "sceptical", "happy"))]
+        cells.append(Text(f"t{k}", text=name, x=135 + k * 260, y=1230, size=44, fill="#4a4048", weight=700))
+    im = Image.open(io.BytesIO(preview.frame_png(Composition(2870, 1290, 30, [Scene("brows", 1, background="#ffffff", elements=cells)]), 0.9))).convert("RGB")
+    im.resize((1300, round(1300 * im.height / im.width)), Image.LANCZOS).save(HOME / "shapeguys-brows.jpg", quality=88, optimize=True)
     moods = [("circle" if k % 2 else "square", m, paints[(k * 5 + k // 9) % 6]) for k, m in enumerate(MOODS)]
     for name, rows, columns in (("moods", moods, 9), ("bodies", [(b, "neutral", None) for b in BODIES], 10)):
         cells = []

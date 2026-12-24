@@ -241,13 +241,9 @@ def lid_line(e: Eye, r: float) -> str:
     return f"M{-w:.2f} {y:.2f}Q0 {y - 1.7 * k * r:.2f} {w:.2f} {y:.2f}"
 
 
-def brow_line(e: Eye, r: float, mirrored: bool) -> str:
-    """The brow with its turn already in the numbers, over the upper edge of the eye."""
-    a = math.radians(-e.slant if mirrored else e.slant)
-    y = -r * (e.size * e.tall * (0.62 + 0.38 * min(1.0, max(0.0, e.open) * 1.7)) + 0.52 + e.brow)   # it comes down with the lid
-    w, c, s = r * 0.84, math.cos(a), math.sin(a)
-    put = lambda px, py: f"{px * c - py * s:.2f} {y + px * s + py * c:.2f}"
-    return f"M{put(-w, 0)}Q{put(0, -2 * r * 0.42 * e.bend)} {put(w, 0)}"
+def brow_height(e: Eye, r: float) -> float:
+    """Where the middle of the brow is, over the upper edge of the eye."""
+    return -r * (e.size * e.tall * (0.62 + 0.38 * min(1.0, max(0.0, e.open) * 1.7)) + 0.52 + e.brow)   # it comes down with the lid
 
 
 # ----------------------------------------------------------------------------- special eyes and mouths

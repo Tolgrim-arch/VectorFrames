@@ -26,6 +26,7 @@ from vectorframes.gait import Fn, ease
 from vectorframes.irasuto import CRIMSON, STICK, ink
 from vectorframes.pathmath import bounds, point_at
 from vectorframes.shapeguys_bodies import BODIES, Body, brow_tone, crossed, draw, known_by, pick, seen_in, signature, tone
+from vectorframes.shapeguys_brows import BROWS, brow, filled, joined
 from vectorframes.shapeguys_face import (
     KINDS,
     MOODS,
@@ -34,7 +35,6 @@ from vectorframes.shapeguys_face import (
     Eye,
     Face,
     between,
-    brow_line,
     lid_line,
     mouth,
     pupil,
@@ -101,16 +101,19 @@ class _Trip:
 
 class ShapeGuy:
     def __init__(self, id: str, body: str | Body | Element = "circle", *, x: float = 540, y: float = 1200, size: float = 420, color: str | None = None, colors: dict[str, str] | None = None, legs: bool | float = False, hover: float | None = None,
-                 eyes: str = "white", count: int = 2, brows: bool = True, eye_size: float = 1.0, ink: str = "#17161c", brow_color: str | None = None, leg_color: str | None = None, shoe_color: str | None = None, shadow: float = 0.13, floor: float | None = None, finish: str | Finish | None = "soft_chalk",
+                 eyes: str = "white", count: int = 2, brows: bool | str = True, eye_size: float = 1.0, ink: str = "#17161c", brow_color: str | None = None, leg_color: str | None = None, shoe_color: str | None = None, shadow: float = 0.13, floor: float | None = None, finish: str | Finish | None = "soft_chalk",
                  box: tuple[float, float, float, float] | None = None, face: tuple[float, float, float] | None = None, idle: float = 1.0, frame: tuple[float, float] = (1080, 1920), seed: int | None = None) -> None:
         """body: a name of `shapeguys_bodies.BODIES`, `own(...)`, or any finished element with its `box` (and `face`) in its own coordinates.
         y: the floor under it. size: its height in px without the legs. legs: True, or their length in sizes. hover: how far it floats over y, in sizes (0 = it rests on the floor).
         eyes: "white" (white with a dark pupil), "tone" (a light tint of the body, for one-colour drawings) or "square". count: 2, or 1 for a cyclops. shadow: its darkness, 0 for none; floor: where it falls, if it is not y.
+        brows: their shape, which is half of a character: a name of `shapeguys_brows.BROWS` (thick, thin, bushy, pointed...). True, the one that suits the body; False, none.
         brow_color: without it, the colour by which the body is known, 10 % darker and warmer. finish: its chalk, as in vector-irasutoya; None for a clean edge. idle: how much it moves by itself, 0 for none."""
         if eyes not in ("white", "tone", "square"):
             raise ValueError(f"unknown eyes {eyes!r}; choose from white, tone, square")
         if count not in (1, 2):
             raise ValueError("count is 1 or 2 eyes")
+        if isinstance(brows, str) and brows not in BROWS:
+            raise ValueError(f"unknown brows {brows!r}; choose from {', '.join(BROWS)}")
         self.id, self.x, self.y, self.size, self.eyes, self.count, self.brows, self.ink = id, x, y, size, eyes, count, brows, ink
         self.made: Element | None = None
         if isinstance(body, Element):
@@ -712,7 +715,7 @@ class ShapeGuy:
         """The colours of the face over the nth body: whites, pupils and lines that are seen."""
         main = self.looks[n][2][self.looks[n][1].skin]
         g = colour.grey(main)
-        brow = self.brow_color or brow_tone(known_by(*self.looks[n][1:]), main, crossed(*self.looks[n][1:]))
+        brow = self.brow_color or brow_tone(known_by(*self.looks[n][1:]), main, crossed(*self.looks[n][1:]), BROWS[self._brows() or "round"].read)
         lips = CRIMSON if _apart(main, CRIMSON) > 0.2 else colour.adjust(CRIMSON, -0.2)
         if self.eyes == "tone":
             tint = colour.mix(main, "#ffffff", 0.74) if g < 0.62 else colour.shadow(main, 0.85)
@@ -720,17 +723,27 @@ class ShapeGuy:
         first = lambda far, *options: next((c for c in options if _apart(c, main) > far), options[-1])
         return {"white": "#ffffff", "pupil": self.ink, "line": "#ffffff" if g < 0.3 else self.ink, "ring": self.ink if g > 0.9 else "", "heart": first(0.16, "#ff2f55", "#ffffff"), "star": first(0.24, "#ffe14d", "#ffffff", "#f5317f"), "brow": brow, "lips": lips}
 
+    def _brows(self) -> str:
+        """The shape of its brows, or nothing. If it becomes another thing it keeps them: they are who it is."""
+        name = (self.brows if isinstance(self.brows, str) else self.looks[0][1].brow) if self.brows else ""
+        return "thick" if name == "joined" and self.count == 1 else name
+
+    def _hair(self, t: float) -> float:
+        """Where the hair of the brows goes, -1 to 1: it is late, like all that hangs."""
+        return max(-1.0, min(1.0, self._spring(t)[2] / 24))
+
     def _drawn_face(self, n: int, duration: float) -> Group:
         i, c, square = f"{self.id}_{n}", self._colour_of(n), self.eyes == "square"
         r = self.looks[n][1].face[2] * self.size / 200 * self.eye_size * (1.45 if self.count == 1 else 1)
         b, s = self.looks[n][1], self.size / 200
         roam = lambda axis: Fn(lambda t: (b.face[axis] + b.roam[axis] * self._turned(t)[axis]) * s)
         face = Group(f"{i}_face", x=roam(0), y=roam(1))
+        brows = self._brows()
         kinds = sorted({k for _, _, f in self.moods for k in f.kinds})
         plain = lambda t: 1 - sum(self.face_at(t).kinds.values())
         swell = lambda t: 0.25 + 0.75 * max(0.0, plain(t))
         ring = {"stroke": c["ring"], "stroke_width": r * 0.15} if c["ring"] else {}
-        seen = r * (0.92 if ring else 1)
+        seen, places = r * (0.92 if ring else 1), []
         for k in range(self.count):
             m, side, p = bool(k) and self.count == 2, 1 if k else -1, f"{i}_{'lr'[k]}"
             gap = 1.1 * r * side if self.count == 2 else 0.0
@@ -747,9 +760,13 @@ class ShapeGuy:
                 beat = lambda t, name=name: _swell(self.face_at(t).kinds.get(name, 0.0)) * (1 + (0.09 * math.sin(t * 11) if name == "heart" else 0))
                 eye.add(Path(f"{p}_{name}", d=d, fill=None if line else c[name], stroke=c["line"] if line else None, stroke_width=r * 0.3 if line else 0, scale_x=Fn(beat), scale_y=Fn(beat), rotation=Fn(lambda t, name=name: 9 * math.sin(t * 5) if name == "star" else 0.0),
                              opacity=Fn(lambda t, name=name: 1.0 if self.face_at(t).kinds.get(name, 0.0) > 0.5 else 0.0)))
-            if self.brows:
-                eye.add(Path(f"{p}_brow", d=Outline(lambda t, k=k, m=m: brow_line(self._eye(k, t), r, m)), fill=None, stroke=c["brow"], stroke_width=r * 0.4, finish=self._chalk(90 + k, thin=True)))
+            if brows and brows != "joined":
+                paint = {"fill": c["brow"]} if filled(brows) else {"fill": None, "stroke": c["brow"], "stroke_width": r * BROWS[brows].thick, "cap": BROWS[brows].cap}
+                eye.add(Path(f"{p}_brow", d=Outline(lambda t, k=k, m=m: brow(brows, self._eye(k, t), r, m, self._hair(t))), **paint, finish=self._chalk(90 + k, thin=True)))
+            places.append(eye.x)
             face.add(eye)
+        if brows == "joined":
+            face.add(Path(f"{i}_brow", d=Outline(lambda t: joined(self._eye(0, t), self._eye(1, t), r, (places[0].value(t), places[1].value(t)))), fill=None, stroke=c["brow"], stroke_width=r * BROWS[brows].thick, finish=self._chalk(90, thin=True)))
         if any(q for _, q in self.mouths) or any(q for *_, q in self.talks):
             face.add(Path(f"{i}_mouth", y=r * 1.75, d=Outline(lambda t: self._mouth_d(t, r)), fill=c["lips"], stroke=c["lips"], stroke_width=r * 0.26, scale_x=Fn(lambda t: _swell(self._lips_at(t)[1])), scale_y=Fn(lambda t: _swell(self._lips_at(t)[1])),
                           opacity=Fn(lambda t: 1.0 if self._lips_at(t)[1] > 0.05 else 0.0)))

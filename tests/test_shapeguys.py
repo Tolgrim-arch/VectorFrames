@@ -9,6 +9,7 @@ from vectorframes import Composition, Group, Rect, Scene, ShapeGuy, colour, comp
 from vectorframes.pathmath import bounds, segments
 from vectorframes.shapeguys import ACTS, HEARD, WALKS
 from vectorframes.shapeguys_bodies import BODIES, SPANISH, Part, brow_tone, crossed, known_by, own, pick, tone
+from vectorframes.shapeguys_brows import BROWS, brow, joined
 from vectorframes.shapeguys_face import MOODS, MOUTHS, Eye, disc, pupil, still, white
 from vectorframes.shapeguys_signs import SIGNS
 from vectorframes.svgfile import svg_text
@@ -191,6 +192,48 @@ def test_a_green_cube_has_dark_green_brows_and_a_white_thing_those_of_its_colour
     assert ShapeGuy("g", logo, box=(-100, -100, 100, 100)).looks[0][2]["main"] == "#e8606a"
 
 
+def plain(**k) -> Eye:
+    return Eye(**{"open": 1, "low": 0, "tilt": 0, "shut": 0, "size": 1, "tall": 1, "pupil": 1, "brow": 0, "slant": 0, "bend": 0} | k)
+
+
+@pytest.mark.parametrize("name", BROWS)
+def test_each_shape_of_brow_animates_and_keeps_the_feeling(name):
+    if name == "joined":
+        shape = lambda e, m=False, sway=0.0: joined(e, e, 30, (-32, 32))
+    else:
+        shape = lambda e, m=False, sway=0.0: brow(name, e, 30, m, sway)
+    rest, up = shape(plain()), shape(plain(brow=1))
+    commands = lambda d: re.sub(r"[^A-Z]", "", d)
+    assert len({commands(shape(plain(brow=b, slant=s, bend=c), m, w)) for b in (-0.3, 1) for s in (-20, 25) for c in (0, 0.6) for m in (False, True) for w in (-1, 1)}) == 1
+    middle = lambda d: sum(bounds(d)[1::2]) / 2
+    assert middle(up) < middle(rest) - 8
+    if name != "joined":
+        a, b = bounds(rest), bounds(shape(plain(), True))                        # the right one is the left one in a mirror
+        assert (a[0], a[2], a[1]) == pytest.approx((-b[2], -b[0], b[1]), abs=0.6)
+        ends = [float(v) for v in re.findall(r"-?[\d.]+", brow(name, plain(slant=25), 30, False))]
+        xs, ys = ends[::2], ends[1::2]
+        assert ys[xs.index(max(xs))] > ys[xs.index(min(xs))] + 2                # angry: lower next to the nose
+    assert BROWS[name].says and _paint(ShapeGuy("g", "circle", brows=name).element(1).to_svg(0), "g_0_brow" if name == "joined" else "g_0_l_brow")
+
+
+def test_every_body_has_brows_that_suit_it_and_keeps_them_when_it_becomes_another():
+    assert all(b.brow in BROWS for b in BODIES.values()) and {b.brow for b in BODIES.values()} == set(BROWS)
+    guy = ShapeGuy("g", "square").become("star", at=1)
+    guy.element(3)
+    assert guy._brows() == "thick" and ShapeGuy("g", "square", brows="thin")._brows() == "thin" and not ShapeGuy("g", "square", brows=False)._brows()
+    assert "_brow" not in ShapeGuy("g", "square", brows=False).element(1).to_svg(0)
+    assert ShapeGuy("g", "square", brows="joined", count=1)._brows() == "thick"
+    with pytest.raises(ValueError, match="bushy"):
+        ShapeGuy("g", "square", brows="peludas")
+    with pytest.raises(ValueError, match="bushy"):
+        own("M0 0H10V10H0Z", brow="hairy")
+
+
+def test_the_hair_of_the_brows_swings_and_a_line_does_not():
+    assert brow("bushy", plain(), 30, False, 1) != brow("bushy", plain(), 30, False, -1) and brow("thick", plain(), 30, False, 1) == brow("thick", plain(), 30, False, -1)
+    assert all(bounds(brow("bushy", plain(), 30, m, 1))[0] > bounds(brow("bushy", plain(), 30, m, -1))[0] for m in (False, True))      # both to the same side
+
+
 def test_brows_are_not_lost_on_a_part_of_their_own_tone():
     flap = own([Part("M-80 -200H80V0H-80Z"), Part("M-80 -200H80V-140H-80Z", "ink")], face=(0, -110, 24), color="#e8606a")
     behind = crossed(flap, flap.colors)
@@ -259,7 +302,7 @@ def test_the_skill_names_everything_there_is_and_its_example_works(tmp_path):
 
     md = (File(__file__).parents[1] / ".claude/skills/vf-shapeguys/SKILL.md").read_text(encoding="utf-8")
     words = set(re.findall(r"[\w-]+", md))
-    for names in (MOODS, BODIES, ACTS, WALKS, SIGNS, MOUTHS):
+    for names in (MOODS, BODIES, BROWS, ACTS, WALKS, SIGNS, MOUTHS):
         assert not set(names) - words
     code = re.search(r"```python\n(.*?)```", md, re.DOTALL)[1]
     ns: dict = {}

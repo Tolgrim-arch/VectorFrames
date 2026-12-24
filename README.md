@@ -392,7 +392,7 @@ Everything that an expert in After Effects or Alight Motion would do, ready to u
 The agent finds them in the skill [`vf-motion-fx`](.claude/skills/vf-motion-fx/SKILL.md). Source of the pictures: [`examples/motion.py`](examples/motion.py) and [`examples/tools.py`](examples/tools.py).
 
 ### ShapeGuys
-*(shapes with a personality)* A shape or a thing comes alive with only two eyes, two pupils and two brows; now and then two legs, hardly ever a mouth. For adverts, to present a product, or so that an object tells its own story. They are drawn with the soft colours and the fine chalk of `vector-irasutoya`, and their brows take the colour of each body, a little darker and warmer.
+*(shapes with a personality)* A shape or a thing comes alive with only two eyes, two pupils and two brows; now and then two legs, hardly ever a mouth. For adverts, to present a product, or so that an object tells its own story. They are drawn with the soft colours and the fine chalk of `vector-irasutoya`, and their brows take the colour of each body, a little darker and warmer. The shape of the brows gives each one its character: thick and square, stubborn; thin, refined; hairy, wise.
 
 > *"Usa los ShapeGuys para que una zanahoria y un bolso presenten el producto"*
 
@@ -400,15 +400,19 @@ The agent finds them in the skill [`vf-motion-fx`](.claude/skills/vf-motion-fx/S
 |---|---|---|---|
 | <img src="docs/images/tools/shapeguys-wake.gif" width="190" alt="An orange circle sleeps, wakes up startled and looks around"> | <img src="docs/images/tools/shapeguys-kinds.gif" width="190" alt="Six shapes fly in, each one with its own mood"> | <img src="docs/images/tools/shapeguys-love.gif" width="190" alt="A carrot walks in, falls in love with a handbag, and the handbag leaves"> | <img src="docs/images/tools/shapeguys-temper.gif" width="190" alt="A furious pencil marches in front of a frightened tree and a mushroom"> |
 
-| Eyes and brows are enough | They present a product | They dance |
-|---|---|---|
-| <img src="docs/images/tools/shapeguys-moods.gif" width="190" alt="A blue square goes through eight feelings"> | <img src="docs/images/tools/shapeguys-present.gif" width="190" alt="A bulb and a mug present a gift, which opens its eyes"> | <img src="docs/images/tools/shapeguys-dance.gif" width="190" alt="Nine things with legs dance to the beat"> |
+| Eyes and brows are enough | The brows say who it is | They present a product | They dance |
+|---|---|---|---|
+| <img src="docs/images/tools/shapeguys-moods.gif" width="190" alt="A blue square goes through eight feelings"> | <img src="docs/images/tools/shapeguys-brows.gif" width="190" alt="Six equal orange circles, each one with other brows and another character"> | <img src="docs/images/tools/shapeguys-present.gif" width="190" alt="A bulb and a mug present a gift, which opens its eyes"> | <img src="docs/images/tools/shapeguys-dance.gif" width="190" alt="Nine things with legs dance to the beat"> |
 
 - **What they do**: feel, look at each other, float, fly, hop, walk in six ways, dance, talk without words and turn into another shape. They blink and breathe by themselves.
 - **What you choose**: the body, its colours, legs or not, one eye or two, white eyes, square ones or in one tint. Your logo or your product can be one: *"Convierte mi logo en un ShapeGuy"*.
 - **40 bodies**, which also answer to their Spanish names:
 
 ![The forty bodies of the ShapeGuys with their names](docs/images/tools/shapeguys-bodies.jpg)
+
+- **11 shapes of brow**, each with its character and its way of moving. Every body comes with the ones that suit it, and you can ask for others: *"Ponle cejas peludas a la zanahoria"*.
+
+![The eleven shapes of brow of the ShapeGuys with five moods each](docs/images/tools/shapeguys-brows.jpg)
 
 - **36 moods**, which move the whole body:
 

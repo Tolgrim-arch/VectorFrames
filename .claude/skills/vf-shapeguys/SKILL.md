@@ -1,6 +1,6 @@
 ---
 name: vf-shapeguys
-description: Contains the ShapeGuys, ready to use - plain shapes and everyday things (carrot, bag, tree, pencil, book, phone, gift, coin, gamepad... 40 bodies, or your own outline or logo) that come alive with only eyes, pupils and brows, hardly ever a mouth, and sometimes two legs. 36 moods; they float, fly, hop, walk, dance, talk, look at each other and turn into another shape. Use whenever the user names the ShapeGuys or wants an object, a product, a logo or a shape to have personality, for an advert, to present something or to explain it. Do not draw eyes on an object by hand.
+description: Contains the ShapeGuys, ready to use - plain shapes and everyday things (carrot, bag, tree, pencil, book, phone, gift, coin, gamepad... 40 bodies, or your own outline or logo) that come alive with only eyes, pupils and brows, hardly ever a mouth, and sometimes two legs. 36 moods and 11 shapes of brow; they float, fly, hop, walk, dance, talk, look at each other and turn into another shape. Use whenever the user names the ShapeGuys or wants an object, a product, a logo or a shape to have personality, for an advert, to present something or to explain it. Do not draw eyes on an object by hand.
 ---
 
 # ShapeGuys
@@ -28,6 +28,7 @@ composition = Composition(scenes=[Scene("s", D, "#c9efe2", [Rect("floor", x=540,
 - `color=` the main colour; `colors={"leaf": "#..."}` the others (an unknown name lists them).
 - `legs=True` (or their length, 0.34 by default). Without legs it floats; `hover=0` rests on the floor.
 - `eyes="white"` (default), `"tone"` (a tint of the body: one-colour drawings, elegant brands), `"square"` (robots, pixels, games). `count=1` a cyclops. `eye_size=`, `brows=False`.
+- `brows="bushy"`: who it is (next section). Without it, the ones that suit the body.
 - **The brows choose their colour**: the one by which the thing is known, 10 % darker and turned to a warm shade (a green cube, olive; a blue one, periwinkle; a white rocket with red fins, brick; what is almost black, lighter). Do not set it; only for a brand, `brow_color=`.
 - `shadow=0` when there is no floor. `idle=0..1` how much it moves by itself.
 
@@ -40,6 +41,20 @@ ShapeGuy("logo", drawing, box=(0, 0, 400, 400), face=(200, 180, 40))    # a fini
 ```
 Paints: `"main"`, a name of yours, `"ink"` (the darker line of main), `"ink:cap"`, `"light"`. Colours of middle saturation; no gradients, no shadow on the body.
 A part with `sway=0.5, pivot=(x, y)` hangs or grows from there and swings late: straps, leaves, antennas. If a thing will be asked for again, add it to `BODIES`.
+
+## The brows: who it is
+The mood says what it feels; the shape of the brows, what character it has. Two that share a scene should not share brows.
+
+| `brows=` | Character | `brows=` | Character |
+|---|---|---|---|
+| `round` | friendly, says things as they are | `arched` | vain, dramatic, a diva |
+| `thick` | square: stubborn, strong, of few words | `short` | innocent, everything is new |
+| `thin` | fine, polite, a little distant | `wavy` | nervous, absent-minded, a genius |
+| `bushy` | hairy: old, wise or grumpy | `split` | tough, has lived, cool |
+| `pointed` | bold, a hero or a rogue | `joined` | rough and simple, one brow for two eyes |
+| `angular` | sharp, cunning, always with a plan | | |
+
+They also move in their own way: heavy ones hardly go, `short` and `arched` ones jump, the hair of `bushy` swings late. Choose against the body for a joke: a cloud with `thick`, a battery with `arched`. It keeps them if it becomes another thing.
 
 ## The feeling: `feel(mood, at=)`
 neutral happy joyful laughing content relieved proud sly cool bored tired sleepy asleep sad crying pleading worried afraid surprised shocked angry furious annoyed suspicious sceptical curious thinking confused determined in_love starstruck dizzy hurt winking embarrassed disgusted

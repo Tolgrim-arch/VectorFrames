@@ -203,6 +203,7 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     `known_by` finds the colour: `main` when it is a colour; for white or grey things, the most vivid one by area. `brow_tone` measures lightness in OKLCH and goes further only when the brow would not be read on what is under it, which includes the parts that it crosses when it goes up (`crossed`): the first bag lost its brows on a flap of the same tone, and only the finished video showed it.
     Found on the way: who enters from below the floor already had its shadow on it.
 45. **Warm brows** (the user found 20 % too much, and wanted a warm shade instead of a neutral one). Now 10 %, with the hue turned up to 14 degrees towards terracotta. Mixing with brown was tried first: it makes blues and greens grey.
+46. **Brows with a character** (the user asked for thick and square, thin, hairy... "different personalities"). `shapeguys_brows.py`: eleven shapes along one line, so that every mood works with all of them, with habits of their own (rest, lean, agility, late hair). Each body has the one that suits it. The first version was too timid at the size of a phone; thin shapes also need more contrast than thick ones (`read`).
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.
