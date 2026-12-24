@@ -7,16 +7,24 @@ from collections.abc import Callable
 
 from vectorframes.places import Light, Place
 from vectorframes.scenery.city import old_street, shibuya, tokyo_street
+from vectorframes.scenery.clothes import clothes_inside, clothes_shop
 from vectorframes.scenery.console_shop import console_shop
+from vectorframes.scenery.food import ramen_inside, sushi, sushi_inside
 from vectorframes.scenery.hospital import consultation, hospital, hospital_reception, surgery
 from vectorframes.scenery.japanese_house import bathroom, bedroom, dining_room, entrance, kitchen
 from vectorframes.scenery.laboratory import lab_inside, laboratory
+from vectorframes.scenery.nature import campfire, forest, forest_inside, forest_river
 from vectorframes.scenery.noodle_stall import noodle_stall
+from vectorframes.scenery.play import gamer_room, server_room, studio_office
 from vectorframes.scenery.police import police_inside, police_station
+from vectorframes.scenery.school import classroom, school, school_corridor
+from vectorframes.scenery.sea import coast, fishing_harbour
 from vectorframes.scenery.shops import cafe, cafe_inside, convenience_inside, convenience_store
 from vectorframes.scenery.studio import news_set
 from vectorframes.scenery.temple import festival, temple, temple_bridge
+from vectorframes.scenery.town import park, quiet_street
 from vectorframes.scenery.train import moving_train, train_inside, train_station
+from vectorframes.scenery.works import factory, factory_inside, fire_inside, fire_station
 
 SCENERY: dict[str, tuple[Callable[..., Place], tuple[str, ...], str]] = {          # name: how it is built, other names, what it is
     "console-shop": (console_shop, ("tienda de consolas", "tienda", "taller de consolas", "shop", "console repair shop"), "a corner shop that repairs consoles, with a flat above, a machine of drinks and plants on the pavement"),
@@ -48,6 +56,29 @@ SCENERY: dict[str, tuple[Callable[..., Place], tuple[str, ...], str]] = {       
     "consultation": (consultation, ("consulta medica", "consultorio", "sala de consulta", "sala de conversacion con medico", "doctor's office"), "the room where a doctor talks with somebody: the desk, the bed behind its curtain, the letters for the eyes"),
     "police-station": (police_station, ("estacion de policia", "comisaria", "policia", "koban"), "a police station from the street, with its patrol car, its red lamps and its board of notices"),
     "police-inside": (police_inside, ("interior de la estacion de policia", "interior de la comisaria", "comisaria por dentro", "inside the police station"), "inside the police station: the counter, desks, a case joined by a red thread and the bars of a cell"),
+    "fire-station": (fire_station, ("estacion de bomberos", "cuartel de bomberos", "bomberos", "parque de bomberos", "firehouse"), "a fire station with its two great doors, an engine inside and the tower of the bell"),
+    "fire-inside": (fire_inside, ("estacion de bomberos por dentro", "interior de los bomberos", "garaje de bomberos"), "inside the fire station: the engine, the pole, the coats and helmets in their lockers"),
+    "factory": (factory, ("fabrica", "fabrica por fuera", "planta industrial"), "a factory of brick with its roof like a saw, chimneys that smoke, tanks and a forklift"),
+    "factory-inside": (factory_inside, ("fabrica por dentro", "interior de la fabrica", "linea de montaje", "assembly line"), "inside the factory: belts that never stop, robot arms, great wheels and tanks"),
+    "forest": (forest, ("bosque", "entrada del bosque", "woods"), "the edge of a wood of firs with its path, a signpost with a lantern and mountains behind"),
+    "forest-inside": (forest_inside, ("dentro del bosque", "interior del bosque", "bosque por dentro"), "inside the wood: great trunks, ferns, mushrooms and a fallen tree; fireflies at night"),
+    "forest-river": (forest_river, ("rio en el bosque", "rio", "arroyo", "river", "stream"), "a river that runs between stones in the wood, with a little bridge"),
+    "campfire": (campfire, ("fogata", "fogata en el bosque", "campamento", "camping", "bonfire"), "a clearing in the wood with a fire, a pot over it, a tent and trunks to sit on"),
+    "coast": (coast, ("zona costera", "costa", "playa", "beach", "seaside"), "a beach with its jetty of wood, a parasol, a small boat, and a lighthouse on the cape"),
+    "fishing-harbour": (fishing_harbour, ("zona de pesca", "puerto pesquero", "puerto", "muelle", "fishing harbor", "harbour"), "a harbour of fishermen: boats tied to the quay, the market with its boxes of fish, nets and gulls"),
+    "quiet-street": (quiet_street, ("barrio tranquilo", "barrio residencial", "barrio", "suburb", "neighbourhood"), "a quiet street between houses with gardens, poles with wires, a mirror on the corner and a cat"),
+    "park": (park, ("parque", "plaza de juegos", "playground"), "a park with its path, a swing, a slide, a fountain and the city behind the trees"),
+    "ramen-inside": (ramen_inside, ("ramen por dentro", "local de ramen", "restaurante de ramen", "ramen shop"), "inside a ramen shop: the red counter with its stools, the pots with steam, the names of the dishes and the machine of tickets"),
+    "sushi": (sushi, ("local de sushi", "restaurante de sushi", "sushi por fuera", "sushi bar"), "a sushi bar of wood and tiles seen from the street, with its curtain, its lanterns and the fish at the hatch"),
+    "sushi-inside": (sushi_inside, ("sushi por dentro", "barra de sushi", "kaiten sushi"), "inside the sushi bar: the belt carries its plates for ever, the case of fish and a panel of waves"),
+    "clothes-shop": (clothes_shop, ("tienda de ropa", "boutique", "clothing store"), "a shop of clothes seen from the street, with dressed mannequins behind its window"),
+    "clothes-inside": (clothes_inside, ("tienda de ropa por dentro", "interior de la tienda de ropa"), "inside the shop of clothes: rails, folded clothes, the till and the fitting rooms"),
+    "gamer-room": (gamer_room, ("habitacion de un jugador", "habitacion gamer", "cuarto gamer", "pieza gamer", "player's room"), "the room of somebody who plays: two screens, an arcade machine, toys, posters and strips of light"),
+    "studio-office": (studio_office, ("oficina de un estudio", "estudio de videojuegos", "oficina", "game studio", "office"), "the office of a studio that makes games: desks with screens, the plan on a board, brick and great windows"),
+    "server-room": (server_room, ("sala de servidores", "centro de datos", "data center", "servidores"), "a corridor between two walls of servers, with their small lights and coloured cables"),
+    "school": (school, ("escuela japonesa", "escuela", "colegio", "japanese school"), "a Japanese school from its gate, with its clock, the yard of sand and cherry trees in blossom"),
+    "classroom": (classroom, ("salon de clases", "aula", "sala de clases"), "a classroom that looks at the green board, with the desks of the pupils and the windows on the left"),
+    "school-corridor": (school_corridor, ("pasillo de la escuela", "pasillo de escuela", "school hallway"), "the corridor of the school: windows on one side, the doors of the classrooms on the other"),
 }
 
 
@@ -55,12 +86,19 @@ GROUPS: dict[str, tuple[str, ...]] = {                                          
     "Casa japonesa": ("dining-room", "kitchen", "bedroom", "bathroom", "entrance"),
     "Tren": ("train-station", "train", "moving-train"),
     "Templo y festival": ("temple", "temple-bridge", "festival"),
-    "Calles": ("shibuya", "tokyo-street", "old-street"),
-    "Tiendas y puestos": ("cafe", "cafe-inside", "convenience-store", "convenience-inside", "console-shop", "noodle-stall"),
+    "Escuela": ("school", "classroom", "school-corridor"),
+    "Videojuegos y tecnología": ("gamer-room", "studio-office", "server-room"),
+    "Calles": ("shibuya", "tokyo-street", "old-street", "quiet-street", "park"),
+    "Tiendas y puestos": ("cafe", "cafe-inside", "convenience-store", "convenience-inside", "clothes-shop", "clothes-inside", "console-shop"),
+    "Comida": ("noodle-stall", "ramen-inside", "sushi", "sushi-inside"),
+    "Bosque": ("forest", "forest-inside", "forest-river", "campfire"),
+    "Mar": ("coast", "fishing-harbour"),
+    "Fábrica": ("factory", "factory-inside"),
     "Noticias": ("news-set",),
     "Laboratorio": ("laboratory", "lab-inside"),
     "Hospital": ("hospital", "hospital-reception", "surgery", "consultation"),
     "Policía": ("police-station", "police-inside"),
+    "Bomberos": ("fire-station", "fire-inside"),
 }
 
 

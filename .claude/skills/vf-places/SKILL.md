@@ -12,12 +12,19 @@ The user approved this look after rejecting others. It is already in the code: *
 - **Casa japonesa**: `dining-room`, `kitchen`, `bedroom`, `bathroom`, `entrance`
 - **Tren**: `train-station`, `train` (stopped), `moving-train` (the country goes by by itself)
 - **Templo y festival**: `temple`, `temple-bridge`, `festival`
-- **Calles**: `shibuya`, `tokyo-street`, `old-street`
-- **Tiendas y puestos**: `cafe`, `cafe-inside` (spot `barista`), `convenience-store`, `convenience-inside` (spot `clerk`), `console-shop`, `noodle-stall`
+- **Escuela**: `school`, `classroom` (spots `front`, `aisle`), `school-corridor`
+- **Videojuegos y tecnología**: `gamer-room`, `studio-office`, `server-room`
+- **Calles**: `shibuya`, `tokyo-street`, `old-street`, `quiet-street`, `park`
+- **Tiendas y puestos**: `cafe`, `cafe-inside` (spot `barista`), `convenience-store`, `convenience-inside` (spot `clerk`), `clothes-shop`, `clothes-inside`, `console-shop`
+- **Comida**: `noodle-stall`, `ramen-inside` (spot `cook`), `sushi`, `sushi-inside` (spot `chef`; its belt turns by itself)
+- **Bosque**: `forest`, `forest-inside`, `forest-river`, `campfire`
+- **Mar**: `coast`, `fishing-harbour`
+- **Fábrica**: `factory`, `factory-inside` (its belts run by themselves)
 - **Noticias**: `news-set` (spots `anchor`, `left anchor`, `right anchor`)
 - **Laboratorio**: `laboratory`, `lab-inside`
 - **Hospital**: `hospital`, `hospital-reception`, `surgery`, `consultation`
 - **Policía**: `police-station`, `police-inside`
+- **Bomberos**: `fire-station`, `fire-inside`
 
 ```python
 from vectorframes import Composition, Scene
