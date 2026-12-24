@@ -502,6 +502,9 @@ def _main(argv: list[str] | None = None) -> int:
     di.add_argument("--colors", type=int, default=32)
     di.add_argument("--pixel", type=int, default=4, help="side of each big pixel, in pixels of the original")
     di.add_argument("--palette", nargs="+", metavar="#RRGGBB", help="your own colours instead of the ones chosen from the picture")
+    rf = sub.add_parser("reference", help="open and measure pictures that the user gives (.jfif, .webp, .avif, a folder...): PNGs, one sheet, colours and shadows")
+    rf.add_argument("images", nargs="+")
+    rf.add_argument("-o", "--out", default="build/reference", help="a folder (default: ./build/reference, never committed)")
     rh = sub.add_parser("rhythm", help="how tightly picture and sound are tied in any MP4: tempo, distance to the beat, hits seen and heard together, loop")
     rh.add_argument("video")
     rh.add_argument("--sheet", nargs="?", const="", metavar="PNG", help="also an image with one frame for each beat")
@@ -638,6 +641,13 @@ def _main(argv: list[str] | None = None) -> int:
         from vectorframes import dither
 
         print(dither.convert(a.src, a.out, colors=a.colors, pixel=a.pixel, palette=a.palette))
+        return 0
+    if a.cmd == "reference":
+        from vectorframes import reference
+
+        found, page = reference.convert(a.images, a.out)
+        print("\n".join(f"{i}. {m}" for i, m in enumerate(found, 1)))
+        print(f"{page}: open it first. Use a reference for its light, colour and texture; do not trace it or commit it.")
         return 0
     if a.cmd == "rhythm":
         from vectorframes import rhythm

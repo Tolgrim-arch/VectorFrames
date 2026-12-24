@@ -6,6 +6,7 @@ import io
 import math
 import re
 import subprocess
+from functools import cache
 from itertools import pairwise
 from pathlib import Path
 
@@ -26,11 +27,26 @@ def frame_png(comp: Composition, t: float, *, scale: float = 1.0) -> bytes:
     return svg_png(comp.frame_svg(t), scale)
 
 
+@cache
+def _squares() -> bool:
+    """resvg_py 0.5 applied the scale of a displacement twice (4 moved like 16) and 0.6 does it right: the one installed is asked, not its number."""
+    from PIL import Image
+
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="4"><filter id="f" x="0" y="0" width="40" height="4" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-color="#ff8080" result="m"/>'
+           '<feDisplacementMap in="SourceGraphic" in2="m" scale="8" xChannelSelector="R" yChannelSelector="G"/></filter><g filter="url(#f)"><rect x="30" width="10" height="4"/></g></svg>')
+    with Image.open(io.BytesIO(bytes(_need("resvg_py").svg_to_bytes(svg_string=svg)))) as im:
+        return im.convert("RGBA").getpixel((4, 2))[3] > 127                   # 8 moves the edge from 30 to 26; squared, to the far left
+
+
+def displaced(svg: str) -> str:
+    """The drawing for the resvg of this machine: browsers displace right, so only this copy is corrected, and only when it is needed."""
+    return re.sub(r'(<feDisplacementMap [^>]*scale=")([\d.]+)', lambda m: f"{m[1]}{math.sqrt(float(m[2])):.4f}", svg) if _squares() else svg
+
+
 def svg_png(svg: str, zoom: float = 1.0) -> bytes:
     """Each clip costs a pass over the whole canvas, so a picture with many `solid` is much faster at a small zoom."""
     svg = flatten(visible(svg), zoom)                                           # resvg is slow with filters, and also computes what falls outside the picture
-    # resvg applies the scale of a displacement twice (measured with 0.5.0: 4 moves like 16); browsers do it right, so only this copy is corrected
-    svg = re.sub(r'(<feDisplacementMap [^>]*scale=")([\d.]+)', lambda m: f"{m[1]}{math.sqrt(float(m[2])):.4f}", svg)
+    svg = displaced(svg)
     return bytes(_need("resvg_py").svg_to_bytes(svg_string=svg, zoom=zoom))
 
 

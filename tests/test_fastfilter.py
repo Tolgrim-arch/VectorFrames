@@ -1,7 +1,6 @@
 """The filters computed with numpy give the picture that resvg gives, and sooner."""
 
 import io
-import math
 import re
 import time
 
@@ -16,10 +15,11 @@ from PIL import Image
 
 from vectorframes import fastfilter
 from vectorframes.fastfilter import flatten
+from vectorframes.preview import displaced
 
 
 def draw(svg, zoom=1.0):
-    svg = re.sub(r'(<feDisplacementMap [^>]*scale=")([\d.]+)', lambda m: f"{m[1]}{math.sqrt(float(m[2])):.4f}", svg)      # as in preview.svg_png
+    svg = displaced(svg)                                                       # as in preview.svg_png
     return np.asarray(Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=svg, zoom=zoom)))).convert("RGB")).astype(int)
 
 
@@ -106,3 +106,10 @@ def test_a_drawing_that_fills_the_frame_with_texture_is_much_faster():
     middle = time.perf_counter()
     draw(svg)
     assert flat != svg and middle - began < (time.perf_counter() - middle) * 0.7
+
+
+def test_a_displacement_moves_half_its_scale_with_any_resvg():
+    """0.5 moved the square of it and 0.6 does not: a correction made for one version distorted every preview of the other."""
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="20"><filter id="f" x="0" y="0" width="100" height="20" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-color="#ff8080" result="m"/>'
+           '<feDisplacementMap in="SourceGraphic" in2="m" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter><rect width="100" height="20" fill="#000"/><g filter="url(#f)"><rect x="50" width="50" height="20" fill="#fff"/></g></svg>')
+    assert abs(int(np.argmax(draw(svg)[10, :, 0] > 127)) - 42) <= 1

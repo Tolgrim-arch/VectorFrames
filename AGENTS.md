@@ -19,6 +19,8 @@ puts its pieces in look.py; `status` then tells you when to read it. For a proje
 `python -m vectorframes styles vecinos`, then draw with its rules. `python -m vectorframes styles` lists them all. Two styles can be mixed ("mezcla pixelbeat y vector-irasutoya", `--style a,b`): brief.md names both and video.py is ready for it. A name that is not there: say so and show the list, do not invent it.
 **When the user does not name a style**, run `python -m vectorframes styles` and `python -m vectorframes tools` before writing `art.md`. Prefer adopting a built-in style that fits, or combining strengths and pieces from more than one style (`--style a,b`) with ready-made tools, rather than drawing everything from scratch with plain primitives.
 
+**The user gives pictures as a reference** (`.jfif`, `.webp`, a folder): `python -m vectorframes reference <files>` before opening them; many readers return those formats as bytes. It writes PNGs, one sheet, the colours and the shadow. Never trace or commit them.
+
 ## Tools (named or chosen by you)
 "Usa la Mano Gigante para llevarse la palabra" asks for one piece, by the name it has in README.md; several can be combined, with or without a style. `new --request "<their words>"` writes them in brief.md (`- Tools:`) and `status` tells you when to read each one.
 For a project that exists, or a picture without a video: `python -m vectorframes tools mano-gigante [--project <slug>]`. `python -m vectorframes tools` lists them all. What the user named has to be seen or heard in the video; even when the user did not name any, use the built-in tools and `vf-motion-fx` (`python -m vectorframes moves`) whenever they make the video stronger.

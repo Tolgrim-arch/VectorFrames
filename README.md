@@ -701,6 +701,7 @@ python -m vectorframes boards my-video            # visual storyboard -> review/
 python -m vectorframes styles                     # named looks; `styles vecinos` prints one, `new --style vecinos` starts with it
 python -m vectorframes tools                      # named tools; `tools mano-gigante` explains one, `--project my-video` adds it to the brief
 python -m vectorframes moves                      # every ready movement, shader, deformation, 3D camera, stroke and trick; `moves zipper` tells how to use one
+python -m vectorframes reference a.jfif b.webp     # pictures that you give as a reference: PNGs, one sheet, their colours and what their shadows multiply
 python -m vectorframes gif picture.py               # an animated GIF of an illustration, or of a part of a video (--from, --to); `--cover 1.5` when the first frame is empty
 python -m vectorframes draw picture.py --of ana    # an illustration on its own: .svg (animated if it moves), .png and a sheet to judge it
 python -m vectorframes hooks my-video                     # candidate openings: what is heard by second 3, when the topic is named
@@ -734,6 +735,7 @@ defines `composition` (output in `./build`). `-o` changes the output folder, or 
 - `examples/world.py` — the Globo Terráqueo and the Mapa Animado: a flight, a country, a journey, a place, data and a voyage.
 - `examples/chronology.py` — the Línea de Tiempo in its five forms.
 - `examples/illustrations/` — a landscape, a night interior and a painted market, animated, saved as SVG with `draw`.
+- `examples/backgrounds/` — one lit place drawn as plain 2D, as vector from geometry and in real 3D ([what came out](docs/research/BACKGROUNDS.md)).
 - `examples/people.py` — every pose and head of the jointed people, somebody walking, and seated people from above.
 - `examples/kit.py` — the ready pieces in one second each: pixel-art landscapes, isometric exploded view, dimension lines, phone, terminal, split text, morphing, textures.
 - `examples/pixelai/` — 45 s narrated spot for PixelAI-Tools: 6 scenes cut on narration words, `neon`

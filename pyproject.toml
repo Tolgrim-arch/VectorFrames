@@ -10,7 +10,8 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
-preview = ["resvg_py", "Pillow", "fonttools", "numpy"]
+# 0.6 moves and cuts filters another way than 0.5, for which fastfilter.py is measured (tests/test_fastfilter.py): change both together
+preview = ["resvg_py>=0.5,<0.6", "Pillow", "fonttools", "numpy"]
 asr = ["faster-whisper"]
 media = ["imageio-ffmpeg"]
 voice = ["edge-tts"]

@@ -24,6 +24,10 @@ storyboards were found superficial.
 - Done: outlines, light, characters from the front, perspective, nature, charts, particles, SVG in and out, `draw`, `vf-illustration`; painted people; handmade finishes per element; faces and bodies by pieces; named styles (`styles/`), Vecinos and vector-irasutoya.
 - Done: dogs, cats, rabbits, foxes, cows, pigs, horses and birds with their own movements, in vector-irasutoya. Animals in the other styles; characters from the front that sit and walk; text as outlines in exported SVG.
 
+## 3c. Lit places
+- Done: the technique, compared on one scene (`docs/research/BACKGROUNDS.md`), and `reference` to open and measure the pictures of the user.
+- Next: `places.py` with the light, pieces in metres that bring their shadow, `place.stand(character)`, plates, and five places for the channel. The plan is in that document.
+
 ## 4. Sound
 - Done: videos without a voice in which every action falls on the music (`vf-pulse`, style `pixelbeat`), and `rhythm`, which measures it in any video.
 - Done: machines ready to use (gears, chains, engines, pistons, electric motors), cuts, layers on the beat and X-rays (`examples/machines.py`).
