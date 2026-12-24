@@ -13,7 +13,7 @@ from vectorframes import BigHand, Composition, Group, Rect, Scene, ShapeGuy, Tex
 from vectorframes.bighand import POSES
 from vectorframes.cli import load
 from vectorframes.placeview import look
-from vectorframes.scenery import SCENERY
+from vectorframes.scenery import GROUPS, SCENERY
 from vectorframes.shapeguys_bodies import BODIES
 from vectorframes.shapeguys_brows import BROWS
 from vectorframes.shapeguys_face import MOODS
@@ -28,11 +28,20 @@ COVER = {"mano-gigante-person": 1.6, "mano-gigante-cards": 1.4, "mano-gigante-fl
          "shapeguys-wake": 1.8, "shapeguys-kinds": 3.2, "shapeguys-moods": 2.8, "shapeguys-brows": 2.0, "shapeguys-love": 3.2, "shapeguys-temper": 1.5, "shapeguys-present": 3.4, "shapeguys-dance": 2.4}     # the moment seen before the file moves; else at 60 %
 
 
-def places():
-    """The five moments of every ready place, painted in 3D by the browser."""
-    for name in SCENERY:
-        sheet = Image.open(look(name, out=ROOT / "build" / "place")[0])
-        sheet.crop((0, 24, sheet.width, sheet.height)).save(HOME / f"escenarios-3d-{name}.jpg", quality=90, optimize=True)
+def places(only=()):
+    """The five moments of every ready place, painted in 3D by the browser, and the page that shows them all."""
+    page = ["# Escenarios 3D: every ready place", "", "Each one at dawn, morning, noon, afternoon and night. Ask for it by its name in Spanish or English, with the hour: *\"en la cocina japonesa, de noche\"*.",
+            "`python -m vectorframes place <name>` paints its sheet. This page is made by `python docs/images/tools.py escenarios-3d` (with names of places after it, only those are painted again)."]
+    for group, names in GROUPS.items():
+        page += ["", f"## {group}"]
+        for name in names:
+            if not only or name in only:
+                sheet = Image.open(look(name, out=ROOT / "build" / "place")[0])
+                sheet.crop((0, 24, sheet.width, sheet.height)).resize((1470, round((sheet.height - 24) * 1470 / sheet.width)), Image.Resampling.LANCZOS).save(HOME / f"escenarios-3d-{name}.jpg", quality=86, optimize=True)
+                print(name)
+            _, others, says = SCENERY[name]
+            page += ["", f"### {others[0][0].upper()}{others[0][1:]} · `{name}`", f"{says[0].upper()}{says[1:]}.", "", f"![{others[0]}](images/tools/escenarios-3d-{name}.jpg)"]
+    (ROOT / "docs" / "PLACES.md").write_text("\n".join(page) + "\n", encoding="utf-8")
 
 
 def poses():
@@ -137,7 +146,7 @@ def main(only):
             out, _ = preview.render_gif(comp, HOME / f"{name}.gif", width=width, fps=12.5, colors=96, cover=COVER.get(name, 0.6 * comp.duration))
             print(f"{out.name}: {out.stat().st_size // 1024} KB")
     if not only or "escenarios-3d" in only:
-        places()
+        places([w for w in only if w in SCENERY])
     if not only or "poses" in only:
         poses()
     if not only or "shapeguys-sheets" in only:

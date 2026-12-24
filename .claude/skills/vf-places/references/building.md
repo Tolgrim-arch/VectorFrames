@@ -21,6 +21,31 @@ Options of any of them:
 - `p.bough(cx, cy, z, w, h)`: the branch out of the picture. Where to put it, for the sun of each moment: from a spot of the floor `(fx, 0, fz)`, go back along the sun: `fx - sun_x / -sun_y * h`, `fz - sun_z / -sun_y * h`, with h the height (`p.light.sun`). In the morning, three metres high, that is 3.6 m to the left and 4.6 m nearer.
 Read a whole place before the first of yours: `vectorframes/scenery/noodle_stall.py`.
 
+## Somewhere else, turned, and signs
+- `with p.at(x, z, turn=-90, y=0):` everything built inside has its own metres from that point. At 0 its front looks at us, at 90 to the left, at -90 to the right, at 180 away. For the facades of a street, a wall at the side, a chair askew.
+- `p.write("寿司", x, y, z, size, color, down=False, wide=None)` gives **marks**: `p.box(..., marks=p.write(...))`. Latin, kana and the 2965 most common kanji in one bold letter. Only true words, checked: they will be read. A letter that is missing: add it to `MORE` in `docs/data/signs.py` and run it.
+- `p.on_side(marks, x, z, mirror=False)`: the same drawing on a wall that goes away from us.
+
+## A room and its furniture
+`p.room(a, b, d, h, floor="boards", wall, ceiling, left=(), right=(), back=(), low=None, marks=(), over=())`: x from a to b, the back wall at z d. floor: `boards`, `tatami`, `tiles` or your own marks. Holes: `(z0, y0, z1, y1)` on the sides, `(x0, y0, x1, y1)` at the back. `low=(.85, color)`: a base along the walls. `marks` on the back wall (`p.wall_tiles(a, b, y0, y1, z, size, color)`), `over` on the ceiling.
+Furniture: `p.name(x, z, ..., y=0, turn=0)`, with (x, z) the middle of its front and `y` what it stands on, or where it hangs from.
+- **In holes and on walls**: `sash(w, h, cols, rows)` `shoji(w, h, cols, rows, foot=)` `curtain(w, h, color)` `noren(w, h, color, text, n)` `frame(w, h, kind)` with hill, wave, flower, notes, map, eye · `mirror(w, h)` `clock(r)` `sign(w, h, text, color, ink, down=, second=, border=)`.
+- **Lamps**: `ceiling_lamp(r, h, drop)` counts as two of the six · `tube(w)` `paper_lamp(r, h)` `desk_lamp()`.
+- **Furniture**: `table(w, d, h)` `chair()` `stool(h)` `cushion()` `shelf(w, h, d, rows, stuff=(...))` `cabinet(w, h, d, color, doors, drawers)` `desk(w)` `sofa(w)` `bed(w, d)`.
+- **Kitchen and bath**: `fridge()` `stove()` `basin()` `toilet()` `shower(h)` `tub(w, d, h)` `washer()`.
+- **Small things**: `screen(w, h, kind)` with work, code, news, heart, map, off · `cup()` `vase()` `plant(h, w)` `crate(w, h, d, color, label)` `steam()`, and `p.goods(x0, x1, y, h, z, kind)`, a row of boxes, bottles, books, cups, bags, cans, plates or jars.
+
+## Streets, stations, temples
+Same way: `p.name(x, z, ..., y=0, turn=0)`.
+- `building(w, h, d, color, floors, cols, base, awake=, far=)`: a block whose windows light up at night; `base` metres are left free for a shop. Behind, `far=.2` and `casts=False`.
+- `awning(w, deep, drop, color)` `pole(h)` `street_lamp(h)` `vending(color)` `bench(w)` `railing(w, h, color)` `bicycle()` `postbox()` `taxi()` `signal()` `bin()` `cone()` `flag(text, h, w, color)` `hedge(w, h, d)` `tower(h, w)`.
+- `torii(w, h, plate=)` `stone_lantern(h)` `pagoda_roof(w, d, h, over, y=)`: a roof whose corners go up, over a body of w by d.
+- `person(h, color, below, hair, back=, skirt=, step=)`: somebody flat for a crowd, from z 9 on. Near us, `stand` with a real character.
+- A street is two rows of facades: `with p.at(side * 2.75, z, turn=90 * side): shopfront(p, ...)`. Stalls turned 66 degrees instead of 90 show their counter: see `festival`.
+
+## What moves by itself
+`with p.moving(speed, loop):` everything built inside slides for ever at `speed` metres per second (negative: to the left) and begins again after `loop` metres. Repeat the drawing every `loop` metres and there is no seam. Near things fast, far things slow: `moving-train` has four layers. It throws no shadow. Give `element(..., dur)` as always; look at it with `--at 1.5`.
+
 ## Light at night
 - `p.glow(day, night, on)`: the colour of what shines, for a sign, a screen, a tube. It is either off or fully lit.
 - `p.lamp(x, y, z, color="#ffd08a", reach=4, power=1, aim=(0, -1, 0), halo=0, always=False)`: it gives light. Put it 5 cm outside the thing that shines, on the side where it aims, or that thing will cover it. `reach` 3 to 5. `halo` .3 to .6 for a street lamp in the air; none inside a shop.

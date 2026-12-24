@@ -511,6 +511,7 @@ def _main(argv: list[str] | None = None) -> int:
     pl.add_argument("--vector", action="store_true", help="as previews and SVG files paint it, instead of the 3D of the video")
     pl.add_argument("--turn", type=float, default=0.0, help="degrees that the camera turns, to see that nothing is missing at the sides")
     pl.add_argument("--slide", type=float, default=0.0, help="metres that the camera walks to the right")
+    pl.add_argument("--at", type=float, default=0.0, help="the second to look at, in a place where something moves by itself (moving-train)")
     pl.add_argument("-o", "--out", help="a folder (default: ./build/place)")
     rh = sub.add_parser("rhythm", help="how tightly picture and sound are tied in any MP4: tempo, distance to the beat, hits seen and heard together, loop")
     rh.add_argument("video")
@@ -658,12 +659,12 @@ def _main(argv: list[str] | None = None) -> int:
         return 0
     if a.cmd == "place":
         from vectorframes import placeview
-        from vectorframes.scenery import SCENERY
+        from vectorframes.scenery import listed
 
         if not a.what:
-            print("\n".join(f"{n}  ({', '.join(others)}): {what}" for n, (_, others, what) in SCENERY.items()))
+            print(listed())
             return 0
-        print("\n".join(map(str, placeview.look(a.what, a.moment, a.out, vector=a.vector, camera=placeview.Camera(x=a.slide, turn=a.turn)))))
+        print("\n".join(map(str, placeview.look(a.what, a.moment, a.out, vector=a.vector, camera=placeview.Camera(x=a.slide, turn=a.turn), at=a.at))))
         return 0
     if a.cmd == "rhythm":
         from vectorframes import rhythm

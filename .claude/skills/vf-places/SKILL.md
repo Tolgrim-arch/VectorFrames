@@ -1,6 +1,6 @@
 ---
 name: vf-places
-description: Contains the lit 3D places (Escenarios 3D) with the approved look of the channel, ready to use - a console repair shop (tienda de consolas) and a Japanese noodle stall (puesto de fideos japoneses), each at dawn, morning, noon, afternoon and night - and how to build new ones exactly as beautiful, with the same shaders, sky-blue multiplied shadows, thin red-orange edge and clean crayon finish. Use whenever a video, a picture or an animation needs a background, a set, a place, a street, a shop, a room or scenery in flat warm art ("un escenario", "un fondo", "de noche", "al atardecer", "haz un puesto de..."), when a character has to stand in a world with real light and shadow, or when a place must change its hour. Never paint a new light, shadow or grain by hand.
+description: Contains the lit 3D places (Escenarios 3D) with the approved look of the channel, ready to use - shops, stalls, the rooms of a Japanese house and more (tienda de consolas, puesto de fideos, cocina, dormitorio...), each at dawn, morning, noon, afternoon and night - and how to build new ones exactly as beautiful, with the same shaders, sky-blue multiplied shadows, thin red-orange edge and clean crayon finish. Use whenever a video, a picture or an animation needs a background, a set, a place, a street, a shop, a room or scenery in flat warm art ("un escenario", "un fondo", "de noche", "al atardecer", "haz un puesto de..."), when a character has to stand in a world with real light and shadow, or when a place must change its hour. Never paint a new light, shadow or grain by hand.
 ---
 
 # Lit places: 3D with a clean finish
@@ -8,10 +8,12 @@ description: Contains the lit 3D places (Escenarios 3D) with the approved look o
 The user approved this look after rejecting others. It is already in the code: **you write geometry and colours, and the look comes by itself.** Do not write another shader, shadow, gradient or texture for a place.
 
 ## A ready place
-| Name | Also | Spots |
-|---|---|---|
-| `console-shop` | tienda de consolas | `pavement`, `door`, `machine` |
-| `noodle-stall` | puesto de fideos japoneses, ramen | `guest`, `cook` (behind the counter), `steps` |
+`python -m vectorframes place` lists them with their names in Spanish and their spots; `docs/PLACES.md` shows them.
+- **Casa japonesa**: `dining-room`, `kitchen`, `bedroom`, `bathroom`, `entrance`
+- **Tren**: `train-station`, `train` (stopped), `moving-train` (the country goes by by itself)
+- **Templo y festival**: `temple`, `temple-bridge`, `festival`
+- **Calles**: `shibuya`, `tokyo-street`, `old-street`
+- **Tiendas y puestos**: `console-shop`, `noodle-stall`
 
 ```python
 from vectorframes import Composition, Scene
@@ -27,7 +29,7 @@ stall.stand(ana, "guest", tall=1.5)                               # or stand(ana
 walk = Camera(x=keys((0, -.6), (D, -.05, "smooth")), turn=keys((0, -4), (D, 0, "smooth")))
 composition = Composition(scenes=[Scene("s", D, background="#000000", elements=[stall.element("stall", D, walk)])])
 ```
-`python -m vectorframes place` lists them, and `place noodle-stall` paints its five moments in one sheet. The same lines go in a scene of video.py, with `s.duration`. To pass from one hour to another, cut or dissolve between two scenes of the same place with the same camera.
+`python -m vectorframes place noodle-stall` paints its five moments in one sheet. The same lines go in a scene of video.py, with `s.duration`. To pass from one hour to another, cut or dissolve between two scenes of the same place with the same camera.
 
 ## The five moments are the norm
 **Every ready-made place exists at dawn, morning, noon, afternoon and night**: the user asked for it. One function `place(light)` builds them all; `p.light.name` says which one it is, for the few things that change:
@@ -48,7 +50,14 @@ Copy `examples/place_starter.py` (a bus stop in 50 lines) and keep its order. `r
 7. **Night**: `p.lamp` just under each thing that shines, `p.window(on=)`, `p.lantern`. Six lamps at most.
 8. `p.spots`: two or three places where somebody can stand, the first where a guest looks best. Leave a floor free there.
 9. Look, correct, and look again: below.
-10. If it will be used again, move it to `vectorframes/scenery/`, with a row in `SCENERY`, its picture (`python docs/images/tools.py escenarios-3d`, and README.md) and its name in this table and in `catalog.py`. If it serves one video, it stays in that project.
+10. If it will be used again, move it to `vectorframes/scenery/`, with a row in `SCENERY` and in `GROUPS`, its picture (`python docs/images/tools.py escenarios-3d my-place`, which also writes `docs/PLACES.md`) and its name in the list above. If it serves one video, it stays in that project.
+
+## A room
+`Place(light, horizon=840, eye=1.5, turn=-5, lens=.92, window="left")`, then `p.room(a, b, depth, height, floor, wall, ceiling, left=[holes])`. `kitchen` in `scenery/japanese_house.py` is the one to copy.
+- Small: 3.8 m wide, 4.2 deep, 2.7 high. In a vertical picture a larger one is all floor and ceiling. People stand at z 2.6 or more.
+- `window=` makes the sun of every hour enter by that side, and its shade warm. The holes of the wall draw the patch of sun on the floor: put them at z 1 to 3, and keep that floor empty.
+- Furniture is one line each: `p.fridge(x, z)`, `p.table(...)`, `p.shelf(...)`, `p.bed(...)`. On a side wall, `turn=90` (right wall) or `turn=-90` (left wall). The list is in `references/building.md`.
+- A lamp of the ceiling (`p.ceiling_lamp`, `p.tube`) also by day: it gives the soft shadow at the foot of things.
 
 ## Look at it
 ```

@@ -32,7 +32,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | Maps and globe | [Globo Terráqueo](#maps-and-globe): Vuelo por el Globo · Giro al Lugar<br>[Mapa Animado](#maps-and-globe): Zoom al País · Ruta con Paradas · Travesía en Barco · Mapa de Datos |
 | Things with a personality | [ShapeGuys](#shapeguys): 40 shapes and objects that feel, fly and walk |
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters)<br>Saved, by their name: [Makima](#saved-characters) |
-| Places with light | [Escenarios 3D: tienda de consolas · puesto de fideos japoneses, at five hours of the day](#escenarios-3d) |
+| Places with light | [Escenarios 3D](#escenarios-3d): [every ready place](docs/PLACES.md), at five hours of the day |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
 | To tell what happened | [Línea de Tiempo en Camino · en Cinta · en Sendero · en Horizonte · en Épocas](#línea-de-tiempo) |
 | To explain | [Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
@@ -132,11 +132,10 @@ Colours are yours, or one of four palettes: `earth`, `day`, `night` and `paper`.
 ### Escenarios 3D
 Places in flat, warm art with a real sun: shadows of sky blue with a thin red-orange edge, a small crayon finish, lamps at night. A character stands in them and throws a shadow, and the camera walks. **Each one exists at dawn, morning, noon, afternoon and night** (*amanecer, mañana, mediodía, tarde, noche*):
 
-**Tienda de consolas**
-![A corner shop that repairs consoles, at five hours of the day](docs/images/tools/escenarios-3d-console-shop.jpg)
-
-**Puesto de fideos japoneses**
 ![A Japanese noodle stall under a tree in blossom, at five hours of the day](docs/images/tools/escenarios-3d-noodle-stall.jpg)
+![The dining room of a Japanese house, at five hours of the day](docs/images/tools/escenarios-3d-dining-room.jpg)
+
+**[All the places, with their pictures](docs/PLACES.md)**
 
 Say *"Usa los Escenarios 3D: el puesto de fideos japoneses de noche, con la chica en el mostrador"*, or ask for a new one: *"Haz un Escenario 3D de una estación de tren al atardecer"*.
 `python -m vectorframes place noodle-stall` paints this sheet, and `place my_place.py` that of your own. The agent finds how to build them, with the exact look, in the skill [`vf-places`](.claude/skills/vf-places/SKILL.md). Source: [`examples/places.py`](examples/places.py); a small one to copy: [`examples/place_starter.py`](examples/place_starter.py).

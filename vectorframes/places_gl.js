@@ -14,7 +14,7 @@ window.VFPlaces = (() => {
   const SHADERS = {
     sun: [`in vec3 pos; in vec2 uv; out vec2 q; uniform vec3 move; ${SUN} void main(){ q=uv; gl_Position=vec4(sun(pos+move),1.); }`, CUT],
     lamp: [`in vec3 pos; in vec2 uv; out vec2 q; uniform vec3 move,at,A,B,C; uniform float reach; ${LAMP} void main(){ q=uv; vec3 v=pos+move-at; float z=dot(v,C); gl_Position=vec4(dot(v,A)/T, dot(v,B)/T, deep(max(z,1e-4),reach)*z, z); }`, CUT],
-    main: [`in vec3 pos,col,nor; in vec2 uv; out vec3 W,C,N; ${EYE} void main(){ W=pos; C=col; N=nor; gl_Position=seen(pos); }`,
+    main: [`in vec3 pos,col,nor; in vec2 uv; out vec3 W,C,N; uniform vec3 slide; ${EYE} void main(){ W=pos+slide; C=col; N=nor; gl_Position=seen(W); }`,
       `in vec3 W,C,N; out vec4 o; ${SUN} ${LAMP} uniform sampler2D map; uniform sampler2D lm0,lm1,lm2,lm3,lm4,lm5; uniform vec3 key,blue,ember,peach,veil,air; uniform float veiled,aired,bias,soften,nearer; uniform int lamps;
       uniform vec3 lat[6],lcol[6],lA[6],lB[6],lC[6]; uniform vec3 lpar[6]; // reach, power, throws
       float hit(vec3 s,vec2 d,vec2 tilt){ return texture(map,s.xy+d).r<s.z+dot(tilt,d)-bias?1.:0.; }      // tilt: the depth of the surface itself at each sample, so that it never shades itself
@@ -98,7 +98,7 @@ window.VFPlaces = (() => {
     for (const s of S.sheets) {
       const p = s.b[0][0], n = newell(p), side = dot(n, sub(S.eye, p[0])) < 0 ? -1 : 1, up = s.n || n.map(x => x * side);
       const put1 = ([q, c, own]) => put(q, rgb(c), own ? [0, 0, 0] : up, n);
-      const run = { body: s.b.map(put1), marks: s.m.map(put1) }; if (!s.h) runs.push(run); if (s.c) casts.push(...run.body);
+      const run = { body: s.b.map(put1), marks: s.m.map(put1), move: s.v }; if (!s.h) runs.push(run); if (s.c) casts.push(...run.body);
     }
     const figures = [];
     for (const f of S.figures) {
@@ -115,7 +115,7 @@ window.VFPlaces = (() => {
   // ------------------------------------------------------------------ painting
   function project(S, c, p) { const a = S.yaw + c[3] * Math.PI / 180, x = p[0] - c[0], y = p[1] - S.eye[1] - c[1], z = p[2] - c[2], d = x * Math.sin(a) + z * Math.cos(a), m = S.f * c[4] / d; return [S.cx + m * (x * Math.cos(a) - z * Math.sin(a)), S.horizon - m * y]; }
   function draw(R, now, over) {
-    const { S, runs, casts, figures } = R, W = S.w, H = S.h, c = now.slice(0, 5), poses = figures.map((_, i) => now.slice(5 + 4 * i, 9 + 4 * i)), rest = now.slice(5 + 4 * figures.length);
+    const { S, runs, casts, figures } = R, W = S.w, H = S.h, c = now.slice(0, 5), poses = figures.map((_, i) => now.slice(5 + 4 * i, 9 + 4 * i)), rest = now.slice(5 + 4 * figures.length), time = now[now.length - 1];
     const attrs = () => { gl.bindBuffer(gl.ARRAY_BUFFER, R.b); [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 2, 36]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, o); }); };
     const plain = b => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); [1, 2, 3].forEach(i => gl.disableVertexAttribArray(i)); };
     const light = { U: S.u, V: S.v, L: S.sun, mid: S.mid, wide: S.half };
@@ -137,7 +137,10 @@ window.VFPlaces = (() => {
     attrs(); use(P.main, { ...light, ...eye, map: 0, lm0: 2, lm1: 3, lm2: 4, lm3: 5, lm4: 6, lm5: 7, key: rgb(S.key), blue: rgb(S.blue), ember: rgb(S.ember), peach: rgb(S.peach), veil: rgb(S.veil), veiled: S.veiled, air: rgb(S.air), aired: S.aired, bias: .0048 / S.half[2], soften: .0154, nearer: over ? rest[0] : 0,
       lamps: S.lamps.length, lat: six(l => l.at), lcol: six(l => rgb(l.color)), lA: six(l => l.A), lB: six(l => l.B), lC: six(l => l.aim), lpar: six(l => [l.reach, l.power, l.map ? 1 : 0]) });
     gl.enable(gl.STENCIL_TEST); gl.enable(gl.POLYGON_OFFSET_FILL); let id = 0;
+    let slid = false; const slide = d => gl.uniform3fv(P.main.where.slide[0], d);
+    slide([0, 0, 0]);
     for (const r of runs) {                                                      // marks are paint: they go where their sheet has been painted, and never compete with it for depth
+      if (r.move) { const [x, y, z, loop] = r.move, v = Math.hypot(x, y, z), k = v ? (v * time) % loop / v : 0; slide([x * k, y * k, z * k]); slid = true; } else if (slid) { slide([0, 0, 0]); slid = false; }
       if (++id > 254) { id = 1; gl.clear(gl.STENCIL_BUFFER_BIT); }
       gl.stencilFunc(gl.ALWAYS, id, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE); let k = 0;
       for (const [a, n] of r.body) { gl.polygonOffset(-k * 0.02, -k++ * 4); gl.drawArrays(gl.TRIANGLES, a, n); }

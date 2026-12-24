@@ -14,7 +14,7 @@ from vectorframes.composition import compile_hyperframes
 from vectorframes.irasuto import Irasuto
 from vectorframes.places import MOMENTS, Camera, Glow, Place, moment
 from vectorframes.placeview import browser, composition, shot
-from vectorframes.scenery import SCENERY, scenery
+from vectorframes.scenery import GROUPS, SCENERY, listed, scenery
 
 ROOT = Path(__file__).parents[1]
 
@@ -143,6 +143,23 @@ def test_a_spot_is_a_place_to_stand():
         p.stand(ana(), 1.0)
 
 
+def test_what_slides_comes_back_without_a_seam():
+    from vectorframes.places import moved
+
+    assert moved((-2.0, 0, 0, 6.0), 1.5) == pytest.approx((-3, 0, 0)) and moved((-2.0, 0, 0, 6.0), 3.0) == pytest.approx((0, 0, 0))
+    p = Place()
+    ground(p)
+    with p.at(0, 6, turn=90), p.moving(3, 12):
+        p.box(0, 0, 0, 1, 1, 0.2, "#c98a5e")
+    s = p.sheets[-1]
+    assert not s.casts and s.move[2] == pytest.approx(-3) and s.move[3] == 12
+    a, b = p.now(0)[-1].body[0][0], p.now(1)[-1].body[0][0]
+    assert b[0][2] - a[0][2] == pytest.approx(-3)
+    layer = p.element("p", 4).children[0]
+    assert layer._state(0.0) != layer._state(1.0) and "v" in p.data()["sheets"][-1]
+    assert ground(q := Place()) and q.element("q", 4).children[0]._state(0.0) == q.element("q2", 4).children[0]._state(1.0)      # a place where nothing moves costs nothing
+
+
 # ---- the ready places
 @pytest.mark.parametrize("light", MOMENTS)
 @pytest.mark.parametrize("name", SCENERY)
@@ -156,12 +173,50 @@ def test_every_ready_place_exists_in_the_five_moments(name, light):
     p.data()
 
 
-def test_every_ready_place_is_shown_and_named_in_the_skill():
-    skill, readme = ((ROOT / f).read_text(encoding="utf-8") for f in (".claude/skills/vf-places/SKILL.md", "README.md"))
+def test_every_ready_place_is_shown_and_listed():
+    skill, gallery, said = *((ROOT / f).read_text(encoding="utf-8") for f in (".claude/skills/vf-places/SKILL.md", "docs/PLACES.md")), listed()
+    assert sorted(n for g in GROUPS.values() for n in g) == sorted(SCENERY)
     for name in SCENERY:
-        assert f"`{name}`" in skill and f"docs/images/tools/escenarios-3d-{name}.jpg" in readme and (ROOT / f"docs/images/tools/escenarios-3d-{name}.jpg").is_file()
-        for spot in scenery(name).spots:
-            assert f"`{spot}`" in skill
+        assert f"`{name}`" in skill and f"escenarios-3d-{name}.jpg" in gallery and (ROOT / f"docs/images/tools/escenarios-3d-{name}.jpg").is_file()
+        assert name in said and all(spot in said for spot in scenery(name).spots)
+    names = [n for key, (_, others, _) in SCENERY.items() for n in (key, *others)]
+    assert len(names) == len(set(names)), "two places with one name"
+
+
+# ---- rooms, furniture and signs
+def test_what_is_built_somewhere_turns_with_it():
+    p = Place()
+    with p.at(2, 5, turn=-90):
+        with p.at(0, 1, y=0.5):
+            p.box(0, 0, 0, 1, 1, 0.2, "#c98a5e")
+        assert p.placed((0, 0, 0)) == pytest.approx((2, 0, 5))
+    front = next(s for s in p.sheets if s.out[0] > 0.99)                       # turned to the right, its front looks to the right
+    assert {round(q[1], 3) for q in front.body[0][0]} == {0.5, 1.5} and all(q[0] == pytest.approx(1) for q in front.body[0][0])
+    assert p.placed((1, 2, 3)) == (1, 2, 3)
+
+
+def test_a_sign_says_true_words_or_what_to_do():
+    p = Place()
+    marks = p.write("寿司", 0, 1, 5, 0.3, "#fbf0d8")
+    xs = [q[0] for f, _ in marks for q in f]
+    assert min(xs) == pytest.approx(-max(xs), abs=0.05) and max(xs) < 0.34
+    assert max(q[0] for f, _ in p.write("寿司ラーメン", 0, 1, 5, 0.3, "#fbf0d8", wide=0.5) for q in f) < 0.27
+    with pytest.raises(ValueError, match="signs.py"):
+        p.write("漚", 0, 1, 5, 0.3, "#fbf0d8")
+
+
+@pytest.mark.parametrize("window, way", [("left", 1), ("right", -1)])
+def test_the_sun_enters_a_room_by_its_window_at_every_hour(window, way):
+    for light in MOMENTS:
+        p = Place(light, window=window)
+        hole = [(1.0, 0.9, 2.6, 2.1)]
+        p.room(-2, 2, 4.2, 2.7, **{window: hole})
+        assert p.sun[0] * way > 0
+        back = lambda q, p=p: p.hidden(q)
+        from_window = tuple(c + p.sun[i] / abs(p.sun[0]) * 0.4 for i, c in enumerate((-2 * way, 1.5, 1.8)))      # 40 cm inside, on the ray through the middle of the window
+        assert not back(from_window) and back((1.5 * way, 2.5, 0.5))
+    with pytest.raises(ValueError, match="right"):
+        Place(window="up")
 
 
 def test_the_code_of_the_skill_runs(tmp_path):

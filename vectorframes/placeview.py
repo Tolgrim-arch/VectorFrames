@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from vectorframes.composition import Composition, Scene, compile_hyperframes
@@ -88,7 +89,7 @@ def builder(what: str) -> Callable[..., Place]:
     return mod.place
 
 
-def look(what: str, moments: Sequence[str] = (), out: str | Path | None = None, *, vector: bool = False, camera: Camera | None = None, someone: bool = True) -> list[Path]:
+def look(what: str, moments: Sequence[str] = (), out: str | Path | None = None, *, vector: bool = False, camera: Camera | None = None, someone: bool = True, at: float = 0.0) -> list[Path]:
     """The pictures of a place, and a sheet if there are several. A person stands in it, to judge sizes and the shadow."""
     from PIL import Image, ImageDraw
 
@@ -99,15 +100,20 @@ def look(what: str, moments: Sequence[str] = (), out: str | Path | None = None, 
     folder = Path(out or "build/place")
     folder.mkdir(parents=True, exist_ok=True)
     stem, files, pictures = Path(what).stem.replace(" ", "-"), [], []
-    for name in names:
+
+    def ready(name: str) -> Composition:
         p = build(name)
         if someone and not p.figures:
             from vectorframes.irasuto import Irasuto
 
             p.stand(Irasuto("someone", x=0, y=0, size=1, hair="ponytail", top="tee", top_color="#f2b84f", bottom="shorts", bottom_color="#5a77a8", hair_color="#5b3a34", extras=("backpack",), finish="soft_chalk").feel("happy").pose("wave"),
                     *((next(iter(p.spots)), None) if p.spots else (0, 5)), 1.5)
-        comp = composition(p, camera)
-        png = frame_png(comp, 0.0) if vector else shot(comp)
+        return composition(p, camera, max(1.0, at + 0.5))
+
+    comps = [ready(name) for name in names]
+    with ThreadPoolExecutor(1 if vector else min(4, os.cpu_count() or 1)) as several:       # a browser for each moment
+        painted = list(several.map(lambda c: frame_png(c, at) if vector else shot(c, at), comps))
+    for name, png in zip(names, painted, strict=True):
         files.append(folder / f"{stem}-{name}{'-vector' if vector else ''}.png")
         files[-1].write_bytes(png)
         pictures.append(Image.open(io.BytesIO(png)).convert("RGB"))
