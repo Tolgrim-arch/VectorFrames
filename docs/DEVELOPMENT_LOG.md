@@ -215,8 +215,9 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
 51. **`reference`**: the pictures of the user were `.jfif`, and reading them gave pages of bytes. The command turns any picture into a PNG, makes a sheet and measures its colours and its shadows.
 52. **A new resvg changed every preview without saying so**. A fresh `setup` installed resvg_py 0.6, which displaces right where 0.5 squared the amount, and the correction for 0.5 then flattened the brush in all previews. Nine tests showed it.
     The version is now fixed to 0.5 in `pyproject.toml`, and `preview.displaced` asks the installed one how it moves instead of assuming it.
-53. **A small crayon for the places** (the user loved the lit scene, but the handmade edge of the 3D was "very large, not subtle at all"; the patch under the feet was discarded for the thrown shadow). Finish `crayon`, and the same in the 3D painter. Real 3D was then rendered inside HyperFrames for the first time (`examples/backgrounds/clip.py`),
+53. **A small crayon for the places** (the user loved the lit scene, but the handmade edge of the 3D was "very large, not subtle at all"; the patch under the feet was discarded for the thrown shadow). Finish `crayon`, and wax marks in the 3D painter (see 54). Real 3D was then rendered inside HyperFrames for the first time (`examples/backgrounds/clip.py`),
     with the character on her feet while the camera walks, so 3D is now the painter for videos and vector the one for SVG. A shadow map needs the slope of the surface at each sample: with one bias for all, either light leaks under things or lit walls turn orange.
+54. **No marks of a texture on the 3D** (the user: the shader made it ugly, the vector one was subtle and clean). The slanted wax went away and the 3D painter computes the formula of `Finish("crayon")`. A box now throws shadow with its faces towards the sun even if nobody sees them; light was slipping under the balcony.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

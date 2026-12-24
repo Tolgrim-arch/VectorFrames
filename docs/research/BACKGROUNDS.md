@@ -25,9 +25,9 @@ Drawing A by hand is still right for title cards and diagrams.
 ## The recipe that worked
 - Sun from a front corner, low enough for its shadows to cross two or three objects. Something out of the picture (the house next door, a branch) throws the large ones: that is what gives the references their drama.
 - Shadow = multiply `#aecaf2`, then a coat of opaque `#6fa6dc` at 18 %. Multiplying alone turns cream walls grey; the coat makes them blue.
-- Edge = ember `#f0946c` right at the border, blue from about 10 px inwards, a breath of peach outside. 16 px on walls, half on the floor, a third for the shadow of a character. On thin bars there is no edge: they would turn all orange.
+- Edge = ember `#f0946c` right at the border, blue from about 10 px inwards, a breath of peach outside. 16 px on walls, half on the floor, a third for the shadow of a character. In 3D a wide soft edge reads as dirt: it is as thin as in vector. On thin bars there is no edge: they would turn all orange.
 - The four pictures of the user have no measurable warm band at their shadows. It is the user's own addition, read here as the edge of the shadows and not of the objects.
-- The brush is a **small crayon**: the outline trembles under 2 px every 4 px, and the wax leaves short slanted marks. Waves of 5 px every 13 were rejected ("very large, not subtle at all"). In vector it is `Finish("crayon")` on one group with the whole place.
+- The brush is a **small crayon**: the outline trembles under 2 px every 4 px, over a fine grain without direction. Waves of 5 px every 13 were rejected ("very large, not subtle at all"), and so were slanted wax marks over everything ("ugly"; the vector one is "subtle and clean"). The 3D painter now computes the same formula as the finish: change both together. In vector it is `Finish("crayon")` on one group with the whole place.
 - In 3D the crayon travels with the front of the house. Fixed to the screen it looks like a dirty glass when the camera moves.
 - The character stays out of that group and keeps its own chalk, which is of the same size.
 - Measured (`python -m vectorframes reference`): the pictures of the user have a mean saturation of .31 to .46 and shadows that multiply by `#5a718f` to `#7596cc`; the study has .25 and lighter shadows, as asked ("low opacity"). There is room for more colour.

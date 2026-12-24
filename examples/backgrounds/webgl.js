@@ -13,13 +13,15 @@
       if(N==vec3(0.)){ o=vec4(C,1.); return; }
       if(k>.02){ vec3 s=sun(P+N*.006)*.5+.5; hard=0.; soft=0.; vec2 tilt=vec2(dot(N,U),dot(N,V))/k*22./32.;
         for(int i=0;i<4;i++) hard+=hit(s,(vec2(i&1,i>>1)-.5)/4096.,tilt)*.25;
-        for(int i=0;i<40;i++){ float a=float(i)*2.39996, r=sqrt((float(i)+.5)/40.)*.0024; soft+=hit(s,vec2(cos(a),sin(a))*r,tilt)/40.; } }
+        for(int i=0;i<40;i++){ float a=float(i)*2.39996, r=sqrt((float(i)+.5)/40.)*(N.y>.7?.0008:.0014); soft+=hit(s,vec2(cos(a),sin(a))*r,tilt)/40.; } }
       vec3 edge=mix(ember,mix(ember,blue,.62),smoothstep(.5,.68,soft)); edge=mix(edge,blue,smoothstep(.66,.86,soft));
       vec3 out_=mix(vec3(1.),peach,smoothstep(0.,.5,soft)); vec3 c=C*mix(out_,edge,hard); o=vec4(mix(c,veil,.18*hard),1.); }`);
-  const postP = prog(`in vec3 pos; void main(){ gl_Position=vec4(pos.xy,0.,1.); }`, `uniform sampler2D img,sky; uniform float on; uniform vec2 slide; uniform vec3 turn; out vec4 o; float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
-    float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y); }
-    void main(){ vec2 g=gl_FragCoord.xy, p=g-slide; vec2 d=vec2(n(p/4.3)+.6*n(p/2.1)-.8,n(p/4.3+70.)+.6*n(p/2.1+70.)-.8)*1.9*on; vec2 s=vec2(p.x*.82+p.y*.57,p.y*.82-p.x*.57);      // a small crayon: the edge trembles, the wax leaves short slanted marks
-      vec2 u=(g+d)/vec2(${W}.,${H}.); vec4 a=texture(img,u); vec3 c=a.rgb+texture(sky,vec2((u.x*${W}.+turn.x)/turn.y,1.-u.y)).rgb*(1.-a.a); c*=1.+on*((n(p/1.7)-.5)*.10+(n(s/vec2(8.,2.))-.5)*.08+(n(p/90.)-.5)*.05); o=vec4(c,1.); }`);
+  const postP = prog(`in vec3 pos; void main(){ gl_Position=vec4(pos.xy,0.,1.); }`, `uniform sampler2D img,sky; uniform float on; uniform vec2 slide; uniform vec3 turn; out vec4 o; // the same small crayon as Finish("crayon") of the vector painter: smooth noise in two octaves, no marks in any direction
+    vec2 h(vec2 p){ uvec2 q=uvec2(ivec2(p)+70000); q=q*1664525u+1013904223u; q.x+=q.y*1664525u; q.y+=q.x*1664525u; q^=q>>16u; q.x+=q.y*1664525u; q.y+=q.x*1664525u; q^=q>>16u; float a=float(q.x&65535u)*9.5874e-5; return vec2(cos(a),sin(a)); }
+    float g1(vec2 p){ vec2 i=floor(p),f=p-i,s=f*f*(3.-2.*f); return mix(mix(dot(h(i),f),dot(h(i+vec2(1,0)),f-vec2(1,0)),s.x),mix(dot(h(i+vec2(0,1)),f-vec2(0,1)),dot(h(i+1.),f-1.),s.x),s.y); }
+    float n(vec2 p){ return (g1(p)+.5*g1(p*2.+37.))*.5; }
+    vec3 speck(vec3 c,float v,float dark,float light){ return mix(mix(c,vec3(.1,.06,.16),max(0.,v)*dark),vec3(1.,.97,.88),max(0.,-v)*light); }
+    void main(){ vec2 g=gl_FragCoord.xy, p=g-slide; vec2 d=vec2(n(p/4.3),n(p/4.3+300.))*3.74*on; vec2 u=(g+d)/vec2(${W}.,${H}.); vec4 a=texture(img,u); vec3 c=a.rgb+texture(sky,vec2((u.x*${W}.+turn.x)/turn.y,1.-u.y)).rgb*(1.-a.a); c=speck(c,n(p*vec2(.009,.013)+900.),.09*on,.12*on); c=speck(c,n(p/2.3+500.),.3*on,.33*on); o=vec4(c,1.); }`);
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const n = Math.hypot(...a) || 1; return a.map(v => v / n); };
   function ears(p, n) {                                                          // triangles of any simple polygon

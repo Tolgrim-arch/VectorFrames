@@ -81,7 +81,7 @@ class Place:
                  ([(a, e, g), (a, e, i), (a, f, i), (a, f, g)], (-1, 0, 0), side or color), ([(b, e, g), (b, e, i), (b, f, i), (b, f, g)], (1, 0, 0), side or color), ([(a, e, g), (b, e, g), (b, f, g), (a, f, g)], (0, 0, -1), color)]
         for p, n, c in faces:
             seen = dot(n, tuple(q - r for q, r in zip(self.eye, p[0], strict=True))) > 1e-6
-            if seen or n == (0, 0, 1):
+            if seen or n == (0, 0, 1) or dot(n, self.sun) < 0:                   # the faces towards the sun throw even when nobody sees them: without them light slips under a shelf
                 self.sheets.append(Sheet([(p, c)], list(marks) if n == (0, 0, -1) else [], takes=seen, **kw))
                 self.sheets[-1].seen = seen
 
