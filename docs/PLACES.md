@@ -83,6 +83,26 @@ A street of old wooden houses with lanterns, that ends at a pagoda.
 
 ## Tiendas y puestos
 
+### Cafeteria · `cafe`
+A café of a corner: a hatch where somebody sells coffee over a counter, an awning, a table on the pavement.
+
+![cafeteria](images/tools/escenarios-3d-cafe.jpg)
+
+### Interior de la cafeteria · `cafe-inside`
+Inside the café: who sells is behind the counter, between the cakes, the machine and the boards with the prices.
+
+![interior de la cafeteria](images/tools/escenarios-3d-cafe-inside.jpg)
+
+### Tienda de conveniencia · `convenience-store`
+A convenience store of the neighbourhood, all glass and light, with its bins, flags and coloured band.
+
+![tienda de conveniencia](images/tools/escenarios-3d-convenience-store.jpg)
+
+### Interior de la tienda de conveniencia · `convenience-inside`
+Inside the convenience store: the till with its hot case, shelves of sweets and the wall of drinks.
+
+![interior de la tienda de conveniencia](images/tools/escenarios-3d-convenience-inside.jpg)
+
 ### Tienda de consolas · `console-shop`
 A corner shop that repairs consoles, with a flat above, a machine of drinks and plants on the pavement.
 
@@ -92,3 +112,56 @@ A corner shop that repairs consoles, with a flat above, a machine of drinks and 
 A Japanese noodle stall with cloths, lanterns and stools, under a tree in blossom at the foot of the steps of a shrine.
 
 ![puesto de fideos](images/tools/escenarios-3d-noodle-stall.jpg)
+
+## Noticias
+
+### Set de noticias · `news-set`
+The set of a Japanese news programme: the desk, screens, spotlights and a camera, with the city behind a great window.
+
+![set de noticias](images/tools/escenarios-3d-news-set.jpg)
+
+## Laboratorio
+
+### Laboratorio · `laboratory`
+A laboratory from its garden: glass, a dome on the roof and its lit rooms.
+
+![laboratorio](images/tools/escenarios-3d-laboratory.jpg)
+
+### Interior del laboratorio · `lab-inside`
+Inside the laboratory: a bench with flasks and a microscope, a board of formulas and a tank where a plant grows.
+
+![interior del laboratorio](images/tools/escenarios-3d-lab-inside.jpg)
+
+## Hospital
+
+### Hospital por fuera · `hospital`
+A hospital from the street, with its entrance, an ambulance and a tree in blossom.
+
+![hospital por fuera](images/tools/escenarios-3d-hospital.jpg)
+
+### Recepcion del hospital · `hospital-reception`
+The reception of the hospital and its long corridor, with doors, benches and lines on the floor to follow.
+
+![recepcion del hospital](images/tools/escenarios-3d-hospital-reception.jpg)
+
+### Sala de cirugia · `surgery`
+An operating theatre: the table under its great lamp, machines that beat and lit plates.
+
+![sala de cirugia](images/tools/escenarios-3d-surgery.jpg)
+
+### Consulta medica · `consultation`
+The room where a doctor talks with somebody: the desk, the bed behind its curtain, the letters for the eyes.
+
+![consulta medica](images/tools/escenarios-3d-consultation.jpg)
+
+## Policía
+
+### Estacion de policia · `police-station`
+A police station from the street, with its patrol car, its red lamps and its board of notices.
+
+![estacion de policia](images/tools/escenarios-3d-police-station.jpg)
+
+### Interior de la estacion de policia · `police-inside`
+Inside the police station: the counter, desks, a case joined by a red thread and the bars of a cell.
+
+![interior de la estacion de policia](images/tools/escenarios-3d-police-inside.jpg)

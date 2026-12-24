@@ -30,7 +30,9 @@ from vectorframes.animation import Anim
 from vectorframes.colour import rgb
 from vectorframes.elements import PAGE, Element, Extent, Gradient, Group, Path, Rect, _n
 from vectorframes.place_rooms import FURNITURE
+from vectorframes.place_shops import cup_mark, flower, star
 from vectorframes.place_streets import ring
+from vectorframes.place_work import bar
 from vectorframes.shaders import Blend, Effect, Matte, Shader
 from vectorframes.space import Space
 
@@ -107,13 +109,19 @@ FROM_BEHIND = {"dawn": (0.50, -0.34, -0.80), "morning": (0.42, -0.55, -0.72), "n
 INDOORS = {"dawn": (0.86, -0.32, 0.42), "morning": (0.78, -0.55, 0.36), "noon": (0.50, -0.80, 0.30), "afternoon": (0.88, -0.38, 0.24), "night": (0.66, -0.62, 0.40)}
 
 
-def indoors(li: Light, window: str, sun: P3 | None = None) -> Light:
-    """The light of a room with its windows on one side: the sun always finds them, and what it does not touch is warm, because walls and wood send light back."""
+def indoors(li: Light, window: str, sun: P3 | None = None, awake: float = 0.0) -> Light:
+    """The light of a room with its windows on one side: the sun always finds them, and what it does not touch is warm, because walls and wood send light back.
+    awake: 0 to 1, how much of the day its own light keeps at night, and how pale its shade is by day (a shop, a hospital, a train)."""
     if window not in ("left", "right", "back"):
         raise ValueError(f"window={window!r}: use 'left', 'right' or 'back', the side by which the sun comes in")
     table = FROM_BEHIND if window == "back" else INDOORS
     x, y, z = sun or table.get(li.name, table["morning"])
     warm = {"dawn": "#efc6bd", "morning": "#f3d8be", "noon": "#f6e0c9", "afternoon": "#eab592", "night": "#7f719f"}.get(li.name, "#f3d8be")
+    if li.name == "night" and awake:
+        day = lambda c, to: _over(c, to, awake)
+        li, warm = li.but(key=day(li.key, "#f4ecdf"), blue=day(li.blue, "#dcd3cd"), veiled=li.veiled * (1 - awake), aired=li.aired * (1 - awake), ember=day(li.ember, "#c9a59c"), peach=day(li.peach, "#f4e6d6")), day(warm, "#dcd3cd")
+    elif awake:
+        warm = _over(warm, "#fff8ee", 0.5 * awake)                             # by day its white tubes lift the shade a little
     return li.but(sun=(x, y, -abs(z)) if window == "back" else (abs(x) if window == "left" else -abs(x), y, z), blue=_over(li.blue, warm, 0.76), veiled=li.veiled * 0.3)
 
 
@@ -281,14 +289,16 @@ def _affine(mul: Sequence[float], add: Sequence[float]) -> Effect:
 # ----------------------------------------------------------------------------- the place
 class Place:
     def __init__(self, light: str | Light = "morning", *, width: int = 1080, height: int = 1920, horizon: float | None = None, eye: float = 1.55, turn: float = 0.0, lens: float = 1.16,
-                 sun: P3 | None = None, rim: float = 16, seed: int = 7, focus: P3 | None = None, window: str | None = None) -> None:
+                 sun: P3 | None = None, rim: float = 16, seed: int = 7, focus: P3 | None = None, window: str | None = None, awake: float = 0.0) -> None:
         """horizon, eye, turn, lens: as in `space.Space`. sun: another direction for this place only. focus: the point of the place that the eye follows; the crayon stays stuck to it when the camera moves.
-        window: "left", "right" or "back" for a room: the sun of every moment enters by the windows of that side, and the shade is the warm one of a house. See `room`."""
+        window: "left", "right" or "back" for a room: the sun of every moment enters by the windows of that side, and the shade is the warm one of a house. See `room`.
+        awake: with a window, how much of the day its own light keeps at night: 0 a home, 0.8 a shop or a hospital."""
         self.light = moment(light) if sun is None else moment(light).but(sun=sun)
         if window is not None:
-            self.light = indoors(self.light, window, sun)
+            self.light = indoors(self.light, window, sun, awake)
         self._frame: tuple[float, float, float, float, float] | None = None         # where `at` puts what is being built
         self.w, self.h, self.space, self.sun, self.rim = width, height, Space(width, height, horizon=horizon, eye=eye, turn=turn, lens=lens), unit(self.light.sun), rim
+        self._awake = 0.0                                                          # inside `awake`
         self._move: tuple[float, float, float, float] | None = None
         self.sheets: list[Sheet] = []
         self.lamps: list[Lamp] = []
@@ -306,6 +316,9 @@ class Place:
             body, marks = [([go(q) for q in f], c) for f, c in body], [([go(q) for q in f], c) for f, c in marks]
             if kw.get("out"):
                 kw["out"] = self.placed(kw["out"], direction=True)
+        if self._awake:
+            warm = lambda c: c if isinstance(c, Glow) else self.glow(c, _over(c, "#ffd99a", 0.2), self._awake)
+            body, marks = [(q, warm(c)) for q, c in body], [(q, warm(c)) for q, c in marks]
         if self._move is not None:
             kw = {**kw, "move": self._move, "casts": False}
         self.sheets.append(Sheet(list(body), list(marks), **kw))
@@ -321,6 +334,15 @@ class Place:
             yield self
         finally:
             self._move = before
+
+    @contextmanager
+    def awake(self, on: float = 1.0) -> Iterator[Place]:
+        """What is built inside is a room with its lights on, seen from the street: by day it is like the rest, at night all of it shines, warm. It needs no lamp."""
+        before, self._awake = self._awake, on
+        try:
+            yield self
+        finally:
+            self._awake = before
 
     @contextmanager
     def at(self, x: float, z: float, turn: float = 0.0, y: float = 0.0) -> Iterator[Place]:
@@ -994,7 +1016,7 @@ def _same_way(d: str) -> str:
     return d if not p or _turn(p) >= 0 else _line(p[::-1])
 
 
-__all__ = ["MOMENTS", "Camera", "Glow", "Lamp", "Light", "Place", "Sheet", "moment", "ring"]
+__all__ = ["MOMENTS", "Camera", "Glow", "Lamp", "Light", "Place", "Sheet", "bar", "cup_mark", "flower", "moment", "ring", "star"]
 
 
 for _name, _piece in FURNITURE.items():                                        # p.table(...), p.fridge(...): see place_rooms.py

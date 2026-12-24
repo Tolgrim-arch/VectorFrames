@@ -43,6 +43,13 @@ Same way: `p.name(x, z, ..., y=0, turn=0)`.
 - `person(h, color, below, hair, back=, skirt=, step=)`: somebody flat for a crowd, from z 9 on. Near us, `stand` with a real character.
 - A street is two rows of facades: `with p.at(side * 2.75, z, turn=90 * side): shopfront(p, ...)`. Stalls turned 66 degrees instead of 90 show their counter: see `festival`.
 
+## A building one can look into, and its trade
+- `facade(w, h, wall, holes=((x0, y0, x1, y1), ...), deep, tall)`: the front of a house with real holes and a lit room behind. Its furniture goes inside `with p.awake():`, which at night makes it shine, warm, without spending a lamp. Frame each hole with `pane(w, h, cols, rows, color, y=)`. Nothing of the building behind may cross the room: put `building` further away than `deep`. Read `cafe` in `scenery/shops.py`.
+- `pavement(p, kerb, to)`, `branch(p)` and `CLOUDS`, also there, are the ground, the thrown branch and the sky of any front.
+- **Shops**: `counter` `coffee_machine` `grinder` `register` `showcase` (cakes) `cooler` (drinks) `gondola` (shelves of a supermarket) `steamer` `basket` `menu` `easel` `parasol` `round_sign(r, color, kind=)`. Marks: `cup_mark`, `flower`, `star`, `bar` from `vectorframes.places`.
+- **Laboratory**: `flask(h, color, kind)` `tube_rack` `microscope` `whiteboard(w, h, kind)` with science, case, plan · `tank`. **Hospital**: `operating_table` `surgical_lamp` `iv_stand` `trolley` `monitor_cart` `xray` `ambulance`. **Police**: `patrol_car` `bars` `lockers`. **Television**: `news_desk` `studio_camera` `spotlight` `truss`.
+- A shop, a hospital or an office is lit all day: `Place(..., window="left", awake=.5 to .8)`. A home does not have it.
+
 ## What moves by itself
 `with p.moving(speed, loop):` everything built inside slides for ever at `speed` metres per second (negative: to the left) and begins again after `loop` metres. Repeat the drawing every `loop` metres and there is no seam. Near things fast, far things slow: `moving-train` has four layers. It throws no shadow. Give `element(..., dur)` as always; look at it with `--at 1.5`.
 

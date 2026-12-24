@@ -10,6 +10,7 @@ import pytest
 from vectorframes import Composition, Rect, Scene
 from vectorframes.animation import keys
 from vectorframes.cli import main
+from vectorframes.colour import rgb
 from vectorframes.composition import compile_hyperframes
 from vectorframes.irasuto import Irasuto
 from vectorframes.places import MOMENTS, Camera, Glow, Place, moment
@@ -158,6 +159,24 @@ def test_what_slides_comes_back_without_a_seam():
     layer = p.element("p", 4).children[0]
     assert layer._state(0.0) != layer._state(1.0) and "v" in p.data()["sheets"][-1]
     assert ground(q := Place()) and q.element("q", 4).children[0]._state(0.0) == q.element("q2", 4).children[0]._state(1.0)      # a place where nothing moves costs nothing
+
+
+def test_a_room_that_is_awake_shines_at_night_and_only_then():
+    for when, shines in (("morning", False), ("night", True)):
+        p = Place(when)
+        with p.awake():
+            p.box(0, 0, 5, 1, 1, 1, "#c98a5e")
+        p.box(2, 0, 5, 1, 1, 1, "#c98a5e")
+        assert isinstance(p.sheets[0].body[0][1], Glow) is shines and not isinstance(p.sheets[-1].body[0][1], Glow)
+    home, shop = (Place("night", window="left", awake=k).light for k in (0, 0.8))
+    assert sum(rgb(shop.blue)) > sum(rgb(home.blue)) + 0.5 and Place("night", window="back").light.sun[2] < 0
+
+
+def test_a_facade_has_real_holes():
+    p = Place()
+    p.facade(0, 6, 4, 3, "#f0ddb9", ((-1, 0.5, 1, 2),))
+    wall = [q for q, c in p.sheets[0].body]
+    assert not any(min(v[0] for v in q) < 0 < max(v[0] for v in q) and min(v[1] for v in q) < 1 < max(v[1] for v in q) for q in wall)
 
 
 # ---- the ready places

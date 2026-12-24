@@ -29,7 +29,8 @@ storyboards were found superficial.
 - Done: a small crayon for whole places, and real 3D tried inside a HyperFrames video.
 - Done: `places.py`, its 3D painter, five moments of the day, lamps, characters that stand and throw their shadow, `place`, the skill `vf-places`, a console shop and a noodle stall.
 - Done: rooms with furniture (`place_rooms.py`), streets and temples (`place_streets.py`), Japanese signs as outlines (`place_signs.py`), layers that slide by themselves; a Japanese house, a train (stopped and moving), a temple, its bridge, a festival and three streets. All of them: `docs/PLACES.md`.
-- Next: a café and a convenience store, the set of the news, a laboratory, a hospital and a police station, each one outside and inside. After them the room of a player, a classroom, a ramen bar inside, a quiet neighbourhood, a park, the office of a studio, a server room.
+- Done: fronts one can look into and rooms lit all day (`place_shops.py`, `place_work.py`); a café, a convenience store, a laboratory, a hospital and a police station, outside and inside, and the set of the news.
+- Next: the room of a player, a classroom, a ramen bar inside, a quiet neighbourhood, a park, the office of a studio, a server room.
 
 ## 4. Sound
 - Done: videos without a voice in which every action falls on the music (`vf-pulse`, style `pixelbeat`), and `rhythm`, which measures it in any video.

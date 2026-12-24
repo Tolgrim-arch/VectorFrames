@@ -225,6 +225,8 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
 56. **Many ready places** (the user: "I want more reusable ready places": a Japanese house room by room, a station, a train stopped and moving, a temple, a festival, streets). Built from pieces with a frame of their own (`p.at(x, z, turn)`), so a stall or a facade is written once, facing us, and turned.
     Lessons: a room needs a second skin outside its walls or the sun draws an orange line in every corner; stalls turned 66 degrees show what they sell and at 90 they do not; light inside a shop has to reach its goods or they look like holes at night; art on a screen goes in front of its box, never on the same plane.
     Signs are real Japanese in outlines (Dela Gothic One, OFL), so a place needs no font. The country behind the windows of the train is four sheets that slide at four speeds and repeat without a seam. `place` without a name lists them all, and `docs/PLACES.md` shows them.
+57. **Shops, news, laboratory, hospital, police** (the second half of the same request). Each trade has its outside and its inside, and the inside is seen from the street: `facade` has real holes. Six lamps are few for a shop full of light, so `with p.awake():` paints a lit room without lamps, and `Place(awake=)` keeps an office or a hospital pale at night instead of violet.
+    Found by looking at all five moments: a hospital whose hall was dark at night because the tower behind crossed the room, and a star that went out. Nobody has a face in a photograph of a case, no brand and no emblem of a real body is used.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

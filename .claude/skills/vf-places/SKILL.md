@@ -13,7 +13,11 @@ The user approved this look after rejecting others. It is already in the code: *
 - **Tren**: `train-station`, `train` (stopped), `moving-train` (the country goes by by itself)
 - **Templo y festival**: `temple`, `temple-bridge`, `festival`
 - **Calles**: `shibuya`, `tokyo-street`, `old-street`
-- **Tiendas y puestos**: `console-shop`, `noodle-stall`
+- **Tiendas y puestos**: `cafe`, `cafe-inside` (spot `barista`), `convenience-store`, `convenience-inside` (spot `clerk`), `console-shop`, `noodle-stall`
+- **Noticias**: `news-set` (spots `anchor`, `left anchor`, `right anchor`)
+- **Laboratorio**: `laboratory`, `lab-inside`
+- **Hospital**: `hospital`, `hospital-reception`, `surgery`, `consultation`
+- **Policía**: `police-station`, `police-inside`
 
 ```python
 from vectorframes import Composition, Scene
