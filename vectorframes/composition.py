@@ -16,7 +16,7 @@ from pathlib import Path
 
 from vectorframes.animation import Anim
 from vectorframes.colour import Colours
-from vectorframes.elements import ANIMATABLE, Element
+from vectorframes.elements import ANIMATABLE, PAGE, Element, Page
 from vectorframes.elements import Path as VectorPath
 from vectorframes.pathmath import matched
 
@@ -219,6 +219,7 @@ _RUNTIME = r"""
     }
     apply(C.scenes[idx], "s" + idx + "_", g);
     if (C.overlay) apply(C.overlay, "ov_", g);
+    if (window.VFPlaces) window.VFPlaces.paint();
   }
   let cur = 0;
   const tl = {
@@ -249,6 +250,15 @@ _RUNTIME = r"""
 
 def compile_hyperframes(comp: Composition, out_dir: str | Path, *, composition_id: str = "main") -> Path:
     """Write `out_dir/index.html` (+ copied audio) as a HyperFrames project. Returns the html path."""
+    page = Page()
+    token = PAGE.set(page)
+    try:
+        return _compile(comp, out_dir, composition_id, page)
+    finally:
+        PAGE.reset(token)
+
+
+def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: Page) -> Path:
     if not comp.scenes:
         raise ValueError("composition has no scenes")
     out = Path(out_dir)
@@ -303,7 +313,7 @@ def compile_hyperframes(comp: Composition, out_dir: str | Path, *, composition_i
 {chr(10).join(divs)}
 {audio_tag}  </div>
   <script>window.__VF = {json.dumps(data, separators=(",", ":"))};</script>
-  <script>{_RUNTIME}</script>
+{"".join(f"  <script>{text}</script>{chr(10)}" for text in page.scripts.values())}  <script>{_RUNTIME}</script>
 </body>
 </html>
 """

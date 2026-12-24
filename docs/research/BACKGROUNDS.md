@@ -35,9 +35,12 @@ Drawing A by hand is still right for title cards and diagrams.
 
 ![Thrown, contact, none](../images/backgrounds/character_shadow.jpg)
 
-## Plan
-1. `vectorframes/places.py`: `Place`, the light, both painters, with moments of the day (noon, late afternoon, night with lamps) as one word. The 3D painter becomes an element of a scene, with keyframes for its camera, and the core keeps no dependency: it is one script inside the page.
-2. Pieces in metres: house, shop, street, room, desk, tree, pots, pole and wires, machines. Every piece brings its shadow because it is geometry.
-3. Characters and props of vector-irasutoya stand in a place with `place.stand(ana, x, z)`: size, shadow, what passes in front, and staying on their feet when the camera moves. Today each copy that throws a shadow in vector makes `draw` warn about "the same person"; the copies must not count.
-4. Frames with a still camera paint the place once and keep it, so that they cost nothing.
-5. A page in vf-illustration and a place in the storyboard, and a first set of five for the videos of the channel: shop, room of a player, office of a studio, street at night, server room.
+## What was built
+- `vectorframes/places.py`: `Place`, `Light` and the five moments, `Camera`, the vector painter and `element()`, which is 3D in a video. `places_gl.js`: the 3D painter. `place_pieces.py`: the pieces in metres. `placeview.py` and `python -m vectorframes place`: the five moments of a place in seconds, painted by the browser.
+- `vectorframes/scenery/`: the ready places. Console shop and noodle stall. **Each place exists in five moments, dawn, morning, noon, afternoon and night**: the user made it the norm.
+- `place.stand(who, x, z)`: size, light, thrown shadow, what passes in front, and feet that stay on the ground while the camera walks.
+- The skill `vf-places` says how to make others, and `examples/place_starter.py` is the smallest one.
+- The new 3D painter was compared with the approved picture, pixel by pixel: mean difference 0.5 of 255.
+Next places for the channel: room of a player, office of a studio, street at night, server room.
+
+The files of the comparison (`examples/backgrounds/` in the table) were removed when this was built; they are in commit 1a4084c.

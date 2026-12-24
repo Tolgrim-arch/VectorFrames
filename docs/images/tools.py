@@ -12,6 +12,8 @@ from PIL import Image
 from vectorframes import BigHand, Composition, Group, Rect, Scene, ShapeGuy, Text, library, preview
 from vectorframes.bighand import POSES
 from vectorframes.cli import load
+from vectorframes.placeview import look
+from vectorframes.scenery import SCENERY
 from vectorframes.shapeguys_bodies import BODIES
 from vectorframes.shapeguys_brows import BROWS
 from vectorframes.shapeguys_face import MOODS
@@ -24,6 +26,14 @@ COVER = {"mano-gigante-person": 1.6, "mano-gigante-cards": 1.4, "mano-gigante-fl
          "globo-terraqueo-flight": 1.6, "globo-terraqueo-place": 3.3, "mapa-animado-country": 3.0, "mapa-animado-journey": 3.9, "mapa-animado-data": 3.0, "mapa-animado-voyage": 3.8,
          "linea-de-tiempo-road": 4.9, "linea-de-tiempo-tape": 7.2, "linea-de-tiempo-path": 5.2, "linea-de-tiempo-depth": 2.8, "linea-de-tiempo-lanes": 4.6,
          "shapeguys-wake": 1.8, "shapeguys-kinds": 3.2, "shapeguys-moods": 2.8, "shapeguys-brows": 2.0, "shapeguys-love": 3.2, "shapeguys-temper": 1.5, "shapeguys-present": 3.4, "shapeguys-dance": 2.4}     # the moment seen before the file moves; else at 60 %
+
+
+def places():
+    """The five moments of every ready place, painted in 3D by the browser."""
+    for name in SCENERY:
+        sheet = Image.open(look(name, out=ROOT / "build" / "place")[0])
+        sheet.crop((0, 24, sheet.width, sheet.height)).save(HOME / f"escenarios-3d-{name}.jpg", quality=90, optimize=True)
+
 
 def poses():
     """The ten poses, with the name that the code uses and what it means."""
@@ -117,7 +127,7 @@ def gallery(columns=5):
 
 def main(only):
     HOME.mkdir(exist_ok=True)
-    jobs = [(s.id, Composition(1080, 1080, 30, [s]), 300) for s in load(str(ROOT / "examples" / "tools.py")).scenes]
+    jobs = [(s.id, Composition(1080, 1080, 30, [s]), 300) for s in load(str(ROOT / "examples" / "tools.py")).scenes if s.id != "escenarios-3d"]
     jobs += [(f"mano-gigante-{s.id}", Composition(1080, 1920, 30, [s]), 300) for file in ("bighand.py", "bigtools.py") for s in load(str(ROOT / "examples" / file)).scenes]
     jobs += [(f"{'globo-terraqueo' if s.id in ('flight', 'place') else 'mapa-animado'}-{s.id}", Composition(1080, 1920, 30, [s]), 320) for s in load(str(ROOT / "examples" / "world.py")).scenes]
     jobs += [(f"linea-de-tiempo-{s.id}", Composition(1080, 1920, 30, [s]), 240) for s in load(str(ROOT / "examples" / "chronology.py")).scenes]
@@ -126,6 +136,8 @@ def main(only):
         if not only or name in only:
             out, _ = preview.render_gif(comp, HOME / f"{name}.gif", width=width, fps=12.5, colors=96, cover=COVER.get(name, 0.6 * comp.duration))
             print(f"{out.name}: {out.stat().st_size // 1024} KB")
+    if not only or "escenarios-3d" in only:
+        places()
     if not only or "poses" in only:
         poses()
     if not only or "shapeguys-sheets" in only:

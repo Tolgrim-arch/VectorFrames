@@ -32,6 +32,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | Maps and globe | [Globo Terráqueo](#maps-and-globe): Vuelo por el Globo · Giro al Lugar<br>[Mapa Animado](#maps-and-globe): Zoom al País · Ruta con Paradas · Travesía en Barco · Mapa de Datos |
 | Things with a personality | [ShapeGuys](#shapeguys): 40 shapes and objects that feel, fly and walk |
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters)<br>Saved, by their name: [Makima](#saved-characters) |
+| Places with light | [Escenarios 3D: tienda de consolas · puesto de fideos japoneses, at five hours of the day](#escenarios-3d) |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
 | To tell what happened | [Línea de Tiempo en Camino · en Cinta · en Sendero · en Horizonte · en Épocas](#línea-de-tiempo) |
 | To explain | [Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
@@ -127,6 +128,18 @@ The real Earth, as a ball that turns (**Globo Terráqueo**) or flat (**Mapa Anim
 
 For anything else, say *"Usa el Globo Terráqueo para..."* or *"Usa el Mapa Animado para..."*: light up groups ("Unión Europea", "América Latina"), drop pins, follow a traveller, turn slowly.
 Colours are yours, or one of four palettes: `earth`, `day`, `night` and `paper`. Source: [`examples/world.py`](examples/world.py). The agent finds them in the skill [`vf-maps`](.claude/skills/vf-maps/SKILL.md). Outlines from [Natural Earth](https://www.naturalearthdata.com), public domain.
+
+### Escenarios 3D
+Places in flat, warm art with a real sun: shadows of sky blue with a thin red-orange edge, a small crayon finish, lamps at night. A character stands in them and throws a shadow, and the camera walks. **Each one exists at dawn, morning, noon, afternoon and night** (*amanecer, mañana, mediodía, tarde, noche*):
+
+**Tienda de consolas**
+![A corner shop that repairs consoles, at five hours of the day](docs/images/tools/escenarios-3d-console-shop.jpg)
+
+**Puesto de fideos japoneses**
+![A Japanese noodle stall under a tree in blossom, at five hours of the day](docs/images/tools/escenarios-3d-noodle-stall.jpg)
+
+Say *"Usa los Escenarios 3D: el puesto de fideos japoneses de noche, con la chica en el mostrador"*, or ask for a new one: *"Haz un Escenario 3D de una estación de tren al atardecer"*.
+`python -m vectorframes place noodle-stall` paints this sheet, and `place my_place.py` that of your own. The agent finds how to build them, with the exact look, in the skill [`vf-places`](.claude/skills/vf-places/SKILL.md). Source: [`examples/places.py`](examples/places.py); a small one to copy: [`examples/place_starter.py`](examples/place_starter.py).
 
 ### Movement
 Everything that an expert in After Effects or Alight Motion would do, ready to use on a word, a character, a logo or a picture. **The name to say is over each GIF.** Put it in this sentence:
@@ -735,7 +748,7 @@ defines `composition` (output in `./build`). `-o` changes the output folder, or 
 - `examples/world.py` — the Globo Terráqueo and the Mapa Animado: a flight, a country, a journey, a place, data and a voyage.
 - `examples/chronology.py` — the Línea de Tiempo in its five forms.
 - `examples/illustrations/` — a landscape, a night interior and a painted market, animated, saved as SVG with `draw`.
-- `examples/backgrounds/` — one lit place drawn as plain 2D, as vector from geometry and in real 3D ([what came out](docs/research/BACKGROUNDS.md)).
+- `examples/places.py`, `examples/place_starter.py` — the lit 3D places with people and a camera, and the smallest one to copy ([why 3D](docs/research/BACKGROUNDS.md)).
 - `examples/people.py` — every pose and head of the jointed people, somebody walking, and seated people from above.
 - `examples/kit.py` — the ready pieces in one second each: pixel-art landscapes, isometric exploded view, dimension lines, phone, terminal, split text, morphing, textures.
 - `examples/pixelai/` — 45 s narrated spot for PixelAI-Tools: 6 scenes cut on narration words, `neon`

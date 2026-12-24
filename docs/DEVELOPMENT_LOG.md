@@ -219,6 +219,10 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     with the character on her feet while the camera walks, so 3D is now the painter for videos and vector the one for SVG. A shadow map needs the slope of the surface at each sample: with one bias for all, either light leaks under things or lit walls turn orange.
 54. **No marks of a texture on the 3D** (the user: the shader made it ugly, the vector one was subtle and clean). The slanted wax went away and the 3D painter computes the formula of `Finish("crayon")`. A box now throws shadow with its faces towards the sun even if nobody sees them; light was slipping under the balcony.
 
+55. **Lit places are a tool** (the user: "much better now, keep it so that future places are as beautiful"; five moments of the day for every ready place; a Japanese noodle stall). `places.py`, `places_gl.js`, `scenery/`, the command `place` and the skill `vf-places`. The morning is the approved light, untouched; the other four are the same recipe with other colours.
+    Lessons: a shadow that enters from out of the picture has to change sides in the afternoon, because the sun does; a window half lit is a grey window, so things that shine are off or on; night is made by its lamps. HyperFrames waits for `window.__hf.buildReady` before the first frame, which is how the page gets its shaders ready.
+    Found by looking and by testing: a place without characters had no shadows at all in 3D (its map was never painted, and every picture until then had somebody in it), and the full blue of the shadow gave a grey face to the cook behind his counter.
+
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.
 - Animations should improve with a more polished storyboard system.

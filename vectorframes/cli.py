@@ -468,7 +468,7 @@ def main(argv: list[str] | None = None) -> int:
             raise
         print(f"error: this machine lacks the Python package {exc.name}. Prepare it with: python3 -m vectorframes setup", file=sys.stderr)
         return 2
-    except (RuntimeError, ValueError, FileNotFoundError, FileExistsError, subprocess.CalledProcessError) as exc:
+    except (RuntimeError, ValueError, TypeError, FileNotFoundError, FileExistsError, subprocess.CalledProcessError) as exc:
         if os.environ.get("VECTORFRAMES_DEBUG"):
             raise
         text = f"{Path(exc.cmd[0]).name} failed (its message is above)" if isinstance(exc, subprocess.CalledProcessError) else str(exc)
@@ -505,6 +505,13 @@ def _main(argv: list[str] | None = None) -> int:
     rf = sub.add_parser("reference", help="open and measure pictures that the user gives (.jfif, .webp, .avif, a folder...): PNGs, one sheet, colours and shadows")
     rf.add_argument("images", nargs="+")
     rf.add_argument("-o", "--out", default="build/reference", help="a folder (default: ./build/reference, never committed)")
+    pl = sub.add_parser("place", help="look at a lit 3D place in the five moments of the day: a ready one by its name, or a file with place(light)")
+    pl.add_argument("what", nargs="?", help="console-shop, noodle-stall... or my_place.py; nothing: the list")
+    pl.add_argument("--moment", nargs="+", action="extend", default=[], help="dawn morning noon afternoon night (or in Spanish); default: the five, in one sheet")
+    pl.add_argument("--vector", action="store_true", help="as previews and SVG files paint it, instead of the 3D of the video")
+    pl.add_argument("--turn", type=float, default=0.0, help="degrees that the camera turns, to see that nothing is missing at the sides")
+    pl.add_argument("--slide", type=float, default=0.0, help="metres that the camera walks to the right")
+    pl.add_argument("-o", "--out", help="a folder (default: ./build/place)")
     rh = sub.add_parser("rhythm", help="how tightly picture and sound are tied in any MP4: tempo, distance to the beat, hits seen and heard together, loop")
     rh.add_argument("video")
     rh.add_argument("--sheet", nargs="?", const="", metavar="PNG", help="also an image with one frame for each beat")
@@ -648,6 +655,15 @@ def _main(argv: list[str] | None = None) -> int:
         found, page = reference.convert(a.images, a.out)
         print("\n".join(f"{i}. {m}" for i, m in enumerate(found, 1)))
         print(f"{page}: open it first. Use a reference for its light, colour and texture; do not trace it or commit it.")
+        return 0
+    if a.cmd == "place":
+        from vectorframes import placeview
+        from vectorframes.scenery import SCENERY
+
+        if not a.what:
+            print("\n".join(f"{n}  ({', '.join(others)}): {what}" for n, (_, others, what) in SCENERY.items()))
+            return 0
+        print("\n".join(map(str, placeview.look(a.what, a.moment, a.out, vector=a.vector, camera=placeview.Camera(x=a.slide, turn=a.turn)))))
         return 0
     if a.cmd == "rhythm":
         from vectorframes import rhythm

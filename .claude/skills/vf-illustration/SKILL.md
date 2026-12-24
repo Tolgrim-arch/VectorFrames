@@ -41,6 +41,7 @@ Read the tool list always; the rest when the drawing has it.
 - `references/light-and-colour.md`: palettes, shadow, materials, atmosphere, night.
 - `references/moving.md`: animating a drawing so that it lives.
 - Giant hands, and a giant pencil, eraser, magnet and magnifying glass: another skill, `vf-giant-props`.
+- **Backgrounds and places with real light** (a shop, a street, a stall, at any hour), with a character in them: another skill, `vf-places`. Look there before drawing a setting.
 - Maps, countries, journeys and a globe: another skill, `vf-maps`.
 - Ready movement, 3D camera, shaders, bones and deformation, lines by hand, tricks: another skill, `vf-motion-fx`.
 - Shapes and things with eyes and brows, that float or walk (a carrot, a bag, a product, a logo): another skill, `vf-shapeguys`.

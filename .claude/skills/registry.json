@@ -274,6 +274,32 @@
     ]
    }
   },
+  "vf-places": {
+   "stage": "look",
+   "use_when": "a place, a set, a background or a street, shop or room is seen, a character stands in a world with light and shadow, or the user names Escenarios 3D, a moment of the day, the tienda de consolas or the puesto de fideos",
+   "depends": [],
+   "references": {
+    "references/building.md": {
+     "when": "a new place is built or a ready one is changed"
+    }
+   },
+   "deliverables": [
+    "a scene of video.py",
+    "or a file with place(light)",
+    "the sheet of its five moments, opened"
+   ],
+   "accepted_when": {
+    "verified": [
+     "`python -m vectorframes place` paints its five moments",
+     "nothing ends in the air when the camera moves"
+    ],
+    "judged": [
+     "next to the ready places it looks like a page of the same book",
+     "sun and shadow both fall on the subject in every moment",
+     "the night has a warm centre and faces are read"
+    ]
+   }
+  },
   "vf-shapeguys": {
    "stage": "look",
    "use_when": "the user names the ShapeGuys, or wants a shape, an object, a product or a logo to come alive with eyes, brows and sometimes legs, in an advert, a presentation or an explanation",

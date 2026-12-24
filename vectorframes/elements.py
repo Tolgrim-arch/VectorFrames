@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Iterable, Sequence
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 from xml.sax.saxutils import escape
@@ -22,6 +23,14 @@ from vectorframes.pathmath import blend, bounds, longest, matched
 ANIMATABLE = ("x", "y", "rotation", "scale_x", "scale_y", "opacity")
 Extent = tuple[float, float, float, float]  # x0, y0, x1, y1
 _DEFAULTS = {"x": 0.0, "y": 0.0, "rotation": 0.0, "scale_x": 1.0, "scale_y": 1.0, "opacity": 1.0}
+
+
+PAGE: ContextVar[Any] = ContextVar("PAGE", default=None)                       # while an HTML page is written: the `Page` that collects the scripts its elements need
+
+
+@dataclass
+class Page:
+    scripts: dict[str, str] = field(default_factory=dict)
 
 
 def _n(v: float) -> str:

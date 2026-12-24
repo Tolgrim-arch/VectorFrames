@@ -1,0 +1,913 @@
+"""Lit places: a place described once in metres as flat sheets, one sun, and the moment of the day. In a video it is real 3D (WebGL shaders inside the page);
+in previews, boards and SVG files the same description is painted as vector shapes with the same shadows.
+
+    from vectorframes.scenery import scenery                               # ready-made places, each one in five moments
+    shop = scenery("console-shop", "night")
+    shop.stand(ana, x=-1.75, z=4.95, tall=1.5)                             # she has the right size, the light of the place, her shadow, and what is nearer passes in front
+    scene.add(shop.element("shop", s.duration, Camera(x=keys((0, -.5), (4, .7, "smooth")), turn=keys((0, -4), (4, 5, "smooth")))))
+
+    p = Place("dawn", horizon=1165, eye=1.55, turn=-15, lens=1.16)         # a place of your own
+    p.box(-1, 0, 6, 2, 1, .6, "#c98a5e")                                   # x to the right, y up, z away from the viewer; the near lower left corner first
+
+The look is fixed in this file and in places_gl.js: change both together, and look at the five moments of every ready place afterwards. Skill: vf-places.
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import math
+import random
+import re
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field, replace
+from pathlib import Path as File
+from typing import Any
+
+from vectorframes.animation import Anim
+from vectorframes.colour import rgb
+from vectorframes.elements import PAGE, Element, Extent, Gradient, Group, Path, Rect, _n
+from vectorframes.shaders import Blend, Effect, Matte, Shader
+from vectorframes.space import Space
+
+P3 = tuple[float, float, float]
+Face = tuple[list[P3], str]                                                    # a polygon and its colour
+
+
+class Glow(str):
+    """A colour that shines by itself: the light and the shadows of the place do not change it."""
+
+    __slots__ = ()
+
+
+# ----------------------------------------------------------------------------- the light of each moment
+@dataclass(frozen=True)
+class Light:
+    """sun: where its rays go (x right, y up, z away). key: multiplies what it touches. A shadow multiplies by `blue`, with a coat of `veil`; `ember` is its thin edge and `peach` the breath outside it.
+    air: a coat over everything, for a night. lamps: 0 off, 1 all on. sky: from the top to the horizon. cloud: its lit side and its shaded side. haze: what far things fade into."""
+
+    name: str
+    sun: P3
+    key: str = "#ffffff"
+    blue: str = "#aecaf2"
+    ember: str = "#f0946c"
+    peach: str = "#ffe3cb"
+    veil: str = "#6fa6dc"
+    veiled: float = 0.18
+    air: str = "#ffffff"
+    aired: float = 0.0
+    lamps: float = 0.0
+    sky: tuple[str, ...] = ("#7fb9d8", "#7fb9d8")
+    dabs: tuple[str, ...] = ("#8bc2dc", "#78b2d4", "#93c8dc")
+    cloud: tuple[str, str] = ("#fdf6e6", "#c5dbe6")
+    haze: str = "#a9cfe0"
+    stars: int = 0
+
+    def lit(self, c: str) -> str:
+        return c if isinstance(c, Glow) else _over(_times(c, self.key), self.air, self.aired)
+
+    def shaded(self, c: str) -> str:
+        return c if isinstance(c, Glow) else _over(_times(c, self.blue), self.veil, self.veiled)
+
+    def but(self, **changes: Any) -> Light:
+        return replace(self, **changes)
+
+
+MOMENTS = {
+    "dawn": Light("dawn", (0.80, -0.30, 0.80), key="#ffd9cf", blue="#9fa9e6", ember="#f5877f", peach="#ffd9c9", veil="#8a88d6", veiled=0.22, lamps=0.6,
+                  sky=("#8fa9d8", "#f8c6b4"), dabs=("#a9b3dc", "#c8b4d6", "#e9bcc6", "#f9cdb4"), cloud=("#ffe3d0", "#d9a9c0"), haze="#d9bccb"),
+    "morning": Light("morning", (0.62, -0.52, 0.80)),                          # the light that the user approved: do not touch it
+    "noon": Light("noon", (0.34, -0.80, 0.74), key="#fffdf4", blue="#a5c3ee", ember="#f3a074", peach="#fff0d8", veil="#5f9cdc", veiled=0.17,
+                  sky=("#5fb0e0", "#a5d8ea"), dabs=("#6fbae4", "#7cc3e6", "#95d0ea"), cloud=("#ffffff", "#bfdcec"), haze="#b5dbe8"),
+    "afternoon": Light("afternoon", (-0.80, -0.38, 0.72), key="#ffd2a2", blue="#a5a8e4", ember="#ee7c58", peach="#ffd3a4", veil="#7d86cf", veiled=0.20,
+                       sky=("#74a3dc", "#c2b3d0", "#f4b9a6", "#ffc88c"), dabs=("#93b1dc", "#c9b4cc", "#f3bfa6", "#ffb27c"), cloud=("#ffe9c4", "#ec9a80"), haze="#f0c8a2"),
+    "night": Light("night", (0.55, -0.62, 0.72), key="#8e9fd8", blue="#5a66ae", ember="#7f78c8", peach="#9aa6de", veil="#28306c", veiled=0.22, air="#39448a", aired=0.16, lamps=1.0,
+                   sky=("#1d2552", "#48579a"), dabs=("#262f63", "#313b74", "#3d4a88"), cloud=("#6673b4", "#414c8c"), haze="#46539a", stars=90),
+}
+NAMES = {"dawn": "dawn", "sunrise": "dawn", "amanecer": "dawn", "alba": "dawn", "morning": "morning", "mañana": "morning", "manana": "morning", "day": "morning", "dia": "morning", "día": "morning",
+         "noon": "noon", "midday": "noon", "mediodia": "noon", "mediodía": "noon", "afternoon": "afternoon", "evening": "afternoon", "sunset": "afternoon", "tarde": "afternoon", "atardecer": "afternoon",
+         "night": "night", "noche": "night"}
+
+
+def moment(name: str | Light) -> Light:
+    """The light of a moment, by its name in English or Spanish."""
+    if isinstance(name, Light):
+        return name
+    key = NAMES.get(str(name).strip().lower())
+    if key is None:
+        raise ValueError(f"no moment {name!r}: use {', '.join(MOMENTS)} (amanecer, mañana, mediodía, tarde, noche)")
+    return MOMENTS[key]
+
+
+@dataclass
+class Camera:
+    """How the camera moves from where the place was drawn: metres to the right, up and forward, degrees that it turns, and zoom. Any of them can be an `Anim`."""
+
+    x: Any = 0.0
+    y: Any = 0.0
+    z: Any = 0.0
+    turn: Any = 0.0
+    zoom: Any = 1.0
+
+    def at(self, t: float) -> tuple[float, float, float, float, float]:
+        return tuple(round(_at(v, t), 4) for v in (self.x, self.y, self.z, self.turn, self.zoom))  # type: ignore[return-value]
+
+
+@dataclass
+class Sheet:
+    """body: polygons of one plane with their colour, the outline of all together. marks: paint on it, cut by the outline.
+    casts, takes: whether it throws shadow, and whether light and shadow fall on it. far: 0 to 1, how much it fades into the distance."""
+
+    body: list[Face]
+    marks: list[Face] = field(default_factory=list)
+    casts: bool = True
+    takes: bool = True
+    far: float = 0.0
+    seen: bool = True                                                          # False: nobody sees it, only its shadow (a branch or a wall that is "out of the picture")
+    out: P3 | None = None                                                      # the side of a solid that is outside: from the other one it is not seen
+
+
+@dataclass
+class Lamp:
+    at: P3
+    color: str = "#ffd08a"
+    reach: float = 4.0
+    power: float = 1.0
+    aim: P3 = (0.0, -1.0, 0.0)
+    halo: float = 0.0
+    shadows: bool = True
+
+
+@dataclass
+class Figure:
+    who: Any
+    x: Any
+    z: Any
+    tall: float
+    height: float
+    casts: bool
+    y: Any = 0.0
+    tint: bool = True
+    el: Any = None
+    px: float = 0.0                                                            # height of `el` in its own units
+
+
+# ----------------------------------------------------------------------------- small geometry
+def _at(v: Any, t: float) -> float:
+    return v.value(t) if isinstance(v, Anim) else float(v)
+
+
+def _hex(c: Sequence[float]) -> str:
+    return "#" + "".join(f"{max(0, min(255, round(v * 255))):02x}" for v in c)
+
+
+def _times(c: str, k: str) -> str:
+    return _hex([a * b for a, b in zip(rgb(c), rgb(k), strict=True)])
+
+
+def _over(c: str, coat: str, k: float) -> str:
+    return _hex([a + (b - a) * k for a, b in zip(rgb(c), rgb(coat), strict=True)]) if k else c
+
+
+def dot(a: Sequence[float], b: Sequence[float]) -> float:
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def minus(a: Sequence[float], b: Sequence[float]) -> P3:
+    return a[0] - b[0], a[1] - b[1], a[2] - b[2]
+
+
+def cross(a: P3, b: P3) -> P3:
+    return a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]
+
+
+def unit(a: P3) -> P3:
+    n = math.sqrt(dot(a, a)) or 1.0
+    return a[0] / n, a[1] / n, a[2] / n
+
+
+def normal(p: Sequence[P3]) -> P3:
+    n = [0.0, 0.0, 0.0]
+    for a, b in zip(p, [*p[1:], p[0]], strict=True):
+        n[0] += (a[1] - b[1]) * (a[2] + b[2])
+        n[1] += (a[2] - b[2]) * (a[0] + b[0])
+        n[2] += (a[0] - b[0]) * (a[1] + b[1])
+    return unit((n[0], n[1], n[2]))
+
+
+def _basis(n: P3) -> tuple[P3, P3]:
+    u = unit(cross((0, 1, 0) if abs(n[1]) < 0.9 else (1, 0, 0), n))
+    return u, cross(n, u)
+
+
+def _cut(p: Sequence[P3], n: P3, off: float) -> list[P3]:
+    """The part of a polygon where n.p >= off."""
+    d, out = [dot(n, q) - off for q in p], []
+    for i, a in enumerate(p):
+        j = (i + 1) % len(p)
+        if d[i] >= 0:
+            out.append(a)
+        if (d[i] >= 0) != (d[j] >= 0):
+            u = d[i] / (d[i] - d[j])
+            out.append(tuple(a[c] + (p[j][c] - a[c]) * u for c in range(3)))
+    return out if len(out) > 2 else []
+
+
+class _Eye(Space):
+    """The space of the place seen by a camera that has moved."""
+
+    def __init__(self, sp: Space, cam: Sequence[float]) -> None:
+        self.__dict__.update(sp.__dict__)
+        self.px, self.eye, self.pz, a, self.f = cam[0], sp.eye + cam[1], cam[2], math.atan2(sp.s, sp.c) + math.radians(cam[3]), sp.f * cam[4]
+        self.c, self.s = math.cos(a), math.sin(a)
+
+    def _view(self, p: P3) -> P3:
+        return super()._view((p[0] - self.px, p[1], p[2] - self.pz))
+
+    @property
+    def here(self) -> P3:
+        return self.px, self.eye, self.pz
+
+
+STILL = (0.0, 0.0, 0.0, 0.0, 1.0)
+
+
+def _edge(width: float, light: Light) -> Effect:
+    """The colours of a shadow by the distance to its edge: peach fading outside, ember at the edge, blue from `width` px inwards."""
+    def make(b, src: str, t: float) -> str:
+        soft = b.blur(src, width / 2)
+        far = b.matrix(soft, (0, 0, 0, 1, 0), (0, 0, 0, 1, 0), (0, 0, 0, 1, 0), (0, 0, 0, 0, 1))       # its alpha, read as a colour
+        steps = [rgb(c) for c in (light.peach, light.peach, _over(light.peach, light.ember, 0.4), light.ember, _over(light.ember, light.blue, 0.62), light.blue, light.blue)]
+        curve = "".join(f'<feFunc{c} type="table" tableValues="{" ".join(f"{s[i]:.3f}" for s in steps)}"/>' for i, c in enumerate("RGB"))
+        inside = b.both(b.add("feComponentTransfer", curve, in_=far), src, "in")
+        halo = b.both(b.flood(light.peach, 1.0), b.matrix(soft, (1, 0, 0, 0, 0), (0, 1, 0, 0, 0), (0, 0, 1, 0, 0), (0, 0, 0, 1.3, 0)), "in")
+        return b.merge(halo, inside)
+
+    return Effect(make, reach=width * 2)
+
+
+def _affine(mul: Sequence[float], add: Sequence[float]) -> Effect:
+    rows = [tuple(mul[i] if j == i else add[i] if j == 4 else 0 for j in range(5)) for i in range(3)]
+    return Effect(lambda b, src, t: b.both(b.matrix(src, *rows, (0, 0, 0, 1, 0)), src, "in"))
+
+
+# ----------------------------------------------------------------------------- the place
+class Place:
+    def __init__(self, light: str | Light = "morning", *, width: int = 1080, height: int = 1920, horizon: float | None = None, eye: float = 1.55, turn: float = 0.0, lens: float = 1.16,
+                 sun: P3 | None = None, rim: float = 16, seed: int = 7, focus: P3 | None = None) -> None:
+        """horizon, eye, turn, lens: as in `space.Space`. sun: another direction for this place only. focus: the point of the place that the eye follows; the crayon stays stuck to it when the camera moves."""
+        self.light = moment(light) if sun is None else moment(light).but(sun=sun)
+        self.w, self.h, self.space, self.sun, self.rim = width, height, Space(width, height, horizon=horizon, eye=eye, turn=turn, lens=lens), unit(self.light.sun), rim
+        self.sheets: list[Sheet] = []
+        self.lamps: list[Lamp] = []
+        self.figures: list[Figure] = []
+        self.r = random.Random(seed)
+        self.spots: dict[str, tuple[float, ...]] = {}                              # where somebody can stand: name -> x, z and, if there is a step, its height
+        self.focus = focus or (7 * self.space.s, eye + 1, 7 * self.space.c)
+        self.clouds: list[tuple[list[tuple[float, float, float]], float]] = CLOUDS
+
+    # ------------------------------------------------------------------ building
+    def add(self, *body: Face, marks: Sequence[Face] = (), **kw: Any) -> Sheet:
+        """One flat sheet: polygons `([(x, y, z), ...], "#colour")` of the same plane. casts=, takes=, far= as in `Sheet`."""
+        self.sheets.append(Sheet(list(body), list(marks), **kw))
+        return self.sheets[-1]
+
+    def box(self, x: float, y: float, z: float, w: float, h: float, d: float, color: str, side: str | None = None, top: str | None = None, marks: Sequence[Face] = (), **kw: Any) -> None:
+        """x, y, z: the near lower left corner. `marks` go on the front."""
+        a, b, e, f, g, i = x, x + w, y, y + h, z, z + d
+        faces = [([(a, e, i), (b, e, i), (b, f, i), (a, f, i)], (0, 0, 1), color), ([(a, e, g), (b, e, g), (b, e, i), (a, e, i)], (0, -1, 0), side or color), ([(a, f, g), (b, f, g), (b, f, i), (a, f, i)], (0, 1, 0), top or color),
+                 ([(a, e, g), (a, e, i), (a, f, i), (a, f, g)], (-1, 0, 0), side or color), ([(b, e, g), (b, e, i), (b, f, i), (b, f, g)], (1, 0, 0), side or color), ([(a, e, g), (b, e, g), (b, f, g), (a, f, g)], (0, 0, -1), color)]
+        for p, n, c in faces:
+            self.add((p, c), marks=marks if n == (0, 0, -1) else (), out=n, **kw)
+
+    def lamp(self, x: float, y: float, z: float, color: str = "#ffd08a", *, reach: float = 4.0, power: float = 1.0, aim: P3 = (0, -1, 0), halo: float = 0.0, shadows: bool = True, always: bool = False) -> None:
+        """A light with a colour, that is on as much as the moment says (`always`: also by day). It gives back the colours of the day around it, up to `reach` metres, inside a wide cone towards `aim`.
+        Put it just outside the thing that shines, which is painted with `Glow`. halo: metres of the light seen in the air."""
+        k = power * (1.0 if always else self.light.lamps)
+        if k > 0:
+            self.lamps.append(Lamp((x, y, z), color, reach, k, unit(aim), halo, shadows))
+
+    def glow(self, day: str, night: str, k: float = 1.0) -> str:
+        """The colour of something with a light inside: `day` when it is off, `night`, shining, when it is on."""
+        on = self.light.lamps * k
+        return Glow(_over(self.light.lit(day), night, min(1.0, 0.8 + 0.2 * on))) if on > 0.3 else day              # half on does not exist: it would be a grey window
+
+    def stand(self, who: Any, x: Any, z: Any = None, tall: float = 1.6, *, y: Any = 0.0, height: float = 660, casts: bool = True, tint: bool = True) -> Place:
+        """A character on its feet at (x, z), `tall` metres high: `Irasuto`, `Character`, or any element whose origin is between its feet and that is `height` px high.
+        `x` can be the name of a spot of the place instead ("guest"). x and z can be an `Anim`: it walks, and its shadow with it. It gets the light of the place as a whole, never a shadow inside."""
+        if isinstance(x, str):                                                     # one of the spots that the place offers: stand(ana, "guest", tall=1.5)
+            if x not in self.spots:
+                raise ValueError(f"no spot {x!r} here; there are: {', '.join(self.spots) or 'none'}")
+            x, z, *step = self.spots[x]
+            y = step[0] if step and not y else y
+        elif z is None:
+            raise ValueError("say where: stand(who, x, z), or the name of a spot of the place")
+        if hasattr(who, "shadow") and not isinstance(who, Element):
+            who.shadow = False                                                 # the patch under the feet: the place throws the real one
+        self.figures.append(Figure(who, x, z, tall, height, casts, y, tint))
+        return self
+
+    # ------------------------------------------------------------------ pieces: see place_pieces.py
+    from vectorframes.place_pieces import bough, crown, dabs, drum, front, lantern, lay, leaves, pot, tiles, window, wire, wobble
+
+    # ------------------------------------------------------------------ light
+    @property
+    def eye(self) -> P3:
+        return 0.0, self.space.eye, 0.0
+
+    def facing(self, s: Sheet, eye: P3 | None = None) -> P3:
+        if s.out:
+            return s.out
+        p = s.body[0][0]
+        n = normal(p)
+        return n if dot(n, minus(eye or self.eye, p[0])) > 0 else (-n[0], -n[1], -n[2])
+
+    def lit(self, s: Sheet) -> bool:
+        return dot(self.facing(s), self.sun) < -0.02
+
+    def thrown(self, p: Sequence[P3], n: P3, o: P3, lamp: P3 | None = None) -> list[P3]:
+        """The shadow of a polygon on the plane through `o`, from the sun or from a lamp: only the part of it that is on the bright side."""
+        off = dot(n, o)
+        q = _cut(p, n, off + 0.02)
+        if lamp is None:
+            k = dot(n, self.sun)
+            return [tuple(a[c] - self.sun[c] * (dot(n, a) - off) / k for c in range(3)) for a in q]
+        top = dot(n, lamp) - off
+        q = _cut(q, (-n[0], -n[1], -n[2]), -(off + top * 0.97)) if q else []
+        return [tuple(lamp[c] + (a[c] - lamp[c]) * top / (top - dot(n, a) + off) for c in range(3)) for a in q]
+
+    def _shade(self, s: Sheet, eye: _Eye, figures: Sequence[tuple[Figure, P3]], tag: str, lamp: P3 | None = None) -> tuple[list[list], list[Element]]:
+        """Outlines of everything thrown on this sheet, and the figures that throw on it, already in their place."""
+        n, o = self.facing(s, eye.here), s.body[0][0][0]
+        box = _box("".join(eye.outline(p) for p, _ in s.body))
+        near = (max(box[0], 0) - 70, max(box[1], 0) - 70, min(box[2], self.w) + 70, min(box[3], self.h) + 70)
+        near = [(near[0], near[1]), (near[2], near[1]), (near[2], near[3]), (near[0], near[3])]      # a shadow can be a kilometre long: what is far from the sheet is not kept
+        d, out = [], []
+        for c in self.sheets:
+            if c is s or not c.casts or (c.out and dot(c.out, self.sun if lamp is None else minus(c.body[0][0][0], lamp)) >= 0):       # of a solid, the faces towards the light throw it all, also those that nobody sees
+                continue
+            for p, _ in c.body:
+                q = self.thrown(p, n, o, lamp)
+                line = eye.outline(q) if q else ""
+                if line and _meet(_box(line), box) and (z := _trim(_points(line), near)):
+                    d.append(z)
+        for i, (f, foot) in enumerate(figures if lamp is None else ()):
+            half = f.tall / 2
+            quad = [(foot[0] - half, foot[1], foot[2]), (foot[0] + half, foot[1], foot[2]), (foot[0] + half, foot[1] + f.tall, foot[2]), (foot[0] - half, foot[1] + f.tall, foot[2])]
+            q = self.thrown(quad, n, o) if f.casts else []
+            if q and (line := eye.outline(q)) and _meet(_box(line), box):
+                # a figure is flat: its shadow is itself, sheared by the matrix that the sun gives
+                go = lambda a: eye.point(*tuple(a[k] - self.sun[k] * dot(n, minus(a, o)) / dot(n, self.sun) for k in range(3)))
+                A, B, E = go(quad[0]), go(quad[1]), go(quad[3])
+                h = f.px
+                out.append(_Sheared(f"{tag}_f{i}", f.el, ((B[0] - A[0]) / h, (B[1] - A[1]) / h, (A[0] - E[0]) / h, (A[1] - E[1]) / h, A[0], A[1]), h / 2, h))
+        return d, out
+
+    def lamp_at(self, lamp: Lamp, p: P3, n: P3 | None = None) -> float:
+        """How much a lamp gives at a point, from 0 to 1. The same formula as the shader."""
+        v = minus(p, lamp.at)
+        d = math.sqrt(dot(v, v)) or 1e-6
+        if d >= lamp.reach:
+            return 0.0
+        side = 1.0 if n is None else max(0.0, -dot(v, n) / d)
+        if side <= 0:
+            return 0.0
+        cone = _smooth(0.10, 0.45, dot(v, lamp.aim) / d)
+        return min(1.0, lamp.power * (1 - (d / lamp.reach) ** 2) ** 1.6 * (0.3 + 0.7 * side) * cone * 1.15)
+
+    def hidden(self, p: P3) -> bool:
+        """Whether something stands between a point and the sun."""
+        for s in self.sheets:
+            if not s.casts:
+                continue
+            for q, _ in s.body:
+                n = normal(q)
+                k = dot(n, self.sun)
+                if abs(k) < 1e-6:
+                    continue
+                u = dot(n, minus(p, q[0])) / k                                  # going back along the ray
+                if u > 0.05 and _inside(tuple(p[c] - self.sun[c] * u for c in range(3)), q, n):
+                    return True
+        return False
+
+    def tint(self, x: float, z: float, tall: float, y: float = 0.0) -> tuple[list[float], list[float]]:
+        """What the light does to a figure as a whole, colour x multiplier + addition: the key of the moment, some of the shadow it stands in, and the lamps near it."""
+        li = self.light
+        spots = [(x + dx * tall, y + dy * tall, z) for dx, dy in ((0, 0.9), (-0.12, 0.6), (0.12, 0.6), (0, 0.35))]
+        dark = 0.6 * sum(map(self.hidden, spots)) / len(spots)
+        key, blue, air, veil = rgb(li.key), rgb(_over(li.blue, li.peach, 0.7)), rgb(li.air), rgb(li.veil)      # the full blue on a skin is the face of somebody ill
+        mul = [k * (1 - li.aired) * (1 - dark) + b * (1 - li.veiled / 3) * dark for k, b in zip(key, blue, strict=True)]
+        plus = [a * li.aired * (1 - dark) + v * li.veiled / 3 * dark for a, v in zip(air, veil, strict=True)]
+        for lamp in self.lamps:
+            k = 0.7 * max(self.lamp_at(lamp, p) for p in spots)
+            mul, plus = [m * (1 - k) + c * k for m, c in zip(mul, rgb(_over(lamp.color, "#ffffff", 0.4)), strict=True)], [a * (1 - k) for a in plus]
+        return mul, plus
+
+    # ------------------------------------------------------------------ vector painter
+    def _colour(self, s: Sheet, c: str, lit: bool, lamps: Sequence[tuple[Lamp, float]] = ()) -> str:
+        if isinstance(c, Glow):
+            return c
+        out = self.light.lit(c) if lit else self.light.shaded(c)
+        for lamp, k in lamps:
+            out = _over(out, _times(c, lamp.color), k)
+        return _over(out, self.light.haze, s.far) if s.far else out
+
+    def _sheet(self, i: int, s: Sheet, eye: _Eye, figures: Sequence[tuple[Figure, P3]], name: str) -> list[Element]:
+        """A sheet with the light on it. Polygons are cut here, not with clips: each clip is a pass of the renderer over the whole picture."""
+        body = [_grow(_points(eye.outline(p))) for p, _ in s.body]                # half a pixel more: neighbours overlap and no seam of what is behind shows
+        shape = "".join(map(_line, body))
+        if not shape or not _meet(_box(shape), (0, 0, self.w, self.h)):
+            return []
+        x0, y0, x1, y1 = _box(shape)
+        cutter = body[0] if len(body) == 1 and _convex(body[0]) else None
+        cut = lambda q: _trim(q, cutter) if cutter else q
+        paint = [*((q, c) for q, (_, c) in zip(body, s.body, strict=True)), *((cut(_points(eye.outline(p))), c) for p, c in s.marks)]
+        clip = lambda tag, needed=True: Path(f"{name}{tag}_c", d=shape) if needed and cutter is None else None
+
+        def group(tag: str, colour: Callable[[str], str | None], inside: Sequence[list] | None = None) -> Group:
+            """The paint of the sheet with other colours; `inside`: only within these polygons."""
+            kids = []
+            for k, (q, c) in enumerate(paint):
+                if not q or not (f := colour(c)):
+                    continue
+                d = _line(q) if inside is None else "".join(_same_way(_line(z)) for w in inside if (z := _trim(w, q) if _convex(q) else _trim(q, w) if _convex(w) else []))
+                if d:
+                    kids.append(Path(f"{name}{tag}_{k}", d=d, fill=f))
+            return Group(f"{name}{tag}", children=kids, clip=clip(tag, bool(s.marks)))
+
+        if not s.takes:
+            return [group("", lambda c: self._colour(s, c, True))]
+        n = self.facing(s, eye.here)
+        lit = dot(n, self.sun) < -0.02
+        big = min(x1 - x0, y1 - y0) > 70
+        middle = tuple(sum(q[c] for q in s.body[0][0]) / len(s.body[0][0]) for c in range(3))
+        near = [(lamp, self.lamp_at(lamp, middle, n)) for lamp in self.lamps] if not big else []
+        near = [(lamp, k) for lamp, k in near if k > 0.01]
+        out: list[Element] = [group("", lambda c: self._colour(s, c, lit, near))]
+        covered = False
+        if lit:
+            thrown, shades = self._shade(s, eye, figures, name)
+            thrown = [z for q in thrown if (z := cut(q))] if cutter and not shades and min(x1 - x0, y1 - y0) < self.rim * 2.4 else thrown
+            d = "".join(_same_way(_line(q)) for q in thrown)
+            if d and not shades and min(x1 - x0, y1 - y0) < self.rim * 2.4:       # on a thin bar there is no room for an edge
+                out.append(group("_n", lambda c: None if isinstance(c, Glow) else self._colour(s, c, False, near), thrown))
+            elif d or shades:
+                covered = True
+                if self.light.key != "#ffffff" or self.light.aired:             # a shadow has none of the colour of the sun: the plain colours come back under it
+                    plain = lambda tag, q=None: group(tag, lambda c: None if isinstance(c, Glow) else _over(c, self.light.haze, s.far), q)
+                    if d:
+                        out.append(plain("_n", thrown))
+                    out += [Matte(f"{name}_w{e.id}", [plain(f"_n{k}")], matte=_Sheared(f"{name}_n{e.id}", e.child, e.m, e.shift, e.up)) for k, e in enumerate(shades)]
+                rim = self.rim * (0.3 if shades else 0.55 if abs(n[1]) > 0.7 else 1)      # the floor is seen almost edge on: so is the edge of its shadows
+                m = rim * 3
+                area = (max(-m, x0 - m), max(-m, y0 - m), min(self.w + m, x1 + m) - max(-m, x0 - m), min(self.h + m, y1 + m) - max(-m, y0 - m))
+                stuff = [*([Path(f"{name}_sh", d=d, fill="#000")] if d else []), *shades]
+                veil = [Path(f"{name}_vs", d=v, fill=self.light.veil, opacity=self.light.veiled)] if d and (v := "".join(_same_way(_line(z)) for q in thrown if (z := cut(q)))) else []
+                if shades:
+                    veil.append(Shader(f"{name}_vf", [_Sheared(f"{name}_v{e.id}", e.child, e.m, e.shift, e.up) for e in shades], Effect(lambda b, src, t: b.both(b.flood(self.light.veil, 1.0), src, "in")), area=area, opacity=self.light.veiled))
+                out += [Blend(f"{name}_shade", [Shader(f"{name}_edge", stuff, _edge(rim, self.light), area=area)], "multiply", clip=Path(f"{name}_sc", d=shape)), Group(f"{name}_veil", children=veil, clip=clip("_v", True) if not shades else Path(f"{name}_vc", d=shape))]
+        for k, lamp in enumerate(self.lamps if big else ()):
+            if pool := self._pool(lamp, n, s.body[0][0][0], eye, _box(shape), f"{name}_l{k}"):
+                covered = True
+                warm = group(f"_l{k}", lambda c, lamp=lamp: None if isinstance(c, Glow) else _over(_times(c, lamp.color), self.light.haze, s.far))
+                d = "".join(_same_way(_line(q)) for q in self._shade(s, eye, (), name, lamp.at)[0]) if lamp.shadows else ""
+                holes = [Path(f"{name}_l{k}d", d=d, fill="#000")] if d else []       # in a mask, black over the light: both in one pass
+                out.append(Group(f"{name}_l{k}m", children=[warm], mask=_Light(f"{name}_l{k}q", children=pool, dark=holes)))
+        if covered and any(isinstance(c, Glow) for _, c in paint):
+            out.append(group("_g", lambda c: c if isinstance(c, Glow) else None))
+        return out
+
+    def _pool(self, lamp: Lamp, n: P3, o: P3, eye: _Eye, box: Extent, tag: str) -> list[Element]:
+        """Rings of light on a plane around the foot of a lamp, each one a little brighter."""
+        h = dot(n, minus(lamp.at, o))
+        if not 0 < h < lamp.reach:
+            return []
+        foot = tuple(lamp.at[c] - n[c] * h for c in range(3))
+        u, v = _basis(n)
+        out, before, wide = [], 0.0, math.sqrt(lamp.reach ** 2 - h * h)
+        for k in range(12):
+            r = wide * (1 - (k + 0.5) / 12)
+            now = self.lamp_at(replace(lamp, aim=(-n[0], -n[1], -n[2])) if dot(lamp.aim, n) < -0.3 else lamp, tuple(foot[c] + u[c] * r for c in range(3)), n)
+            line = eye.outline([tuple(foot[c] + (u[c] * math.cos(a) + v[c] * math.sin(a)) * r for c in range(3)) for a in (math.tau * j / 40 for j in range(40))])
+            if now > before and line and _meet(_box(line), box):
+                out.append(Path(f"{tag}{k}", d=line, fill="#fff", opacity=round((now - before) / (1 - before + 1e-9), 4)))
+            before = max(before, now)
+        return out
+
+    def painted(self, t: float = 0.0, camera: Camera | None = None, prefix: str = "p", *, nearer: float | None = None) -> Group:
+        """Everything as vector shapes under one crayon. nearer: only what is closer to the camera than so many metres, to be put over a figure."""
+        from vectorframes.finish import Finish
+
+        cam = (camera or Camera()).at(t)
+        eye = _Eye(self.space, cam)
+        figures = [(f, (_at(f.x, t), _at(f.y, t), _at(f.z, t))) for f in self.figures]
+        shown = [s for s in self.sheets if s.seen and (not s.out or dot(s.out, minus(eye.here, s.body[0][0][0])) > 1e-6)]
+        out: list[Element] = []
+        if nearer is None:
+            turned = math.tan(math.radians(cam[3])) * self.space.f
+            out.append(Group(f"{prefix}_sky", x=-turned, children=self.sky(prefix)))
+        else:
+            shown = [s for s in shown if max(eye._view(q)[2] for p, _ in s.body for q in p) < nearer]
+        for i, s in enumerate(_far_first(shown, eye)):
+            out += self._sheet(i, s, eye, figures, f"{prefix}{i}")
+        for k, lamp in enumerate(self.lamps if nearer is None else ()):
+            if lamp.halo and eye._view(lamp.at)[2] > 0.2:
+                x, y = eye.point(*lamp.at)
+                r = lamp.halo * eye.f / eye._view(lamp.at)[2]
+                out.append(Blend(f"{prefix}h{k}", [Rect(f"{prefix}h{k}r", x=x, y=y, w=2 * r, h=2 * r, r=r, fill=Gradient(tuple((u / 5, lamp.color, 0.55 * lamp.power * (1 - u / 5) ** 2) for u in range(6)), radial=True))], "screen"))
+        return Group(f"{prefix}_place", children=out, finish=Finish("crayon"))
+
+    def sky(self, prefix: str = "p", more: float = 0) -> list[Element]:
+        """Paint for behind: more px at each side, for a camera that turns."""
+        r, li, w, h = random.Random(4), self.light, self.w, self.h
+        k, top = w / 1080, len(set(li.sky)) == 1
+        low = self.space.horizon / h
+        out: list[Element] = [Rect(f"{prefix}sky", x=w / 2, y=h / 2, w=w + 80 + 2 * more, h=h + 80, fill=li.sky[0] if top else Gradient((*((low * i / (len(li.sky) - 1), c, 1) for i, c in enumerate(li.sky)), (1, li.sky[-1], 1)), angle=90))]
+        if li.stars:
+            q = random.Random(11)
+            for n in range(li.stars):
+                x, y, a = q.uniform(-more, w + more), h * low * q.random() ** 1.4 * 0.9, q.uniform(1.6, 4.4) * k
+                out.append(Path(f"{prefix}st{n}", x=x, y=y, d=f"M0 {-a:.1f}L{a:.1f} 0L0 {a:.1f}L{-a:.1f} 0Z", fill="#fff3cf", opacity=round(q.uniform(0.35, 0.95), 2)))
+        for n in range(26 if top else 40):                                     # strokes of a wide brush
+            y, x, a = r.uniform(0, 1000), r.uniform(-100, 1080), r.uniform(160, 520)
+            if not top:
+                x = r.uniform(-more - 200, 1080 + more)
+            d = f"M{x * k:.0f} {y * k:.0f}l{a * k:.0f} {r.uniform(-14, 14) * k:.0f}l{r.uniform(-30, 30) * k:.0f} {r.uniform(24, 70) * k:.0f}l{-a * k:.0f} {r.uniform(-14, 14) * k:.0f}Z"
+            c = r.choice(li.dabs) if top else li.dabs[min(len(li.dabs) - 1, max(0, int(y / (low * h) * len(li.dabs) + r.uniform(-0.5, 0.5))))]
+            out.append(Path(f"{prefix}sk{n}", d=d, fill=c, opacity=0.6 if top else 0.5))
+        for n, (lumps, base) in enumerate(self.clouds):
+            if n > 1 and not more:
+                continue
+            ring = lambda dx, dy, z: "".join("M" + "L".join(f"{(x + dx + math.cos(math.tau * i / 30) * R * z * r.uniform(0.93, 1.05)) * k:.0f} {min(base, y + dy + math.sin(math.tau * i / 30) * R * z * 0.86 * r.uniform(0.93, 1.05)) * k:.0f}" for i in range(30)) + "Z" for x, y, R in lumps)  # noqa: B023
+            out += [Path(f"{prefix}c{n}a", d=ring(0, 0, 1), fill=li.cloud[0]), Path(f"{prefix}c{n}b", d=ring(34, 46, 0.8), fill=li.cloud[1])]
+        return out
+
+    # ------------------------------------------------------------------ for a scene
+    def element(self, id: str, dur: float = 4.0, camera: Camera | None = None, *, shadow_fps: float = 8) -> Group:
+        """The place with its figures, as one element of a scene. shadow_fps: new silhouettes per second for the shadow of a figure that moves."""
+        cam = camera or Camera()
+        for f in self.figures:
+            if f.el is None:
+                f.px, f.el = f.height, f.who
+                if not isinstance(f.who, Element):                             # drawn at the size that it has at the beginning: its own chalk is then of the size of the crayon of the place
+                    f.px = f.height * (k := round(_Eye(self.space, cam.at(0)).at(_at(f.x, 0), _at(f.z, 0))[2] * f.tall / f.height, 4))
+                    f.who.x, f.who.y, f.who.size = 0, 0, k
+                    f.el = f.who.element(dur)
+        depth = lambda f, t=0.0: _Eye(self.space, cam.at(t))._view((_at(f.x, t), 0, _at(f.z, t)))[2]
+        kids: list[Element] = [_Layer(f"{id}_l0", place=self, camera=cam, dur=dur, shadow_fps=shadow_fps)]
+        for i, f in enumerate(sorted(self.figures, key=depth, reverse=True)):
+            put = [_Foot(self, cam, f, k) for k in range(3)]
+            moves = any(isinstance(v, Anim) for v in (cam.x, cam.y, cam.z, cam.turn, cam.zoom, f.x, f.y, f.z))
+            x, y, s = put if moves else [a.value(0.0) for a in put]
+            mul, plus = self.tint(_at(f.x, 0), _at(f.z, 0), f.tall, _at(f.y, 0)) if f.tint else ([1, 1, 1], [0, 0, 0])
+            same = all(abs(m - 1) < 0.004 for m in mul) and all(abs(a) < 0.004 for a in plus)
+            m = 0.75 * f.px
+            who = f.el if same else Shader(f"{id}_t{i}", [f.el], _affine(mul, plus), area=(-m, -f.px - m * 0.6, 2 * m, f.px + m))
+            kids.append(Group(f"{id}_f{i}", x=x, y=y, scale_x=s, scale_y=s, children=[who]))
+            if self._in_front(f, cam, dur):
+                kids.append(_Layer(f"{id}_l{i + 1}", place=self, camera=cam, dur=dur, shadow_fps=shadow_fps, over=f))
+        return Group(id, children=kids)
+
+    def _in_front(self, f: Figure, cam: Camera, dur: float) -> bool:
+        """Whether something of the place is ever nearer than a figure and over it."""
+        for t in (0.0, dur / 3, dur * 2 / 3, dur):
+            eye, x, z = _Eye(self.space, cam.at(t)), _at(f.x, t), _at(f.z, t)
+            far, box = eye._view((x, 0, z))[2], self._around(f, t, cam)
+            for s in self.sheets:
+                if s.seen and min(eye._view(q)[2] for p, _ in s.body for q in p) < far - 0.02 and abs(normal(s.body[0][0])[1]) < 0.99 and (line := "".join(eye.outline(p) for p, _ in s.body)) and _meet(_box(line), box):
+                    return True
+        return False
+
+    def _around(self, f: Figure, t: float, cam: Camera) -> Extent:
+        x, y, m = _Foot(self, cam, f, 0).all(t)
+        m *= f.px
+        return x - 0.6 * m, y - 1.15 * m, x + 0.6 * m, y + 0.05 * m
+
+    def data(self) -> dict[str, Any]:
+        """What the 3D painter needs: points in millimetres of precision, final colours, the light, and the box of the world that the shadow map must cover."""
+        li, eye = self.light, self.eye
+        sheets = []
+        for s in self.sheets:
+            flat = lambda c, s=s: self._colour(s, c, True) if not s.takes else _over(c, li.haze, s.far) if s.far and not isinstance(c, Glow) else str(c)
+            pack = lambda faces, s=s, flat=flat: [[[[round(v, 3) for v in q] for q in p], flat(c), int(isinstance(c, Glow) or not s.takes)] for p, c in faces]
+            sheets.append({"b": pack(s.body), "m": pack(s.marks), "c": int(s.casts), **({} if s.seen else {"h": 1}), **({"n": s.out} if s.out else {})})
+        u = unit(cross((0, 1, 0), self.sun))
+        v = cross(self.sun, u)
+        seen = [q for s in self.sheets if s.takes and s.seen for p, _ in s.body for q in self._in_view(p)] or [(0, 0, 5)]
+        depth = [dot(q, self.sun) for s in self.sheets if s.casts for p, _ in s.body for q in p] + [dot(q, self.sun) for q in seen]
+        span = [(min(d), max(d)) for d in ([dot(q, u) for q in seen], [dot(q, v) for q in seen], depth)]
+        return {"w": self.w, "h": self.h, "sun": self.sun, "u": u, "v": v, "mid": [round((a + b) / 2, 3) for a, b in span], "half": [round((b - a) / 2 + 0.3, 3) for a, b in span], "eye": eye, "yaw": math.atan2(self.space.s, self.space.c),
+                "f": self.space.f, "horizon": self.space.horizon, "cx": self.space.cx, "focus": self.focus, "key": li.key, "blue": li.blue, "ember": li.ember, "peach": li.peach, "veil": li.veil, "veiled": li.veiled, "air": li.air, "aired": li.aired,
+                "lamps": [{"at": k.at, "color": k.color, "reach": k.reach, "power": round(k.power, 3), "aim": k.aim, "halo": k.halo, "shadows": int(k.shadows)} for k in self.lamps[:6]], "sheets": sheets}
+
+    def _in_view(self, p: Sequence[P3]) -> list[P3]:
+        """The part of a face that the camera sees, with room for it to move."""
+        c, s, f = self.space.c, self.space.s, self.space.f
+        go = lambda x, z: (x * c + z * s, z * c - x * s)                         # a direction of the camera, in the place
+        q = list(p)
+        for x, y, z in ((0, 0, 1), (f, 0, self.w * 0.8), (-f, 0, self.w * 0.8), (0, f, self.h - self.space.horizon + 200), (0, -f, self.space.horizon + 200)):
+            a, b = go(x, z)
+            n = unit((a, y, b))
+            q = _cut(q, n, dot(n, self.eye) + (0.8 if not x and not y else 0)) if q else q
+        return _cut(q, (0, 0, -1), -30) if q else q
+
+
+CLOUDS = [([(880, 520, 130), (1010, 400, 170), (1090, 560, 190), (780, 640, 120), (960, 660, 170), (1000, 860, 230)], 1100), ([(120, 150, 70), (210, 120, 90), (310, 165, 66)], 200),
+          ([(-250, 420, 90), (-150, 380, 120), (-40, 440, 80)], 480), ([(1290, 700, 160), (1420, 780, 190), (1240, 850, 170)], 1100)]
+MORE = 320                                                                     # px of sky at each side, for a camera that turns
+
+
+class _Foot(Anim):
+    """Where the feet of a figure are on the screen, and its scale, while the camera and the figure move."""
+
+    def __init__(self, place: Place, cam: Camera, f: Figure, what: int) -> None:
+        super().__init__([])
+        self.place, self.cam, self.f, self.what = place, cam, f, what
+
+    def all(self, t: float) -> tuple[float, float, float]:
+        x, y, m = _Eye(self.place.space, self.cam.at(t)).at(_at(self.f.x, t), _at(self.f.z, t), _at(self.f.y, t))
+        return x, y, m * self.f.tall / self.f.px
+
+    def value(self, t: float) -> float:
+        return self.all(t)[self.what]
+
+
+class _Sheared(Element):
+    """A copy of a figure as a shadow. It is not in `iter`: it is nobody."""
+
+    def __init__(self, id: str, child: Element, m: tuple[float, ...], shift: float, up: float) -> None:
+        super().__init__(id)
+        self.child, self.m, self.shift, self.up = child, m, shift, up
+
+    def _local_box(self) -> Extent:
+        a, b, c, d, e, f = self.m
+        ps = [(a * x + c * y + e, b * x + d * y + f) for x in (-0.1 * self.up, 1.1 * self.up) for y in (-1.15 * self.up, 0)]
+        return min(p[0] for p in ps), min(p[1] for p in ps), max(p[0] for p in ps), max(p[1] for p in ps)
+
+    def _shape(self, t: float = 0.0, prefix: str = "") -> str:
+        return f'<g transform="matrix({" ".join(f"{v:.5f}" for v in self.m)}) translate({self.shift:.2f} 0)">{_bare(self.child.to_svg(t, f"{prefix}{self.id}"))}</g>'
+
+
+class _Light(Group):
+    """What a mask lets through: rings of light and, over them, the shadows in black."""
+
+    def __init__(self, id: str, children: list[Element], dark: list[Element]) -> None:
+        super().__init__(id, children=children)
+        self.dark = dark
+
+    def _shape(self, t: float = 0.0, prefix: str = "") -> str:
+        return super()._shape(t, prefix) + "".join(e.to_svg(t, prefix) for e in self.dark)
+
+
+def _bare(svg: str) -> str:
+    """A silhouette needs no texture: without its filters it is lighter and faster."""
+    return re.sub(r'<filter .*?</filter>| filter="url\([^"]*\)"', "", svg, flags=re.DOTALL)
+
+
+@dataclass
+class _Layer(Element):
+    """The picture of a place: a canvas painted by places_gl.js in a page, vector shapes everywhere else. over: only what is nearer than this figure."""
+
+    place: Any = None
+    camera: Any = None
+    dur: float = 4.0
+    shadow_fps: float = 8
+    over: Any = None
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        self._drawn: dict[Any, str] = {}
+
+    def _local_box(self) -> Extent:
+        return 0, 0, self.place.w, self.place.h
+
+    def _poses(self) -> list[float]:
+        n = max(1, min(64, math.ceil(self.dur * self.shadow_fps)))
+        return [i * self.dur / n for i in range(n)]
+
+    def _state(self, t: float) -> str:
+        """Everything that decides the picture at t, for the painter of the page."""
+        p, ts = self.place, self._poses()
+        out = list(self.camera.at(t))
+        for f in p.figures:
+            out += [round(_at(f.x, t), 3), round(_at(f.y, t), 3), round(_at(f.z, t), 3), self._which(f, max(0, min(len(ts) - 1, int(t / self.dur * len(ts) + 1e-6))))]
+        if self.over is not None:
+            out += [round(_Eye(p.space, self.camera.at(t))._view((_at(self.over.x, t), 0, _at(self.over.z, t)))[2] - 0.02, 3), *(round(v) for v in p._around(self.over, t, self.camera))]
+        return " ".join(_n(v) for v in out)
+
+    def _which(self, f: Figure, k: int) -> int:
+        return self._silhouettes(f)[1][k]
+
+    def _silhouettes(self, f: Figure) -> tuple[list[str], list[int]]:
+        """The different silhouettes of a figure and which one shows at each moment."""
+        cache = self.place.__dict__.setdefault("_sil", {})
+        key = (id(f), self.dur, self.shadow_fps)
+        if key not in cache:
+            h, table, turns = f.px, {}, []
+            for t in self._poses() if f.casts else [0.0] * len(self._poses()):
+                turns.append(table.setdefault(_bare(f.el.to_svg(t, "v")), len(table)))
+            page = lambda s: (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{h * 1.2:.0f}" height="{h * 1.2:.0f}" viewBox="{-0.6 * h:.1f} {-1.15 * h:.1f} {1.2 * h:.1f} {1.2 * h:.1f}">{s}</svg>')
+            cache[key] = [page(s) for s in table], turns
+        return cache[key]
+
+    def vary(self, t: float) -> dict[str, str]:
+        return {"_c|data-now": self._state(t)} if PAGE.get() is not None else {}
+
+    def _shape(self, t: float = 0.0, prefix: str = "") -> str:
+        p, page = self.place, PAGE.get()
+        if page is None:
+            far = None if self.over is None else _Eye(p.space, self.camera.at(t))._view((_at(self.over.x, t), 0, _at(self.over.z, t)))[2]
+            moving = [(_at(f.x, t), _at(f.y, t), _at(f.z, t), f.el.to_svg(t) if f.casts else "") for f in p.figures]
+            key = (self.camera.at(t), str(moving), prefix)
+            if key not in self._drawn:
+                self._drawn.clear()
+                self._drawn[key] = p.painted(t, self.camera, f"{self.id}p", nearer=far).to_svg(t, prefix)
+            return self._drawn[key]
+        from vectorframes.svgfile import illustration, svg_text
+
+        uri = lambda s: "data:image/svg+xml;base64," + base64.b64encode(s.encode()).decode()
+        data = p.data()
+        data["sky"] = uri(svg_text(illustration(Group("sky_all", x=MORE, children=p.sky("s", MORE)), width=p.w + 2 * MORE, height=p.h), 0.0))
+        data["more"] = MORE
+        data["figures"] = [{"tall": f.tall, "casts": int(f.casts), "poses": [uri(s) for s in self._silhouettes(f)[0]] if f.casts else []} for f in p.figures]
+        text = json.dumps(data, separators=(",", ":"))
+        key = hashlib.sha1(text.encode()).hexdigest()[:10]
+        page.scripts.setdefault("places", (File(__file__).parent / "places_gl.js").read_text(encoding="utf-8"))
+        page.scripts.setdefault(f"place {key}", f'window.VFPlaces.add("{key}",{text});')
+        return (f'<foreignObject x="0" y="0" width="{p.w}" height="{p.h}"><canvas id="{prefix}{self.id}_c" class="vf-place" data-place="{key}" data-over="{int(self.over is not None)}" data-now="{self._state(t)}" '
+                f'width="{p.w}" height="{p.h}" style="display:block"></canvas></foreignObject>')
+
+
+# ----------------------------------------------------------------------------- order and outlines
+def _far_first(sheets: list[Sheet], eye: _Eye) -> list[Sheet]:
+    """From far to near, whatever the order in which they were added: a sheet goes before another if it is all behind the plane of the other, seen from here. Those that nobody can tell keep their order."""
+    here = eye.here
+    info = []
+    for s in sheets:
+        n = normal(s.body[0][0])
+        off = dot(n, s.body[0][0][0])
+        side = 1 if dot(n, here) - off > 0 else -1
+        pts = [q for p, _ in s.body for q in p]
+        lines = [_points(eye.outline(p)) for p, _ in s.body]
+        info.append(((n[0] * side, n[1] * side, n[2] * side), off * side, pts, _box("".join(map(_line, lines))), lines))
+    after: list[list[int]] = [[] for _ in sheets]
+    waits = [0] * len(sheets)
+    loose: list[tuple[int, int]] = []
+    for i, (ni, oi, pi, bi, li) in enumerate(info):
+        for j in range(i + 1, len(info)):
+            nj, oj, pj, bj, lj = info[j]
+            if not _meet(bi, bj) or not _overlap(li, lj):
+                continue
+            di, dj = [dot(nj, q) - oj for q in pi], [dot(ni, q) - oi for q in pj]           # i against the plane of j, and the other way round; positive: on the side of the viewer
+            e = 0.0015
+            i_first = max(di) <= e or min(dj) >= -e
+            j_first = max(dj) <= e or min(di) >= -e
+            if i_first == j_first:                                             # nobody can tell, or they do not touch: the order in which they were added
+                loose.append((i, j))
+                continue
+            a, b = (i, j) if i_first else (j, i)
+            after[a].append(b)
+            waits[b] += 1
+    for a, b in loose:                                                         # only where it closes no ring
+        seen, todo = {b}, [b]
+        while todo and a not in seen:
+            new = [x for x in after[todo.pop()] if x not in seen]
+            seen.update(new)
+            todo += new
+        if a not in seen:
+            after[a].append(b)
+            waits[b] += 1
+    out, left = [], set(range(len(sheets)))
+    ready = [i for i in range(len(sheets)) if not waits[i]]
+    while left:
+        if not ready:                                                          # they hide each other in a ring: the farthest goes first
+            ready = [max(left, key=lambda i: (sum(eye._view(q)[2] for q in info[i][2]) / len(info[i][2])))]
+        i = min(ready)
+        ready.remove(i)
+        if i not in left:
+            continue
+        left.discard(i)
+        out.append(sheets[i])
+        for j in after[i]:
+            waits[j] -= 1
+            if waits[j] == 0 and j in left:
+                ready.append(j)
+    return out
+
+
+def _overlap(a: list[list], b: list[list]) -> bool:
+    """Whether two drawings share more than a border on the screen. Leaves and other sheets of many pieces: their boxes are enough."""
+    if len(a) * len(b) > 1:
+        return True
+    p, q = a[0], b[0]
+    if len(p) < 3 or len(q) < 3:
+        return False
+    if not _convex(q):
+        p, q = q, p
+    if not _convex(q):
+        return True
+    z = _trim(p, q)
+    return bool(z) and abs(_turn(z)) > 3
+
+
+def _smooth(a: float, b: float, x: float) -> float:
+    u = max(0.0, min(1.0, (x - a) / (b - a)))
+    return u * u * (3 - 2 * u)
+
+
+def _inside(p: P3, poly: Sequence[P3], n: P3) -> bool:
+    k = max(range(3), key=lambda i: abs(n[i]))
+    a, b = [i for i in range(3) if i != k]
+    hit = False
+    for u, v in zip(poly, [*poly[1:], poly[0]], strict=True):
+        if (u[b] > p[b]) != (v[b] > p[b]) and p[a] < (v[a] - u[a]) * (p[b] - u[b]) / (v[b] - u[b]) + u[a]:
+            hit = not hit
+    return hit
+
+
+def _numbers(d: str) -> list[float]:
+    return [float(v) for v in d.replace("M", " ").replace("L", " ").replace("Z", " ").split()]
+
+
+def _box(d: str) -> Extent:
+    n = _numbers(d)
+    return (min(n[::2]), min(n[1::2]), max(n[::2]), max(n[1::2])) if n else (1e9, 1e9, -1e9, -1e9)
+
+
+def _meet(a: Extent, b: Extent) -> bool:
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def _points(d: str) -> list[tuple[float, float]]:
+    n = _numbers(d)
+    return list(zip(n[::2], n[1::2], strict=True))
+
+
+def _line(p: Sequence[tuple[float, float]]) -> str:
+    return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in p) + "Z" if len(p) > 2 else ""
+
+
+def _turn(p: Sequence[tuple[float, float]]) -> float:
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, [*p[1:], p[0]], strict=True))
+
+
+def _convex(p: Sequence[tuple[float, float]]) -> bool:
+    if len(p) < 3:
+        return False
+    way = 0.0
+    for i, (x, y) in enumerate(p):
+        (ax, ay), (bx, by) = p[i - 1], p[(i + 1) % len(p)]
+        k = (x - ax) * (by - y) - (y - ay) * (bx - x)
+        if abs(k) > 1.0:
+            if way * k < 0:
+                return False
+            way = k
+    return True
+
+
+def _trim(p: Sequence[tuple[float, float]], by: Sequence[tuple[float, float]]) -> list[tuple[float, float]]:
+    """The part of a polygon inside a convex one."""
+    way = 1 if _turn(by) >= 0 else -1
+    out = list(p)
+    for (ax, ay), (bx, by_) in zip(by, [*by[1:], by[0]], strict=True):
+        if not out:
+            break
+        side = [((bx - ax) * (y - ay) - (by_ - ay) * (x - ax)) * way for x, y in out]
+        if min(side) >= 0:
+            continue
+        kept = []
+        for i, (x, y) in enumerate(out):
+            j = (i + 1) % len(out)
+            if side[i] >= 0:
+                kept.append((x, y))
+            if (side[i] >= 0) != (side[j] >= 0):
+                u = side[i] / (side[i] - side[j])
+                kept.append((x + (out[j][0] - x) * u, y + (out[j][1] - y) * u))
+        out = kept
+    return out if len(out) > 2 else []
+
+
+def _grow(q: list[tuple[float, float]], by: float = 0.6) -> list[tuple[float, float]]:
+    """The outline moved outwards by a hair."""
+    p = [a for a, before in zip(q, [q[-1], *q[:-1]], strict=True) if a != before] if q else []
+    if len(p) < 3:
+        return q
+    turn = 1 if _turn(p) >= 0 else -1
+    out = []
+    for i, (x, y) in enumerate(p):
+        (ax, ay), (bx, by_) = p[i - 1], p[(i + 1) % len(p)]
+        u, v = math.hypot(x - ax, y - ay), math.hypot(bx - x, by_ - y)
+        nx, ny = (y - ay) / u + (by_ - y) / v, -(x - ax) / u - (bx - x) / v
+        k = by * 2 / max(nx * nx + ny * ny, 0.5) * turn
+        out.append((x + nx * k, y + ny * k))
+    return out
+
+
+def _same_way(d: str) -> str:
+    """All outlines turn the same way, so that shadows that overlap add up and never cancel (nonzero)."""
+    p = _points(d)
+    return d if not p or _turn(p) >= 0 else _line(p[::-1])
+
+
+__all__ = ["MOMENTS", "Camera", "Glow", "Lamp", "Light", "Place", "Sheet", "moment"]
