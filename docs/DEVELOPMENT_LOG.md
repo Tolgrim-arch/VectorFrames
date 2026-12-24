@@ -202,6 +202,7 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     The dark edge on the right of each body is gone: flat colour, `ink` lines and `soft_chalk`. The chalk is on each piece, inside its movement; a leg is now drawn from its hip along its own axis, because a leg redrawn under a still grain boils.
     `known_by` finds the colour: `main` when it is a colour; for white or grey things, the most vivid one by area. `brow_tone` measures lightness in OKLCH and goes further only when the brow would not be read on what is under it, which includes the parts that it crosses when it goes up (`crossed`): the first bag lost its brows on a flap of the same tone, and only the finished video showed it.
     Found on the way: who enters from below the floor already had its shadow on it.
+45. **Warm brows** (the user found 20 % too much, and wanted a warm shade instead of a neutral one). Now 10 %, with the hue turned up to 14 degrees towards terracotta. Mixing with brown was tried first: it makes blues and greens grey.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

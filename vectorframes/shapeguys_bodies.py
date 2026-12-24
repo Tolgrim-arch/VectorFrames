@@ -231,16 +231,19 @@ def crossed(body: Body, colors: dict[str, str]) -> list[str]:
     return [tone(p.paint, colors) for p, b in boxes if min(b[2], zone[2]) - max(b[0], zone[0]) > r / 2 and min(b[3], zone[3]) - max(b[1], zone[1]) > r / 4]
 
 
+WARM, READ = 42.0, 0.078                                                       # the hue of a warm shade (terracotta), and how far apart two colours have to be (OKLab) to be told from each other
+
+
 def brow_tone(c: str, skin: str, others: Sequence[str] = ()) -> str:
-    """The colour of the brows: `c` 20 % darker. On what is almost black they are lighter instead, and if they would be lost on the skin or on another part that they cross
-    (`crossed`), they go on until they are read."""
-    light, chroma, hue = colour.lch(WHITE_LINE if pale(c) else c)
-    under = colour.grey(skin)
-    if under < 0.46:
-        return colour.from_lch(max(light, under) + 0.24, chroma, hue)
-    out = min(light * 0.8, under - 0.12)
-    brow = colour.from_lch(out, chroma * 1.08, hue)
-    while out > 0.24 and any(math.dist(colour.oklab(brow), colour.oklab(o)) < 0.09 for o in others):
-        out -= 0.03
-        brow = colour.from_lch(out, chroma * 1.08, hue)
+    """The colour of the brows: `c` 10 % darker, and warm: its hue turns up to 14 degrees towards terracotta, less the nearer it already is, so that a green goes to olive and a blue to
+    periwinkle without turning grey. On what is almost black they are lighter instead. If they would be lost on the skin or on another part that they cross (`crossed`), they go on until they are read."""
+    light, chroma, hue = colour.lch("#b5a89d" if pale(c) else c)
+    far = (WARM - hue + 180) % 360 - 180
+    hue += math.copysign(14 * min(1.0, abs(far) / 60), far)
+    dark = colour.grey(skin) < 0.46
+    out = max(light, colour.grey(skin)) + 0.24 if dark else light * 0.9
+    brow = colour.from_lch(out, chroma * 1.12, hue)
+    while 0.24 < out < 0.96 and any(math.dist(colour.oklab(brow), colour.oklab(o)) < READ for o in (skin, *others)):
+        out += 0.015 if dark else -0.015
+        brow = colour.from_lch(out, chroma * 1.12, hue)
     return brow

@@ -28,7 +28,7 @@ composition = Composition(scenes=[Scene("s", D, "#c9efe2", [Rect("floor", x=540,
 - `color=` the main colour; `colors={"leaf": "#..."}` the others (an unknown name lists them).
 - `legs=True` (or their length, 0.34 by default). Without legs it floats; `hover=0` rests on the floor.
 - `eyes="white"` (default), `"tone"` (a tint of the body: one-colour drawings, elegant brands), `"square"` (robots, pixels, games). `count=1` a cyclops. `eye_size=`, `brows=False`.
-- **The brows choose their colour**: the one by which the thing is known, 20 % darker (a green cube, dark green; a white rocket with red fins, dark red; what is almost black, lighter). Do not set it; only for a brand, `brow_color=`.
+- **The brows choose their colour**: the one by which the thing is known, 10 % darker and turned to a warm shade (a green cube, olive; a blue one, periwinkle; a white rocket with red fins, brick; what is almost black, lighter). Do not set it; only for a brand, `brow_color=`.
 - `shadow=0` when there is no floor. `idle=0..1` how much it moves by itself.
 
 **A thing that is not there** (a product, a logo, a letter): its outline, or its parts from back to front. Any size and position: it is scaled and stood on the floor.

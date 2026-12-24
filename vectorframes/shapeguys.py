@@ -106,7 +106,7 @@ class ShapeGuy:
         """body: a name of `shapeguys_bodies.BODIES`, `own(...)`, or any finished element with its `box` (and `face`) in its own coordinates.
         y: the floor under it. size: its height in px without the legs. legs: True, or their length in sizes. hover: how far it floats over y, in sizes (0 = it rests on the floor).
         eyes: "white" (white with a dark pupil), "tone" (a light tint of the body, for one-colour drawings) or "square". count: 2, or 1 for a cyclops. shadow: its darkness, 0 for none; floor: where it falls, if it is not y.
-        brow_color: without it, the colour by which the body is known, 20 % darker. finish: its chalk, as in vector-irasutoya; None for a clean edge. idle: how much it moves by itself, 0 for none."""
+        brow_color: without it, the colour by which the body is known, 10 % darker and warmer. finish: its chalk, as in vector-irasutoya; None for a clean edge. idle: how much it moves by itself, 0 for none."""
         if eyes not in ("white", "tone", "square"):
             raise ValueError(f"unknown eyes {eyes!r}; choose from white, tone, square")
         if count not in (1, 2):

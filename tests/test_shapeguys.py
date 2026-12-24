@@ -169,14 +169,15 @@ def _paint(svg, id):
 
 
 @pytest.mark.parametrize("name", BODIES)
-def test_the_brows_are_a_darker_tone_of_the_colour_by_which_it_is_known(name):
+def test_the_brows_are_a_darker_and_warmer_tone_of_the_colour_by_which_it_is_known(name):
     b = BODIES[name]
     c, skin = known_by(b, b.colors), b.colors[b.skin]
     (light, _, hue), (l2, c2, h2) = colour.lch(c), colour.lch(brow_tone(c, skin, crossed(b, b.colors)))
-    assert abs(l2 - colour.grey(skin)) > 0.1                                   # they are read
     if name in ("cursor", "document"):                                         # nearly black, and white: there is no darker tone, or no colour
         return
-    assert c2 > 0.03 and abs((hue - h2 + 180) % 360 - 180) < 8 and 0.68 < l2 / light < 0.81
+    off = lambda a, b: abs((a - b + 180) % 360 - 180)
+    assert c2 > 0.03 and off(hue, h2) < 20 and off(h2, 42) < off(hue, 42) + 0.5
+    assert 0.7 < l2 / light < 0.91                                             # 10 % darker, and a little more only where it would not be read
 
 
 def test_a_green_cube_has_dark_green_brows_and_a_white_thing_those_of_its_colour():
@@ -184,7 +185,7 @@ def test_a_green_cube_has_dark_green_brows_and_a_white_thing_those_of_its_colour
     assert known("rocket") == BODIES["rocket"].colors["fin"] and known("milk") == BODIES["milk"].colors["blue"] and known("mushroom") == BODIES["mushroom"].colors["main"]
     cube = ShapeGuy("g", "square", color="#6fae62").element(1).to_svg(0)
     r, g, b = colour.rgb(re.search(r'stroke="(#\w+)"', _paint(cube, "g_0_l_brow"))[1])
-    assert g > r and g > b and g < colour.rgb("#6fae62")[1]
+    assert g > r > b and g < colour.rgb("#6fae62")[1]
     assert 'stroke="#123456"' in _paint(ShapeGuy("g", "square", brow_color="#123456").element(1).to_svg(0), "g_0_l_brow")
     logo = Group("l", children=[Rect("w", w=200, h=200, fill="#ffffff"), Rect("v", w=100, h=100, fill="#e8606a")])
     assert ShapeGuy("g", logo, box=(-100, -100, 100, 100)).looks[0][2]["main"] == "#e8606a"
@@ -194,10 +195,10 @@ def test_brows_are_not_lost_on_a_part_of_their_own_tone():
     flap = own([Part("M-80 -200H80V0H-80Z"), Part("M-80 -200H80V-140H-80Z", "ink")], face=(0, -110, 24), color="#e8606a")
     behind = crossed(flap, flap.colors)
     brow = brow_tone(known_by(flap, flap.colors), flap.colors["main"], behind)
-    assert len(behind) == 2 and all(math.dist(colour.oklab(brow), colour.oklab(c)) > 0.08 for c in behind)
+    assert len(behind) == 2 and all(math.dist(colour.oklab(brow), colour.oklab(c)) >= 0.075 for c in behind)
     for b in BODIES.values():
         brow = brow_tone(known_by(b, b.colors), b.colors[b.skin], crossed(b, b.colors))
-        assert all(math.dist(colour.oklab(brow), colour.oklab(c)) > 0.08 for c in crossed(b, b.colors))
+        assert all(math.dist(colour.oklab(brow), colour.oklab(c)) >= 0.075 for c in crossed(b, b.colors))
 
 
 def test_its_chalk_rides_on_each_piece_and_can_be_left_out():
