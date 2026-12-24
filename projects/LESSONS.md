@@ -34,4 +34,4 @@ in fizzpop the same worker had brown hair in one scene and black in the next: wh
 fizzpop weighed 30 MB and the connector refuses more than about 7 MB; two passes of ffmpeg at 1620k gave 6.4 MB for 29 s, and the full file goes in the reply
 
 ## L009 · look · 2026-12-24 · Look at every hand at 4x, on both sides: which way the palm looks, and where that hand has its thumb
-Grips that looked right in a small sheet had the thumb of the other arm. A strip of frames also showed that two things held in a row dropped the arms.
+Grips that looked right in a small sheet had the thumb of the other arm. Then the user showed that a fist glued to a thing is not a grip either: draw first how that thing is taken, finger by finger. A strip of frames also showed that two things held in a row dropped the arms.

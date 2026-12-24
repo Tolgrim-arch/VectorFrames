@@ -54,25 +54,26 @@ NOSES3 = ("dot", "triangle")
 KINDS = ("person", "cat", "dog", "rabbit", "bear", "fox", "robot")
 AGES = {"adult": (0.92, 1.0), "child": (1.02, 0.72), "elder": (0.94, 0.88), "baby": (1.14, 0.5)}      # size of the head, length of the legs
 HANDS3 = ("relaxed", "open", "fist", "point", "thumb", "hold", "peace", "palm", "chin", "mouth", "like", "tucked", "nape",          # nape: a fist that goes behind the head
-          "claw", "flat", "blade", "over", "lid", "ok", "three", "rock", "grip", "wrap", "handle", "card", "pinch", "pen", "hang", "tray", "edge", "sheet")
+          "claw", "flat", "blade", "over", "lid", "ok", "three", "rock", "grip", "wrap", "handle", "card", "pinch", "pen", "hang", "tray", "edge", "sheet", "pad")
 # the hands that hold something, and the point of the thing that goes to the grip, as `by` in `hold`, from its size in px. In a thumb and in a finger there is an anatomy: these are drawn
 # for the hand at the right of the screen, whose palm looks inwards (wrap, grip, handle: the fingers pass in front and the thumb behind) or at us (card, pinch: the thumb is on the inner side)
 GRIPS: dict[str, Any] = {
     "wrap": lambda w, h: (0.5 if w < 46 else 1 - 11 / w, 0.56), "grip": lambda w, h: (0.5, 0.62), "handle": lambda w, h: (1.0, 0.5), "card": lambda w, h: (0.5, 1 - 34 / h), "pinch": lambda w, h: (0.5, 1 - 9 / h),
-    "pen": lambda w, h: (0.3, 0.7), "hang": lambda w, h: (0.5, 0.03), "tray": lambda w, h: (0.5, 1.0), "edge": lambda w, h: (1.0, 0.72), "sheet": lambda w, h: (1.0, 0.7),
+    "pen": lambda w, h: (0.3, 0.7), "hang": lambda w, h: (0.5, 0.03), "tray": lambda w, h: (0.5, 1.0), "edge": lambda w, h: (1.0, 1.0), "sheet": lambda w, h: (1.0, 0.68), "pad": lambda w, h: (0.97, 0.45),
 }
 # px from the wrist to the grip, more than HAND: a palm that is under the thing needs its room out of the sleeve
-OUT = {"card": 26, "pinch": 24, "pen": 14, "hang": 2, "tray": 0, "edge": 6, "sheet": 6, "blade": -20}               # blade: its wrist is what goes to the point
+OUT = {"wrap": 11, "grip": 11, "handle": 16, "card": 28, "pinch": 26, "pen": 18, "hang": 12, "tray": 16, "edge": 6, "sheet": 8, "pad": 8, "blade": -20}               # blade: its wrist is what goes to the point
 # where a hand takes what it holds: x from the axis, y from the waist
 TAKE = 0.24                                                                     # seconds in which a hand goes down for a thing
 PLACES = {"chest": (62, -156), "side": (96, -160), "mouth": (46, -200), "up": (124, -236), "ahead": (138, -150), "down": (74, -44)}
+PAIRS = ("edge", "sheet", "pad")                                               # the grips of both hands
 AT = {"grip": "side", "card": "side", "pinch": "side", "tray": "ahead", "hang": "down"}      # the place of each grip; the others, at the chest
 SKINS3 = ("#ffd2ab", "#fcc99c", "#f3b27c", "#dc9a5f", "#b8743f", "#8f5a31")
 HAIR_COLORS3 = ("#231a1d", "#231a1d", "#3b2620", "#6d4a2c", "#8a6238")
 FUR = {"cat": "#a9a3a0", "dog": "#e0b27a", "rabbit": "#f7b6cb", "bear": "#a9713c", "fox": "#ec9a4a", "robot": "#b9c6d0"}
 CRIMSON, LIP, EYE, WHITE_LINE, WATER = "#b8183f", "#c4405a", "#1c1416", "#a9afb5", "#7cc4ea"
 STICK = 1.5                                                                    # the size at which a finish has the px that it says
-LEG, UPPER, FORE, SHOULDER, HAND = 218, 72, 60, (50, -166), 20                 # px at size 1; HAND: from the wrist to the middle of the hand
+LEG, UPPER, FORE, SHOULDER, HAND, RIM = 218, 72, 60, (50, -166), 20, 3.2                 # px at size 1; HAND: from the wrist to the middle of the hand
 
 # eyes: a name of EYES3, or a pair. brow, angle: as in `character.FEELINGS`. fx: a name of EFFECTS3, or several in a tuple. What else can be drawn on a face, all from 0 to 1:
 # rosy (a flat blush from cheek to cheek, over the nose), dusk (the upper face in shadow), bold (thick black brows), shade (the forehead goes blue), crease (wrinkles between the brows), hatch (two strokes on each cheek), bags (2: heavy ones), stray (loose hairs), browless
@@ -171,13 +172,13 @@ def _bend(x: float, y: float, hand: str) -> tuple:
     """The arm that holds something at (x, y): the elbow stays outside the body, low if it can, and the forearm comes towards us as much as is needed. An elbow in front of the chest,
     or one as high as the shoulder, is what makes a hand look stuck on."""
     found, hold = [], HAND + OUT.get(_kind(hand), 8)
-    near = 0.3 if _kind(hand) in ("edge", "sheet") else 1.0                    # behind a box, a short forearm is not seen
+    near = 0.3 if _kind(hand) in PAIRS else 1.0                    # behind a box, a short forearm is not seen
     for up in range(8, 116, 2):
         a = math.radians(up)
         dx, dy = x - SHOULDER[0] - UPPER * math.sin(a), y - SHOULDER[1] - UPPER * math.cos(a)
         q = (math.hypot(dx, dy) - hold) / FORE
         if 0.3 <= q <= 1.45:
-            found.append((near * abs(q - 0.86) + abs(up - 26) / 80 + 3 * max(0.0, q - 1.3), float(up), math.degrees(math.atan2(dx, dy)), q))
+            found.append((near * abs(q - 0.86) + abs(up - 26) / 80 + max(0, up - 64) / 40 + 3 * max(0.0, q - 1.3), float(up), math.degrees(math.atan2(dx, dy)), q))
     if not found:
         return _reach(x, y, hand)
     _, up, f, q = min(found)
@@ -360,26 +361,28 @@ class Irasuto(Painted):
         box = thing._outer_box() or (0.0, 0.0, 0.0, 0.0)
         w, h_ = max(1.0, box[2] - box[0]), max(1.0, box[3] - box[1])
         knows = {} if grip else dict(getattr(thing, "held", {}))
-        pairs = ("edge", "sheet")
-        if hand and knows and (knows["grip"] in pairs) != (hand == "both"):   # asked for in another way
+        if hand and knows and (knows["grip"] in PAIRS) != (hand == "both"):   # asked for in another way
             knows = {}
         grip = one_of(grip or knows.get("grip") or ("edge" if hand == "both" or (w > 110 and hand is None) else "wrap"), GRIPS, "grip")
-        hand = one_of(hand or ("both" if grip in pairs else "right"), ("right", "left", "both"), "hand")
-        if (grip in pairs) != (hand == "both"):
-            raise ValueError(f"grip {grip!r} is for " + ("both hands: say hand=\"both\"" if grip in pairs else "one hand: with both use edge (a box) or sheet (a paper)"))
+        hand = one_of(hand or ("both" if grip in PAIRS else "right"), ("right", "left", "both"), "hand")
+        if (grip in PAIRS) != (hand == "both"):
+            raise ValueError(f"grip {grip!r} is for " + ("both hands: say hand=\"both\"" if grip in PAIRS else "one hand: with both use edge (a box) sheet (a paper) or pad"))
         side, by, angle = {"left": 0, "right": 1, "both": 2}[hand], by or knows.get("by") or GRIPS[grip](w, h_), knows.get("angle", 0.0) if angle is None else angle
-        place = to or knows.get("to") or ((0, -78) if grip == "edge" else (0, -112) if grip == "sheet" else AT.get(grip, "chest"))
+        place = to or knows.get("to") or ((0, -88) if grip == "edge" else (0, -112) if grip == "sheet" else AT.get(grip, "chest"))
         x, y = PLACES[one_of(place, PLACES, "place")] if isinstance(place, str) else place
+        if place == "chest" and grip in ("card", "pinch"):                       # their palm is under the thing: so low, there is no room for the forearm
+            y -= 18
         arms = (0, 1) if side == 2 else (side,)
         # straight after another thing of the same hand: that one goes first, and this one waits for it
         before = [h for h in self.holds if h["until"] is not None and 0 <= at - h["until"] < 0.3 and set(arms) & set(h["arms"])]
         late = 0.14 if before else 0.0
+        wide = SHOULDER[0] * (self.build - 1)                                  # the shoulders of a wide body are further out; a mouth, a box and a point are not
         if side == 2:
-            arm = _bend(w * (by[0] - 0.5), y + h_ * (by[1] - 0.5), grip)
+            arm = _bend(w * (by[0] - 0.5) - wide, y + h_ * (by[1] - 0.5), grip)
         elif grip == "hang" and not to:
             arm = (10.0, 4.0, grip)
         else:
-            arm = _bend(x, y, f"card@{min(36.0, max(20.0, w / 2)):.0f}" if grip == "card" else grip)
+            arm = _bend(x - (wide if place == "mouth" or not isinstance(place, str) else 0), y, f"card@{min(36.0, max(20.0, w / 2)):.0f}" if grip == "card" else grip)
         one = lambda a: tuple(a if n in arms else None for n in (0, 1))        # the other arm goes on with what it does
         take = at > 0 and (side != 2 and abs(arm[1]) > 40 or bool(before))
         if take:                                                               # first it goes down for the thing
@@ -416,7 +419,7 @@ class Irasuto(Painted):
                 continue
             (x0, y0, x1, y1), (u, v), at, until = h["box"], h["by"] if n != 2 else (0.5, 0.5), h["at"], h["until"]
             soon = any(until is not None and until - 0.01 <= t < until + 0.3 and any(g[m] is not None for m in h["arms"]) for t, g in self.gestures)       # the hand has something else to do
-            begin, end = at + 0.12 + h["late"], (0.0, 0.12) if soon else (0.1 if n == 2 else 0.2, 0.34)
+            begin, end = at + 0.12 + h["late"], (0.0, 0.12) if soon else (0.0, 0.16) if n == 2 else (0.2, 0.34)
             u = 1 - u if n == 0 and not h["flip"] else u
             inside = Group(f"{self.id}_thing{k}_c", x=-(x0 + u * (x1 - x0)), y=-(y0 + v * (y1 - y0)), children=[h["thing"]])
             size: list[Key] = [Key(0, 1.0 if at <= 0 else 0.0)]
@@ -888,7 +891,7 @@ class Irasuto(Painted):
             "point": lambda: [p("p", ball), t("f", [(9, 30), (11, 54), (12, 74)], (17, 15, 13))],
             "peace": lambda: [p("p", ball), t("f", [(8, 30), (15, 56), (21, 76)], (16, 15, 13)), t("g", [(-6, 30), (-9, 58), (-12, 78)], (16, 15, 13))],
             "nape": lambda: [p("p", ball)], "tucked": lambda: [p("p", ball)],          # tucked: under the other arm, which hides it
-            **dict.fromkeys(GRIPS, lambda: [p("p", curve([(-14, -6), (-17, 6), (-13, 18), (0, 23), (13, 18), (17, 6), (14, -6)]))]),      # only the wrist: the fingers are in `_fingers`
+            **dict.fromkeys(GRIPS, lambda: [p("p", curve([(-14.5, -6), (-14.5, 6), (-14, 18), (0, 24), (14, 18), (14.5, 6), (14.5, -6)]))]),      # only the wrist: the fingers are in `_fingers`
             # open and bent, about to take something: the fingers together and the thumb make a C
             "claw": lambda: [p("p", curve([(-14, -6), (-25, 14), (-24, 36), (-4, 44), (18, 36), (22, 14), (14, -6)])), *[t(f"f{k}", pts, (22, 20, 17)) for k, pts in enumerate(([(-15, 28), (-21, 52), (-10, 74)], [(-10, 30), (-12, 56), (3, 76)]))], t("t", [(10, 14), (33, 22), (38, 44)], (21, 18, 15))],
             # from its edge, with the thumb behind: half of two hands that pray
@@ -915,33 +918,40 @@ class Irasuto(Painted):
         """The hand round a thing, behind it and in front of it. Its (0, 0) is the grip and it stays upright with the thing, whatever the arm does. Along x, positive goes to the axis of the body."""
         c, line = self.skin, skin_ink(self.skin)
         paint = lambda n, d, edge=0.0: Path(f"{name}_{n}", d=place(d, 0, 0, sx=-s * 0.92, sy=0.92), fill=line if out or edge else c, **({"stroke": line, "stroke_width": out or edge} if out or edge else {}))
-        half = float(shape.partition("@")[2] or 28)                            # from the middle of a phone to its edge
-        bar = lambda y, x, w=14.5, x0=-14, up=0.0: tube([(x0, y), ((x0 + x) / 2, y - 0.6 - up / 2), (x, y - up)], (w, w, w * 0.86))
-        palm = curve([(-24, -12), (-13, -25), (-2, -22), (0, 0), (-2, 22), (-12, 26), (-23, 14), (-27, 0)])
+        half = float(shape.partition("@")[2] or 28) / 0.92                     # from the middle of a phone to its edge
+        # no line separates the fingers: they open like a fan, wide enough to see between them what is behind, and a web shuts the narrow end of each gap
+        fan = lambda tips, web, x0=-12, root=10.5, w=(13, 11, 9.5): [*[tube([(x0, (k - 1.5) * root), ((x0 + x) / 2, ((k - 1.5) * root + y) / 2 - 0.8), (x, y)], w) for k, (x, y) in enumerate(tips)],
+                                                                    curve([(x0, -15), (web - 3, tips[0][1] * 0.78), (web, tips[1][1]), (web, tips[2][1]), (web - 3, tips[3][1] * 0.78), (x0, 15)])]
+        back = curve([(-23, -11), (-14, -21), (-6, -18), (-5, 0), (-6, 18), (-13, 22), (-22, 13), (-25, 0)])
         behind, front, joins = {
-            # the fingers pass in front, the first one the longest; the thumb goes round the back and shows its tip over them
-            "wrap": ([tube([(-3, -14), (7, -24), (18, -27)], (18, 15, 12))], [bar(-17, 19), bar(-5.5, 24), bar(6, 22), bar(17, 15)], [palm]),
-            "grip": ([tube([(-3, -14), (6, -24), (15, -26)], (18, 15, 12))], [bar(-17, 13), bar(-5.5, 17), bar(6, 16), bar(17, 11)], [palm]),
-            # through the handle of a mug: the fingers shut in it and the thumb rests on top
-            "handle": ([], [bar(-6, 11), bar(5, 13), bar(16, 9), tube([(-15, -9), (-6, -20), (9, -23)], (18, 16, 13))], [curve([(-23, -8), (-14, -18), (-3, -10), (0, 6), (-4, 22), (-13, 26), (-23, 16), (-27, 3)])]),
-            # the palm is under and behind, looking at us: the thumb comes up on the inner edge and the tips of the fingers turn round the outer one
-            "card": ([curve([(-half - 1, -30), (-half + 14, -40), (0, -30), (half - 4, -4), (half - 1, 22), (14, 44), (-12, 47), (-half + 5, 38), (-half - 2, 4)])], [*[tube([(-half - 3, y), (-half + x, y - 1)], (13.5, 11.5)) for y, x in ((-27, 6), (-15.500, 9), (-4, 9), (7, 6))], tube([(half - 12, 34), (half + 1, 16), (half - 6, -7)], (24, 19, 14))], [curve([(-19, 30), (0, 36), (half - 10, 22), (half + 6, 22), (half, 38), (12, 46), (-10, 45)])]),
-            # the first finger is behind and the thumb in front; the others are shut in the palm
-            "pinch": ([tube([(-13, 20), (-15, 0), (-3, -13)], (17, 15, 12))], [tube([(8, 26), (11, 10), (2, -5)], (20, 16, 13))], [curve([(-27, 10), (-17, 1), (-4, 4), (9, 8), (18, 24), (12, 40), (-3, 46), (-19, 42), (-29, 28)])]),
-            # over the paper: the thing goes under the first finger and rests on the second one
-            "pen": ([tube([(-22, 16), (-8, 13), (3, 4)], (18, 15, 12))], [tube([(-30, 6), (-18, -8), (1, -2)], (18, 16, 12))], [curve([(-34, 8), (-24, 2), (-14, 8), (-8, 20), (-10, 34), (-22, 40), (-36, 33), (-40, 20)])]),
-            # an arm that hangs: the back of the hand is seen, and the handle goes under the fingers
-            "hang": ([], [curve([(-20, -20), (0, -25), (20, -20), (25, -2), (22, 10), (15, 14), (9, 11), (4, 16), (-3, 12), (-8, 15), (-14, 11), (-21, 9), (-25, -2)])], []),
-            # palm up, the fingers away from the body; the thumb is at the back
-            "tray": ([tube([(12, 8), (4, -5), (-7, -10)], (15, 13, 11))], [curve([(27, 2), (12, 0), (-14, 1), (-34, -4), (-42, -3), (-40, 5), (-24, 14), (-4, 21), (12, 22), (26, 16)])], []),
-            # both hands: the palm at the side, the tips in front. The thumbs are on the side of who holds, and we do not see them
-            "edge": ([], [bar(-17, 10), bar(-5.5, 15), bar(6, 15), bar(17, 10)], [palm]),
-            "sheet": ([], [bar(-16, 5, 13.5), bar(-5, 9, 13.5), bar(6, 9, 13.5), bar(16, 5, 13.5)], [palm]),
+            # a glass: the fingers pass in front; the thumb is on the other side of it, and is seen above the hand
+            "wrap": ([tube([(-13, -10), (-17, -24), (-10, -36)], (16, 14, 11.5))], fan(((19, -26), (26, -9.5), (25.5, 6.5), (18, 22)), 13), [back]),
+            # a stick: the same, shorter, with the thumb along it from behind
+            "grip": ([tube([(-14, -10), (-15, -26), (-7, -39)], (16, 14, 11.5))], fan(((12, -24), (17, -8.5), (16.5, 7), (11, 22)), 7), [back]),
+            # a mug: three fingers go into the handle, the little one stays under it and the thumb rests on top
+            "handle": ([], [*[tube([(-14, y * 0.8), (-2, y * 0.95), (x, y)], (13, 11, 9.5)) for x, y in ((9, -13), (11, 2.5), (8, 18))], tube([(-16, 18), (-6, 28), (3, 31.5)], (13, 11, 9.5)), tube([(-17, -14), (-9, -31), (12, -36)], (17, 14, 12))], [curve([(-25, -12), (-16, -23), (-6, -16), (-1, -5), (-1, 12), (-6, 26), (-18, 27), (-26, 10)])]),
+            # the palm is behind and looks at us: the thumb holds one edge, and the tips of the four fingers come round the other
+            "card": ([curve([(-half + 2, -24), (0, -30), (half - 2, -10), (half + 5, 18), (half - 2, 38), (13, 50), (-10, 50), (-half + 8, 38), (-half + 1, 16)])], [*[tube([(-half - 2, y + 2), (-half, y + 0.6), (-half + x, y - 2)], (10, 10.5, 9.5)) for y, x in ((-37, 7), (-21.5, 10), (-6, 9.5), (9.5, 6))], tube([(half - 9, 36), (half + 4, 17), (half - 5, 0)], (25, 19, 14))], [curve([(half - 24, 41), (half - 16, 30), (half - 4, 24), (half + 6, 22), (half - 2, 38), (13, 49), (0, 49)]), curve([(-half + 0.5, -42, Q), (-half - 5, -37), (-half - 7, -14), (-half - 5, 12), (-half + 0.5, 17, Q)])]),
+            # between the tips of the thumb and the first finger; the other three open behind
+            "pinch": ([tube([(-10, 24), (-23, 8), (-23, -12)], (16, 14, 11.5)), tube([(-10, 28), (-31, 18), (-40, 3)], (15, 13, 11)), tube([(-8, 32), (-30, 29), (-43, 18)], (15, 12.5, 10.5)), tube([(-6, 36), (-25, 38), (-38, 32)], (14, 12, 10))], [tube([(7, 30), (17, 12), (8, -6)], (19, 16, 13))], [curve([(-16, 20), (-3, 15), (10, 20), (17, 30), (12, 43), (0, 48), (-13, 43), (-19, 32)])]),
+            # the first finger over the pen and the thumb under it; the rest is folded
+            "pen": ([tube([(-22, 22), (-6, 18), (6, 14)], (14, 12, 10))], [tube([(-32, 8), (-29, -16), (-5, -10)], (17, 14, 11.5)), tube([(-24, 22), (-8, 21), (7, 10)], (18, 15, 12))], [curve([(-39, 8), (-30, -2), (-19, 8), (-13, 20), (-14, 31), (-21, 35), (-26, 41), (-36, 38), (-42, 24)])]),
+            # an arm that hangs: we see the back of the hand, and the fingers go down in front of the handle
+            "hang": ([], [*[tube([(x * 0.72, -6), (x * 0.95, 6), (x, y)], (13, 11, 9.5)) for x, y in ((-22.5, 14), (-7.5, 20), (7.5, 20), (22.5, 14))], tube([(12, -20), (25, -11), (27, 3)], (15, 13, 11))], [curve([(-14, -28), (0, -31), (14, -28), (21, -14), (20, 5), (8, 9), (-8, 9), (-20, 5), (-21, -14)])]),
+            # palm up: the thing stands on it, between the thumb and the fingers
+            "tray": ([tube([(-8, 16), (-28, 9), (-33, -9)], (16, 13, 11)), tube([(8, 18), (25, 11), (29, -7)], (18, 15, 12))], [tube([(-8, 19), (-29, 15), (-42, -1)], (15, 13, 10)), tube([(-8, 24), (-30, 26), (-48, 14)], (15, 13, 10)), curve([(-10, 14), (-28, 14), (-37, 9), (-39, 17), (-28, 27), (-10, 28)])], [curve([(-19, 5), (0, 1), (19, 5), (18, 20), (12, 33), (0, 37), (-12, 34), (-20, 22)])]),
+            # under the corner of a box: the tips come up in front of it and the thumb goes up its side
+            "edge": ([curve([(-12, -4), (4, -8), (44, -6), (53, 6), (40, 15), (10, 19), (-8, 15), (-15, 4)])], [*[tube([(x, 8), (x + 1, -2), (x + 1.5, y)], (12, 11, 9.5)) for x, y in ((7, -14), (22, -18), (37, -17), (51, -11.5))], tube([(-6, 8), (-13, -10), (-8, -27)], (19, 14, 11.5))], [curve([(-13, 0), (-4, -3), (8, -5), (47, -4), (55, 7), (42, 15), (10, 19), (-8, 15), (-15, 7)])]),
+            # the sides of a sheet, with the fingers stretched on it. The thumbs are on the side of who holds it, and we do not see them
+            "sheet": ([], fan(((13, -25.5), (20, -9.5), (20, 6.5), (13, 22)), 9, -13), [back]),
+            # a gamepad: the fingers are under it and the thumb is on its buttons
+            "pad": ([tube([(-12, 14), (0, 24), (13, 25)], (15, 13, 11))], [tube([(-14, 3), (2, -11), (20, -9)], (20, 14.5, 12))], [curve([(-23, -8), (-12, -13), (-4, -2), (-1, 14), (-3, 27), (-15, 28), (-26, 13)])]),
         }[_kind(shape)]
         if out:
+            out = RIM
             return [paint(f"o{k}", d) for k, d in enumerate((*behind, *front, *joins))], []
-        rim = 4.5 if _kind(shape) not in ("tray", "hang") else 0.0                                  # the line of the fingers over the thing; where they are born there is none
-        return [paint(f"b{k}", d) for k, d in enumerate(behind)], [*([paint(f"r{k}", d, rim) for k, d in enumerate(front)] if rim else []), *[paint(f"f{k}", d) for k, d in enumerate((*front, *joins))]]
+        lined = front if _kind(shape) in ("card", "pinch", "tray") else (*front, *joins)       # one line round the whole hand; where the palm is behind the thing, only round what is over it
+        return [paint(f"b{k}", d) for k, d in enumerate(behind)], [*[paint(f"r{k}", d, RIM) for k, d in enumerate(lined)], *[paint(f"f{k}", d) for k, d in enumerate((*front, *joins))]]
 
     def _arm3(self, s: int, ks: list[tuple[float, tuple]], out: float = 0.0, tag: str = "") -> Group:
         """The rig of an arm. out: its contour alone, to be cut with what is behind it. tag: another copy of it, which holds nothing; "w" is the grey rim of white
@@ -991,7 +1001,7 @@ class Irasuto(Painted):
             if _kind(shape) in GRIPS:
                 behind, front = self._fingers(f"{i}_g_{key}", shape, s, out)
                 palm.add(Group(f"{i}_gb_{key}", y=HAND + OUT.get(_kind(shape), 8), rotation=spin, opacity=seen, children=behind))
-                (pairs if _kind(shape) in ("edge", "sheet") else fronts).append(Group(f"{i}_gf_{key}", y=HAND + OUT.get(_kind(shape), 8), rotation=spin, opacity=seen, children=front))
+                (pairs if _kind(shape) in PAIRS else fronts).append(Group(f"{i}_gf_{key}", y=HAND + OUT.get(_kind(shape), 8), rotation=spin, opacity=seen, children=front))
         if not out and not tag:
             if self.held is not None and s > 0:                                # behind the whole hand, except in the hands made to hold
                 old = Group(f"{i}_held", y=HAND, rotation=spin if self.upright else 0, children=[self.held])

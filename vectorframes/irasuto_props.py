@@ -109,7 +109,7 @@ def gamepad(id: str, w: float = 260, color: str = "#6fa8d6", **kw: Any) -> Group
     k.fill(soft([(-31, -18), (-24, -18), (-24, -11), (-17, -11), (-17, -4), (-24, -4), (-24, 3), (-31, 3), (-31, -4), (-38, -4), (-38, -11), (-31, -11)], 1.5), ink(color))
     for x, y, c in ((28, -16, "#e8606a"), (36, -8, YELLOW), (20, -8, "#7cc46a"), (28, 0, "#ffffff")):
         k.els.append(Ellipse(k._name(), x=x, y=y, rx=4.4, fill=c))
-    return k.line("M-6 -12H-1M4 -12H9", ink(color), 3).done("sheet", to=(0, -92))
+    return k.line("M-6 -12H-1M4 -12H9", ink(color), 3).done("pad", to=(0, -92))
 
 
 def console(id: str, w: float = 300, color: str = "#4c5560", **kw: Any) -> Group:
@@ -237,7 +237,7 @@ def bowl(id: str, w: float = 130, color: str = "#6fa8d6", *, food: str = "#a9713
 
 def cup(id: str, w: float = 70, color: str = "#ffffff", **kw: Any) -> Group:
     """On the table of (x, y)."""
-    return _Kit(id, w, **kw).line("M34 -62C62 -64 62 -22 30 -24", WHITE_LINE if pale(color) else ink(color), 9).fill(soft([(-40, -84), (36, -84), (32, 0), (-36, 0)], 9), color).done("handle", by=(0.96, 0.5), mirror=True)
+    return _Kit(id, w, **kw).line("M33 -68C74 -71 74 -13 31 -17", WHITE_LINE if pale(color) else ink(color), 9).fill(soft([(-40, -84), (36, -84), (32, 0), (-36, 0)], 9), color).done("handle", by=(0.955, 0.5), mirror=True)
 
 
 # ----------------------------------------------------------------------------- furniture and outdoors, on the floor of (x, y)

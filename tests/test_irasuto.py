@@ -1,11 +1,14 @@
 """The style vector-irasutoya: every piece draws, moves and keeps its rules."""
 
+import math
 import re
 import xml.etree.ElementTree as ET
+from itertools import pairwise
 
 import pytest
 
 from vectorframes import irasuto_props as props
+from vectorframes.drawing import flatten
 from vectorframes.elements import Group
 from vectorframes.faces import alike
 from vectorframes.finish import Finish
@@ -24,6 +27,9 @@ from vectorframes.irasuto import (
     HANDS3,
     KINDS,
     LOCKS,
+    PAIRS,
+    PLACES,
+    RIM,
     TOPS3,
     Irasuto,
 )
@@ -210,7 +216,7 @@ def test_the_hair_falls_over_the_ears_and_the_blush_under_the_hair(hair):
 
 @pytest.mark.parametrize("grip", GRIPS)
 def test_a_hand_holds_a_thing_between_its_palm_and_its_fingers(grip):
-    both = grip in ("edge", "sheet")
+    both = grip in PAIRS
     p = Irasuto("p").hold(props.cup("c", 60), grip, at=0.5, until=1.5, hand="both" if both else "left")
     figure = p.element(2)
     ok(figure)
@@ -289,6 +295,35 @@ def test_the_thumb_is_on_the_inner_side_of_a_palm_that_looks_at_us(grip):
         assert (x0 + x1) / 2 * -s > 0
     card = [e for e in Irasuto("p")._fingers("h", "card", 1)[1] if e.id.startswith("h_f")][:4]
     assert all(e._local_box()[0] > 0 for e in card)                            # and the four fingers on the outer one
+
+
+@pytest.mark.parametrize("grip", ["wrap", "grip", "sheet", "handle", "card"])
+def test_what_is_behind_is_seen_between_the_tips_of_the_fingers(grip):
+    """The user wants no line inside a hand: at their tips the fingers are further from each other than the two lines round them."""
+    ends = []
+    for k in range(3 if grip == "handle" else 4):
+        points = flatten(next(e for e in Irasuto("p")._fingers("h", grip, -1)[1] if e.id == f"h_f{k}").d)[0]
+        tip = max(x for x, _ in points)
+        ends.append([y for x, y in points if x > tip - 7])
+    for above, below in pairwise(ends):
+        assert min(below) - max(above) > RIM
+
+
+@pytest.mark.parametrize("place", PLACES)
+@pytest.mark.parametrize("grip", [g for g in GRIPS if g not in PAIRS])
+def test_the_elbow_is_never_over_the_shoulder(grip, place):
+    """A phone at the chest was held with the elbow up in the air."""
+    assert Irasuto("p").hold(props.phone("a", 58), grip, to=place).holds[0]["arm"][0] <= 70
+
+
+@pytest.mark.parametrize("build", [0.8, 1.0, 1.5])
+def test_both_hands_reach_a_thing_whatever_the_body_measures(build):
+    """The hands of a wide body stayed at the sides of a gamepad, in the air."""
+    p = Irasuto("p", build=build).hold(props.gamepad("g", 130))
+    up, fore, _, long, far = p.holds[0]["arm"]
+    hand = 50 * build + 72 * long * math.sin(math.radians(up)) + (60 * far + 28) * math.sin(math.radians(fore))
+    x0, _, x1, _ = p.holds[0]["box"]
+    assert abs(hand - 0.47 * (x1 - x0)) < 3
 
 
 def test_a_box_is_between_the_arms_and_the_fingers():

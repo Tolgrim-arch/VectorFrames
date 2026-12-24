@@ -207,6 +207,8 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
 47. **Hands that hold, drawn again** (the user: thumbs on the wrong side, things taken badly, the dark fire out). The first grips were drawn as symbols; now each follows which way the palm looks. A palm to us (phone, coin) has its thumb on the inner side; one that looks inwards (mug, stick) passes the fingers in front and hides the thumb; whoever shows a sheet has the thumbs behind it.
     The elbow stays outside the body (`_bend`), and the forearm shortens instead. A box goes between the arms and the fingers. Each prop carries its grip (`held`), so `hold(thing)` is enough, and `held=` with the pose `hold` is the same thing.
     `timeline()` resolves each arm on its own: to let go of one thing used to take down the arms that held the next. A strip of frames of the change found that; a still picture did not.
+48. **Twelve grips, one hand for each** (the user asked for hard criticism, and it was deserved: nearly the same block of a fist was glued to every thing). Each grip is now drawn from how that thing is taken: three fingers in the handle of a mug, tips that come round the edge of a phone, a pinch with three free fingers, a palm with fingers under a trophy, open hands under a box, a thumb on the buttons (`pad`, new).
+    The user wants no lines inside a hand, so the fingers are apart by their silhouette: they open like a fan with a web at the root, and a test measures the gap. One thin line goes round the whole hand. Hands also reach a thing on a wide body, which they missed before.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.
