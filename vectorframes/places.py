@@ -26,6 +26,10 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path as File
 from typing import Any
 
+from vectorframes import place_food as _food  # noqa: F401  (they register their pieces)
+from vectorframes import place_nature as _nature  # noqa: F401
+from vectorframes import place_play as _play  # noqa: F401
+from vectorframes import place_town as _town  # noqa: F401
 from vectorframes.animation import Anim
 from vectorframes.colour import rgb
 from vectorframes.elements import PAGE, Element, Extent, Gradient, Group, Path, Rect, _n

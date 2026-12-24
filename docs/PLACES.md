@@ -64,6 +64,40 @@ The street of a festival: stalls of food, masks and goldfish under rows of lante
 
 ![feria japonesa](images/tools/escenarios-3d-festival.jpg)
 
+## Escuela
+
+### Escuela japonesa · `school`
+A Japanese school from its gate, with its clock, the yard of sand and cherry trees in blossom.
+
+![escuela japonesa](images/tools/escenarios-3d-school.jpg)
+
+### Salon de clases · `classroom`
+A classroom that looks at the green board, with the desks of the pupils and the windows on the left.
+
+![salon de clases](images/tools/escenarios-3d-classroom.jpg)
+
+### Pasillo de la escuela · `school-corridor`
+The corridor of the school: windows on one side, the doors of the classrooms on the other.
+
+![pasillo de la escuela](images/tools/escenarios-3d-school-corridor.jpg)
+
+## Videojuegos y tecnología
+
+### Habitacion de un jugador · `gamer-room`
+The room of somebody who plays: two screens, an arcade machine, toys, posters and strips of light.
+
+![habitacion de un jugador](images/tools/escenarios-3d-gamer-room.jpg)
+
+### Oficina de un estudio · `studio-office`
+The office of a studio that makes games: desks with screens, the plan on a board, brick and great windows.
+
+![oficina de un estudio](images/tools/escenarios-3d-studio-office.jpg)
+
+### Sala de servidores · `server-room`
+A corridor between two walls of servers, with their small lights and coloured cables.
+
+![sala de servidores](images/tools/escenarios-3d-server-room.jpg)
+
 ## Calles
 
 ### Cruce de shibuya · `shibuya`
@@ -80,6 +114,16 @@ A narrow street of bars and small shops, with its signs, wires and lanterns, and
 A street of old wooden houses with lanterns, that ends at a pagoda.
 
 ![calle antigua](images/tools/escenarios-3d-old-street.jpg)
+
+### Barrio tranquilo · `quiet-street`
+A quiet street between houses with gardens, poles with wires, a mirror on the corner and a cat.
+
+![barrio tranquilo](images/tools/escenarios-3d-quiet-street.jpg)
+
+### Parque · `park`
+A park with its path, a swing, a slide, a fountain and the city behind the trees.
+
+![parque](images/tools/escenarios-3d-park.jpg)
 
 ## Tiendas y puestos
 
@@ -103,15 +147,88 @@ Inside the convenience store: the till with its hot case, shelves of sweets and 
 
 ![interior de la tienda de conveniencia](images/tools/escenarios-3d-convenience-inside.jpg)
 
+### Tienda de ropa · `clothes-shop`
+A shop of clothes seen from the street, with dressed mannequins behind its window.
+
+![tienda de ropa](images/tools/escenarios-3d-clothes-shop.jpg)
+
+### Tienda de ropa por dentro · `clothes-inside`
+Inside the shop of clothes: rails, folded clothes, the till and the fitting rooms.
+
+![tienda de ropa por dentro](images/tools/escenarios-3d-clothes-inside.jpg)
+
 ### Tienda de consolas · `console-shop`
 A corner shop that repairs consoles, with a flat above, a machine of drinks and plants on the pavement.
 
 ![tienda de consolas](images/tools/escenarios-3d-console-shop.jpg)
 
+## Comida
+
 ### Puesto de fideos · `noodle-stall`
 A Japanese noodle stall with cloths, lanterns and stools, under a tree in blossom at the foot of the steps of a shrine.
 
 ![puesto de fideos](images/tools/escenarios-3d-noodle-stall.jpg)
+
+### Ramen por dentro · `ramen-inside`
+Inside a ramen shop: the red counter with its stools, the pots with steam, the names of the dishes and the machine of tickets.
+
+![ramen por dentro](images/tools/escenarios-3d-ramen-inside.jpg)
+
+### Local de sushi · `sushi`
+A sushi bar of wood and tiles seen from the street, with its curtain, its lanterns and the fish at the hatch.
+
+![local de sushi](images/tools/escenarios-3d-sushi.jpg)
+
+### Sushi por dentro · `sushi-inside`
+Inside the sushi bar: the belt carries its plates for ever, the case of fish and a panel of waves.
+
+![sushi por dentro](images/tools/escenarios-3d-sushi-inside.jpg)
+
+## Bosque
+
+### Bosque · `forest`
+The edge of a wood of firs with its path, a signpost with a lantern and mountains behind.
+
+![bosque](images/tools/escenarios-3d-forest.jpg)
+
+### Dentro del bosque · `forest-inside`
+Inside the wood: great trunks, ferns, mushrooms and a fallen tree; fireflies at night.
+
+![dentro del bosque](images/tools/escenarios-3d-forest-inside.jpg)
+
+### Rio en el bosque · `forest-river`
+A river that runs between stones in the wood, with a little bridge.
+
+![rio en el bosque](images/tools/escenarios-3d-forest-river.jpg)
+
+### Fogata · `campfire`
+A clearing in the wood with a fire, a pot over it, a tent and trunks to sit on.
+
+![fogata](images/tools/escenarios-3d-campfire.jpg)
+
+## Mar
+
+### Zona costera · `coast`
+A beach with its jetty of wood, a parasol, a small boat, and a lighthouse on the cape.
+
+![zona costera](images/tools/escenarios-3d-coast.jpg)
+
+### Zona de pesca · `fishing-harbour`
+A harbour of fishermen: boats tied to the quay, the market with its boxes of fish, nets and gulls.
+
+![zona de pesca](images/tools/escenarios-3d-fishing-harbour.jpg)
+
+## Fábrica
+
+### Fabrica · `factory`
+A factory of brick with its roof like a saw, chimneys that smoke, tanks and a forklift.
+
+![fabrica](images/tools/escenarios-3d-factory.jpg)
+
+### Fabrica por dentro · `factory-inside`
+Inside the factory: belts that never stop, robot arms, great wheels and tanks.
+
+![fabrica por dentro](images/tools/escenarios-3d-factory-inside.jpg)
 
 ## Noticias
 
@@ -177,3 +294,15 @@ A police station from the street, with its patrol car, its red lamps and its boa
 Inside the police station: the counter, desks, a case joined by a red thread and the bars of a cell.
 
 ![interior de la estacion de policia](images/tools/escenarios-3d-police-inside.jpg)
+
+## Bomberos
+
+### Estacion de bomberos · `fire-station`
+A fire station with its two great doors, an engine inside and the tower of the bell.
+
+![estacion de bomberos](images/tools/escenarios-3d-fire-station.jpg)
+
+### Estacion de bomberos por dentro · `fire-inside`
+Inside the fire station: the engine, the pole, the coats and helmets in their lockers.
+
+![estacion de bomberos por dentro](images/tools/escenarios-3d-fire-inside.jpg)

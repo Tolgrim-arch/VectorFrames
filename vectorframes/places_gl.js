@@ -9,7 +9,7 @@ window.VFPlaces = (() => {
   // ------------------------------------------------------------------ shaders
   const SUN = `uniform vec3 U,V,L,mid,wide; vec3 sun(vec3 p){ return (vec3(dot(p,U),dot(p,V),dot(p,L))-mid)/wide; }`;
   const LAMP = `const float T=${SPREAD.toFixed(2)}, n=${NEAR.toFixed(3)}; float deep(float z,float f){ return (f+n)/(f-n)-2.*f*n/((f-n)*z); }`;
-  const EYE = `uniform vec3 eye; uniform vec4 cam; uniform float yaw; vec4 seen(vec3 p){ vec3 d=p-eye; float c=cos(yaw),s=sin(yaw); vec3 r=vec3(d.x*c-d.z*s, d.y, d.x*s+d.z*c); float a=.2,b=90.; return vec4(r.x*cam.x+cam.z*r.z, r.y*cam.y+cam.w*r.z, r.z*(b+a)/(b-a)-2.*a*b/(b-a), r.z); }`;
+  const EYE = `uniform vec3 eye; uniform vec4 cam; uniform float yaw; vec4 seen(vec3 p){ vec3 d=p-eye; float c=cos(yaw),s=sin(yaw); vec3 r=vec3(d.x*c-d.z*s, d.y, d.x*s+d.z*c); float a=.2,b=4000.; return vec4(r.x*cam.x+cam.z*r.z, r.y*cam.y+cam.w*r.z, r.z*(b+a)/(b-a)-2.*a*b/(b-a), r.z); }`;
   const CUT = `in vec2 q; uniform sampler2D pose; out vec4 o; void main(){ if(q.x>=0. && texture(pose,q).r<.5) discard; o=vec4(1.); }`;
   const SHADERS = {
     sun: [`in vec3 pos; in vec2 uv; out vec2 q; uniform vec3 move; ${SUN} void main(){ q=uv; gl_Position=vec4(sun(pos+move),1.); }`, CUT],
