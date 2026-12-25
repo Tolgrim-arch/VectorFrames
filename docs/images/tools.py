@@ -47,20 +47,22 @@ def places(only=()):
 
 
 CLIMATES = {"lluvia": (0.3, 2.4), "tormenta": (0.7, 2.8), "tornado": (0.8, 3.2), "calor": (0.7, 2.8), "arena": (0.5, 2.4)}      # scene of examples/weather.py: where its GIF begins, how long it is
+NATURE = {"nieve": (0.8, 2.4), "ventisca": (0.9, 2.3), "niebla": (0.6, 2.6), "petalos": (1.4, 2.4), "otono": (1.0, 2.4), "aurora": (0.6, 2.4), "arcoiris": (0.3, 2.4), "filtracion": (0.3, 3.0)}      # the same, of examples/nature.py
 
 
 def climates():
     """The weathers of README.md, cut from the finished video (minutes): the places are painted in 3D, which `gif` does not do. build/weather.mp4 is used if it is there."""
-    video, t = ROOT / "build" / "weather.mp4", 0.0
-    if not video.is_file():
-        subprocess.run([sys.executable, "-m", "vectorframes", "render", str(ROOT / "examples" / "weather.py"), "-o", str(video)], cwd=ROOT, check=True)
-    for s in load(str(ROOT / "examples" / "weather.py")).scenes:
-        if s.id in CLIMATES:
-            at, dur = CLIMATES[s.id]
-            out = HOME / f"efectos-climaticos-{s.id}.gif"
-            subprocess.run([_ffmpeg(), "-v", "error", "-y", "-ss", f"{t + at:.3f}", "-t", str(dur), "-i", str(video), "-vf", "fps=10,scale=216:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=72:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle", str(out)], check=True)
-            print(f"{out.name}: {out.stat().st_size // 1024} KB")
-        t += s.duration
+    for film, cuts in (("weather", CLIMATES), ("nature", NATURE)):
+        video, t = ROOT / "build" / f"{film}.mp4", 0.0
+        if not video.is_file():
+            subprocess.run([sys.executable, "-m", "vectorframes", "render", str(ROOT / "examples" / f"{film}.py"), "-o", str(video)], cwd=ROOT, check=True)
+        for s in load(str(ROOT / "examples" / f"{film}.py")).scenes:
+            if s.id in cuts:
+                at, dur = cuts[s.id]
+                out = HOME / f"efectos-climaticos-{s.id}.gif"
+                subprocess.run([_ffmpeg(), "-v", "error", "-y", "-ss", f"{t + at:.3f}", "-t", str(dur), "-i", str(video), "-vf", "fps=10,scale=216:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=72:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle", str(out)], check=True)
+                print(f"{out.name}: {out.stat().st_size // 1024} KB")
+            t += s.duration
 
 
 def poses():

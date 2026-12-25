@@ -33,7 +33,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | Things with a personality | [ShapeGuys](#shapeguys): 40 shapes and objects that feel, fly and walk |
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters)<br>Saved, by their name: [Makima](#saved-characters) |
 | Places with light | [Escenarios 3D](#escenarios-3d): [every ready place](docs/PLACES.md), at five hours of the day |
-| Weather | [Efectos Climáticos](#efectos-climáticos): rain, storm and thunder, tornado, heat, sandstorm |
+| Weather | [Efectos Climáticos](#efectos-climáticos): rain, storm and thunder, tornado, heat, sandstorm, snow, blizzard, fog, petals, autumn, aurora, rainbow, flood |
 | The body and what harms it | [Cuerpo por Dentro · Serpientes](#cuerpo-por-dentro) |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
 | To tell what happened | [Línea de Tiempo en Camino · en Cinta · en Sendero · en Horizonte · en Épocas](#línea-de-tiempo) |
@@ -143,18 +143,28 @@ Say *"Usa los Escenarios 3D: el puesto de fideos japoneses de noche, con la chic
 `python -m vectorframes place noodle-stall` paints this sheet, and `place my_place.py` that of your own. The agent finds how to build them, with the exact look, in the skill [`vf-places`](.claude/skills/vf-places/SKILL.md). Source: [`examples/places.py`](examples/places.py); a small one to copy: [`examples/place_starter.py`](examples/place_starter.py).
 
 ### Efectos Climáticos
-*(weather effects)* Rain, a storm with bolts and thunder, a tornado, a day of heat and a sandstorm, over any Escenario 3D or flat scene. The light changes with them, lamps turn on, the floor fills with puddles, and each one brings its sound.
+*(weather effects)* Rain, a storm with bolts and thunder, a tornado, a day of heat, a sandstorm, snow, a blizzard, fog, petals, autumn, an aurora, a rainbow and a flood, over any Escenario 3D or flat scene. The light changes with them, lamps turn on, the floor fills with puddles, and each one brings its sound.
 
 | Lluvia | Tormenta y truenos | Tornado | Día caluroso | Tormenta de arena |
 |:---:|:---:|:---:|:---:|:---:|
 | <img src="docs/images/tools/efectos-climaticos-lluvia.gif" width="170" alt="Rain over a Japanese noodle stall, with puddles"> | <img src="docs/images/tools/efectos-climaticos-tormenta.gif" width="170" alt="Bolts over a street of Tokyo at night"> | <img src="docs/images/tools/efectos-climaticos-tornado.gif" width="170" alt="A tornado on a desert road takes a sign that says Tornado"> | <img src="docs/images/tools/efectos-climaticos-calor.gif" width="170" alt="A great sun over the desert and a tumbleweed that rolls"> | <img src="docs/images/tools/efectos-climaticos-arena.gif" width="170" alt="Sand runs through the air of the desert"> |
 | *"Usa los Efectos Climáticos: lluvia sobre el puesto de fideos"* | *"Haz una tormenta y truenos cuando se cae el servidor"* | *"Con el efecto de un tornado que se lleve la palabra gratis"* | *"Muestra un día caluroso en el desierto"* | *"Con una tormenta de arena en la carretera del desierto"* |
 
-They work at the five moments of the day; in a room or a train they stay behind the windows. The tornado takes away what you say. Over any drawing, too:
+| Nieve | Ventisca | Niebla | Pétalos de cerezo |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/tools/efectos-climaticos-nieve.gif" width="190" alt="Snow at night on the roofs of a noodle stall and on the title"> | <img src="docs/images/tools/efectos-climaticos-ventisca.gif" width="190" alt="A blizzard in the forest takes the title away"> | <img src="docs/images/tools/efectos-climaticos-niebla.gif" width="190" alt="Fog between old houses closes over the title"> | <img src="docs/images/tools/efectos-climaticos-petalos.gif" width="190" alt="Cherry petals run through a quiet street"> |
+| *"Con nieve de noche en el puesto de fideos"* | *"Una ventisca se lleva la palabra"* | *"Que la niebla se trague el nombre de la empresa"* | *"Con pétalos de cerezo en la calle"* |
+
+| Hojas de otoño | Aurora boreal | Arcoíris | Inundación |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/tools/efectos-climaticos-otono.gif" width="190" alt="A gust of autumn leaves in a park takes the title"> | <img src="docs/images/tools/efectos-climaticos-aurora.gif" width="190" alt="An aurora over the mountains of the forest"> | <img src="docs/images/tools/efectos-climaticos-arcoiris.gif" width="190" alt="A rainbow is drawn behind a temple"> | <img src="docs/images/tools/efectos-climaticos-filtracion.gif" width="190" alt="A room of servers is flooded, the title falls into the water, a duck floats"> |
+| *"El parque en otoño"* | *"Una aurora boreal sobre el bosque"* | *"Que salga un arcoíris detrás del templo"* | *"Inunda la sala de servidores cuando digo filtración"* |
+
+They work at the five moments of the day; in a room or a train they stay behind the windows. The aurora is for the night and the rainbow for the day; the flood also enters rooms. The tornado, the wind, the fog and the water take away what you say. Over any drawing, too:
 
 <img src="docs/images/tools/efectos-climaticos.gif" width="260" alt="A storm over a small house and a tree, with two bolts">
 
-`python -m vectorframes place noodle-stall --weather storm` paints a place under a weather. Source: [`examples/weather.py`](examples/weather.py). The agent finds them in the skill [`vf-weather`](.claude/skills/vf-weather/SKILL.md).
+`python -m vectorframes place noodle-stall --weather storm` paints a place under a weather. Source: [`examples/weather.py`](examples/weather.py) and [`examples/nature.py`](examples/nature.py). The agent finds them in the skill [`vf-weather`](.claude/skills/vf-weather/SKILL.md).
 
 ### Cuerpo por Dentro
 *(inside the body)* Skin, a blood vessel, cells with a face, venom, antibodies, clots and wounds that heal, in big dithered pixels. The camera goes into a character and comes out again. Made for medical shorts that loop, with everything on the music.
