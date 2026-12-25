@@ -35,3 +35,11 @@ fizzpop weighed 30 MB and the connector refuses more than about 7 MB; two passes
 
 ## L009 · look · 2026-12-24 · Look at every hand at 4x, on both sides: which way the palm looks, and where that hand has its thumb
 Grips that looked right in a small sheet had the thumb of the other arm. Then, drawn finger by finger, they were correct and out of the style. A new part copies the simplest one the style already has (the ball of the sign of peace), and is judged beside it. A strip of frames also showed that two things held in a row dropped the arms.
+
+## L010 · storyboard · 2026-12-24 · In a loop, draw the first scene and the last as one shot that crosses the end, and show it from two places
+- Seen in: mordedura-serpiente
+In mordedura-serpiente beats 60 to 72 are one function seen twice (retimed): the last frame differs from the first exactly as much as the first from the second, with a character in the middle of a step
+
+## L011 · look · 2026-12-24 · Put behind the letters the calm part of the picture: plan the camera of each part with its sign
+- Seen in: mordedura-serpiente
+In mordedura-serpiente the gold words fell over a gold net in six parts; the whole camera had to be written again

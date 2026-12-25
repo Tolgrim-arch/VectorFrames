@@ -274,6 +274,25 @@
     ]
    }
   },
+  "vf-body": {
+   "stage": "look",
+   "use_when": "the user names Cuerpo por Dentro or Serpientes, the video is medical or biological (a haemorrhage, a wound, a bite, an infection, a medicine, how something heals), or a snake is seen",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "a scene of video.py"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "every claim is in research.md"
+    ],
+    "judged": [
+     "the harm and the cure are understood with the texts covered",
+     "nothing is promised that the source does not say"
+    ]
+   }
+  },
   "vf-weather": {
    "stage": "look",
    "use_when": "the user names Efectos Climáticos, rain, a storm, thunder, a tornado, a day of heat, a desert or a sandstorm, or a scene needs weather or the mood that it gives",
