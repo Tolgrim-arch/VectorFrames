@@ -26,7 +26,7 @@ you only know what everybody knows, you can only write what everybody writes.
 6. **Check the date.** Stars, prices, versions, "currently": note when you checked. In a trend, find out why *now*.
 
 ## By type of topic
-- **GitHub repository**: open the README, the code that does the central trick, issues, releases and licence. Run it if you can. Note what
+- **GitHub repository**: `python -m vectorframes repo owner/name --project <slug>` writes stars, licence, dates and releases, with their source. They are not the research: open the README, the code that does the central trick, issues, releases and licence. Run it if you can. Note what
   you verified and what the author claims. Stars show interest, not quality.
 - **Technology**: separate what it does today from what is announced.
 - **Game news and controversies**: read `references/disputes.md`.

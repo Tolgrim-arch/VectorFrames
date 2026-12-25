@@ -20,7 +20,7 @@ _MD = ("script.md", "storyboard.md", "song.md")                                 
 def sources(project: str | Path) -> list[Path]:
     """The files that a change of the video would touch."""
     d = Path(project)
-    return sorted({*d.glob("*.py"), *(d / f for f in (*_MD, "words.json") if (d / f).is_file()), *(p for p in (d / "assets").rglob("*") if p.is_file())})
+    return sorted({*d.glob("*.py"), *(d / f for f in (*_MD, "words.json", "repo.json") if (d / f).is_file()), *(p for p in (d / "assets").rglob("*") if p.is_file())})
 
 
 def version(project: str | Path) -> str:

@@ -6,7 +6,7 @@ import pytest
 
 np = pytest.importorskip("numpy")
 
-from vectorframes import beats
+from vectorframes import beats, recipes
 from vectorframes.callouts import balloon, callout
 from vectorframes.composition import Composition, Scene
 from vectorframes.elements import Rect
@@ -139,7 +139,7 @@ def test_a_closed_wound_leaves_the_skin_whole():
     ("haz un short médico como el de la mordedura, de cómo se cierra un corte en el dedo", True), ("shorts de información médica, como hemorragias", True), ("¿Qué pasa en tu cuerpo cuando te pica una abeja?", True), ("un video como el de la mordedura de serpiente", True),
     ("a medical short about a burn", True), ("un video médico con voz en off sobre la gripe", False), ("un video sobre una polémica médica", False), ("un short de GitHub", False), ("un video narrado: qué pasa en tu cuerpo si no duermes", False)])
 def test_a_request_for_a_medical_short_is_recognised(request_, medical):
-    assert beats.medical_in(request_) is medical
+    assert (getattr(recipes.find(request_), "skill", "") == "vf-medical-short") is medical
 
 
 def test_a_medical_short_starts_from_a_film_that_works_and_does_not_let_it_through(tmp_path):

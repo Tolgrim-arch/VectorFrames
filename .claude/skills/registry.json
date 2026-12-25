@@ -299,6 +299,33 @@
     ]
    }
   },
+  "vf-repo-short": {
+   "stage": "all",
+   "use_when": "the user wants a short about a GitHub repository, or that recommends several (trending ones, tools, open source), without a voice; brief.md says `Recipe: vf-repo-short`",
+   "depends": [
+    "vf-research",
+    "vf-pulse"
+   ],
+   "references": {},
+   "deliverables": [
+    "repo.json",
+    "beats.md",
+    "video.py",
+    "build/video.mp4"
+   ],
+   "accepted_when": {
+    "verified": [
+     "repo.json has the figures of today and research.md the facts with sources",
+     "nothing of the starter is left",
+     "it closes on itself"
+    ],
+    "judged": [
+     "who has never programmed can say what it is for",
+     "what is seen working is what the program really does",
+     "a limit is told that an advert would hide"
+    ]
+   }
+  },
   "vf-body": {
    "stage": "look",
    "use_when": "the user names Cuerpo por Dentro or Serpientes, the video is medical or biological (a haemorrhage, a wound, a bite, an infection, a medicine, how something heals), or a snake is seen",

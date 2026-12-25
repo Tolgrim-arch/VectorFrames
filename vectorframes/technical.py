@@ -212,7 +212,7 @@ def terminal(id: str, lines: list[str | tuple[str, str]], *, w: float = 960, tit
              times: list[float] | None = None, cps: float = 22, largest: float = 56, **kw: Any) -> Group:
     """Commands and their output, as large as the longest line allows. Copy real output: do not invent it.
 
-    lines: "text", or (kind, "text") with kind in `colors`. A line that starts with "$ " is typed at `cps`; the others appear at once.
+    lines: "text", or (kind, "text") with kind in `colors`. A line that starts with "$ " (a command) or "> " (what is asked to an assistant) is typed at `cps`; the others appear at once.
     times: when each line starts (for example with s.T); without it everything is already there. Raises if the type would be unreadable on a phone.
     """
     rows = [("", x) if isinstance(x, str) else x for x in lines]
@@ -228,7 +228,7 @@ def terminal(id: str, lines: list[str | tuple[str, str]], *, w: float = 960, tit
     body: list[Element] = []
     for i, (kind, text) in enumerate(rows):
         y, t = 44 + lead * (i + 0.5), None if times is None else times[i]
-        for a, chunk in enumerate(_typed(text, cps) if t is not None and text.startswith("$ ") else [(0.0, 0, text)]):
+        for a, chunk in enumerate(_typed(text, cps) if t is not None and text.startswith(("$ ", "> ")) else [(0.0, 0, text)]):
             at, col, s = chunk
             op: Any = 1.0 if t is None else Anim(keys((0, 0), (max(t + at, 1e-3), 0, "hold"), (max(t + at, 1e-3) + 0.001, 1, "hold")).keys)
             body.append(Text(f"{id}_{i}_{a}", text=s, x=40 + col * advance * size, y=y, size=size, weight=500, family=MONO, align="start",
@@ -238,4 +238,4 @@ def terminal(id: str, lines: list[str | tuple[str, str]], *, w: float = 960, tit
 
 def _typed(text: str, cps: float) -> list[tuple[float, int, str]]:
     """(delay, column, piece): the prompt is there, and the command arrives letter by letter."""
-    return [(0.0, 0, "$")] + [(0.25 + k / cps, k + 2, c) for k, c in enumerate(text[2:]) if c != " "]
+    return [(0.0, 0, text[0])] + [(0.25 + k / cps, k + 2, c) for k, c in enumerate(text[2:]) if c != " "]

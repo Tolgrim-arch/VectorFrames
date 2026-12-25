@@ -13,6 +13,8 @@ import re
 import sys
 from pathlib import Path
 
+from vectorframes import recipes
+
 FORMAT = "pulse"
 COMMANDS = ("check", "preview", "boards", "look", "review", "mix", "render", "build", "lint", "music", "critique", "gif")
 NO_VOICE = {"voice": "", "intake": "", "hooks": "", "animatic": " Its plan is beats.md; its images: python -m vectorframes boards {d}"}
@@ -107,20 +109,6 @@ def asked_in(request: str) -> bool:
     return any(re.search(p, words(request)) for p in _ASKED)
 
 
-_MEDICAL = (r"\b(?:shorts?|videos?|reels?|clips?|tiktoks?|animacion(?:es)?)(?: (?!sobre\b)\w+)? (?:medic[oa]s?|de medicina)\b", r"\bmedical (?:shorts?|videos?|reels?|clips?|animations?)\b", r"\b(?:shorts?|videos?|reels?) (?:de|con|of|with) (?:informacion medica|medical information)\b",
-            r"\bscience in 8 ?bits?\b", r"\b(?:como|igual que|estilo|like) (?:\w+ ){0,5}(?:mordedura|snake ?bite)\b", r"\b(?:pasa|ocurre|sucede|hace|happens)(?: \w+){0,3} (?:en|dentro de|in|inside) (?:tu|el|su|nuestro|your|the) (?:cuerpo|body)\b")
-_SPOKEN = r"\b(?:con (?:mi |una |tu )?(?:voz|narracion|locucion|narrador)|voz en off|narrad[oa]s?|with (?:a |my )?(?:voice|narration)|voice ?over|narrated)\b"
-MEDICAL = ("vector-irasutoya", "pixelbeat")                                           # characters outside the body, pixels inside it
-
-
-def medical_in(request: str) -> bool:
-    """Does a request ask for a short like the one of the snakebite ("un short medico de como se cierra un corte", "que pasa en tu cuerpo si...")? Not if it wants a voice."""
-    from vectorframes.styles import words
-
-    said = words(request)
-    return any(re.search(p, said) for p in _MEDICAL) and not re.search(_SPOKEN, said)
-
-
 # ----------------------------------------------------------------------------- which projects are of this kind
 def _defines(script: Path) -> bool:
     return script.is_file() and re.search(r"^pulse\s*=", script.read_text(encoding="utf-8"), flags=re.MULTILINE) is not None
@@ -145,23 +133,19 @@ def all_projects() -> list[Path]:
     return [d for d in sorted(Path("projects").glob("*/")) if is_pulse(d)]
 
 
-def scaffold(project: Path, name: str, *, mixed: bool = False, sharp: bool = False, medical: bool = False) -> None:
+def scaffold(project: Path, name: str, *, mixed: bool = False, sharp: bool = False, recipe: recipes.Recipe | None = None) -> None:
     """Leave in a new project the files of this kind only. mixed: pixelbeat together with another style. sharp: another style alone, or a look of its own.
-    medical: the starter of a medical short (skill vf-medical-short)."""
+    recipe: with the film of its starter (recipes.py)."""
     for f in ("story.md", "script.md", "art.md", "storyboard.md", "sound_design.py"):
         (project / f).unlink(missing_ok=True)
     (project / "audio").rmdir()
     for f, text in TEMPLATES.items():
         (project / f).write_text((text if f != "video.py" else SCENES if sharp else MIXED if mixed else text).format(name=name), encoding="utf-8")
-    if medical:                                                                       # a whole film that works, to be told again with another story
-        home = Path(__file__).parent / "starters" / "medical"
-        for f in ("beats.md", "video.py"):
-            (project / f).write_text((home / f).read_text(encoding="utf-8").replace("{name}", name), encoding="utf-8")
-        look = project / "look.py"
-        look.write_text(look.read_text(encoding="utf-8").rstrip() + "\n" + (home / "look.py").read_text(encoding="utf-8"), encoding="utf-8")
+    if recipe:                                                                        # a whole film that works, to be told again with another story
+        recipes.start(project, recipe, name)
     brief = project / "brief.md"
     md = brief.read_text(encoding="utf-8")
-    more = f"\n- Format: {FORMAT}" + ("\n- Recipe: vf-medical-short" if medical else "")
+    more = f"\n- Format: {FORMAT}" + (f"\n- Recipe: {recipe.skill}" if recipe else "")
     brief.write_text(re.sub(r"^(- Style:.*)$", lambda m: m[1] + more, md, count=1, flags=re.MULTILINE), encoding="utf-8")
 
 
@@ -228,6 +212,7 @@ def status(project: Path, *, quick: bool = False):
     from vectorframes.project import is_fresh
 
     d, st, cmd = Path(project), Status(Path(project)), "python -m vectorframes"
+    kind = recipes.of(d)
     how = (*filter(None, [gates.setting(d, "Recipe")]), "vf-pulse")                  # a recipe is the skill of a whole kind of video
 
     def stop(stage: str, todo: str, skill: tuple = (), problems: list[str] | None = None):
@@ -246,6 +231,8 @@ def status(project: Path, *, quick: bool = False):
         st.notes += catalog.hints(d)
     st.done.append(f"brief ({gates.mode(d)} mode, format pulse: no voice, every action on the music{f', style {style}' if style else ''})")
     errs = [str(f) for f in story.check_stage(d, "research") if f.level == "error"]
+    if first := recipes.todo(d):
+        return stop("research", f"get the figures of the repository: {first}", ("vf-research", *how[:1]), [f"{'repo.json still holds the figures of the starter' if (d / 'repo.json').is_file() else 'repo.json is missing'}", *errs])
     if errs:
         return stop("research", f"fill in brief.md, write {d / 'research.md'}, then: {cmd} check {d}", ("vf-research",), errs)
     st.done.append("research")
@@ -255,7 +242,7 @@ def status(project: Path, *, quick: bool = False):
     st.done.append("beats written")
     if (d / "video.py").is_file() and re.search(r"^# STARTER:", (d / "video.py").read_text(encoding="utf-8"), flags=re.MULTILINE):
         return stop("video", f"tell the story of beats.md in {d / 'video.py'}, part by part, looking at each one: {cmd} preview {d} --beats 0 2 5. When nothing of the starter is left, delete its line '# STARTER:'", how,
-                    ["video.py still tells the story of the starter (a scraped knee)"])
+                    [f"video.py still tells the story of the starter ({kind.story if kind else 'its own'})"])
     try:
         now = measured(d / "video.py", known_only=quick)
     except RuntimeError as exc:
@@ -399,4 +386,4 @@ def _render(a, d: Path, script: Path, v, is_project: bool) -> int:
     return 0
 
 
-__all__ = ["all_projects", "find", "is_pulse", "load", "medical_in", "plan_problems", "refuse", "run", "scaffold", "status"]
+__all__ = ["all_projects", "find", "is_pulse", "load", "plan_problems", "refuse", "run", "scaffold", "status"]

@@ -1,0 +1,25 @@
+{
+ "starter": true,
+ "name": "Tolgrim-arch/VectorFrames",
+ "url": "https://github.com/Tolgrim-arch/VectorFrames",
+ "description": "",
+ "homepage": "",
+ "topics": [],
+ "stars": 0,
+ "forks": 0,
+ "license": "",
+ "languages": {
+  "Python": 100.0
+ },
+ "created": "2026-12-21",
+ "pushed": "2026-12-25",
+ "release": {
+  "tag": "models-v1",
+  "date": "2026-12-21"
+ },
+ "commits": 198,
+ "contributors": 3,
+ "archived": false,
+ "fork_of": "",
+ "checked": "2026-12-25"
+}

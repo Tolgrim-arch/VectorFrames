@@ -44,6 +44,9 @@ balloon("b", "¡Yo lo tapo!", at=(420, 800), start=t1, end=t1 + 1.5)            
 ```
 In any scene, in px. **In a video that explains, every new thing gets its name on the word that mentions it**, and what it does in four words. `card_size(text, note)` to place it.
 
+## `vectorframes.repo_pieces`
+`repo_card(id, repo, at, says=, chips=[...])` (repo.json of `python -m vectorframes repo`), `belt(id, [("GUION", t), ...], stages)` (one thing that each machine changes: any process in steps), `count_up(id, to, start, end)`, `chip(id, text, at)`, `editor(id, cuts, broken=)`. How to use them: `vf-repo-short`.
+
 ## `vectorframes.technical`
 ```python
 iso  = Iso(540, 1100, scale=4)                       # x down-right, y down-left, z up, in units

@@ -260,6 +260,9 @@ A price can burst into coins, or a title jump out of the confetti. The sign of t
 
 **A whole medical short**, without a voice, on the beat and in a perfect loop: *"Haz un short médico de cómo se cierra un corte en el dedo"*. The skill [`vf-medical-short`](.claude/skills/vf-medical-short/SKILL.md) prepares the project with a film that already works, to be told again with another story. The first one: [`projects/mordedura-serpiente`](projects/mordedura-serpiente/beats.md). The agent finds them in the skill [`vf-body`](.claude/skills/vf-body/SKILL.md).
 
+### Repositorios de GitHub
+**A whole short about a repository**, without a voice, on the beat and in a perfect loop: *"Haz un short sobre el repositorio de GitHub ollama/ollama"*, or *"Recomiéndame 5 repositorios de GitHub para aprender a programar"*. The skill [`vf-repo-short`](.claude/skills/vf-repo-short/SKILL.md) prepares the project with a film that already works, and `python -m vectorframes repo owner/name --project <slug>` brings its stars, licence, languages, dates and commits from GitHub, with the day on which they were true. The card of a repository, a belt of machines that shows how anything is done step by step, and a number that counts up serve in any video (`vectorframes.repo_pieces`).
+
 ### Movement
 Everything that an expert in After Effects or Alight Motion would do, ready to use on a word, a character, a logo or a picture. **The name to say is over each GIF.** Put it in this sentence:
 

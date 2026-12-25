@@ -747,6 +747,9 @@ def _main(argv: list[str] | None = None) -> int:
     sub.add_parser("doctor", help="check this machine: what is missing, what it is for and how to install it")
     ss = sub.add_parser("status", help="where a project is in the pipeline and the exact next step (no name: all projects)")
     ss.add_argument("project", nargs="?")
+    rp = sub.add_parser("repo", help="the figures of a GitHub repository with their source and date: stars, licence, languages, releases, commits; with --project they go to research.md and to the film")
+    rp.add_argument("repo", nargs="*", help="owner/name or its address, several for a list; nothing: bring those of the project up to date")
+    rp.add_argument("--project", default="")
     te = sub.add_parser("test", help="the tests of VectorFrames and ruff, on every core and in the right environment (some files: test tests/test_cli.py)")
     te.add_argument("what", nargs="*", help="files or test ids; nothing: all")
     dl = sub.add_parser("deliver", help="note that the user has the video, so that no later session does it again")
@@ -812,6 +815,11 @@ def _main(argv: list[str] | None = None) -> int:
         print(str(status(resolve_project(a.project))) if a.project else overview(projects()) or
               "No projects yet.\nNext: python -m vectorframes new <name> --request \"<what the user asked for>\" --language es\n"
               "Read: python -m vectorframes read vf-video-workflow")
+        return 0
+    if a.cmd == "repo":
+        from vectorframes import github
+
+        print(github.run(a.repo, resolve_project(a.project) if a.project else None))
         return 0
     if a.cmd == "test":
         from vectorframes.tools import run_tests
@@ -905,7 +913,7 @@ def _main(argv: list[str] | None = None) -> int:
             print(pj.voice_request(proj))
         return 0
     if a.cmd == "new":
-        from vectorframes import beats, catalog, gates, styles
+        from vectorframes import beats, catalog, github, recipes, styles
         from vectorframes.project import new_project
 
         d = new_project(a.root, a.name, request=a.request, language=a.language, mode=a.mode, ask=a.ask, deliver=a.deliver, style=a.style, format=a.format)
@@ -913,11 +921,13 @@ def _main(argv: list[str] | None = None) -> int:
         if style := ", ".join(styles.all_of(d)):
             print(f"Style: {style} (its pieces are in look.py)")
         if beats.is_pulse(d):
-            if gates.setting(d, "Recipe"):
-                print("Recipe: medical short (skill vf-medical-short). video.py is already a whole film about a scraped knee: tell this story with it")
+            if recipe := recipes.of(d):
+                print(f"Recipe: {recipe.label} (skill {recipe.skill}). video.py is already a whole film about {recipe.story}: tell this story with it")
             print("Format: pulse (no voice, everything on the beat: the plan is beats.md, the skill vf-pulse). If they do want a voice: delete the folder and use --format voice")
         if tools := catalog.of(d):
             print(f"Tools: {', '.join(t.name for t in tools)}")
+        if repo := github.named_in(a.request):
+            print(f"Repository: its figures, with source and date: python -m vectorframes repo {repo} --project {d}")
         for hint in catalog.hints(d):
             print(f"Maybe: {hint}")
         print(f"Next: python -m vectorframes status {d}", file=sys.stderr)
