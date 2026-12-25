@@ -31,6 +31,7 @@ The idea that carries the video must be noticed by someone who has not been told
 | something is won, reached, sold, earned or wasted | `efectos-de-celebracion`: confetti, fireworks that write a figure, coins, banknotes |
 | somebody arrives, travels, grows strong; a thing appears or is lost | `energia-y-magia`: portals, auras, lights, speed lines, passages between places |
 | a mood or a slow threat: terror, a leak, a freeze, a farewell | `efectos-climaticos`: fog, flood, snow, petals, autumn, aurora, rainbow |
+| a studio, a price or a plan collapses, burns or trembles | `efectos-de-destruccion`: explosion, fire, smoke, debris, cracks, earthquake |
 | the first seconds, or the blow that changes everything | `efectos-espectaculares`: meteorite, tsunami, volcano, eclipse, zero gravity |
 
 One or two in a video, where the story turns. An effect that means nothing there is worse than none. The rest of the pieces: `python -m vectorframes tools`.
