@@ -34,6 +34,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters)<br>Saved, by their name: [Makima](#saved-characters) |
 | Places with light | [Escenarios 3D](#escenarios-3d): [every ready place](docs/PLACES.md), at five hours of the day |
 | Weather | [Efectos Climáticos](#efectos-climáticos): rain, storm and thunder, tornado, heat, sandstorm |
+| Destruction | [Efectos de Destrucción](#efectos-de-destrucción): explosion, smoke, fire, debris, cracks, earthquake |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
 | To tell what happened | [Línea de Tiempo en Camino · en Cinta · en Sendero · en Horizonte · en Épocas](#línea-de-tiempo) |
 | To explain | [Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
@@ -154,6 +155,20 @@ They work at the five moments of the day; in a room or a train they stay behind 
 <img src="docs/images/tools/efectos-climaticos.gif" width="260" alt="A storm over a small house and a tree, with two bolts">
 
 `python -m vectorframes place noodle-stall --weather storm` paints a place under a weather. Source: [`examples/weather.py`](examples/weather.py). The agent finds them in the skill [`vf-weather`](.claude/skills/vf-weather/SKILL.md).
+
+### Efectos de Destrucción
+*(destruction effects)* An explosion, smoke, fire, debris, cracks and an earthquake, over any Escenario 3D or flat scene. They light the place and throw real shadows, the camera trembles, the buildings lean, your words break into blocks or burn, and each one brings its sound.
+
+| Explosión | Incendio | Terremoto y grietas | Derrumbe | Humo |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/images/tools/efectos-de-destruccion-explosion.gif" width="170" alt="A ball of fire opens in a street of Tokyo at night and the title breaks into blocks"> | <img src="docs/images/tools/efectos-de-destruccion-incendio.gif" width="170" alt="A shop of consoles on fire, and the title burns with it"> | <img src="docs/images/tools/efectos-de-destruccion-terremoto.gif" width="170" alt="An old street trembles, its houses lean and the floor cracks"> | <img src="docs/images/tools/efectos-de-destruccion-derrumbe.gif" width="170" alt="The ceiling of a studio falls in pieces that bounce and stay"> | <img src="docs/images/tools/efectos-de-destruccion-humo.gif" width="170" alt="Smoke rises from a server until it catches fire"> |
+| *"Usa los Efectos de Destrucción: una explosión en la calle cuando digo cierre"* | *"Haz un incendio en la tienda y que se queme el título"* | *"Que un terremoto sacuda la calle y se abran grietas"* | *"Con escombros que caen del techo del estudio"* | *"Que salga humo negro del servidor"* |
+
+They mix with each other and with the [weather](#efectos-climáticos). Over any drawing, too:
+
+<img src="docs/images/tools/efectos-de-destruccion.gif" width="260" alt="An explosion beside a small house breaks the word adiós into blocks">
+
+`python -m vectorframes place old-street --destruction explosion` paints a place with one. Source: [`examples/destruction.py`](examples/destruction.py). The agent finds them in the skill [`vf-destruction`](.claude/skills/vf-destruction/SKILL.md).
 
 ### Movement
 Everything that an expert in After Effects or Alight Motion would do, ready to use on a word, a character, a logo or a picture. **The name to say is over each GIF.** Put it in this sentence:

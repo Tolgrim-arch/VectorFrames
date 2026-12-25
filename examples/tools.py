@@ -41,6 +41,7 @@ from vectorframes.captions import caption_elements
 from vectorframes.character import Character
 from vectorframes.charts import bars
 from vectorframes.deform import squash, wave
+from vectorframes.destruction import Destruction
 from vectorframes.drawing import contact
 from vectorframes.irasuto_cast import saved
 from vectorframes.motion import SplitText, counter, rise, spread
@@ -173,6 +174,10 @@ show("escenarios-3d", Group("stall3d", y=-660, children=[stall.element("stall", 
 gale = weather("storm", "afternoon", strikes=(0.9, 2.1), seed=3)
 soil = [ridge("hills", "#5f7583", height=260, seed=3, y=900), Rect("soil", x=540, y=990, w=W, h=240, fill="#5b6b5a"), tree("elm", "round", 560, "#5f8170", x=800, y=960), Group("home", x=330, y=900, children=[Rect("hw", y=-90, w=300, h=200, fill="#c9a98c"), Path("hr", d="M-190 -180L0 -330L190 -180Z", fill="#8a4f4a"), Rect("hd", x=-70, y=-60, w=74, h=140, fill="#6d4a3f"), Rect("hn", x=70, y=-100, w=84, h=84, fill="#ffdf8f")])]
 show("efectos-climaticos", *gale.around(D, *soil, floor=930, horizon=880, w=W, h=W))
+
+wreck = Destruction(seed=2).explosion(0.45, (620, 960), size=0.72, stones=11, linger=0.7).breaks(Group("shut", x=330, y=250, children=[Rect("shutp", w=470, h=150, r=26, fill="#fff6e2"), word("shutw", "ADIÓS", 0, 0, 110, INK)]), 0.5, floor=1000, n=12)
+yard = [ridge("dhills", "#8fb3a8", height=230, seed=5, y=900), Rect("dsoil", x=540, y=990, w=W * 1.1, h=240, fill="#d8b98f"), Group("dhome", x=250, y=905, children=[Rect("dw", y=-110, w=300, h=240, fill="#e9c9a4"), Path("dr", d="M-190 -220L0 -370L190 -220Z", fill="#c8553d"), Rect("dd", x=-70, y=-60, w=74, h=140, fill="#6d4a3f"), Rect("dn", x=70, y=-120, w=84, h=84, fill="#8fc1d6")])]
+show("efectos-de-destruccion", *wreck.around(D, *yard, floor=900, w=W, h=W), background="#bfe0ea")
 
 globe = Globe("globe", y=540, r=400, view="Madrid", tilt=-10, frame=(W, W)).route(["Madrid", "Nueva York"], at=0.2, dur=1.8, follow=True, size=1.4)
 show("globo-terraqueo", globe.element(D), background="#101b33")

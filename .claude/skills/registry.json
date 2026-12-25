@@ -294,6 +294,26 @@
     ]
    }
   },
+  "vf-destruction": {
+   "stage": "look",
+   "use_when": "the user names Efectos de Destrucción, an explosion, fire, smoke, debris, cracks or an earthquake, or something explodes, burns, collapses or shakes in a scene",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "a scene of video.py",
+    "its sound in sound_design.py"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "no more than three explosions in a second"
+    ],
+    "judged": [
+     "the destruction means something in the story",
+     "the characters and the words react to it"
+    ]
+   }
+  },
   "vf-places": {
    "stage": "look",
    "use_when": "a place, a set, a background or a street, shop or room is seen, a character stands in a world with light and shadow, or the user names Escenarios 3D, a moment of the day, the tienda de consolas or the puesto de fideos",
