@@ -16,7 +16,7 @@ from pathlib import Path
 
 from vectorframes.animation import Anim
 from vectorframes.colour import Colours
-from vectorframes.elements import ANIMATABLE, PAGE, Element, Page
+from vectorframes.elements import ANIMATABLE, PAGE, Element, Page, drawn
 from vectorframes.elements import Path as VectorPath
 from vectorframes.pathmath import matched
 
@@ -28,8 +28,11 @@ class Scene:
     background: str = "#101418"
     elements: list[Element] = field(default_factory=list)
 
+    def __post_init__(self) -> None:
+        self.elements = drawn(self.elements, self.duration)
+
     def add(self, *els: Element) -> Scene:
-        self.elements.extend(els)
+        self.elements.extend(drawn(els, self.duration))
         return self
 
     def all_elements(self) -> list[Element]:

@@ -19,7 +19,7 @@ from typing import Any
 from vectorframes.animation import Anim
 from vectorframes.colour import Colours, rgb
 from vectorframes.composition import Composition, Scene
-from vectorframes.elements import Element, Gradient, Group, Path, Text, _n
+from vectorframes.elements import Element, Gradient, Group, Path, Text, _n, drawn
 from vectorframes.pathmath import Matrix, blend, bounds, matched, transform
 
 _ID: Matrix = (1, 0, 0, 1, 0, 0)
@@ -581,6 +581,7 @@ def save_svg(comp: Composition, path: str | File, at: float | None = None, **kw:
     return p
 
 
-def illustration(*elements: Element, width: int = 1080, height: int = 1350, background: str = "#f4efe6", duration: float = 1.0) -> Composition:
-    """A picture on its own, without a video: `composition = illustration(sky, tree, ...)` in a file, then `python -m vectorframes draw file.py`."""
-    return Composition(width, height, 30, [Scene("picture", duration, background=background, elements=list(elements))])
+def illustration(*elements: Any, width: int = 1080, height: int = 1350, background: str = "#f4efe6", duration: float = 1.0) -> Composition:
+    """A picture on its own, without a video: `composition = illustration(sky, tree, ...)` in a file, then `python -m vectorframes draw file.py`, or `gif`.
+    A person, an animal or a map can go as it is, without `.element(duration)`."""
+    return Composition(width, height, 30, [Scene("picture", duration, background=background, elements=drawn(elements, duration, repeats=True))])

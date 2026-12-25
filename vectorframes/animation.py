@@ -10,7 +10,7 @@ from __future__ import annotations
 import functools
 import math
 import random
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -81,6 +81,17 @@ class Layered(Anim):
         return b + sum(a.value(t) - self.rest for a in self.layers)
 
 
+class Fn(Anim):
+    """An animation that is a function of the time."""
+
+    def __init__(self, fn: Callable[[float], float]) -> None:
+        super().__init__([])
+        self.fn = fn
+
+    def value(self, t: float) -> float:
+        return self.fn(t)
+
+
 class _Along(Anim):
     def __init__(self, d: str, progress: Anim, axis: int) -> None:
         super().__init__([])
@@ -126,6 +137,19 @@ def wiggle(freq: float, amp: float, *, seed: int = 1, base: float = 0.0) -> Anim
 def loop(*pairs: Sequence[Any], mode: str = "cycle") -> Anim:
     """Keyframes that repeat forever after the last key (AE `loopOut`)."""
     return Anim([Key(*p) for p in pairs], loop=mode)
+
+
+def wave(period: float, amp: float, *, phase: float = 0.0, base: float = 0.0) -> Anim:
+    """A sine around `base` that never stops: steam, a lantern, a curtain, something that floats. phase: from 0 to 1, where in the wave it begins.
+    It repeats without a jump if the picture lasts a whole number of periods: wave(D / 2, 6)."""
+    if period <= 0:
+        raise ValueError("the period of a wave is in seconds, above 0")
+    return Fn(lambda t: base + amp * math.sin(2 * math.pi * (t / period + phase)))
+
+
+def formula(fn: Callable[[float], float]) -> Anim:
+    """Any function of the time in seconds as an animation: x=formula(lambda t: 540 + 90 * math.cos(t)). It must depend on t alone."""
+    return Fn(fn)
 
 
 def pop_in(t0: float, *, dur: float = 0.45, ease: Any = "punch", start: float = 0.0, end: float = 1.0) -> Anim:

@@ -702,6 +702,10 @@ Faces, hands and signs that belong together:
 
 <img src="styles/vector-irasutoya/images/gestos.gif" width="360" alt="Two people laugh, ponder, wink, plead, feel sick and scratch their head"> <img src="styles/vector-irasutoya/images/objetos.gif" width="360" alt="Two people sing with a microphone, wave a flag, blush, panic and burn with anger">
 
+**They eat**: ramen, rice, soup, onigiri, a burger or a cup, with the hand, the chopsticks and the noodles in their place: `person("ana").eat(ramen("bowl")).fit(1080, 1080)`. [The dishes](styles/vector-irasutoya/images/food.jpg).
+
+<img src="styles/vector-irasutoya/images/ramen.gif" width="360" alt="A girl eats ramen with chopsticks at the counter of a stall">
+
 ### pixelbeat
 Big pixels, few colours, and **everything on the beat**: each latch, turn, spark and letter falls on the music and has its own sound. Without a voice, and it loops. For how things work, repositories, games and processes.
 

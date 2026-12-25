@@ -18,6 +18,8 @@ Good movement starts in the drawing: separate what will move, and put the origin
 
 **Transformations.** `Path(d=A, to=B, morph=...)` between closed outlines that share something; best with similar silhouettes. Colour with `colours(...)`: from day to night, from healthy to ill.
 
-**For a loop**, the last frame is the first: use `loop(...)`, or durations that divide `duration` exactly; blinks and breath already hide the join.
+**For a loop**, the last frame is the first: use `loop(...)`, `wave(period, amp, phase=, base=)` with periods that divide `duration` exactly, or `formula(lambda t: ...)` for any other function of the time; blinks and breath already hide the join.
+
+**A thing on a body** follows it: `x, y = ana.anchor("mouth")` (style vector-irasutoya), or `where(figure, id, t)` of `vectorframes.anchor` for any piece inside groups. In a hand: `.hold(thing)`. Eating: `.eat(ramen("bowl"))`. Never draw a tool that nobody holds.
 
 **For the web**: 200 KB is comfortable. The size comes from the number of things that move at the same time, not from what is still. Remove movement that nobody notices. Check the six moments of the study sheet, then open the `.svg` in a browser.

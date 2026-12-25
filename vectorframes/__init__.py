@@ -1,7 +1,7 @@
 """VectorFrames: deterministic vector motion graphics compiled to HyperFrames."""
 
 from vectorframes.actor import Actor
-from vectorframes.animation import Anim, Key, Layered, along, keys, loop, pop_in, stagger, wiggle
+from vectorframes.animation import Anim, Key, Layered, along, formula, keys, loop, pop_in, stagger, wave, wiggle
 from vectorframes.bighand import BigHand
 from vectorframes.bigtools import BigEraser, BigLens, BigMagnet, BigPencil
 from vectorframes.camera3d import Camera3D
@@ -9,7 +9,7 @@ from vectorframes.chronology import Chronology, Event
 from vectorframes.composition import Audio, Composition, Scene, compile_hyperframes
 from vectorframes.deform import Deform, Puppet, Rig
 from vectorframes.easing import EASINGS, cubic_bezier
-from vectorframes.elements import Ellipse, Gradient, Group, Outline, Path, Rect, Text
+from vectorframes.elements import Circle, Ellipse, Gradient, Group, Outline, Path, Rect, Text
 from vectorframes.images import Picture, sprite
 from vectorframes.moves import animate
 from vectorframes.shaders import Shader
@@ -30,6 +30,7 @@ __all__ = [
            "BigPencil",
            "Camera3D",
            "Chronology",
+           "Circle",
            "Composition",
            "Deform",
            "Ellipse",
@@ -55,10 +56,12 @@ __all__ = [
            "animate",
            "compile_hyperframes",
            "cubic_bezier",
+           "formula",
            "keys",
            "loop",
            "pop_in",
            "sprite",
            "stagger",
+           "wave",
            "wiggle",
 ]

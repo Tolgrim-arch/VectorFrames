@@ -8,6 +8,8 @@ SVG transform order: translate(x, y) rotate(r) scale(sx, sy) -> pivot is always 
 
 from __future__ import annotations
 
+import functools
+import inspect
 import math
 from collections.abc import Callable, Iterable, Sequence
 from contextvars import ContextVar
@@ -77,8 +79,64 @@ def union(boxes: Sequence[Extent]) -> Extent | None:
     return (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)) if boxes else None
 
 
+# names that other libraries (SVG, CSS, canvas) give to the same thing: whoever writes them means this
+_COMMON = {"cx": "x", "cy": "y", "rotate": "rotation", "angle": "rotation", "color": "fill", "colour": "fill", "strokeWidth": "stroke_width", "line_width": "stroke_width"}
+_ALIASES: dict[str, dict[str, str]] = {
+    "Rect": {"width": "w", "height": "h", "rx": "r", "ry": "r", "radius": "r", "corner_radius": "r"}, "Ellipse": {"r": "rx", "radius": "rx"},
+    "Text": {"font_size": "size", "fontSize": "size", "font_weight": "weight", "font_family": "family", "font": "family", "content": "text", "anchor": "align", "text_anchor": "align"}, "Path": {"path": "d"},
+}
+
+
+@functools.cache
+def _takes(cls: type) -> tuple[frozenset[str], bool]:
+    """The arguments of a class, and whether it passes on the ones it does not know."""
+    ps = inspect.signature(cls.__init__).parameters
+    return frozenset(ps) - {"self"}, any(p.kind is p.VAR_KEYWORD for p in ps.values())
+
+
+class _Named(type):
+    """It understands the names of `_ALIASES`, and `scale=` for both axes; a name it does not know is answered with the right ones."""
+
+    def __call__(cls, *args: Any, **kw: Any) -> Any:
+        names, more = _takes(cls)
+        if more or kw.keys() <= names:
+            return super().__call__(*args, **kw)
+        if "scale" in kw and "scale" not in names and "scale_x" in names:
+            s = kw.pop("scale")
+            kw = {"scale_x": s, "scale_y": s, **kw}
+        also = {**_COMMON, **{k: v for c in reversed(cls.__mro__) for k, v in _ALIASES.get(c.__name__, {}).items()}}
+        for k in [k for k in kw if k not in names]:
+            to = also.get(k)
+            if to not in names:
+                raise TypeError(f"{cls.__name__} has no {k!r}; it takes {', '.join(p for p in inspect.signature(cls.__init__).parameters if p != 'self')}")
+            v = kw.pop(k)
+            if to in kw and kw[to] != v:
+                raise TypeError(f"{cls.__name__}: {k!r} is {to!r} here, and it was given twice")
+            kw[to] = v
+        return super().__call__(*args, **kw)
+
+
+def drawn(things: Iterable[Any], duration: float, repeats: bool = False) -> list[Any]:
+    """People, animals, maps and hands given as they are, without `.element(duration)`, become their drawing. repeats: in a picture that begins again, those who know how close their breath."""
+
+    def one(e: Any) -> Any:
+        if isinstance(e, Element) or not callable(getattr(e, "element", None)):
+            return e
+        return e.element(duration, repeats=True) if repeats and "repeats" in inspect.signature(e.element).parameters else e.element(duration)
+
+    return [one(e) for e in things]
+
+
+def _child(owner: str, e: Any) -> None:
+    if isinstance(e, Element):
+        return
+    if callable(getattr(e, "element", None)):
+        raise TypeError(f"{owner!r} was given a {type(e).__name__} that is not drawn yet: call .element(duration) and put here what it returns")
+    raise TypeError(f"{owner!r} holds elements, not {type(e).__name__}" + (": put a * before the list" if isinstance(e, (list, tuple)) else ""))
+
+
 @dataclass
-class Element:
+class Element(metaclass=_Named):
     id: str
     x: Any = 0.0
     y: Any = 0.0
@@ -275,6 +333,9 @@ class Ellipse(_Sized):
         return f"<ellipse{still}{self._written(t, prefix)}{self._paint(prefix, t)}/>"
 
 
+Circle = Ellipse                                                               # Circle("sun", r=60)
+
+
 class Outline:
     """An outline that is drawn anew at every moment, for limbs that bend: `Path(d=Outline(lambda t: "M..."))`.
 
@@ -395,6 +456,10 @@ class Group(Element):
 
     def __post_init__(self) -> None:
         super().__post_init__()
+        if isinstance(self.x, (list, tuple)):
+            raise TypeError(f"Group({self.id!r}, [...]): write children=[...]")
+        for c in self.children:
+            _child(self.id, c)
         if self.mask is not None and self.hole is not None:
             raise ValueError(f"{self.id!r} has a mask and a hole: put one group inside another")
         for el, ink in ((self.mask, "#ffffff"), (self.hole, "#000000")):
@@ -415,6 +480,8 @@ class Group(Element):
         return union([c._carried(b, t) for c in self.children if (b := c._box_at(t)) is not None])
 
     def add(self, *els: Element) -> Group:
+        for e in els:
+            _child(self.id, e)
         self.children.extend(els)
         return self
 

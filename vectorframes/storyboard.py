@@ -55,7 +55,7 @@ from vectorframes.align import Word
 from vectorframes.animation import Anim, Key, Layered, keys, pop_in
 from vectorframes.captions import caption_elements, find_phrase, measure
 from vectorframes.composition import Composition, Scene
-from vectorframes.elements import Element, Group, Rect, Text
+from vectorframes.elements import Element, Group, Rect, Text, drawn
 from vectorframes.elements import Path as Shape
 from vectorframes.shapes import flash
 
@@ -458,8 +458,8 @@ class Storyboard:
         comp = Composition(width=width, height=height, fps=fps, placeholders=[b.id for b in self.beats if b.id not in self.draw])
         for k, b in enumerate(self.beats):
             shot = Shot(self, b)
-            drawn = (self.draw.get(b.id) or self._placeholder)(shot)
-            els = [drawn] if isinstance(drawn, Element) else list(drawn)
+            made = (self.draw.get(b.id) or self._placeholder)(shot)
+            els = drawn([made] if isinstance(made, Element) or callable(getattr(made, "element", None)) else made, round(b.end - b.start, 4))
             sc = Scene(b.id, round(b.end - b.start, 4), background=b.get("background", background).split(" ")[0])
             sc.add(self._camera(b, els, width, height), *self._texts(b, {**(text_style or {}), **shot.text_style}, shot.text_style.get("y")))
             if k and self.beats[k - 1].transition == "flash":

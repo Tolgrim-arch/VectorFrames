@@ -5,7 +5,9 @@ All easing is evaluated in Python only; the HyperFrames runtime plays baked valu
 
 from __future__ import annotations
 
+import difflib
 import math
+import re
 from collections.abc import Callable
 
 EaseFn = Callable[[float], float]
@@ -125,6 +127,26 @@ EASINGS: dict[str, EaseFn] = {
 }
 
 
+# the names of CSS, GSAP and other tools: "ease_in_out", "easeOutCubic", "back.out", "power2.inOut". What has no curve of its own takes the general one
+_GENERAL = {"", "ease", "quad", "cubic", "quart", "quint", "power1", "power2", "power3", "power4"}
+
+
+def known_name(name: str) -> str | None:
+    """The preset that a name from elsewhere means, or None."""
+    if name in EASINGS:
+        return name
+    parts = [p for p in re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name).lower().replace("-", "_").replace(".", "_").split("_") if p]
+    ways = [p for p in parts if p in ("in", "out")]
+    way, family = "_".join(ways), "_".join(p for p in parts if p not in ("in", "out", "ease"))
+    if not way:
+        return {"": "smooth", "none": "linear"}.get(family, family if family in EASINGS else None)
+    if way not in ("in", "out", "in_out"):
+        return None
+    if family in _GENERAL:
+        return way
+    return next((n for n in (f"{family}_{way}", way if family in ("sine", "circ") else "") if n in EASINGS), None)
+
+
 def resolve(ease: str | tuple[float, float, float, float] | EaseFn) -> EaseFn:
     """Accept a preset name, a (x1, y1, x2, y2) bezier tuple, or a callable."""
     if callable(ease):
@@ -133,6 +155,8 @@ def resolve(ease: str | tuple[float, float, float, float] | EaseFn) -> EaseFn:
         if len(ease) != 4:
             raise ValueError("bezier easing needs 4 numbers (x1, y1, x2, y2)")
         return cubic_bezier(*ease)
-    if ease not in EASINGS:
-        raise ValueError(f"unknown easing {ease!r}; choose from {sorted(EASINGS)} or pass a bezier tuple")
-    return EASINGS[ease]
+    name = known_name(ease) if isinstance(ease, str) else None
+    if name is None:
+        near = difflib.get_close_matches(str(ease), EASINGS, 1)
+        raise ValueError(f"unknown easing {ease!r}" + (f" (did you mean {near[0]!r}?)" if near else "") + f"; choose from {sorted(EASINGS)} or pass a bezier tuple")
+    return EASINGS[name]

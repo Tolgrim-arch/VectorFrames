@@ -65,7 +65,7 @@ def test_it_goes_where_it_is_told_and_turns_round():
     p.walk(700, at=0, until=2).jump(2.2, 900, up=200).look_back(4).walk(300, at=4.5, until=6)
     p.element(7)
     assert math.isclose(100 + p.travel(2.1), 700, abs_tol=0.5) and math.isclose(100 + p.travel(4), 900, abs_tol=0.5) and math.isclose(100 + p.travel(6.5), 300, abs_tol=0.5)
-    assert math.isclose(p.height(4), 200, abs_tol=0.5)
+    assert math.isclose(p.lift(4), 200, abs_tol=0.5)
     assert p.facing(1) == 1 and p.facing(5) == -1
 
 

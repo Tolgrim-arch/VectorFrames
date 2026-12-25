@@ -58,6 +58,19 @@ def find(name: str) -> str | None:
         return None
 
 
+def lacks(*wanted: str) -> list[str]:
+    """Which of these programs (ffmpeg, ffprobe) and Python packages this machine does not have."""
+    from importlib.util import find_spec
+
+    return [n for n in wanted if (find(n) if n in ("ffmpeg", "ffprobe") else find_spec(n)) is None]
+
+
+def need(*wanted: str) -> None:
+    """All that a command uses, asked before it begins and answered at once: one missing thing after another costs a round each."""
+    if out := lacks(*wanted):
+        raise RuntimeError(f"this machine lacks {', '.join(out)}. One command installs all of it: python3 -m vectorframes setup")
+
+
 def require(name: str) -> str:
     exe = find(name)
     if not exe:

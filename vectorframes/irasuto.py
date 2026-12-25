@@ -317,6 +317,9 @@ class Irasuto(Painted):
         self.body = Body(58, 60, 58, 60)                                       # only the thickness of the leg is read, when somebody sits
         self.held, self.upright, self.shadow = held, upright, shadow
         self.holds: list[dict[str, Any]] = []
+        self.meals: list[Any] = []
+        self._beside: Irasuto | None = None
+        self._span = 0.0                                                       # seconds of the drawing that is being made
         self._lent: dict[str, Any] | None = None                              # the `held=` that `hold` has taken
         self.finish, self._even = Finish(finish) if isinstance(finish, str) else finish, isinstance(finish, str)
         self.feelings, self.gestures, self.looks, self.speech, self.moves, self._gait = [], [], [], [], [], None
@@ -392,6 +395,91 @@ class Irasuto(Painted):
         self.holds.append({"thing": thing, "box": box, "side": side, "grip": grip, "arms": arms, "arm": arm, "late": late, "at": at, "until": until, "angle": -angle if side == 0 else angle, "by": by, "flip": side == 0 and knows.get("mirror", False), "to": (x, y)})
         return self
 
+    def eat(self, food: Element, at: float = 0.0, until: float | None = None, *, every: float = 3.2, hand: str = "right", table: str | Element | None = "#c89058", mood: str = "happy", steam: bool = True, beside: Irasuto | None = None) -> Irasuto:
+        """Eat a dish of `irasuto_food` (ramen, rice, soup), with its chopsticks or its spoon, or a thing taken with the hand (onigiri, burger, a cup): eat(ramen("bowl")).
+        It brings all of it: the arm, the tool, the food on its way, the mouth, the eyes, the table and the dish on it, between the body and the arms. Do not draw them apart.
+        every: seconds of one bite; a picture that lasts a whole number of bites repeats without a jump. mood: the feeling while they chew. table: its colour, a desk of yours, or None.
+        beside: somebody who already eats at that table: leo.eat(rice("b2"), beside=ana).fit(1080, 1080, x=780), drawn after ana, takes her table, her size and her height."""
+        from vectorframes.irasuto_food import Meal
+
+        if self.moves:
+            raise ValueError(f"{self.id!r} cannot walk, sit or jump and eat: with a table they are seen from the waist up")
+        if self.known is not KINDS:
+            raise ValueError("only people, and the animals who stand like them (kind=\"cat\"), eat with their hands")
+        if self.meals and (self.meals[-1].until is None or at < self.meals[-1].until):
+            raise ValueError(f"{self.id!r} is still eating at {at:g} s: say `until=` in the meal before")
+        one_of(mood, FEELINGS3, "feeling")
+        one_of(hand, ("right", "left"), "hand")
+        if beside is not None:
+            if beside is self or not beside.meals:
+                raise ValueError(f"beside= is another person who already eats: {beside.id!r} has no meal")
+            if not isinstance(table := beside.meals[0].table, str):
+                raise ValueError(f"beside= needs a table given by its colour: {beside.id!r} has " + ("none" if table is None else "a desk of yours"))
+            self._beside = beside
+        self.meals.append(Meal(self, food, at, until, every, hand, table if not self.meals else None, mood, steam, 3000 if beside is None else 250 * self.build + 60))
+        return self
+
+    # -- where things are ---------------------------------------------------------
+    @property
+    def mouth_y(self) -> float:
+        """The mouth, under the middle of the eyes, in the px of the head."""
+        return 66.0 + (7 if self.kind != "person" or "moustache" in self.extras else 0)
+
+    def anchor(self, name: str, t: float | None = None) -> tuple[Any, Any]:
+        """Where a part of the body is in the picture, to put something on it: x, y = ana.anchor("mouth", 1.2). Without t, two animations that follow it: Group("fly", x=x, y=y, ...), with x, y = ana.anchor("head").
+        Say it after the poses. Names: ANCHORS. Left and right are those of the screen."""
+        from vectorframes.anchor import spot
+
+        if name.startswith(("left_", "right_")):                               # right_hand is as good as hand_right
+            name = "_".join(reversed(name.split("_")))
+        part, x, y = ANCHORS[one_of(name, ANCHORS, "anchor")]
+        y = self.mouth_y if name == "mouth" else y
+        made: list[Any] = []
+
+        def at(t: float) -> tuple[float, float]:
+            if not made:                                                       # when it is first asked, with all the poses
+                try:
+                    made.append(spot(self.element(self._span or 60.0), f"{self.id}{part}", x, y))
+                except ValueError:
+                    raise ValueError(f"{self.id!r} has no {name!r} to look for") from None
+            return made[0](t)
+
+        return at(t) if t is not None else (Fn(lambda t: at(t)[0]), Fn(lambda t: at(t)[1]))
+
+    def _top(self, figure: Element) -> float:
+        """The highest point of the head, with its hair and its hat, without the signs of the feelings."""
+        from vectorframes.anchor import box, extent
+
+        parts = [b for part in ("head", "head_back") if (b := box(figure, f"{self.id}_{part}")) is not None] or [extent(figure)]
+        return min(b[1] for b in parts)
+
+    @property
+    def height(self) -> float:
+        """Px from the floor to the top of the hair."""
+        return self.y - self._top(self.element(1.0)) if not isinstance(self.y, Anim) else 0.0
+
+    def fit(self, width: float, height: float, shot: str | None = None, *, x: float | None = None) -> Irasuto:
+        """Place and size them for a picture of these measures, with air over the head: ana.fit(720, 720). shot: a name of SHOTS (full table waist bust face); by default full, or table for who eats. x: another place than the middle.
+        Say it last, after the clothes and the meal."""
+        if self._beside is not None and shot in (None, "table"):               # one table: what is at the same height is of the same size
+            self.x, self.y, self.size = width / 2 if x is None else x, self._beside.y, self._beside.size
+            return self
+        shot = one_of(shot or ("table" if self.meals else "full"), SHOTS, "shot")
+        self.x, self.y, self.size = 0.0, 0.0, 1.0
+        top, waist = self._top(self.element(1.0)), -self.leg_px
+        low, wide = {"full": (18.0, 330.0), "table": (waist + 74, 330.0), "waist": (waist + 30, 330.0), "bust": (waist - 92, 300.0), "face": (waist - 180, 290.0)}[shot]
+        air = 0.09 if shot == "full" else 0.08
+        self.size = min(height * (1 - air - (0.05 if shot == "full" else 0)) / (low - top), width * 0.94 / (wide * max(1.0, self.build)))
+        self.x = width / 2 if x is None else x
+        self.y = height * (0.95 if shot == "full" else 1.0) - (low if shot != "full" else 0) * self.size
+        return self
+
+    def grain(self, scale: float = 1.0) -> Finish | None:
+        """The chalk of this figure for something that is drawn beside it, so that both look made with the same stick: Group("bowl", children=[...], finish=ana.grain()).
+        In this style things are flat on purpose; use it for what has to be of the same matter. scale: that of the group, if it has one."""
+        f = self.finish
+        return f if f is None or not self._even else Finish(f.kind, seed=f.seed, **{**f.v, **{n: f.v[n] * STICK / scale for n in ("edge", "scale", "speck")}, "wash": 0.0})
+
     def timeline(self) -> list[tuple[float, tuple]]:
         """What both arms do and since when: the poses, what is held, and the way back of a hand that lets go of something, unless that arm had already begun something else."""
         events = [(t, k, dict(enumerate(g))) for k, (t, g) in enumerate(self.gestures)]
@@ -434,12 +522,17 @@ class Irasuto(Painted):
             see: Any = Anim(size) if len(size) > 1 else 1.0
             x, y = h["to"] if n == 2 else (0.0, 0.0)
             show = Anim([Key(0, size[0].value), *([Key(begin + 0.01, 1.0, "hold")] if at > 0 else []), *([Key(size[-1].t, 0.0, "hold")] if until is not None else [])]) if len(size) > 1 else 1.0
-            g = Group(f"{self.id}_thing{k}", x=x, y=total(Anim(rise), y) if n == 2 and len(rise) > 1 else y, rotation=h["angle"], opacity=show, children=[Group(f"{self.id}_thing{k}_m", scale_x=-1 if h["flip"] else 1, children=[inside])]).scale(see)
+            g = Group(f"{self.id}_thing{k}", x=x, y=total(Anim(rise), y) if n == 2 and len(rise) > 1 else y, rotation=total(h["angle"], h["meal"].spin()) if "meal" in h else h["angle"], opacity=show, children=[Group(f"{self.id}_thing{k}_m", scale_x=-1 if h["flip"] else 1, children=[inside])]).scale(see)
             out.append(g)
         return out
 
     def _rows(self) -> list[tuple[float, dict]]:
         rows = sorted(self.feelings or [(0.0, FEELINGS3["neutral"])], key=lambda r: r[0])
+        for m in self.meals:                                                   # who eats has the face of eating
+            bites = m.rows(max(self._span, m.start + 0.1))
+            end = m.bites(max(self._span, m.start + 0.1))[-1] + m.every
+            after = [f for t, f in rows if t <= end] or [FEELINGS3["neutral"]]
+            rows = sorted([*[r for r in rows if not m.start <= r[0] <= end], *bites, *([(end, after[-1])] if m.until is not None else [])], key=lambda r: r[0])
         return rows if rows[0][0] <= 0 else [(0.0, FEELINGS3["neutral"]), *rows]
 
     @property
@@ -812,7 +905,7 @@ class Irasuto(Painted):
     def _trunk(self) -> tuple[str, float]:
         """Outline of what covers the chest, and where it ends."""
         b, robot = self.build, self.kind == "robot"
-        low = {"suit": 34, "jacket": 30, "coat": 118, "hoodie": 26, "sweater": 18, "tee": 16, "polo": 16, "dress": -26}.get(self.top, 6 if self.top == "shirt" else 30)
+        low = {"suit": 34, "jacket": 30, "coat": 118, "hoodie": 26, "sweater": 18, "tee": 16, "polo": 16, "dress": -18}.get(self.top, 6 if self.top == "shirt" else 30)
         waist, hem = (50 if self.woman else 57) * b, {"coat": 80, "dress": 52, "suit": 62}.get(self.top, 59) * b
         if self.kind != "person" and not robot:
             waist, hem = 62 * b, 60 * b
@@ -955,8 +1048,11 @@ class Irasuto(Painted):
         bare = self.top in ("tee", "polo", "dress")
         edge = {"stroke": WHITE_LINE if rim else line, "stroke_width": 7 if rim else out} if out or rim else {}
 
+        def value(arm: tuple, k: int) -> float:
+            return UPPER * _long(arm) if k == 2 else FORE * _far(arm) if k == 3 else -s * _wrist(arm) if k == 4 else -s * (arm[k] - (arm[0] if k else 0))
+
         def turn(k: int) -> Any:
-            rows = [(t, UPPER * _long(g[n]) if k == 2 else FORE * _far(g[n]) if k == 3 else -s * _wrist(g[n]) if k == 4 else -s * (g[n][k] - (g[n][0] if k else 0))) for t, g in ks]
+            rows = [(t, value(g[n], k)) for t, g in ks]
             if len({v for _, v in rows}) == 1:
                 return rows[0][1]
             keys_ = [Key(0, rows[0][1])]
@@ -966,13 +1062,14 @@ class Irasuto(Painted):
                 keys_ += [Key(max(t, keys_[-1].t + 0.001), keys_[-1].value, "hold"), Key(max(t, keys_[-1].t) + 0.18 + min(0.3, far_ / 480), v, (0.32, 0.25, 0.28, 1.16 - min(0.08, far_ / 2000)))]
             return Anim(keys_)
 
-        swing, bend, long, far, wrist = (turn(k) for k in range(5))
+        meals = [m for m in self.meals if m.n == n]
+        swing, bend, long, far, wrist = (total(turn(k), *(m.arm(k, value) for m in meals)) for k in range(5))
         if self._gait and self.moves:
             free, gait = self._free(n, ks), self._gait
             swing = Layered(swing, Fn(lambda t: (-1 if n else 1) * -26 * gait.state(t).swing * free(t)))
             bend = Layered(bend, Fn(lambda t: -(gait.state(t).knees or -s) * 72 * gait.state(t).bent * free(t)))
         at = lambda v, t: v.value(t) if isinstance(v, Anim) else v
-        busy = [(h["at"], h["until"]) for h in self.holds if h["side"] == n]
+        busy = [(h["at"], h["until"]) for h in self.holds if h["side"] == n and "meal" not in h]
         if busy:                                                               # an arm that holds something is never quite still
             alive = lambda t: max(_smooth((t - a - 0.5) / 0.5) * (1 - _smooth((t - b + 0.3) / 0.3) if b is not None else 1.0) for a, b in busy)
             swing = Layered(swing, Fn(lambda t: -s * 0.7 * math.sin(t * 1.96) * alive(t)))
@@ -1021,13 +1118,14 @@ class Irasuto(Painted):
             full_d, fold = thin(full_d), skin_ink(self.skin)
         else:
             lower, upper, fold = [paint("f", fore_d, c)], [paint("u", up_d, c)], line
-        if any(_far(g[n]) != 1 for _, g in ks):
+        shapes = [*(g[n] for _, g in ks), *(m.high_arm for m in meals)]
+        if any(_far(a) != 1 for a in shapes):
             for e in lower:
                 e.scale_y = scaled(far, 1 / FORE)
         plain = bool(out) or rim
         fore = Group(f"{i}_fore", y=long, rotation=bend, children=[palm, *cuff, *lower], finish=None if plain else self._brush(20 + n))
         kids: list[Element] = [Group(f"{i}_up", children=upper, scale_y=scaled(long, 1 / UPPER), finish=None if plain else self._brush(22 + n))]
-        if not plain and any(abs(g[n][1] - g[n][0]) > 40 for _, g in ks):       # the line of the fold: on the side that folds, and short of the point of the elbow
+        if not plain and any(abs(a[1] - a[0]) > 40 for a in shapes):       # the line of the fold: on the side that folds, and short of the point of the elbow
             half = wide * (0.84 if bare else 1)
             crease = [Path(f"{i}_cr{k + 1}", d=f"M{k * half:.1f} {half * 0.35:.1f}L{k * half * 0.86:.1f} {FORE}", fill=None, stroke=fold, stroke_width=4.5, scale_y=scaled(far, 1 / FORE), opacity=Fn(lambda t, k=k: 1.0 if at(bend, t) * k < 0 else 0.0)) for k in (-1, 1)]
             kids.append(fore)
@@ -1116,18 +1214,23 @@ class Irasuto(Painted):
         kids += [Path(f"{self.id}_pl{j}", d=f"M{x * 0.62:.1f} {hem * 0.42:.1f}L{x} {hem - 6:.1f}", fill=None, stroke=line, stroke_width=4, opacity=pleats) for j, x in enumerate((-46, -16, 16, 46))]
         return Group(f"{self.id}_skirt", children=kids, rotation=gait.anim(lambda v: -2.5 * v.swing) if self.moves else 0, finish=self._brush(7))
 
-    def element(self, duration: float) -> Group:
-        """The finished figure, in local time of the scene."""
+    def element(self, duration: float, repeats: bool = False) -> Group:
+        """The finished figure, in local time of the scene. repeats: the breath and the sway of the head end as they begin, for a picture that repeats."""
         i, k = self.id, self.leg_px
+        self._span = duration
+        even = lambda p: duration / max(1, round(duration / p)) / 2 if repeats else p / 2          # half a period
         ks = self.timeline()
         aim = next((v.side for v in self.moves if v.kind in ("walk", "sit")), 0)
         stand = (14 if aim else 27 if self.bottom in ("trousers", "none") else 22) * self.build
         gait = self._gait = Gait((-stand, stand), k, self.moves, stand)
         gait.stand.drop = 0.3
         rows = self._rows()
-        tilt = total(self._track(rows, "tilt", 0.0), loop((0, 0.0), (1.8, 1.0, "sine_in_out"), (3.6, 0.0, "sine_in_out")))
+        tilt = total(self._track(rows, "tilt", 0.0), loop((0, 0.0), (even(3.6), 1.0, "sine_in_out"), (2 * even(3.6), 0.0, "sine_in_out")))
         head, behind = self._head3(duration, tilt)
-        breath = loop((0, 1.0), (1.6, 1.01, "sine_in_out"), (3.2, 1.0, "sine_in_out"))
+        for e in (head, behind) if self.meals else ():
+            if e is not None:
+                e.y = total(e.y, *(m.bow() for m in self.meals))
+        breath = loop((0, 1.0), (even(3.2), 1.01, "sine_in_out"), (2 * even(3.2), 1.0, "sine_in_out"))
         up = Group(f"{i}_upper", scale_y=breath, rotation=gait.anim(lambda v: v.lean) if self.moves else 0)
         if behind and self.moves:
             behind.rotation = Layered(behind.rotation, Fn(lambda t: 3 * gait.state(t - 0.1).swing))
@@ -1155,8 +1258,9 @@ class Irasuto(Painted):
             way = -1 if (aim or self.turn) > 0 else 1
             up.add(Group(f"{i}_tail", rotation=loop((0, -4), (0.7, 5, "sine_in_out"), (1.4, -4, "sine_in_out")), finish=self._brush(9), children=[self._p("tail_", tube([(way * x, y) for x, y in tail], (20, 20, 18) if self.kind != "fox" else (22, 50, 40, 12)), colour.shadow(self.skin, 0.2))]))
         up.add(*([behind] if behind else []), *rims, *[a for n, a in enumerate(arms) if rear[n]], Group(f"{i}_chest", children=self._torso3(), finish=self._brush(6)), *nape, head)
+        arms_on = Group(f"{i}_arms", scale_y=breath) if self.meals else up      # over the table and over the dish that stands on it
         for n, line in zip(front, lines, strict=True):
-            up.add(line, arms[n])
+            arms_on.add(line, arms[n])
         if two := self._things(2):
             up.add(*two, *[self._arm3(1 if n else -1, ks, tag="f") for n in front])
         locks = [*(self._locks() if self.locks == "long" else []), *self._falls()]
@@ -1167,7 +1271,7 @@ class Irasuto(Painted):
                 n = 1 if re.search(r"(lock|fallt?|falll|tie)2", e.id) else 0
                 e.opacity = switch([(t, "n" if _crosses(g[n]) else "y") for t, g in ks], "y")
             low = Group(f"{i}_locks_cut", clip=Path(f"{i}_locks_c", d="M-300 104H300V500H-300Z"), children=[Group(f"{i}_locks", x=self.turn * 5, children=locks, finish=self._brush(3))])
-            up.add(Group(f"{i}_low", y=-196, rotation=tilt, children=[Group(f"{i}_lowin", y=-121 * h, children=[low]).scale(h)]))
+            up.add(Group(f"{i}_low", y=total(-196, *(m.bow() for m in self.meals)), rotation=tilt, children=[Group(f"{i}_lowin", y=-121 * h, children=[low]).scale(h)]))
         first = aim or 1
         legs = [self._leg3(first, gait, aim, bool(aim)), self._leg3(-first, gait, aim, False)]
         hips: list[Element] = []
@@ -1178,6 +1282,9 @@ class Irasuto(Painted):
             hips = [Group(f"{i}_hips", finish=self._brush(7), children=[self._p("hip", soft([(-56 * b, -4), (56 * b, -4), (54 * b, 40), (6, 50), (-6, 50), (-54 * b, 40)] if not aim else [(-54 * b, -4), (54 * b, -4), (42 * b, 50), (-42 * b, 50)], 12), self.bottom_color)])]
         els = [legs[0], legs[1], *hips]
         body = Group(f"{i}_body", y=-k, children=[*els, up])
+        if self.meals:
+            body.add(*(e for m in self.meals for e in m.furniture()), arms_on)
+            body.add(*(e for m in self.meals for e in m.over(arms_on, up)))
         x = self.x
         if self.moves:
             body.x, body.y = gait.anim(lambda v: v.x), gait.anim(lambda v: v.drop - k)
@@ -1262,6 +1369,10 @@ MOUTHS3: dict[str, Callable[[str], list[Element]]] = {
     "a": lambda i: _fill(i, curve([(-19, -9, Q), (0, -8), (19, -9, Q), (15, 11), (0, 20), (-15, 11)])),
     "e": lambda i: _fill(i, curve([(-21, -5, Q), (0, -5), (21, -5, Q), (13, 8), (0, 11), (-13, 8)])),
     "m": lambda i: [_stroke(f"{i}_l", "M-11 -1C-5 4 5 4 11 -1", LIP, 5)],
+    # for who eats: open and waiting, tight around what comes in, and shut and busy
+    "gulp": lambda i: _fill(i, curve([(-24, -8), (0, -17), (24, -8), (23, 14), (0, 26), (-23, 14)])),
+    "slurp": lambda i: [Ellipse(f"{i}_o", rx=15, ry=11, fill=CRIMSON), Ellipse(f"{i}_l", rx=16, ry=12, fill=None, stroke=LIP, stroke_width=5)],
+    "chew": lambda i: [_stroke(f"{i}_l", "M-13 0C-7 6 7 6 13 0", LIP, 5.5, y=loop((0, 0), (0.17, 4, "sine_in_out"), (0.34, 0, "sine_in_out")), scale_x=loop((0, 1), (0.17, 0.72, "sine_in_out"), (0.34, 1, "sine_in_out")))],
 }
 
 
@@ -1323,7 +1434,15 @@ def _blaze(w: float, h: float) -> str:
     return curve([(x * w, y * (h if y < -120 else 1), *q) for x, y, *q in pts])
 
 
+# the parts that `anchor` knows: which group of the figure, and the point in it
+ANCHORS: dict[str, tuple[str, float, float]] = {
+    "mouth": ("_face", 0, 66), "eyes": ("_face", 0, 0), "head": ("_head_in", 0, 0), "top": ("_head_in", 0, -166), "chin": ("_head_in", 0, 121), "ear_left": ("_head_in", -132, 26), "ear_right": ("_head_in", 132, 26),
+    "hand_left": ("_arm0_hand", 0, HAND), "hand_right": ("_arm1_hand", 0, HAND), "chest": ("_upper", 0, -110), "waist": ("_upper", 0, 0), "feet": ("", 0, 0),
+}
+SHOTS = ("full", "table", "waist", "bust", "face")
+
+
 AURAS = ("flames",)                                                     # signs that go behind the head
 
 reach = _reach
-__all__ = ["AGES", "BACKS", "BOTTOMS3", "DOMES", "EFFECTS3", "EXTRA3", "EYES3", "FEELINGS3", "FRINGES", "GESTURES3", "GRIPS", "HAIRS", "KINDS", "LOCKS", "MOUTHS3", "NOSES3", "TOPS3", "Irasuto", "ink", "pale", "reach", "sparkle"]
+__all__ = ["AGES", "ANCHORS", "BACKS", "BOTTOMS3", "DOMES", "EFFECTS3", "EXTRA3", "EYES3", "FEELINGS3", "FRINGES", "GESTURES3", "GRIPS", "HAIRS", "KINDS", "LOCKS", "MOUTHS3", "NOSES3", "SHOTS", "TOPS3", "Irasuto", "ink", "pale", "reach", "sparkle"]
