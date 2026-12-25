@@ -221,6 +221,16 @@ def test_a_name_follows_its_thing_and_its_card_stays_in_the_safe_area():
     assert any("SALMONELLA" in e.to_svg(0.0) for e in signs(v, 5.5)) and not signs(v, 3.5)
 
 
+def test_the_order_of_the_pieces_does_not_change_with_what_is_in_sight():
+    def order(x):
+        c = Coarse(4)
+        b = Body(c, 0.0, at=(x, 0))
+        for k in range(3):
+            b.red(100 * k, 0)
+        return {m[1]: round(m[2] + x - 180) for m in c.marks}
+    assert order(0)[1] == 100 and 0 not in order(250) and order(250)[1] == 100
+
+
 def test_check_says_what_nobody_has_named():
     assert not [e for e in named().check() if "nobody says" in e or "points at nothing" in e]
     missing = [e for e in named(name=False).check() if "nobody says" in e]

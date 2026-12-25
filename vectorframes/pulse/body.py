@@ -202,8 +202,8 @@ class Body:
     def mark(self, kind: str, x: float, y: float, r: float = 10.0, who: object = None) -> None:
         """Says where a thing is, so that `v.name` and `v.say` can point at it and `check` can ask for its name. The pieces do it alone; do it for what you draw yourself. who: which one, by default its order."""
         px, py = self.point(x, y)
+        n = self._many[kind] = self._many.get(kind, 0) + 1                          # also those out of the picture, or the order would change as the camera moves
         if -r * self.zoom < px < 360 + r * self.zoom and -r * self.zoom < py < 640 + r * self.zoom:
-            n = self._many[kind] = self._many.get(kind, 0) + 1
             self.c.marks.append((kind, n - 1 if who is None else who, px, py, r * self.zoom))
 
     def _turn(self, times: int, phase: float = 0.0) -> float:

@@ -87,6 +87,24 @@ SIGNS = [(8.5, 11.9, ["ENTRA", "*EL VENENO*"], ""), (12, 15.9, ["UNA RED SUJETA"
 for a_, b_, lines, note in SIGNS:
     v.sign(a_, b_, lines, y=78, bare=True, note=note, note_at=a_ + 1 if note else None)
 
+# what each thing is, when it appears, for whoever only sees little balls; and what they say
+v.name(8, 10.75, "fang")
+v.name(8.25, 10.75, "skin")
+v.name(9.5, 11.5, "drop:0")
+v.name(10, 11.5, "fat", note="")
+v.name(12.25, 16, "vessel", "CAPILAR", note="lleva tu sangre")
+v.name(12.5, 16.4, "red")
+v.name(16.5, 19.9, "thread", note="red que sujeta")
+v.name(16.25, 19.6, "toxin:0", note="corta como tijera")
+v.name(26, 28.95, "fibrin", note="tapa la fuga")
+v.name(32.5, 34.9, "tube", "SANGRE", note="líquida")
+v.name(39, 42.75, "antibody:0")
+v.name(46.5, 49.75, "platelet:2", note="tapa el hueco")
+v.name(50.25, 53.9, "white", note="limpia todo")
+v.say(3.5, 4.75, "¡Ay!", (172, 252), to=(280, 250))
+v.say(21.5, 24.5, "¡Me escapo!", "red:out0")
+v.say(43.25, 45.75, "¡Suéltame!", "toxin:1")
+
 
 # ----------------------------------------------------------------------------- tools of this film
 def around(id, k, x, y, children, **kw):
@@ -136,7 +154,7 @@ def skin(c, t):
         s = -1 if k % 2 == 0 else 1
         u = max(0.0, since)
         r = 15 * min(1.0, (since + 0.2) / 0.2)
-        view.drop(s * 34 + (9 if k > 1 else -5) * s * min(1, u * 2), 4 + 88 * (1 - math.exp(-1.3 * u)) - (24 if k > 1 else 0) + 3 * math.sin(6 * t + k), r, mood="angry" if since > 0.12 else "", stretch=max(0.0, 0.7 - 1.6 * u))
+        view.drop(s * 34 + (9 if k > 1 else -5) * s * min(1, u * 2), 4 + 88 * (1 - math.exp(-1.3 * u)) - (24 if k > 1 else 0) + 3 * math.sin(6 * t + k), r, mood="angry" if since > 0.12 else "", stretch=max(0.0, 0.7 - 1.6 * u), who=k)
 
 
 # ----------------------------------------------------------------------------- the vessel, 12..32 and 38..54
@@ -184,11 +202,11 @@ def antibodies(view, t, b):
             continue
         if since < -0.42:                                                             # it comes with the blood
             px_, py_ = arrive(since + 0.42, (-230, 10 - 30 * (n % 3 - 1)), (MX, MY - 22), dur=0.68, bend=10)
-            view.antibody(px_, py_, 0.8, to=20, mood="happy")
+            view.antibody(px_, py_, 0.8, to=20, mood="happy", who=n)
         elif b < 46.8 + 0.25 * n:
             to = 90 if n not in (3, 5) else 60
             px_, py_ = arrive(since, (MX, MY - 22), (gx, gy), dur=0.42, bend=30)
-            view.antibody(px_, py_, 0.8 * squash(since, 0.3), to=to, grip=min(1.0, max(0.0, since / 0.08)), mood="happy")
+            view.antibody(px_, py_, 0.8 * squash(since, 0.3), to=to, grip=min(1.0, max(0.0, since / 0.08)), mood="happy", who=n)
 
 
 def vessel(c, t):
@@ -210,11 +228,10 @@ def vessel(c, t):
     if 25.9 < b < 30.5:
         have = min(1, (b - 25.9) / 0.95) if b < 27 else {27: 0.62, 28: 0.3}.get(int(b), 0.0)
         view.fibrin([(MX - 27, MY - 12 + 11 * j) for j in range(3)], [(MX + 27, MY - 8 + 11 * j) for j in range(3)], have, width=3.4)
-    if 46.2 < b < 49:                                                                 # these ones do
+    if 46.2 < b < 50.4:                                                                 # these ones do
         for j in range(5):
             u = arrive((b - 46.3 - 0.13 * j) * BEAT, (MX - 60 + 30 * j, -10), (MX - 24 + 12 * j, MY - 3 + 4 * (j % 2)), dur=0.3)
-            if b < 48.6:
-                view.platelet(*u, 9, awake=min(1, max(0, (b - 46.4) * 2)), mood="happy")
+            view.platelet(*u, 9 * min(1, (50.4 - b) / 0.4), awake=min(1, max(0, (b - 46.4) * 2)), mood="happy", who=j)
     for n in range(8):
         x, y_, a = enzyme(n, b)
         shown = 1.0 if b < 46.8 + 0.25 * n else max(0.0, 1 - (b - 46.8 - 0.25 * n) / 0.5)
@@ -223,7 +240,7 @@ def vessel(c, t):
         since = t - ck.at(CATCH[n])
         dead = min(1.0, max(0.0, since / 0.12))
         hop = squash(t - ck.at(LAND[n]), 0.3) if n < 3 and b < 16 else 1.0
-        view.toxin(x, y_ + (0 if b < 20 else 3 * math.sin(math.tau * b / 4 + n)) * (1 - dead), 17, to=a, bite=bite(n, t, b), asleep=dead, size=hop * shown)
+        view.toxin(x, y_ + (0 if b < 20 else 3 * math.sin(math.tau * b / 4 + n)) * (1 - dead), 17, to=a, bite=bite(n, t, b), asleep=dead, size=hop * shown, who=n)
     antibodies(view, t, b)
     if b > 49.8:
         route = [(49.8, (-190.0, 180.0)), *[(EATEN[k] + 0.05, lie[k]) for k in ROWS], (54.6, (MX + 235.0, 205.0))]

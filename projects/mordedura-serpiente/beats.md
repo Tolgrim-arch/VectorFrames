@@ -20,5 +20,9 @@
 - 54..60: THE ADVICE. Out of the arm: the patient is well. "Quieto y al hospital", and three things that do not help are crossed out at 56, 57 and 58 | groove, a dry no for each
 - 60..64: THE PATH AGAIN. The same path, the same snake, the hiker who comes. The question opens at 62 | the first bar of the song
 
+## Names
+The user, on the second film of this kind: "alguien como yo solo ve bolitas interactuando entre sí". Each thing is named when it appears, with what it does:
+colmillo 8 · piel 8.25 · veneno 9.5 · grasa 10 · capilar 12.25 · glóbulo rojo 12.5 · toxina 16.25 · colágeno 16.5 · fibrina 26 · sangre líquida 32.5 · anticuerpo 39 · plaqueta 46.5 · glóbulo blanco 50.25. Balloons: "¡Ay!" 3.5, "¡Me escapo!" 21.5, "¡Suéltame!" 43.25.
+
 ## Loop
 Beats 60 to 72 are one shot: the hiker enters at 60, and is in the middle of a step on beat 64, which is frame 0. The question opens at 62 and stays until 4. The song also returns to its first bar.
