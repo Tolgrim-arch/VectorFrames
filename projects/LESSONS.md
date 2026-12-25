@@ -43,3 +43,6 @@ In mordedura-serpiente beats 60 to 72 are one function seen twice (retimed): the
 ## L011 · look · 2026-12-24 · Put behind the letters the calm part of the picture: plan the camera of each part with its sign
 - Seen in: mordedura-serpiente
 In mordedura-serpiente the gold words fell over a gold net in six parts; the whole camera had to be written again
+
+## L012 · any · 2026-12-25 · Show an agent that knows nothing the exact words of the user: a ready effect that is not reached does not exist
+Five families of effects were finished, documented and approved, and 27 of 47 natural requests ('un bosque con niebla', 'que caiga confeti cuando gane') did not lead to any of them: only their names did

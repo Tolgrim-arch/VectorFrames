@@ -188,7 +188,7 @@ def plan_problems(md: str) -> list[str]:
 # ----------------------------------------------------------------------------- where it is
 def status(project: Path):
     """The same answer as for a project with a voice: stage, what is wrong, what to read, the next command."""
-    from vectorframes import gates, lessons, skills, story, styles
+    from vectorframes import catalog, gates, lessons, skills, story, styles
     from vectorframes.guide import Status
     from vectorframes.project import is_fresh
 
@@ -206,6 +206,8 @@ def status(project: Path):
         style = ", ".join(styles.all_of(d))
     except ValueError as exc:
         return stop("brief", "fix the Style line of brief.md", problems=[str(exc)])
+    if not any((d / "reviews").glob("*.md")):
+        st.notes += catalog.hints(d)
     st.done.append(f"brief ({gates.mode(d)} mode, format pulse: no voice, every action on the music{f', style {style}' if style else ''})")
     errs = [str(f) for f in story.check_stage(d, "research") if f.level == "error"]
     if errs:

@@ -801,6 +801,8 @@ def _main(argv: list[str] | None = None) -> int:
             print("Format: pulse (no voice, everything on the beat: the plan is beats.md, the skill vf-pulse). If they do want a voice: delete the folder and use --format voice")
         if tools := catalog.of(d):
             print(f"Tools: {', '.join(t.name for t in tools)}")
+        for hint in catalog.hints(d):
+            print(f"Maybe: {hint}")
         print(f"Next: python -m vectorframes status {d}", file=sys.stderr)
         return 0
     if a.cmd == "intake":

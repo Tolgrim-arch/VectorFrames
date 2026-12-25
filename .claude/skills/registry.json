@@ -320,6 +320,9 @@
    "references": {
     "references/nature.md": {
      "when": "snow, a blizzard, fog, petals, autumn, an aurora, a rainbow, a flood, or something that floats"
+    },
+    "references/horror.md": {
+     "when": "terror, suspense, mystery or an abandoned place"
     }
    },
    "deliverables": [

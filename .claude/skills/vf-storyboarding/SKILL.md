@@ -23,6 +23,18 @@ revealed, changes scale or meaning. A step with nothing, unless it is a pause yo
 Prefer one stage that persists to a stage per scene: if objects stay, turn into others and the camera travels among them, it is a film; if each scene clears the screen, it is a slide deck. Choose now the **signature shot** (the image that only this video could have, at its peak) and let the scenes around it be simpler.
 The idea that carries the video must be noticed by someone who has not been told: if it depends on a missing shadow or a small label, exaggerate it or show it happening.
 
+**Before inventing how an event is drawn, see if it exists.** These are finished, with light, sound and a place that reacts, and the user approved their look. Write their name in `Happens` and read `python -m vectorframes tools <name> --project <slug>`:
+
+| In the story | Ready |
+|---|---|
+| something fails, closes, is hacked, was launched broken | `fallos-digitales`: glitch, blue screen, blackout, a world in pixels |
+| something is won, reached, sold, earned or wasted | `efectos-de-celebracion`: confetti, fireworks that write a figure, coins, banknotes |
+| somebody arrives, travels, grows strong; a thing appears or is lost | `energia-y-magia`: portals, auras, lights, speed lines, passages between places |
+| a mood or a slow threat: terror, a leak, a freeze, a farewell | `efectos-climaticos`: fog, flood, snow, petals, autumn, aurora, rainbow |
+| the first seconds, or the blow that changes everything | `efectos-espectaculares`: meteorite, tsunami, volcano, eclipse, zero gravity |
+
+One or two in a video, where the story turns. An effect that means nothing there is worse than none. The rest of the pieces: `python -m vectorframes tools`.
+
 ## 3. Write each scene
 ```
 ### Scene 2 - permiso · "Hoy lo metes"

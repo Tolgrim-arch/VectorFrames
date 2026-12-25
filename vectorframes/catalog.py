@@ -2,6 +2,9 @@
 
 Styles decide the look of a whole video (`vectorframes.styles`); a tool is one thing inside it, and several can be combined.
 A new tool: one row here, one scene in examples/tools.py and one entry in README.md (tested).
+
+People seldom say a name. "Un bosque con niebla" and "que caiga confeti cuando gane" ask for an effect as much as "usa los Efectos Climáticos": those words are in SEEN.
+In what is told ("un video sobre la niebla de Londres") the same words are only a hint, that `new` and `status` show and nobody has to follow.
 """
 
 from __future__ import annotations
@@ -25,6 +28,7 @@ class Tool:
     what: str
     doc: tuple[str, str, str]          # skill, reference ("" = the skill itself), start of its heading ("" = the whole document)
     common: bool = False               # its name can also be the topic of a video: it needs "usa" or "herramienta" before it
+    approved: str = ""                 # what the user approved, and when: its look is not changed without asking them
 
     @property
     def slug(self) -> str:
@@ -54,22 +58,22 @@ TOOLS = (
          "places in flat warm art with real sun, sky-blue shadows and lamps, at dawn, morning, noon, afternoon and night; a character stands in them and the camera walks", ("vf-places", "", "")),
     Tool("Efectos Espectaculares", ("efecto espectacular", "spectacular effects", "meteorito", "efecto de meteorito", "asteroide", "meteorite", "lluvia de meteoritos", "tsunami", "efecto de tsunami", "maremoto", "ola gigante", "giant wave", "volcan", "efecto de volcan", "volcan en erupcion", "erupcion volcanica", "volcano",
                                     "eclipse", "efecto de eclipse", "eclipse solar", "eclipse lunar", "luna roja", "luna de sangre", "gravedad cero", "efecto de gravedad cero", "sin gravedad", "ingravidez", "zero gravity"), "vectorframes.spectacle.spectacle",
-         "a meteorite, a tsunami, a volcano, an eclipse and zero gravity over any lit 3D place or flat scene, for the first seconds: the light changes, things shake or float, and each one sounds", ("vf-spectacle", "", "")),
+         "a meteorite, a tsunami, a volcano, an eclipse and zero gravity over any lit 3D place or flat scene, for the first seconds: the light changes, things shake or float, and each one sounds", ("vf-spectacle", "", ""), approved="all five, 2026-12-25"),
     Tool("Efectos Climáticos", ("efecto climatico", "efectos de clima", "efectos del clima", "weather effects", "efecto de lluvia", "rain effect", "dia de lluvia", "lluvia animada", "efecto de tormenta", "tormenta electrica", "dia de tormenta", "thunderstorm", "lluvia y truenos", "tormenta y truenos", "efecto de tornado", "efecto de un tornado", "tornado animado", "tornado gigante",
                                 "dia caluroso", "dia de calor", "efecto de calor", "heat effect", "efecto de desierto", "tormenta de arena", "sandstorm",
                                 "efecto de nieve", "nieve cayendo", "escena nevada", "snow effect", "efecto de ventisca", "blizzard effect", "snowstorm", "efecto de niebla", "niebla animada", "fog effect", "petalos de cerezo", "cherry petals", "hojas de otono", "autumn leaves", "aurora boreal", "northern lights", "efecto de arcoiris", "arcoiris animado", "rainbow effect", "efecto de inundacion", "inundacion animada", "flood effect"), "vectorframes.weather.weather",
-         "rain, a storm with bolts and thunder, a tornado that takes things away, a day of heat, a sandstorm, snow, a blizzard, fog, cherry petals, autumn, an aurora, a rainbow and a flood where things float, over any lit 3D place or flat scene, with their light and their sound", ("vf-weather", "", "")),
+         "rain, a storm with bolts and thunder, a tornado that takes things away, a day of heat, a sandstorm, snow, a blizzard, fog, cherry petals, autumn, an aurora, a rainbow and a flood where things float, over any lit 3D place or flat scene, with their light and their sound", ("vf-weather", "", ""), approved="snow, blizzard, fog, petals, autumn, aurora, rainbow and flood, 2026-12-25"),
     Tool("Energía y Magia", ("energy and magic", "efectos de energia", "efectos de magia", "efectos magicos", "magic effects", "portal", "portales", "portal magico", "portal de energia", "magic portal", "aura", "auras", "aura de poder", "aura de energia", "aura de calma", "aura oscura", "power aura",
                              "particulas brillantes", "particulas magicas", "glowing particles", "luciernagas", "lineas de velocidad", "speed lines", "hipervelocidad", "hyperspace"), "vectorframes.magic.magic, vectorframes.magic.passage",
-         "portals that bring somebody, drink a word or lead to the next place, auras of power, calm and darkness, points of light, speed lines and transitions, over any lit 3D place or flat scene, with their light and their sound", ("vf-magic", "", "")),
+         "portals that bring somebody, drink a word or lead to the next place, auras of power, calm and darkness, points of light, speed lines and transitions, over any lit 3D place or flat scene, with their light and their sound", ("vf-magic", "", ""), approved="all of it, 2026-12-25"),
     Tool("Efectos de Destrucción", ("efecto de destruccion", "destruction effects", "destruction effect", "efecto de explosion", "explosion animada", "explosion gigante", "explosion effect", "efecto de fuego", "fuego animado", "fire effect", "efecto de incendio", "efecto de humo", "humo animado", "smoke effect", "efecto de escombros", "efecto de derrumbe",
                                     "efecto de grietas", "grietas animadas", "efecto de terremoto", "efecto de un terremoto", "terremoto animado", "earthquake effect"), "vectorframes.destruction.Destruction",
          "an explosion, fire, smoke, debris, cracks and an earthquake, over any lit 3D place or flat scene: they light it, shake the camera, and break or burn your words, with their sound", ("vf-destruction", "", "")),
-    Tool("Fallos Digitales", ("fallo digital", "efectos de fallos", "digital failures", "efecto glitch", "glitch effect", "mundo con glitch", "fallo grafico", "error grafico", "pantalla azul", "pantallazo azul", "blue screen", "bsod", "apagon", "corte de luz", "blackout", "power cut",
+    Tool("Fallos Digitales", ("fallo digital", "efectos de fallos", "glitch",  "digital failures", "efecto glitch", "efecto de glitch", "glitch effect", "mundo con glitch", "fallo grafico", "error grafico", "pantalla azul", "pantallazo azul", "blue screen", "bsod", "apagon", "corte de luz", "blackout", "power cut",
                               "efecto de chispas", "cortocircuito", "mundo en pixeles", "deshacerse en pixeles", "se deshace en pixeles", "desintegrarse en pixeles", "desintegracion en pixeles", "dissolve into pixels"), "vectorframes.faults.fault",
-         "a glitch that leaves the world without textures, a blue screen in the sky, a blackout with sparks that light the street, a world that comes apart in pixels, over any lit 3D place or flat scene, with their sound", ("vf-faults", "", "")),
+         "a glitch that leaves the world without textures, a blue screen in the sky, a blackout with sparks that light the street, a world that comes apart in pixels, over any lit 3D place or flat scene, with their sound", ("vf-faults", "", ""), approved="all four, 2026-12-25"),
     Tool("Efectos de Celebración", ("efecto de celebracion", "celebration effects", "efecto de confeti", "lluvia de confeti", "canon de confeti", "confeti", "confetti", "efecto de fuegos artificiales", "fuegos artificiales", "fireworks", "lluvia de monedas", "rain of coins", "coin rain", "lluvia de billetes", "lluvia de dinero", "money rain", "efecto de fiesta"), "vectorframes.celebration.celebration",
-         "confetti with cannons and streamers, fireworks that light the place and write figures, a rain of coins that bounce and pile up, a rain of banknotes, a party, a price that bursts into coins, inside any lit 3D place or flat scene, with their sound", ("vf-celebration", "", "")),
+         "confetti with cannons and streamers, fireworks that light the place and write figures, a rain of coins that bounce and pile up, a rain of banknotes, a party, a price that bursts into coins, inside any lit 3D place or flat scene, with their sound", ("vf-celebration", "", ""), approved="all of it, 2026-12-25"),
     Tool("Cuerpo por Dentro", ("inside the body", "el cuerpo por dentro", "interior del cuerpo", "dentro del cuerpo", "short medico", "shorts medicos", "video medico", "videos medicos", "informacion medica", "medical short", "science in 8 bit", "science in 8bit"), "vectorframes.pulse.Body, vectorframes.pulse.Vessel, vectorframes.pulse.dive",
          "skin, vessels, blood, venom, antibodies, wounds that heal, in pixels and with faces; the camera dives into a character and comes back", ("vf-body", "", "")),
     Tool("Serpientes", ("snakes", "serpiente venenosa", "mordedura de serpiente", "snake bite", "snakebite", "vibora"), "vectorframes.irasuto_snake.Snake", "a snake of the style vector-irasutoya, in rings or on its way, that bites a point on the exact second", ("vf-body", "", "Ready"), True),
@@ -92,7 +96,7 @@ TOOLS = (
     Tool("Movimientos Vivos", ("living movements", "ready movements", "movimientos listos", "after effects", "alight motion", "headbop", "head bop", "wiggle", "animaciones listas"), "vectorframes.animate, vectorframes.moves",
          "45 movements for anything: entrances with weight, headbop, wiggle, heartbeat, hops, blows, exits", (_FX, "living", "")),
     Tool("Cámara 3D", ("3d camera", "camera 3d", "camara tridimensional", "parallax", "tarjetas 3d", "letras 3d"), "vectorframes.Camera3D", "a camera that flies between layers, cards with two faces, boxes, solid letters and floors", (_FX, "camera", "")),
-    Tool("Shaders", ("efectos de luz", "efectos de lente", "shader", "bloom", "neon", "glitch", "luces de neon"), "vectorframes.Shader, vectorframes.shaders", "light, lens and surface: bloom, neon, glitch, chromatic aberration, water, dissolve, motion blur, VHS and more",
+    Tool("Shaders", ("efectos de luz", "efectos de lente", "shader", "bloom", "neon", "luces de neon"), "vectorframes.Shader, vectorframes.shaders", "light, lens and surface: bloom, neon, glitch, chromatic aberration, water, dissolve, motion blur, VHS and more",
          (_FX, "shaders", ""), True),
     Tool("Deformación Elástica", ("elastic deformation", "deformacion", "deformaciones", "deformaciones elasticas", "estirar y aplastar", "squash and stretch", "rigging", "titere de pines", "puppet"), "vectorframes.Deform, Puppet, Rig",
          "drawings that squash, stretch, wave, melt and turn, with pins or bones", (_FX, "elastic", "")),
@@ -114,6 +118,60 @@ TOOLS = (
     Tool("Música Original", ("original music",), "python -m vectorframes music", "a score composed for the video, in seven moods or a song written by hand, which rises and stops with the story", ("vf-music", "", ""), True),
     Tool("Efectos de Sonido", ("sound effects", "sfx"), "vectorframes.sound", "49 synthesized effects placed on the exact word", ("vf-sound-design", "", ""), True),
 )
+
+# How people ask for an effect without its name, over plain words (no accents, no capitals).
+# Words that mean ten other things ("portal", "luz", "bug") only count inside a phrase.
+_AS = r"(?! de (?!la noche|noche|dia|madrugada|fondo|verdad|colores|terror|color|pixeles|arena|cerezo|sangre|fuego|lava))"     # "una lluvia de criticas" is not rain
+_GO = r"(?:sal|entr|cruz|atraves|abr|aparec|lleg|viaj|cae|caig|trag|pas)\w*"
+SEEN: dict[str, str] = {
+    "efectos-climaticos": rf"(?:lluvia|tormenta|tornado|ventisca|niebla|neblina|nieve|nevada|inundacion|arcoiris|truenos|fog|mist|rain|storm|snow|blizzard|flood|rainbow){_AS}|llueve|llover|lluev\w+|lloviendo|nieva|nieve|nevar|nevando"
+                          r"|inund(?:a|e|an|en|ar|ada|ado|arse|andose)|petalos|(?:parque|bosque|calle|templo|ciudad|jardin|barrio|arboles|escena|dia|tarde) (?:en|de) otono|hojas (?:secas|que caen|cayendo)|(?:el )?agua (?:sube|suba|subiendo|que sube)|raining|snowing|flooded",
+    "fallos-digitales": r"glitch(?:es|ea|ee|eado|eada)?|como un bug|chispas|apagon|blackout|(?:va|vaya|van|corta|corte|cortan) la luz|se queda(?:n)? sin luz|(?:deshag\w+|deshac\w+|desintegr\w+|convier\w+|conviert\w+|disuelv\w+) (?:\w+ ){0,2}pixeles|sparks",
+    "efectos-de-celebracion": rf"confetis?|serpentinas|pirotecnia|(?:lluev\w+|llover|caen|caigan|cayendo|estall\w+ en) (?:\w+ ){{0,2}}(?:monedas|billetes|dinero)|(?:monedas|billetes|dinero) (?:cayendo|que caen|que caigan)|fiesta{_AS}|falling money",
+    "energia-y-magia": rf"(?:{_GO}) (?:\w+ ){{0,4}}portal|portal (?:que|se abre|brillante|morado|azul|verde)|(?:destellos|halo de luz|hechizo|luciernagas)|(?:desapare\w+|convier\w+|conviert\w+|desvane\w+) (?:\w+ )?en luz|through a portal",
+    "efectos-espectaculares": rf"meteoritos?|asteroides?|tsunami{_AS}|maremoto|volcan(?:es)?|eclipse|(?:flot\w+) (?:\w+ ){{0,2}}sin peso|meteor",
+    "efectos-de-destruccion": rf"explosion(?:es)?{_AS}|explot(?:a|e|an|en|ar|ando)|incendi(?:o|a|e|ar|arse|ado|ada)|en llamas|(?:se )?(?:derrumb|desmoron)\w+|terremoto|escombros|grietas|humo|explod(?:e|es|ing)|on fire|earthquake",
+}
+_TOLD = (r"\b(?:sobre|about|acerca de|explica\w*|explain\w*|cuent\w+|historia de|por que|why|how|como (?:se|funciona|nace|ocurre)|que es|que son|(?:habla|trata)\w* de(?:l)?|(?:video|short|reel|tiktok|clip)s? (?:de|del) (?!terror|miedo|humor|suspenso))\b")
+_ASIDE = r"\b(?:y que|con|donde|mientras|en el que|en la que|with|where|while|usa|usando)\b"
+
+
+def _shown_and_told(request: str) -> tuple[list[str], list[str]]:
+    """The parts of a request that say what is seen, and those that say what it is about: "un short sobre un pueblo, con mucha niebla"."""
+    shown, told = [], []
+    titled = False
+    for part, mark in zip(*[iter([*re.split(r"([.;:!?\n]+)", request), ""])] * 2, strict=True):
+        if titled and words(part):                                             # "un short: el terremoto de Japon": after the colon comes the topic, up to "con niebla"
+            aside = re.search(_ASIDE, words(part))
+            told.append(words(part)[:aside.start()] if aside else words(part))
+            shown += [words(part)[aside.start():]] if aside else []
+            titled = False
+            continue
+        titled = ":" in mark and bool(re.search(r"\b(?:video|short|reel|tiktok|clip|tema|titulo|topic|title)s?\b[^,]*$", words(part)))
+        about = False
+        for i, piece in enumerate(re.split(r",", part)):
+            said = words(piece)
+            if i and about and not re.match(rf"(?:y |que |{_ASIDE})", said):    # "sobre GTA 6, su tormenta de criticas": still the topic
+                aside = re.search(_ASIDE, said)                                # "en un bosque con niebla"
+                told.append(said[:aside.start()] if aside else said)
+                shown += [said[aside.start():]] if aside else []
+                continue
+            m = re.search(_TOLD, said)
+            if not m:
+                about = False
+                shown.append(said)
+                continue
+            about = True
+            before, after = said[:m.start()], said[m.end():]
+            if m[0] == "sobre" and not re.search(r"\b(?:video|short|reel|tiktok|clip|historia|animacion|documental|algo)s?\b", before):   # "un eclipse sobre la ciudad": it is above it
+                about = False
+                shown += [before, after]
+                continue
+            shown.append(before)
+            aside = re.search(_ASIDE, after)
+            told.append(after[:aside.start()] if aside else after)
+            shown += [after[aside.start():]] if aside else []
+    return shown, told
 
 
 def pick(name: str) -> Tool:
@@ -137,7 +195,28 @@ def named_in(request: str) -> list[str]:
         said.append(words(part))
         asked += [re.split(_STOP, x)[0] for x in re.split(_CUE, said[-1])[1:]]
     has = lambda where, call: any(re.search(rf"\b{re.escape(call)}\b", x) for x in where)
-    return [t.name for t in TOOLS if any(has(asked, c) or (not t.common and " " in c and has(said, c)) for c in _calls(t))]
+    shown = _shown_and_told(request)[0]
+    return [t.name for t in TOOLS if any(has(asked, c) or (not t.common and " " in c and has(said, c)) for c in _calls(t)) or (t.slug in SEEN and _seen(t, shown))]
+
+
+def _seen(t: Tool, where: list[str], figurative: bool = False) -> str:
+    """The words with which these phrases ask for an effect without its name, or "". figurative: "una tormenta de criticas" counts too."""
+    asks = SEEN[t.slug].replace(_AS, "") if figurative else SEEN[t.slug]
+    return next((m[0] for x in where if (m := re.search(rf"\b(?:{asks})\b", x))), "")
+
+
+def hinted_in(request: str) -> dict[str, str]:
+    """Effects that only the topic mentions, with the word: "un video sobre la niebla de Londres". They may fit, or not: whoever writes the video decides."""
+    sure, told = named_in(request), _shown_and_told(request)[1]
+    return {t.name: word for t in TOOLS if t.slug in SEEN and t.name not in sure and (word := _seen(t, told, figurative=True))}
+
+
+def hints(project: str | Path) -> list[str]:
+    """The same for a production, as lines for `new` and `status`."""
+    from vectorframes.gates import setting
+
+    now = {t.name for t in of(project)}
+    return [f'"{word}" is in the request: {name} has it ready. If it is seen in a scene: {command(pick(name), project)}' for name, word in hinted_in(setting(project, "Request")).items() if name not in now]
 
 
 def of(project: str | Path) -> list[Tool]:
@@ -167,7 +246,8 @@ def read(name: str, project: str | Path | None = None) -> str:
         if t not in now:
             _write_brief(Path(project) / "brief.md", [*now, t])
         skills.record_read(project, f"tool/{t.slug}", path)
-    return f"# {t.name}: {t.what}\nIn code: {t.code}. Seen in: python -m vectorframes preview examples/tools.py\n\n{text}\n\n[end of {t.name}, from {path}]"
+    kept = f"\nApproved by the user ({t.approved}): use it as it is. A change of its look needs their word; a new option that leaves the old look as it was does not." if t.approved else ""
+    return f"# {t.name}: {t.what}{kept}\nIn code: {t.code}. Seen in: python -m vectorframes preview examples/tools.py\n\n{text}\n\n[end of {t.name}, from {path}]"
 
 
 def _write_brief(brief: Path, tools: list[Tool]) -> None:
@@ -188,4 +268,4 @@ def missing(project: str | Path, stage_skills: list[str]) -> list[str]:
 
 def listing() -> str:
     wide = max(len(t.name) for t in TOOLS)
-    return "\n".join(f"{t.name:<{wide}}  {t.what}" for t in TOOLS)
+    return "\n".join(f"{t.name:<{wide}}  {t.what}{f' [approved by the user: {t.approved}]' if t.approved else ''}" for t in TOOLS)

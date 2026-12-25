@@ -23,6 +23,8 @@ brief and reads how that tool works before drawing. Capitals and accents do not 
 > **Haz un short sobre** ... **Usa la Mano Gigante para llevarse la palabra "gratis" y los Gráficos Animados para los precios.**
 > *(Make a short about ... Use the Mano Gigante to take the word "gratis" away and the Gráficos Animados for the prices.)*
 
+The names are optional for the effects: *"un bosque con niebla"* or *"que caiga confeti cuando gane"* is enough.
+
 A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-by-its-name) is the look of all of it. Each phrase in *italics* below is a request that works as it is.
 
 | For | Names |
