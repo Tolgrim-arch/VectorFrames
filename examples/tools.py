@@ -38,6 +38,7 @@ from vectorframes import (
 from vectorframes.align import Word
 from vectorframes.bigtools import part
 from vectorframes.captions import caption_elements
+from vectorframes.celebration import celebration
 from vectorframes.character import Character
 from vectorframes.charts import bars
 from vectorframes.deform import squash, wave
@@ -173,6 +174,9 @@ show("escenarios-3d", Group("stall3d", y=-660, children=[stall.element("stall", 
 gale = weather("storm", "afternoon", strikes=(0.9, 2.1), seed=3)
 soil = [ridge("hills", "#5f7583", height=260, seed=3, y=900), Rect("soil", x=540, y=990, w=W, h=240, fill="#5b6b5a"), tree("elm", "round", 560, "#5f8170", x=800, y=960), Group("home", x=330, y=900, children=[Rect("hw", y=-90, w=300, h=200, fill="#c9a98c"), Path("hr", d="M-190 -180L0 -330L190 -180Z", fill="#8a4f4a"), Rect("hd", x=-70, y=-60, w=74, h=140, fill="#6d4a3f"), Rect("hn", x=70, y=-100, w=84, h=84, fill="#ffdf8f")])]
 show("efectos-climaticos", *gale.around(D, *soil, floor=930, horizon=880, w=W, h=W))
+
+party = celebration("coins", "noon", at=0.6, until=1.5, strength=1.0, seed=2).burst(Group("price", x=540, y=330, children=[Rect("pr_plate", w=800, h=270, r=36, fill="#fff6e2"), word("pr", "$ 1.999", 0, 0, 170, "#22304a")]), at=0.7)
+show("efectos-de-celebracion", *party.around(D, Rect("lawn", x=540, y=820, w=W, h=520, fill="#9cc77a"), Rect("path", x=540, y=880, w=W, h=400, fill="#e9c48d"), floor=730, horizon=560, w=W, h=W))
 
 globe = Globe("globe", y=540, r=400, view="Madrid", tilt=-10, frame=(W, W)).route(["Madrid", "Nueva York"], at=0.2, dur=1.8, follow=True, size=1.4)
 show("globo-terraqueo", globe.element(D), background="#101b33")

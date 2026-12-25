@@ -108,13 +108,23 @@ class Composition:
         return Scene("overlay", self.duration, background="none", elements=list(self.overlays))
 
 
+APART = 200_000                                                                 # characters of a script from which it goes to its own file: HyperFrames refuses a page of more than 16 MB
+
+
+def _runs(turns: list[int]) -> list[int] | int:
+    """Which value shows on each frame, without repeating it: hundreds of things that lie still cost nothing."""
+    if turns == list(range(len(turns))):
+        return 0
+    return [v for f, i in enumerate(turns) if not f or i != turns[f - 1] for v in (f, i)]
+
+
 def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
     """Per animated element: {"o": first stored frame, "v": [[x, y, rot, sx, sy, op], ...]}.
 
     A path whose `draw` is animated adds a seventh value and its length ("l"); one that morphs adds the mix and both outlines ("m"); one that bends (`Outline`) adds which of its outlines ("d").
     Colours that change come next; "c" says which attribute each one is and in which column. A finish that boils ends with its seed ("s"); "h" marks a finish between the element and its shape.
 
-    Attributes from `Element.vary` go apart in "q": node suffix and attribute ("k"), the different values of each one ("s") and which one shows on each frame ("v").
+    Attributes from `Element.vary` go apart in "q": node suffix and attribute ("k"), the different values of each one ("s") and which one shows ("v"): 0 if there is a new one on each frame, else [frame, value, frame, value...] with the frames where it changes.
 
     Leading/trailing runs of identical frames are trimmed (the runtime clamps), which keeps long
     compositions with many short-lived elements (word captions) small.
@@ -167,7 +177,7 @@ def _bake(scene: Scene, fps: int, start: float = 0.0) -> dict[str, dict]:
             moving = [i for i, (table, k) in enumerate(zip(tables, varies, strict=True)) if len(table) > 1 or written[k] not in table]
             if moving:
                 names = list(varies)
-                extra["q"] = {"k": [names[i].split("|") for i in moving], "s": [list(tables[i]) for i in moving], "v": [[turn[i] for i in moving] for turn in turns]}
+                extra["q"] = {"k": [names[i].split("|") for i in moving], "s": [list(tables[i]) for i in moving], "v": [_runs([turn[i] for turn in turns]) for i in moving]}
         a, b = 0, len(v) - 1
         while a < b and v[a + 1] == v[a]:
             a += 1
@@ -201,8 +211,13 @@ _RUNTIME = r"""
       if (b.c) for (const k in b.c) (b.h ? el.lastElementChild : el).lastElementChild.setAttribute(k, v[b.c[k]]);
       if (b.s) el.querySelectorAll(":scope > defs feTurbulence").forEach((n, i) => n.setAttribute("seed", v[b.s] + 50 * i));
       if (b.q) {
-        const r = b.q.v[Math.max(0, Math.min(b.q.v.length - 1, f))];
-        b.q.k.forEach((k, i) => { const n = document.getElementById(prefix + id + k[0]); if (n) n.setAttribute(k[1], b.q.s[i][r[i]]); });
+        const now = Math.max(0, Math.min(sc.frames, f));
+        b.q.k.forEach((k, i) => {
+          const r = b.q.v[i]; let w = now;
+          if (r) { let lo = 0, hi = r.length / 2 - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (r[2 * m] <= now) lo = m; else hi = m - 1; } w = r[2 * lo + 1]; }
+          const at = b.q.at || (b.q.at = []); if (at[i] === w) return; at[i] = w;
+          const n = document.getElementById(prefix + id + k[0]); if (n) n.setAttribute(k[1], b.q.s[i][w]);
+        });
       }
       if (b.m) el.querySelector("path").setAttribute("d", outline(b.m, v[6]));
       if (b.d) el.querySelector("path").setAttribute("d", b.d[v[6]]);
@@ -258,6 +273,16 @@ def compile_hyperframes(comp: Composition, out_dir: str | Path, *, composition_i
         PAGE.reset(token)
 
 
+def _script(out: Path, i: int, text: str) -> str:
+    """A script of the page: inside it, or in `data/` when it is long (the movement of a video, the pictures of its places)."""
+    path = out / "data" / f"{i}.js"
+    if len(text) <= APART:
+        return f"  <script>{text}</script>\n"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return f'  <script src="data/{i}.js"></script>\n'
+
+
 def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: Page) -> Path:
     if not comp.scenes:
         raise ValueError("composition has no scenes")
@@ -294,6 +319,9 @@ def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: 
             f'    <audio id="vf_audio" src="audio/{src.name}" data-start="{comp.audio.start}" '
             f'data-duration="{adur}" data-track-index="2" data-volume="{comp.audio.volume}"></audio>\n'
         )
+    for old in (out / "data").glob("[0-9]*.js"):
+        old.unlink()
+    scripts = "".join(_script(out, i, text) for i, text in enumerate((f"window.__VF = {json.dumps(data, separators=(',', ':'))};", *page.scripts.values(), _RUNTIME)))
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -312,9 +340,7 @@ def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: 
   <div id="root" data-composition-id="{composition_id}" data-start="0" data-duration="{comp.duration}" data-width="{w}" data-height="{h}">
 {chr(10).join(divs)}
 {audio_tag}  </div>
-  <script>window.__VF = {json.dumps(data, separators=(",", ":"))};</script>
-{"".join(f"  <script>{text}</script>{chr(10)}" for text in page.scripts.values())}  <script>{_RUNTIME}</script>
-</body>
+{scripts}</body>
 </html>
 """
     path = out / "index.html"

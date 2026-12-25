@@ -47,17 +47,18 @@ def places(only=()):
 
 
 CLIMATES = {"lluvia": (0.3, 2.4), "tormenta": (0.7, 2.8), "tornado": (0.8, 3.2), "calor": (0.7, 2.8), "arena": (0.5, 2.4)}      # scene of examples/weather.py: where its GIF begins, how long it is
+PARTIES = {"confeti": (0.3, 2.6), "fuegos": (1.4, 2.9), "monedas": (0.6, 2.6), "precio": (0.6, 2.4), "billetes": (0.6, 2.6), "fiesta": (0.3, 2.8)}      # the same, of examples/celebration.py
 
 
-def climates():
-    """The weathers of README.md, cut from the finished video (minutes): the places are painted in 3D, which `gif` does not do. build/weather.mp4 is used if it is there."""
-    video, t = ROOT / "build" / "weather.mp4", 0.0
+def clips(example, prefix, parts):
+    """The GIFs of README.md that are cut from a finished video (minutes): their places are painted in 3D, which `gif` does not do. build/<example>.mp4 is used if it is there."""
+    file, video, t = ROOT / "examples" / f"{example}.py", ROOT / "build" / f"{example}.mp4", 0.0
     if not video.is_file():
-        subprocess.run([sys.executable, "-m", "vectorframes", "render", str(ROOT / "examples" / "weather.py"), "-o", str(video)], cwd=ROOT, check=True)
-    for s in load(str(ROOT / "examples" / "weather.py")).scenes:
-        if s.id in CLIMATES:
-            at, dur = CLIMATES[s.id]
-            out = HOME / f"efectos-climaticos-{s.id}.gif"
+        subprocess.run([sys.executable, "-m", "vectorframes", "render", str(file), "-o", str(video)], cwd=ROOT, check=True)
+    for s in load(str(file)).scenes:
+        if s.id in parts:
+            at, dur = parts[s.id]
+            out = HOME / f"{prefix}-{s.id}.gif"
             subprocess.run([_ffmpeg(), "-v", "error", "-y", "-ss", f"{t + at:.3f}", "-t", str(dur), "-i", str(video), "-vf", "fps=10,scale=216:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=72:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle", str(out)], check=True)
             print(f"{out.name}: {out.stat().st_size // 1024} KB")
         t += s.duration
@@ -167,7 +168,9 @@ def main(only):
     if not only or "escenarios-3d" in only:
         places([w for w in only if w in SCENERY])
     if not only or "climates" in only:
-        climates()
+        clips("weather", "efectos-climaticos", CLIMATES)
+    if not only or "parties" in only:
+        clips("celebration", "efectos-de-celebracion", PARTIES)
     if not only or "poses" in only:
         poses()
     if not only or "shapeguys-sheets" in only:

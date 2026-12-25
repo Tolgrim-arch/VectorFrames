@@ -294,6 +294,26 @@
     ]
    }
   },
+  "vf-celebration": {
+   "stage": "look",
+   "use_when": "the user names Efectos de Celebración, confetti, fireworks, a rain of coins or banknotes or a party, or a scene celebrates something or speaks of money earned, raised, lost or spent",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "a scene of video.py",
+    "its sound in sound_design.py"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "no piece covers a face"
+    ],
+    "judged": [
+     "the burst falls on its word and pays off the story",
+     "titles are read over the pieces"
+    ]
+   }
+  },
   "vf-places": {
    "stage": "look",
    "use_when": "a place, a set, a background or a street, shop or room is seen, a character stands in a world with light and shadow, or the user names Escenarios 3D, a moment of the day, the tienda de consolas or the puesto de fideos",

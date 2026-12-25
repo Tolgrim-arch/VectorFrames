@@ -34,6 +34,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters)<br>Saved, by their name: [Makima](#saved-characters) |
 | Places with light | [Escenarios 3D](#escenarios-3d): [every ready place](docs/PLACES.md), at five hours of the day |
 | Weather | [Efectos Climáticos](#efectos-climáticos): rain, storm and thunder, tornado, heat, sandstorm |
+| Celebration and money | [Efectos de Celebración](#efectos-de-celebración): confetti, fireworks, coins, banknotes, party |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
 | To tell what happened | [Línea de Tiempo en Camino · en Cinta · en Sendero · en Horizonte · en Épocas](#línea-de-tiempo) |
 | To explain | [Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
@@ -154,6 +155,20 @@ They work at the five moments of the day; in a room or a train they stay behind 
 <img src="docs/images/tools/efectos-climaticos.gif" width="260" alt="A storm over a small house and a tree, with two bolts">
 
 `python -m vectorframes place noodle-stall --weather storm` paints a place under a weather. Source: [`examples/weather.py`](examples/weather.py). The agent finds them in the skill [`vf-weather`](.claude/skills/vf-weather/SKILL.md).
+
+### Efectos de Celebración
+*(celebration effects)* Confetti, fireworks, and a rain of coins or banknotes, inside any Escenario 3D or flat scene. Every piece has weight: it passes behind people and walls, lands on tables, roofs and floor, and stays there. It never covers a face, and each one brings its sound.
+
+| Confeti | Fuegos artificiales | Lluvia de monedas | Lluvia de billetes | Fiesta |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/images/tools/efectos-de-celebracion-confeti.gif" width="170" alt="Two cannons of confetti in front of a console shop, and a title that jumps out"> | <img src="docs/images/tools/efectos-de-celebracion-fuegos.gif" width="170" alt="Fireworks light a street of Tokyo and write 10M in the sky"> | <img src="docs/images/tools/efectos-de-celebracion-monedas.gif" width="170" alt="Gold coins fall in a park and pile up"> | <img src="docs/images/tools/efectos-de-celebracion-billetes.gif" width="170" alt="Banknotes swing down over a noodle stall"> | <img src="docs/images/tools/efectos-de-celebracion-fiesta.gif" width="170" alt="Fireworks over the sea and confetti in front"> |
+| *"Usa los Efectos de Celebración: confeti cuando se lanza la consola"* | *"Con fuegos artificiales que escriban 10M sobre la calle de Tokio"* | *"Haz una lluvia de monedas en el parque"* | *"Con una lluvia de billetes sobre el puesto de fideos"* | *"Termina con un efecto de fiesta en la playa"* |
+
+A price can burst into coins, or a title jump out of the confetti. The sign of the money ($, €, ¥, £ or a star) and the colours are yours. Over any drawing, too:
+
+<img src="docs/images/tools/efectos-de-celebracion.gif" width="260" alt="A sign with a price swells and bursts into gold coins that stay on the floor">
+
+`python -m vectorframes place park --celebration monedas --at 2.5` paints a place with one of them. Source: [`examples/celebration.py`](examples/celebration.py). The agent finds them in the skill [`vf-celebration`](.claude/skills/vf-celebration/SKILL.md).
 
 ### Movement
 Everything that an expert in After Effects or Alight Motion would do, ready to use on a word, a character, a logo or a picture. **The name to say is over each GIF.** Put it in this sentence:

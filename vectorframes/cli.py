@@ -513,6 +513,7 @@ def _main(argv: list[str] | None = None) -> int:
     pl.add_argument("--slide", type=float, default=0.0, help="metres that the camera walks to the right")
     pl.add_argument("--at", type=float, default=0.0, help="the second to look at, in a place where something moves by itself (moving-train)")
     pl.add_argument("--weather", help="rain, storm, tornado, heat or sandstorm over it (or lluvia, tormenta, calor...); a storm has its bolt at --at 1.23")
+    pl.add_argument("--celebration", help="confetti, fireworks, coins, bills, money or party in it (or confeti, monedas, billetes...); see it at --at 2")
     pl.add_argument("-o", "--out", help="a folder (default: ./build/place)")
     rh = sub.add_parser("rhythm", help="how tightly picture and sound are tied in any MP4: tempo, distance to the beat, hits seen and heard together, loop")
     rh.add_argument("video")
@@ -665,7 +666,7 @@ def _main(argv: list[str] | None = None) -> int:
         if not a.what:
             print(listed())
             return 0
-        print("\n".join(map(str, placeview.look(a.what, a.moment, a.out, vector=a.vector, camera=placeview.Camera(x=a.slide, turn=a.turn), at=a.at, weather=a.weather))))
+        print("\n".join(map(str, placeview.look(a.what, a.moment, a.out, vector=a.vector, camera=placeview.Camera(x=a.slide, turn=a.turn), at=a.at, weather=a.weather, celebration=a.celebration))))
         return 0
     if a.cmd == "rhythm":
         from vectorframes import rhythm
