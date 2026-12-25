@@ -210,3 +210,24 @@ def test_stones_sound_when_they_land():
 def test_the_command_place_shows_a_destruction(tmp_path):
     assert main(["place", "old-street", "--destruction", "explosión", "--moment", "noon", "-o", str(tmp_path)]) == 0
     assert (tmp_path / "old-street-explosion-noon.png").stat().st_size > 100_000
+
+
+@pytest.mark.skipif(browser() is None, reason="no browser")
+def test_the_layers_of_a_place_are_cut_from_its_picture(tmp_path):
+    """A red plate between the camera and the end of the street: the character passes before it, and nothing else of the place changes."""
+    from io import BytesIO
+
+    Image = pytest.importorskip("PIL.Image")
+    from vectorframes.placeview import shot
+
+    def picture(name, *things):
+        p = scenery("old-street", "noon")
+        p.stand(*who(), 1.5)
+        if things:
+            p.amid(7.0, list(things))
+        return Image.open(BytesIO(shot(Composition(scenes=[Scene("s", 1.0, elements=[p.element("p", 1.0)])]), 0.0))).convert("RGB")
+
+    plain, cut = picture("a"), picture("b", Rect("plate", x=540, y=1200, w=1080, h=300, fill="#ff0000"))
+    red = lambda im, x, y: im.getpixel((x, y))[0] > 230 and im.getpixel((x, y))[1] < 40
+    assert red(cut, 540, 1100) and not red(cut, 20, 1200), "the houses at the sides are nearer than the plate"
+    assert max(abs(a - b) for a, b in zip(plain.getpixel((20, 1200)), cut.getpixel((20, 1200)), strict=True)) < 12

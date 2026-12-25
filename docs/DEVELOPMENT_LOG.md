@@ -241,6 +241,7 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     A place learned three things: a lamp whose `level` lives, sheets that are `born` at a second (a crack, a scorch), and `sway`, with which buildings lean while the floor stays. Things of the drawing get in by their depth with `Place.amid`.
     Lessons: an explosion behind a wall or outside the picture was drawn and nobody saw it, so both are refused with floor that is seen; an opacity on a `Blend` undoes the blend; more than three explosions in one second are refused (epilepsy).
     A page over 16 MB is refused by HyperFrames, and baked outlines reach that in half a minute of video: from 8 MB the data goes beside the page (`data/vf_*.js`). Opening it painted every place of the video, 42 s for six; now only the one that is seen.
+    Each layer that passes in front (`amid`, a figure) painted the whole place again: 6 to 18 s for a frame. Now one picture serves them all, cut by a mask of up to four distances, and a pass of depth goes first so that nothing hidden is lit: 2 to 4 s, and the lights at the foot of a wall are no longer cut. Places with water keep one picture for each layer.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.
