@@ -408,7 +408,12 @@ class Canvas:
         if outline is not None:
             e = np.zeros_like(m)
             for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-                e |= np.roll(m, (dy, dx), (0, 1)) & ~m
+                near = np.roll(m, (dy, dx), (0, 1))
+                if dy:
+                    near[0 if dy > 0 else -1] = False                              # what touches an edge has no line on the opposite one
+                else:
+                    near[:, 0 if dx > 0 else -1] = False
+                e |= near & ~m
             self.px[e] = rgb(outline or self.line)
         return m
 

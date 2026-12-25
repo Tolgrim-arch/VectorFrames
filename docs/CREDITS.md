@@ -26,6 +26,8 @@ The signs of the lit places are letters of [Dela Gothic One](https://github.com/
 
 The `ShapeGuys` follow a common language of flat mascots (shapes with eyes, brows and short legs), studied in pictures that the user sent, whose authors were not named. None of those characters is copied: every body, mood and movement here is drawn by code.
 
+The skill `vf-body` takes from two videos of @science_in_8bit, sent by the user, their length, tempo and order of parts, measured with rea-video and `rhythm`. Its cells, venoms, vessels and snakes are drawn here by code.
+
 The style `pixelbeat` studies the format of the videos of @engineeredwithin1 and @science_in_8bit: length in bars, slow motion tied to the tempo, big pixels. They were measured; no picture, sound, text or subject of theirs is used, and they have no relation with this project.
 
 Sources on scriptwriting are listed at the end of `vf-scriptwriting/references/masters.md` and in `docs/research/STORYTELLING.md`.

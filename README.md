@@ -34,6 +34,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters)<br>Saved, by their name: [Makima](#saved-characters) |
 | Places with light | [Escenarios 3D](#escenarios-3d): [every ready place](docs/PLACES.md), at five hours of the day |
 | Weather | [Efectos Climáticos](#efectos-climáticos): rain, storm and thunder, tornado, heat, sandstorm |
+| The body and what harms it | [Cuerpo por Dentro · Serpientes](#cuerpo-por-dentro) |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
 | To tell what happened | [Línea de Tiempo en Camino · en Cinta · en Sendero · en Horizonte · en Épocas](#línea-de-tiempo) |
 | To explain | [Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
@@ -154,6 +155,16 @@ They work at the five moments of the day; in a room or a train they stay behind 
 <img src="docs/images/tools/efectos-climaticos.gif" width="260" alt="A storm over a small house and a tree, with two bolts">
 
 `python -m vectorframes place noodle-stall --weather storm` paints a place under a weather. Source: [`examples/weather.py`](examples/weather.py). The agent finds them in the skill [`vf-weather`](.claude/skills/vf-weather/SKILL.md).
+
+### Cuerpo por Dentro
+*(inside the body)* Skin, a blood vessel, cells with a face, venom, antibodies, clots and wounds that heal, in big dithered pixels. The camera goes into a character and comes out again. Made for medical shorts that loop, with everything on the music.
+
+| Cuerpo por Dentro | Serpientes |
+|:---:|:---:|
+| <img src="docs/images/tools/cuerpo-por-dentro.gif" width="260" alt="Green enzymes cut the golden net of a blood vessel, red cells escape and the wall closes again"> | <img src="docs/images/tools/serpientes.gif" width="260" alt="A coiled snake draws back and bites a boot"> |
+| *"Usa el Cuerpo por Dentro para mostrar cómo cicatriza una herida"* | *"Usa las Serpientes: una víbora que muerde a un excursionista"* |
+
+A whole short: [`projects/mordedura-serpiente`](projects/mordedura-serpiente/beats.md). The agent finds them in the skill [`vf-body`](.claude/skills/vf-body/SKILL.md).
 
 ### Movement
 Everything that an expert in After Effects or Alight Motion would do, ready to use on a word, a character, a logo or a picture. **The name to say is over each GIF.** Put it in this sentence:
