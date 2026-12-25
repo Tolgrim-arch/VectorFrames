@@ -140,7 +140,7 @@ def bleeding(view, t, b):
 def scab(view, t, b):
     """The crust arrives at 46, and lets go when the skin under it is whole."""
     since = t - ck.at(52)
-    x, y, r = (0.0, TOP - 4.0, 0.0) if since < 0 else (150 * since, TOP - 4 - 190 * since + 520 * since ** 2, 2.2 * since)
+    x, y, r = (0.0, TOP - 4.0, 0.0) if since < 0 else (330 * since, TOP - 4 - 230 * since + 190 * since ** 2, 1.6 * since)
     w = WIDE / 2 + 18
     if since < 0.9:
         size = squash(t - ck.at(46), 0.2) * min(1.0, max(0.0, (b - 45.6) / 0.4))
