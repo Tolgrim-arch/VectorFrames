@@ -265,3 +265,36 @@ def test_the_browser_paints_sun_and_shadow():
     at = lambda x, z: im.getpixel(tuple(round(v) for v in p.space.point(x, 0, z)))
     sun, shade = at(-1.0, 5.25), at(0.6, 5.25)
     assert min(sun) > 225 and shade[2] - shade[0] > 40, (sun, shade)
+
+
+# ---- what changes with time: used by destruction, and open to any effect
+def test_a_lamp_with_a_level_lights_the_place_and_the_characters_only_when_it_is_on():
+    p = scenery("old-street", "afternoon")
+    before = len(p.lamps)
+    p.lamp(0.2, 2.4, 6, "#ffb45e", reach=9, always=True, level=keys((0, 0), (1, 0), (1.1, 1)))
+    assert p.lamps[0].level is not None and len(p.lamps) == before + 1          # before the others: the page paints six
+    assert p._live(0.5)[1] == 0 and p._live(2.0)[1] == 1 and p.data()["live"] == len(p._live(0))
+    now = p._tint_now(0.15, 4.9, 1.5, 0.0)
+    assert now(0.5)[0] == pytest.approx(p.tint(0.15, 4.9, 1.5)[0]) and now(2.0)[0][0] != pytest.approx(now(0.5)[0][0])
+    assert p.painted(0.5, prefix="a").to_svg(0) != p.painted(2.0, prefix="a").to_svg(0)
+    assert p.lamps[0].level is not None                                         # painting leaves it as it was
+
+
+def test_a_sheet_is_born_at_its_second_without_shadow_and_an_earthquake_leans_what_is_high():
+    p = Place("noon")
+    p.box(-1, 0, 6, 2, 2, 1, "#c98a5e")
+    s = p.add(([(0, 0.01, 3), (1, 0.01, 3), (1, 0.01, 4)], "#332233"), born=1.0)
+    assert not s.casts and s not in p.now(0.9) and s in p.now(1.0)
+    assert p._time(0.5) == 0.5 and p._time(9.0) < 1.1                           # after the last one the picture is still
+    p.sway = keys((0, 0), (1, 0.1))
+    top = lambda t: max(q[0] for f in p.now(t) for b, _ in f.body for q in b if q[1] == 2)
+    assert top(1.0) - top(0.0) == pytest.approx(0.2)
+
+
+def test_what_is_amid_a_place_stands_between_the_characters():
+    p = Place("noon")
+    for z in (4.0, 9.0):
+        p.stand(Rect(f"who{z:.0f}", w=100, h=660), 0, z)
+    p.amid(6.5, [Rect("boom", x=540, y=1400, w=300, h=300)])
+    order = [e.id for e in p.element("p", 1).iter()]
+    assert order.index("who9") < order.index("boom") < order.index("who4")
