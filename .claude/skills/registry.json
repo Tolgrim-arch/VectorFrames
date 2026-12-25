@@ -313,6 +313,26 @@
     ]
    }
   },
+  "vf-magic": {
+   "stage": "look",
+   "use_when": "the user names Energía y Magia, a portal, an aura, glowing particles or speed lines, somebody arrives, leaves or gets stronger, or the change of place has to be an event",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "a scene of video.py",
+    "its sound in sound_design.py"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "the crossing was seen in consecutive frames with preview --3d"
+    ],
+    "judged": [
+     "the magic is what the story says at that word",
+     "faces and letters are read through it"
+    ]
+   }
+  },
   "vf-places": {
    "stage": "look",
    "use_when": "a place, a set, a background or a street, shop or room is seen, a character stands in a world with light and shadow, or the user names Escenarios 3D, a moment of the day, the tienda de consolas or the puesto de fideos",

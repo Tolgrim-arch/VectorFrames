@@ -248,6 +248,9 @@ _RUNTIME = r"""
 """
 
 
+PAGE_LIMIT = 12_000_000                                                        # characters of index.html
+
+
 def compile_hyperframes(comp: Composition, out_dir: str | Path, *, composition_id: str = "main") -> Path:
     """Write `out_dir/index.html` (+ copied audio) as a HyperFrames project. Returns the html path."""
     page = Page()
@@ -294,6 +297,17 @@ def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: 
             f'    <audio id="vf_audio" src="audio/{src.name}" data-start="{comp.audio.start}" '
             f'data-duration="{adur}" data-track-index="2" data-volume="{comp.audio.volume}"></audio>\n'
         )
+    pack = lambda v: json.dumps(v, separators=(",", ":"))
+    scripts = [f"window.__VF = {pack(data)};", *page.scripts.values(), _RUNTIME]
+    shutil.rmtree(out / "data", ignore_errors=True)
+    if sum(map(len, scripts)) + sum(map(len, divs)) > PAGE_LIMIT:              # HyperFrames refuses a page of more than 16 MB: what is large goes beside it
+        (out / "data").mkdir()
+        scripts[:1] = [f"window.__VF = {pack({**data, 'scenes': []})};", *(f"window.__VF.scenes.push({pack(s)});" for s in data["scenes"])]
+        for i, text in enumerate(scripts):
+            if len(text) > 100_000:
+                (out / "data" / f"part_{i}.js").write_text(text, encoding="utf-8")
+                scripts[i] = ""
+    tags = "\n".join(f"  <script>{text}</script>" if text else f'  <script src="data/part_{i}.js"></script>' for i, text in enumerate(scripts))
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -312,8 +326,7 @@ def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: 
   <div id="root" data-composition-id="{composition_id}" data-start="0" data-duration="{comp.duration}" data-width="{w}" data-height="{h}">
 {chr(10).join(divs)}
 {audio_tag}  </div>
-  <script>window.__VF = {json.dumps(data, separators=(",", ":"))};</script>
-{"".join(f"  <script>{text}</script>{chr(10)}" for text in page.scripts.values())}  <script>{_RUNTIME}</script>
+{tags}
 </body>
 </html>
 """

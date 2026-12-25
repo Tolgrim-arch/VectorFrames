@@ -44,6 +44,7 @@ from vectorframes.deform import squash, wave
 from vectorframes.drawing import contact
 from vectorframes.irasuto_cast import saved
 from vectorframes.irasuto_snake import Snake
+from vectorframes.magic import magic
 from vectorframes.motion import SplitText, counter, rise, spread
 from vectorframes.moves import bounce, drop, headbop, heartbeat, pop, wiggle
 from vectorframes.nature import bush, cloud, grass, ridge, tree, water
@@ -177,6 +178,13 @@ show("escenarios-3d", Group("stall3d", y=-660, children=[stall.element("stall", 
 gale = weather("storm", "afternoon", strikes=(0.9, 2.1), seed=3)
 soil = [ridge("hills", "#5f7583", height=260, seed=3, y=900), Rect("soil", x=540, y=990, w=W, h=240, fill="#5b6b5a"), tree("elm", "round", 560, "#5f8170", x=800, y=960), Group("home", x=330, y=900, children=[Rect("hw", y=-90, w=300, h=200, fill="#c9a98c"), Path("hr", d="M-190 -180L0 -330L190 -180Z", fill="#8a4f4a"), Rect("hd", x=-70, y=-60, w=74, h=140, fill="#6d4a3f"), Rect("hn", x=70, y=-100, w=84, h=84, fill="#ffdf8f")])]
 show("efectos-climaticos", *gale.around(D, *soil, floor=930, horizon=880, w=W, h=W))
+
+spell = magic("violet").motes("rise", n=26)
+friend = Group("friend", x=290, y=965, children=[ShapeGuy("star_m", "star", x=0, y=0, size=300, idle=0, shadow=0).feel("determined", 0.9).element(D)])
+spell.portal((740, 960), at=0.15, size=0.95).take(Group("ayer", x=540, y=170, children=[word("ayer_t", "AYER", 0, 0, 200, "#ffffff")]), at=1.1, dur=0.9)
+spell.aura("power", at=0.9, on=friend)
+night = Group("night", children=[Rect("dusk", x=540, y=540, w=W, h=W, fill="#33335f"), ridge("far_hills", "#45457c", height=300, seed=5, y=900), Rect("lawn", x=540, y=990, w=W, h=240, fill="#4d5a86")])
+show("energia-y-magia", *spell.around(D, night, friend, w=W, h=W))
 
 globe = Globe("globe", y=540, r=400, view="Madrid", tilt=-10, frame=(W, W)).route(["Madrid", "Nueva York"], at=0.2, dur=1.8, follow=True, size=1.4)
 show("globo-terraqueo", globe.element(D), background="#101b33")

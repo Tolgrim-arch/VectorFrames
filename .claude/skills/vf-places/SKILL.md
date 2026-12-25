@@ -96,7 +96,8 @@ Two or three rounds are normal.
 Changing it: both painters together (the vector one in `places.py`, the 3D one in `places_gl.js`), then the five moments of every ready place again, and only if the user asks.
 
 ## Traps
-- `video.py` paints in 3D; previews, `boards` and SVG files use the vector painter: the same picture, but slow (8 s a frame, 25 at night). Judge with `place` and draw few frames.
+- `video.py` paints in 3D; `boards`, SVG files and `preview` use the vector painter: the same picture, but slow (8 s a frame, 25 at night). **`preview <file or slug> --3d` paints as the video does** (4 s a frame): use it for any scene with a place.
+- Things that are alive in the air of a place: weather in `vf-weather`, portals, auras and lights in `vf-magic`.
 - A render costs 2 to 4 s per frame here without a graphics card, only while the camera or somebody moves. A camera that rests costs nothing: move, then stop.
 - Look at the first and the last frame of the camera: whoever stands near the edge gets cut (`--turn`, `--slide`).
 - Small movements: `x` up to 0.6 m, `turn` up to 10 degrees, `zoom` up to 1.3. A place is a set: beyond that there is nothing built.

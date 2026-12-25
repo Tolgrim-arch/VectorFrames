@@ -46,21 +46,23 @@ def places(only=()):
     (ROOT / "docs" / "PLACES.md").write_text("\n".join(page) + "\n", encoding="utf-8")
 
 
+SPELLS = {"portal": ("portal", 0.4, 3.0), "poder": ("poder", 0.6, 2.4), "calma": ("calma", 0.4, 2.4), "oscura": ("oscura", 0.4, 2.4), "particulas": ("particulas", 0.4, 2.4),
+          "ciudad": ("ciudad", 2.6, 3.2), "latigo": ("oscura", 2.9, 1.6), "ola": ("particulas", 3.1, 2.2)}      # the same of examples/magic.py, with the name of each GIF; the last three cross to the next scene
 CLIMATES = {"lluvia": (0.3, 2.4), "tormenta": (0.7, 2.8), "tornado": (0.8, 3.2), "calor": (0.7, 2.8), "arena": (0.5, 2.4)}      # scene of examples/weather.py: where its GIF begins, how long it is
 
 
-def climates():
-    """The weathers of README.md, cut from the finished video (minutes): the places are painted in 3D, which `gif` does not do. build/weather.mp4 is used if it is there."""
-    video, t = ROOT / "build" / "weather.mp4", 0.0
+def cuts(example, prefix, parts):
+    """GIFs of README.md cut from a finished video (minutes): its places are painted in 3D, which `gif` does not do. build/<example>.mp4 is used if it is there. parts: name: (scene, where in it the GIF begins, how long it is)."""
+    video, starts, t = ROOT / "build" / f"{example}.mp4", {}, 0.0
     if not video.is_file():
-        subprocess.run([sys.executable, "-m", "vectorframes", "render", str(ROOT / "examples" / "weather.py"), "-o", str(video)], cwd=ROOT, check=True)
-    for s in load(str(ROOT / "examples" / "weather.py")).scenes:
-        if s.id in CLIMATES:
-            at, dur = CLIMATES[s.id]
-            out = HOME / f"efectos-climaticos-{s.id}.gif"
-            subprocess.run([_ffmpeg(), "-v", "error", "-y", "-ss", f"{t + at:.3f}", "-t", str(dur), "-i", str(video), "-vf", "fps=10,scale=216:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=72:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle", str(out)], check=True)
-            print(f"{out.name}: {out.stat().st_size // 1024} KB")
+        subprocess.run([sys.executable, "-m", "vectorframes", "render", str(ROOT / "examples" / f"{example}.py"), "-o", str(video)], cwd=ROOT, check=True)
+    for s in load(str(ROOT / "examples" / f"{example}.py")).scenes:
+        starts[s.id] = t
         t += s.duration
+    for name, (scene, at, dur) in parts.items():
+        out = HOME / f"{prefix}-{name}.gif"
+        subprocess.run([_ffmpeg(), "-v", "error", "-y", "-ss", f"{starts[scene] + at:.3f}", "-t", str(dur), "-i", str(video), "-vf", "fps=10,scale=216:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=72:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle", str(out)], check=True)
+        print(f"{out.name}: {out.stat().st_size // 1024} KB")
 
 
 def poses():
@@ -167,7 +169,9 @@ def main(only):
     if not only or "escenarios-3d" in only:
         places([w for w in only if w in SCENERY])
     if not only or "climates" in only:
-        climates()
+        cuts("weather", "efectos-climaticos", {name: (name, at, dur) for name, (at, dur) in CLIMATES.items()})
+    if not only or "magic" in only:
+        cuts("magic", "energia-y-magia", SPELLS)
     if not only or "poses" in only:
         poses()
     if not only or "shapeguys-sheets" in only:
