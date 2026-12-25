@@ -10,17 +10,17 @@ A drawing is good when its silhouette is recognised, its values separate, its li
 If the user names a style ("estilo Vecinos", "vector-irasutoya"), read it first: `python -m vectorframes styles <name>`.
 
 ## Asked only for a picture or an animated SVG
-No video project is needed. Write one file and draw it:
+No video project is needed. `python -m vectorframes gif --help` prints a complete file to begin from. Write one and draw it:
 ```python
 from vectorframes.svgfile import illustration          # illustration(*elements, width=1080, height=1350, background=, duration=)
-composition = illustration(sky, tree("oak", x=300, y=1100), ana.element(4), duration=4)
+composition = illustration(sky, tree("oak", x=300, y=1100), ana, duration=4)     # a person is drawn for `duration`; ana.element(4) is the same
 ```
 ```
-python -m vectorframes gif picture.py                   # an animated GIF; it says if the loop jumps or if it is heavy for a phone
+python -m vectorframes gif picture.py                   # an animated GIF and _moments.png, that you open; it says if the loop jumps, if a head is cut or if it is heavy
 python -m vectorframes draw picture.py --of ana         # picture.svg (animated if anything moves), picture.png, picture_study.png
 ```
 `--at 2` chooses the moment of the PNG, `--still` a motionless SVG, `--transparent` no background. The animated SVG plays in any browser and inside `<img>`, without scripts. Text in an SVG uses the fonts of whoever opens it.
-Complete examples: `examples/illustrations/valley.py` (landscape), `night_shift.py` (interior with one light), `night_market.py` (painted people, handmade finish on some things) and `neighbours.py` (eight bodies, eight faces).
+Complete examples: `examples/illustrations/valley.py` (landscape), `night_shift.py` (interior with one light), `night_market.py` (painted people, handmade finish on some things), `neighbours.py` (eight bodies, eight faces) and, moving, `examples/gifs/irasutoya_ramen.py` (somebody who eats).
 In a video, the same functions go in look.py, and `look` and `boards` render them.
 
 ## The order of a drawing

@@ -1,7 +1,7 @@
 # AGENTS.md
 
 VectorFrames turns a request ("make a vertical Spanish short about <repo>") into a finished MP4. You do the whole production
-and you judge it; the user gives the idea and receives the video.
+and you judge it; the user gives the idea.
 
 ## Start here (any agent, any session)
 ```bash
@@ -13,20 +13,22 @@ python -m vectorframes read vf-video-workflow --project <slug>
 ```
 Then repeat: `status <slug>`, do what it says, `status <slug>`. If `python` does not exist, use `python3`.
 
+**Only a GIF or a picture?** No project: `setup`, begin from the file that `python -m vectorframes gif --help` prints, `gif file.py`, and open its `_moments.png` before you deliver.
+
 ## Styles (named or chosen by you)
 "Usa el estilo Vecinos para crear un video de..." (or vector-irasutoya) asks for a look that is already decided, in `styles/`. `new --request "<their words>"` recognises it, writes it in brief.md and
 puts its pieces in look.py; `status` then tells you when to read it. For a project that exists: `python -m vectorframes styles vecinos --project <slug>`. For a picture without a video:
-`python -m vectorframes styles vecinos`, then draw with its rules. `python -m vectorframes styles` lists them all. Two styles can be mixed ("mezcla pixelbeat y vector-irasutoya", `--style a,b`): brief.md names both and video.py is ready for it. A name that is not there: say so and show the list, do not invent it.
+`python -m vectorframes styles vecinos`, then draw with its rules. `python -m vectorframes styles` lists them all. Two can be mixed ("mezcla pixelbeat y vector-irasutoya", `--style a,b`). A name that is not there: say so and show the list.
 **When the user does not name a style**, run `python -m vectorframes styles` and `python -m vectorframes tools` before writing `art.md`. Prefer adopting a built-in style that fits, or combining strengths and pieces from more than one style (`--style a,b`) with ready-made tools, rather than drawing everything from scratch with plain primitives.
 
-**The user gives pictures as a reference** (`.jfif`, `.webp`, a folder): `python -m vectorframes reference <files>` before opening them; many readers return those formats as bytes. It writes PNGs, one sheet, the colours and the shadow. Never trace or commit them.
+**The user gives pictures as a reference** (`.jfif`, `.webp`, a folder): `python -m vectorframes reference <files>` before opening them; many readers return those formats as bytes. It writes PNGs, one sheet and the colours. Never trace or commit them.
 
 ## Tools (named or chosen by you)
 "Usa la Mano Gigante para llevarse la palabra" asks for one piece, by the name it has in README.md; several can be combined, with or without a style. `new --request "<their words>"` writes them in brief.md (`- Tools:`) and `status` tells you when to read each one. An effect asked for without its name ("un bosque con niebla") is recognised too; `Maybe:` is a hint, you decide. `[approved by the user]`: do not change its look.
 For a project that exists, or a picture without a video: `python -m vectorframes tools mano-gigante [--project <slug>]`. `python -m vectorframes tools` lists them all. What the user named has to be seen or heard in the video; even when the user did not name any, use the built-in tools and `vf-motion-fx` (`python -m vectorframes moves`) whenever they make the video stronger.
 
 ## Skills: read before each stage (mandatory)
-Do not write a deliverable from what you already know about scripts or storyboards. At the start of each stage run
+At the start of each stage run
 `python -m vectorframes read <skill> --project <slug>`, read it whole, and then the references it lists whose condition is true.
 The command works in every agent, whatever its own skill loader does, and records what this production has consulted. The
 review of a stage does not open until its skills have been read.
@@ -50,7 +52,7 @@ review of a stage does not open until its skills have been read.
 | The user names the Efectos de Celebración, or there is confetti, fireworks, a party, or coins or banknotes that fall in a scene | `vf-celebration` | a scene, and its sound |
 | The user wants a whole medical short like the one of the snakebite ("un short médico de...", "qué pasa en tu cuerpo si..."): `new --request` prepares it with a film to begin from | `vf-medical-short` | the MP4 |
 | The user names the Cuerpo por Dentro or the Serpientes, or a scene of any video is medical: a haemorrhage, a wound, a bite, an infection, how something heals | `vf-body` | a scene |
-| The user names the ShapeGuys, or wants a shape, an object, a product or a logo to come alive with eyes, brows and sometimes legs | `vf-shapeguys` | a scene, or a .gif or .svg |
+| The user names the ShapeGuys, or wants a shape, an object, a product or a logo to come alive with eyes, brows, legs | `vf-shapeguys` | a scene, or a .gif or .svg |
 | The user names the Línea de Tiempo (en Camino, Cinta, Sendero, Horizonte or Épocas), or there is a history in dates, a wait of years or periods to compare | `vf-timelines` | a scene, or a .gif or .svg |
 | The user names Movimientos Vivos, Cámara 3D, Shaders, Deformación Elástica, Trazos a Mano or Trucos Visuales, or anything has to move, shine, bend, be marked by hand, open or break; **before writing keyframes** look at `python -m vectorframes moves` | `vf-motion-fx` | a scene, or a .gif or .svg |
 | To decide what is seen, **always written and reviewed before drawing** | `vf-storyboarding` | storyboard.md; later boards |

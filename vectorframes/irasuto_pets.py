@@ -22,6 +22,7 @@ from functools import partial
 from typing import Any
 
 from vectorframes import colour
+from vectorframes.animation import Anim
 from vectorframes.drawing import curve, place, soft
 from vectorframes.elements import Element, Ellipse, Group, Path
 from vectorframes.faces import one_of, total
@@ -159,6 +160,35 @@ class Beast(Irasuto):
 
     def _can(self, name: str) -> None:
         """Raises if this animal does not do that."""
+
+    def anchor(self, name: str, t: float | None = None) -> Any:
+        raise ValueError(f"anchor() knows the body of people. For {self.id!r} use where(figure, id, t) or extent(figure, t) of vectorframes.anchor, with figure = {self.id}.element(seconds)")
+
+    def fit(self, width: float, height: float, shot: str | None = None, *, x: float | None = None) -> Any:
+        """Place and size them for a picture of these measures, on their floor, with air around: cat.fit(720, 720). Only the whole body: for a close-up, give x, y and size. Say it before the walks, the jumps and the flights, that are measured from here."""
+        one_of(shot or "full", ("full",), "shot")
+        if any(getattr(self, way, None) for way in ("trips", "leaps", "flights")):
+            raise ValueError(f"{self.id}.fit() goes before it walks, jumps or flies: those are measured from where it is")
+        self.x, self.y = 0.0, 0.0
+        self._sized(1.0)
+        x0, y0, x1, _ = self._seen_box()
+        self._sized(min(width * 0.8 / (x1 - x0), height * 0.8 / -y0))
+        self.x = (width / 2 if x is None else x) - (x0 + x1) / 2 * self.size
+        self.y = height * 0.9 - max(0.0, height * 0.8 + y0 * self.size) / 2                       # a low animal is not left at the bottom of a tall picture
+        return self
+
+    def _sized(self, size: float) -> None:
+        self.size = size
+
+    def _seen_box(self) -> Any:
+        from vectorframes.anchor import extent
+
+        return extent(self.element(1.0), 0.0)
+
+    @property
+    def height(self) -> float:
+        """Px from the floor to the highest point, at the beginning."""
+        return self.y - self._seen_box()[1] if not isinstance(self.y, Anim) else 0.0
 
     def _act(self, name: str, at: float, until: float | None, long: float) -> Any:
         self._can(name)
@@ -486,7 +516,7 @@ class Pet(Beast):
             out += m["go"] * min(1.0, max(0.0, (t - m["at"] - 0.28) / (m["rise"] + m["fall"])))
         return out
 
-    def height(self, t: float) -> float:
+    def lift(self, t: float) -> float:
         """How far above its floor it is, in px of the scene."""
         out = 0.0
         for m in self.leaps:
@@ -719,7 +749,7 @@ class Pet(Beast):
             bend = (0.35 + 0.65 * j / self.links) if self.kind in ("cat", "fox") else 0.8 if j == 0 else 0.12
             a += p["curl"] * (j > 0) + swing * bend * (1 if self.kind == "dog" else math.cos(0.7 * j))
             x, y = _polar(x, y, seg, a)
-            if y > -p["sy"] - b.tail[1] and self.height(t) < 1:                # it rests on the floor
+            if y > -p["sy"] - b.tail[1] and self.lift(t) < 1:                # it rests on the floor
                 y = -b.tail[1]
         return out
 
@@ -1035,7 +1065,7 @@ class Pet(Beast):
                     kids.append(Group(f"{i}_{act}_up", opacity=Fn(lambda t, busy=busy: 1.0 if any(s + 0.08 <= t <= z - 0.08 for s, z in busy) else 0.0), children=[leg(f, "_up") for f in feet]))
         inner = Group(f"{i}_flip", scale_x=Fn(self.facing) if len(self.turns) > 1 else float(self.turns[0][1]), rotation=0, children=[Group(f"{i}_roll", y=-self.b.r[2], rotation=self._is(lambda p: p["roll"]), children=[Group(f"{i}_all", y=self.b.r[2], children=kids)])])
         moved = bool(self.leaps)
-        inner.y = Fn(lambda t: -self.height(t) / self.size) if moved else 0.0
+        inner.y = Fn(lambda t: -self.lift(t) / self.size) if moved else 0.0
         floor: list[Element] = []
         if self.shadow:
             wide = (self.b.chest[0] - self.b.hip[0]) / 2 + 52
@@ -1043,7 +1073,7 @@ class Pet(Beast):
             f.x = Fn(lambda t: self.facing(t) * (self.state(t)["hx"] + self.state(t)["cx"]) / 2)
             if moved:
                 f.y = Fn(lambda t: 1 - self._ground(t) / self.size)
-                f.scale(Fn(lambda t: 1 - 0.5 * min(1.0, max(0.0, self.height(t) - self._ground(t)) / (200 * self.size))))
+                f.scale(Fn(lambda t: 1 - 0.5 * min(1.0, max(0.0, self.lift(t) - self._ground(t)) / (200 * self.size))))
             floor = [f]
         x = self.x
         if self.trips or self.leaps:

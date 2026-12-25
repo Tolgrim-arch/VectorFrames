@@ -13,20 +13,9 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import Any
 
-from vectorframes.animation import Anim
+from vectorframes.animation import Fn
 
 JOINT, ANKLE, GRAVITY = 30, 22, 2600.0                                        # the hip under the waist line; the ankle over the floor
-
-
-class Fn(Anim):
-    """An animation that is a function of the time."""
-
-    def __init__(self, fn: Callable[[float], float]) -> None:
-        super().__init__([])
-        self.fn = fn
-
-    def value(self, t: float) -> float:
-        return self.fn(t)
 
 
 def ease(u: float) -> float:

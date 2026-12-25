@@ -17,7 +17,7 @@ import traceback
 from pathlib import Path
 
 from vectorframes.composition import Composition, compile_hyperframes
-from vectorframes.tools import find
+from vectorframes.tools import find, need
 
 HYPERFRAMES = "hyperframes@0.10.58"
 
@@ -69,6 +69,24 @@ def resolve_project(arg: str) -> Path:
     raise FileNotFoundError(f"no project at {arg!r} (a folder with script.md, or with beats.md); {have}. Create one: python -m vectorframes new <name>")
 
 
+# what somebody who has never seen this needs in order to write the file of `gif` and `draw` without reading the code; a test runs it
+SNIPPET = """The file defines `composition`. A complete one:
+
+    from vectorframes import Circle, Group, Rect, keys, wave            # also Ellipse, Path, Text, Gradient, loop, formula, pop_in
+    from vectorframes.irasuto import Irasuto                            # people; the other styles: python -m vectorframes styles
+    from vectorframes.irasuto_food import ramen
+    from vectorframes.svgfile import illustration
+
+    D = 3.2                                                             # seconds; a loop closes when every wave fits in it a whole number of times
+    wall = Rect("wall", x=360, y=360, w=720, h=720, fill="#fdf3dd")      # x, y is the middle; w, h, r (corners)
+    lamp = Group("lamp", x=110, y=0, rotation=wave(D, 4), children=[Rect("cord", y=60, w=5, h=120, fill="#7a5238"), Circle("light", y=150, r=38, fill="#f6c65b")])
+    ana = Irasuto("ana", hair="bob", top="sweater").eat(ramen("bowl")).fit(720, 720)      # .fit places and sizes, last; without it (x, y) is the floor between the feet and 680 px the height at size 1
+    composition = illustration(wall, lamp, ana, width=720, height=720, duration=D)
+
+keys((0, 0), (0.5, 100, "out")) is a movement: (second, value, easing). To put a thing on a body: x, y = ana.anchor("mouth"). In a hand: ana.hold(cup("c", 90)).
+All that can be drawn: python -m vectorframes read vf-illustration"""
+
+
 def _lessons(a: argparse.Namespace) -> int:
     from vectorframes import lessons
 
@@ -86,9 +104,11 @@ def _lessons(a: argparse.Namespace) -> int:
 
 def _draw(a: argparse.Namespace) -> int:
     from vectorframes import preview
+    from vectorframes.anchor import cut_heads
     from vectorframes.faces import check_people
     from vectorframes.svgfile import moves, save_svg, svg_text
 
+    need("resvg_py", "PIL")
     script = resolve_script(a.script)
     comp = load(str(script))
     out = Path(a.out).with_suffix("") if a.out else script.with_suffix("")
@@ -101,14 +121,16 @@ def _draw(a: argparse.Namespace) -> int:
     png.write_bytes(preview.svg_png(svg_text(comp, at, transparent=a.transparent)))
     preview.study(comp, sheet, at=at, of=a.of, frames=6 if live else 0)
     print(f"{svg} ({svg.stat().st_size / 1024:.0f} KB, {'animated, ' + format(comp.duration, 'g') + ' s' if live else 'still'})\n{png}\n{sheet}: open it and judge the drawing before you deliver it")
-    for line in check_people(*[sc.elements for sc in comp.scenes]):
+    for line in (*cut_heads(comp), *check_people(*[sc.elements for sc in comp.scenes])):
         print(f"warning: {line}")
     return 0
 
 
 def _gif(a: argparse.Namespace) -> int:
     from vectorframes import preview
+    from vectorframes.anchor import cut_heads
 
+    need("ffmpeg", "resvg_py", "PIL")
     script = resolve_script(a.script)
     comp = load(str(script))
     out = Path(a.out) if a.out else script.with_suffix(".gif")
@@ -116,8 +138,12 @@ def _gif(a: argparse.Namespace) -> int:
     _, jump = preview.render_gif(comp, out, width=a.width, fps=a.fps, colors=a.colors, start=a.start or 0.0, end=a.end, cover=a.cover)
     size = out.stat().st_size / 1e6
     print(f"{out} ({size:.1f} MB, {(a.end or comp.duration) - (a.start or 0):g} s)")
+    sheet = preview.contact_sheet(comp, out.with_name(f"{out.stem}_moments.png"), count=8, width=360 if comp.width >= comp.height else 240, columns=4, start=a.start, end=a.end)
+    print(f"{sheet}: open it before you deliver the GIF. Is every moment a good picture, with nothing cut, floating or held by nobody? Does it show what was asked?")
+    for line in cut_heads(comp):
+        print(f"warning: {line}")
     if jump > 2.5:
-        print(f"note: it jumps when it begins again (its last step is {jump:.0f} times an ordinary one). End as it begins, or hold the last frame on purpose")
+        print(f"note: it jumps when it begins again (its last step is {jump:.0f} times an ordinary one). End as it begins, or hold the last frame on purpose. People given to `illustration` without .element() close their breath by themselves; wave(period, amp) closes if the picture lasts whole periods")
     if size > 8:
         print("note: heavy for a phone. Try --width 420, --fps 12.5 or --colors 96")
     return 0
@@ -522,7 +548,7 @@ def _main(argv: list[str] | None = None) -> int:
     rh = sub.add_parser("rhythm", help="how tightly picture and sound are tied in any MP4: tempo, distance to the beat, hits seen and heard together, loop")
     rh.add_argument("video")
     rh.add_argument("--sheet", nargs="?", const="", metavar="PNG", help="also an image with one frame for each beat")
-    gi = sub.add_parser("gif", help="an animated GIF that repeats, of an illustration file or of a part of a video")
+    gi = sub.add_parser("gif", help="an animated GIF that repeats, of an illustration file or of a part of a video", epilog=SNIPPET, formatter_class=argparse.RawDescriptionHelpFormatter)
     gi.add_argument("script")
     gi.add_argument("-o", "--out")
     gi.add_argument("--width", type=int, default=540)
@@ -531,7 +557,7 @@ def _main(argv: list[str] | None = None) -> int:
     gi.add_argument("--cover", type=float, help="second with which the file begins, when the first frame is empty; the loop is the same")
     gi.add_argument("--from", dest="start", type=float)
     gi.add_argument("--to", dest="end", type=float)
-    dr = sub.add_parser("draw", help="an illustration or animation as .svg and .png, and a sheet to judge it (grey, blurred, tiny, silhouettes)")
+    dr = sub.add_parser("draw", help="an illustration or animation as .svg and .png, and a sheet to judge it (grey, blurred, tiny, silhouettes)", epilog=SNIPPET, formatter_class=argparse.RawDescriptionHelpFormatter)
     dr.add_argument("script", help="a Python file that defines `composition` (see vectorframes.svgfile.illustration), or a project")
     dr.add_argument("-o", "--out", help="default: next to the file, with its name")
     dr.add_argument("--at", type=float, help="second of the still picture (default: the middle)")

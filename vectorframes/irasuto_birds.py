@@ -156,6 +156,10 @@ class Bird(Beast):
         self._seen: dict[float, Pose] = {}
 
     # -- direction --------------------------------------------------------------
+    def _sized(self, size: float) -> None:
+        self.k *= size / self.size
+        self.size = size
+
     def _can(self, name: str) -> None:
         if name in ("swim", "dabble") and self.kind not in WATER:
             raise ValueError(f"a {self.kind} does not {name}: use {', '.join(n for n, r in BIRDS.items() if r['kind'] in WATER)}")
