@@ -29,7 +29,7 @@ you only know what everybody knows, you can only write what everybody writes.
 - **GitHub repository**: `python -m vectorframes repo owner/name --project <slug>` writes stars, licence, dates and releases, with their source. They are not the research: open the README, the code that does the central trick, issues, releases and licence. Run it if you can. Note what
   you verified and what the author claims. Stars show interest, not quality.
 - **Technology**: separate what it does today from what is announced.
-- **Game news and controversies**: read `references/disputes.md`.
+- **Game news and controversies**: read `references/disputes.md`, and look for how it ended before how it began: the first articles that a search finds are often from before the end.
 - **Science and general knowledge**: check the usual explanation; the popular version is often the wrong one. If you simplify,
   what remains must still be true: "blue scatters more than red" is a simplification, "blue bounces off the air" is an error.
 

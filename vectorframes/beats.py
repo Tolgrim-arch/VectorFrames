@@ -191,6 +191,22 @@ def plan_problems(md: str) -> list[str]:
     return out
 
 
+def figures(v) -> list[str]:
+    """The figures that the signs and the balloons say, of two digits or more: "1 294 188" is one."""
+    from vectorframes.story import numbers
+
+    said = " ".join(" ".join([*s.data.get("lines", []), s.data.get("text", ""), s.data.get("note") or ""]) for s in v.signs)
+    return sorted(n for n in numbers(re.sub(r"(?<=\d) (?=\d{3}\b)", "", said)) if len(n) > 1)
+
+
+def unsourced(said: list[str], research: str) -> list[str]:
+    """Those that research.md does not have. A date is looked for in its parts ("25 dic 2026" is 2026-12-25)."""
+    from vectorframes.story import numbers
+
+    have = numbers(research) | set(re.findall(r"\d+", research))
+    return [f"{n} is on a sign and not in research.md: add its source or remove it" for n in said if n.replace(",", ".") not in {h.replace(",", ".") for h in have}]
+
+
 # ----------------------------------------------------------------------------- where it is
 def measured(script: Path, v=None, *, known_only: bool = False) -> dict | None:
     """{"facts", "events", "problems"} of a video. Painting it to know them takes up to a minute, so they are kept while nothing changes."""
@@ -198,11 +214,12 @@ def measured(script: Path, v=None, *, known_only: bool = False) -> dict | None:
 
     def measure() -> dict:
         film = v or load(script)
-        return {"facts": film.facts(), "events": bool(film.events), "problems": film.check() if film.events else []}
+        return {"facts": film.facts(), "events": bool(film.events), "problems": film.check() if film.events else [], "figures": figures(film)}
 
     if not (script.parent / "brief.md").is_file():                               # a loose script may read anything: nothing is kept
         return None if known_only else measure()
-    return delivery.measured(script.parent, None if known_only else measure)
+    found, research = delivery.measured(script.parent, None if known_only else measure), script.parent / "research.md"
+    return found and {**found, "problems": [*found["problems"], *unsourced(found["figures"], research.read_text(encoding="utf-8") if research.is_file() else "")]}
 
 
 def status(project: Path, *, quick: bool = False):

@@ -13,6 +13,7 @@ storyboards were found superficial.
 - Done: evidence review (`docs/research/STORYTELLING.md`) and rewritten script and storyboard skills.
 - Done: storytelling, scriptwriting and review skills, with gates that need evidence (`docs/SKILLS.md`).
 - Done: catalogue of hook formats, `hooks` to compare openings, methods of professional writers, `lessons` between sessions.
+- Done: recipes (`recipes.py`): a request that names a medical, repository or news short begins from a film that works. Next: general culture and technology explained, if the user asks for them.
 - Record published results per project and compare them with the design used.
 
 ## 3. Motion

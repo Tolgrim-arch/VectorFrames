@@ -37,6 +37,9 @@ RECIPES = (
     Recipe("vf-repo-short", "repo", "short about a GitHub repository", "VectorFrames itself, and the video of a dog", ("vector-irasutoya", "pixelbeat"), (
         r"\brepo(?:s|sitor(?:io|ios|y|ies))?\b", r"\bgithub com \w+ \w+", r"\b(?:proyectos?|herramientas?|librerias?|projects?|tools?|tendencias?|trending)(?: \w+){0,3} github\b", r"\bgithub(?: \w+){0,2} (?:tendencias?|trending|projects?)\b"),
         r"\b(?:polemic\w+|controvers\w+|noticias?|news|demandas?|lawsuits?|en mi repo\w*|in my repo\w*|(?:sube|guarda|push|commit)\w*(?: \w+){0,4} repo\w*)\b"),
+    Recipe("vf-news-short", "news", "short about news or a controversy", "a game that was switched off (The Crew)", ("vector-irasutoya", "pixelbeat"), (
+        r"\b(?:polemic\w+|controvers\w+|escandalos?|scandals?|noticias?|news)\b", r"\btendencias?(?: \w+){0,3} (?:video ?juegos?|juegos|gaming|consolas?)\b", r"\b(?:trends?|trending)(?: \w+){0,3} (?:games?|gaming|videogames?)\b",
+        r"\b(?:demanda|demando|cierre|cerro|despidos?|cancelo|cancelacion|lawsuit|layoffs?|shut ?down|shuts down)\b.*\b(?:video ?juegos?|juegos?|estudio|games?|studio|ubisoft|nintendo|sony|playstation|xbox|microsoft|electronic arts|ea|activision|blizzard|bioware|rockstar|valve|steam|epic|sega|capcom|konami|square enix|bethesda|riot)\b")),
 )
 
 

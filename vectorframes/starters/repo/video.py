@@ -32,7 +32,7 @@ byhand = dataclasses.replace(STYLES["curious"], mode="minor", chords=(0, 5, 3, 4
 FOUND = {"mode": "major", "chords": (0, 4, 5, 3), "snare": "....x.......x..o", "hat": "..x...x...x...xo", "clap": True, "bass": "0..0..7.0..0.4.7", "arp": (0, 7, 4, 7, 9, 7, 4, 2, 0, 7, 4, 7, 11, 9, 7, 4), "lead": TUNE}
 song = Song(ck, byhand, [(0, "kick hat bass pad arp"), (2, "kick snare hat bass pad arp bell", FOUND), (4, "kick hat bass pad arp", FOUND), (6, "kick snare hat bass pad arp stab", FOUND), (7, "kick snare hat shaker bass pad arp stab lead", FOUND),
                          (10, "pad bass arp bell hat", FOUND), (11, "kick snare hat bass pad arp stab lead", FOUND), (13, "all", FOUND), (15, "kick hat bass pad arp stab", FOUND)],
-            root=73.42, volume=0.8, stops=[(42, 2)], builds=[(26, 2)], sweep=[(0, 1500), (6, 1100), (7.8, 500), (8.2, 9000), (12, 18000), (60, 18000), (64, 1500)])
+            root=82.41, volume=0.7, stops=[(42, 2)], builds=[(26, 2)], sweep=[(0, 1500), (6, 1100), (7.8, 500), (8.2, 9000), (12, 18000), (60, 18000), (64, 1500)])
 pulse = v = Pulse(ck, song, theme=px.THEME, line=px.LINE)
 
 # ----------------------------------------------------------------------------- 2. WHAT HAPPENS, in beats: each action is seen and heard. The drawing asks for it by its name

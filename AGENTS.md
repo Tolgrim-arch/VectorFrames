@@ -23,7 +23,7 @@ puts its pieces in look.py; `status` then tells you when to read it. For a proje
 **The user gives pictures as a reference** (`.jfif`, `.webp`, a folder): `python -m vectorframes reference <files>` before opening them; it writes PNGs, one sheet and the colours. Never trace or commit them.
 
 ## Tools (named or chosen by you)
-"Usa la Mano Gigante para llevarse la palabra" asks for one piece, by the name it has in README.md; several can be combined, with or without a style. `new --request "<their words>"` writes them in brief.md (`- Tools:`) and `status` tells you when to read each one. An effect without its name is recognised too; `Maybe:` is a hint. `[approved by the user]`: do not change its look.
+"Usa la Mano Gigante para llevarse la palabra" asks for one piece, by the name it has in README.md; several can be combined. `new --request "<their words>"` writes them in brief.md (`- Tools:`) and `status` tells you when to read each one. An effect without its name is recognised too; `Maybe:` is a hint. `[approved by the user]`: do not change its look.
 For a project that exists, or a picture without a video: `python -m vectorframes tools mano-gigante [--project <slug>]`. `python -m vectorframes tools` lists them all. What the user named has to be seen or heard in the video; without a name too, use them and `vf-motion-fx` (`python -m vectorframes moves`) whenever they make the video stronger.
 
 ## Skills: read before each stage (mandatory)
@@ -43,13 +43,14 @@ The review of a stage does not open until its skills have been read.
 | The user names the Globo Terráqueo, the Mapa Animado or one of their animations (Vuelo por el Globo, Giro al Lugar, Zoom al País, Ruta con Paradas, Travesía en Barco, Mapa de Datos), or a country, a city, a journey or data by country is shown | `vf-maps` | a scene, or a .gif or .svg |
 | A place, a street, a shop or a room is seen, a character stands in a world with light and shadow, or the user names the Escenarios 3D or a moment of the day (amanecer, tarde, noche...) | `vf-places` | a scene, or a file with `place(light)` and the sheet of its five moments |
 | The user names the Efectos Espectaculares, a meteorite, a tsunami, a volcano, an eclipse or zero gravity, or a hook needs something enormous | `vf-spectacle` | a scene, and its sound |
-| The user names the Efectos Climáticos, or there is any weather in a scene (rain, storm, tornado, heat, sand, snow, fog, petals, aurora, rainbow, flood), or a story of terror | `vf-weather` | a scene, and its sound |
+| The user names the Efectos Climáticos, or there is any weather in a scene, or a story of terror | `vf-weather` | a scene, and its sound |
 | The user names Energía y Magia, or there is a portal, an aura, glowing particles, speed lines, or a change of place that has to be an event | `vf-magic` | a scene, its sound, or the passage between two |
 | The user names the Efectos de Destrucción, or something explodes, burns, smokes, collapses, cracks or trembles in a scene | `vf-destruction` | a scene, and its sound |
 | The user names the Fallos Digitales, or there is a glitch, a bug, a blue screen, a crash, a blackout, sparks or a world in pixels | `vf-faults` | a scene, and its sound |
 | The user names the Efectos de Celebración, or there is confetti, fireworks, a party, or coins or banknotes that fall in a scene | `vf-celebration` | a scene, and its sound |
 | The user wants a whole medical short ("un short médico de...", "qué pasa en tu cuerpo si..."): `new` prepares it | `vf-medical-short` | the MP4 |
 | The user wants a short about a GitHub repository, or that recommends several. For any video about one: `repo owner/name --project <slug>` brings its figures | `vf-repo-short` | the MP4 |
+| News, a trend, a dispute or a controversy (games, companies, technology, culture) | `vf-news-short` | the MP4 |
 | The user names the Cuerpo por Dentro or the Serpientes, or a scene of any video is medical: a haemorrhage, a wound, a bite, an infection, how something heals | `vf-body` | a scene |
 | The user names the ShapeGuys, or wants a shape, an object, a product or a logo to come alive with eyes, brows, legs | `vf-shapeguys` | a scene, or a .gif or .svg |
 | The user names the Línea de Tiempo (en Camino, Cinta, Sendero, Horizonte or Épocas), or there is a history in dates, a wait of years or periods to compare | `vf-timelines` | a scene, or a .gif or .svg |

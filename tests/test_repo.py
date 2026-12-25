@@ -82,7 +82,7 @@ def test_when_the_network_refuses_a_form_is_left_and_what_was_known_stays(tmp_pa
 @pytest.mark.parametrize(("request_", "skill"), [
     ("Haz un short sobre el repositorio de GitHub ollama/ollama que es tendencia", "vf-repo-short"), ("Recomiéndame 5 repositorios de GitHub para aprender a programar", "vf-repo-short"), ("un video de https://github.com/ana/cosa", "vf-repo-short"),
     ("short sobre proyectos en tendencia en GitHub", "vf-repo-short"), ("a short about a trending repo", "vf-repo-short"),
-    ("un video narrado sobre el repositorio ana/cosa", ""), ("la polémica de un repositorio que borró todo", ""), ("un short de gatos y guárdalo en mi repositorio", ""), ("un short de gatos y haz commit al repo", ""), ("un video sobre qué es una GPU", "")])
+    ("un video narrado sobre el repositorio ana/cosa", ""), ("la polémica de un repositorio que borró todo", "vf-news-short"), ("un short de gatos y guárdalo en mi repositorio", ""), ("un short de gatos y haz commit al repo", ""), ("un video sobre qué es una GPU", "")])
 def test_a_request_about_a_repository_calls_its_recipe(request_, skill):
     assert getattr(recipes.find(request_), "skill", "") == skill
 

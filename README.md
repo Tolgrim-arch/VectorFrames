@@ -263,6 +263,9 @@ A price can burst into coins, or a title jump out of the confetti. The sign of t
 ### Repositorios de GitHub
 **A whole short about a repository**, without a voice, on the beat and in a perfect loop: *"Haz un short sobre el repositorio de GitHub ollama/ollama"*, or *"Recomiéndame 5 repositorios de GitHub para aprender a programar"*. The skill [`vf-repo-short`](.claude/skills/vf-repo-short/SKILL.md) prepares the project with a film that already works, and `python -m vectorframes repo owner/name --project <slug>` brings its stars, licence, languages, dates and commits from GitHub, with the day on which they were true. The card of a repository, a belt of machines that shows how anything is done step by step, and a number that counts up serve in any video (`vectorframes.repo_pieces`).
 
+### Noticias y polémicas
+**A whole short about news, a trend or a controversy**, without a voice and in a perfect loop: *"Haz un short sobre la polémica de Ubisoft con The Crew"*. The skill [`vf-news-short`](.claude/skills/vf-news-short/SKILL.md) prepares the project with a film that already works: the blow, the fact with its source, what came after, the best reason of each side and how it stands today. `check` refuses a figure on a sign that is not in research.md. The front page, the stamps (CONFIRMADO, EN CURSO, NO SE SABE...), the calendar and the scales serve in any video (`vectorframes.news_pieces`).
+
 ### Movement
 Everything that an expert in After Effects or Alight Motion would do, ready to use on a word, a character, a logo or a picture. **The name to say is over each GIF.** Put it in this sentence:
 

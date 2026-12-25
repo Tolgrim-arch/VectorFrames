@@ -326,6 +326,33 @@
     ]
    }
   },
+  "vf-news-short": {
+   "stage": "all",
+   "use_when": "the user wants a short about news, a trend, a dispute or a controversy (of videogames, a company, technology or culture), without a voice; brief.md says `Recipe: vf-news-short`",
+   "depends": [
+    "vf-research",
+    "vf-pulse"
+   ],
+   "references": {},
+   "deliverables": [
+    "research.md",
+    "beats.md",
+    "video.py",
+    "build/video.mp4"
+   ],
+   "accepted_when": {
+    "verified": [
+     "every figure of a sign is in research.md",
+     "nothing of the starter is left",
+     "it closes on itself"
+    ],
+    "judged": [
+     "each side would accept its reason as its own",
+     "what is alleged is not told as proven",
+     "it says how the matter stands today, with the date"
+    ]
+   }
+  },
   "vf-body": {
    "stage": "look",
    "use_when": "the user names Cuerpo por Dentro or Serpientes, the video is medical or biological (a haemorrhage, a wound, a bite, an infection, a medicine, how something heals), or a snake is seen",

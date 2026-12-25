@@ -47,6 +47,9 @@ In any scene, in px. **In a video that explains, every new thing gets its name o
 ## `vectorframes.repo_pieces`
 `repo_card(id, repo, at, says=, chips=[...])` (repo.json of `python -m vectorframes repo`), `belt(id, [("GUION", t), ...], stages)` (one thing that each machine changes: any process in steps), `count_up(id, to, start, end)`, `chip(id, text, at)`, `editor(id, cuts, broken=)`. How to use them: `vf-repo-short`.
 
+## `vectorframes.news_pieces`
+`front_page(id, lines, at, date=, source=)`, `stamp(id, "confirmed", at)`, `calendar(id, [("2026-06-16", t), ...])` (pages that fly from date to date), `balance(id, left, right, [(t, -1), ...])` (scales), `goal(id, to, needed, start, end, label=)`, `verdict(id, text, "unknown", at)`. How to use them: `vf-news-short`.
+
 ## `vectorframes.technical`
 ```python
 iso  = Iso(540, 1100, scale=4)                       # x down-right, y down-left, z up, in units

@@ -154,7 +154,7 @@ def _sentences(text: str) -> list[str]:
     return [s.strip() for s in re.findall(r"[^.!?…\n]+[.!?…]*", text) if re.search(r"\w", s)]
 
 
-def _numbers(text: str) -> set[str]:
+def numbers(text: str) -> set[str]:
     """Figures as digits, separators removed: '1.200.000' and '1,200,000' are the same claim."""
     return {re.sub(r"(?<=\d)[.,\s](?=\d{3}\b)", "", n) for n in re.findall(r"\d+(?:[.,]\d+)*", text)}
 
@@ -211,8 +211,8 @@ def check_script(script_md: str, *, wpm: float = 160, max_seconds: float = 60, r
         for m in re.finditer(pat, full, flags=re.IGNORECASE if "A-Z" not in pat else 0):
             out.append(Finding("error", "engagement-bait", f"{why}; Meta demotes this and may treat gating as spam", m.group(0).strip()))
     if research_md:
-        spoken = _numbers(text) | _numbers(" ".join(re.findall(r'"([^"]+)"', section(script_md, "Channels"))))
-        out += [Finding("error", "unsourced-number", f"{n} is not in research.md: add its source or remove it") for n in sorted(spoken - _numbers(research_md))]
+        spoken = numbers(text) | numbers(" ".join(re.findall(r'"([^"]+)"', section(script_md, "Channels"))))
+        out += [Finding("error", "unsourced-number", f"{n} is not in research.md: add its source or remove it") for n in sorted(spoken - numbers(research_md))]
     if _count(section(script_md, "Voice direction")) < 25:
         out.append(Finding("error", "undecided", "who speaks, to whom, and where and how the delivery changes (it goes to the narrator with the text)", "## Voice direction"))
     said = " ".join(re.findall(r"\w+", text.lower()))
