@@ -137,7 +137,7 @@ def test_every_request_of_the_readme_for_an_effect_reaches_it():
 
 
 def test_what_the_user_approved_says_so(capsys):
-    assert {t.slug for t in catalog.TOOLS if t.approved} >= {"efectos-climaticos", "fallos-digitales", "efectos-de-celebracion", "energia-y-magia", "efectos-espectaculares"}
+    assert {t.slug for t in catalog.TOOLS if t.approved} >= {"efectos-climaticos", "fallos-digitales", "efectos-de-celebracion", "energia-y-magia", "efectos-espectaculares", "efectos-de-destruccion"}
     assert "Approved by the user" in catalog.read("fallos digitales") and "Approved by the user" not in catalog.read("serpientes")
 
 
