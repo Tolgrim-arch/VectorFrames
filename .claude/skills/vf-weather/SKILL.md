@@ -1,6 +1,6 @@
 ---
 name: vf-weather
-description: Contains the weather (Efectos Climáticos), ready to use over any lit 3D place, room or flat scene of a video - rain (lluvia), a storm with bolts and thunder (tormenta, rayos), a tornado that tears words off, a day of heat (calor), a sandstorm (tormenta de arena), snow (nieve), a blizzard (ventisca), fog (niebla), cherry petals (pétalos), autumn leaves (otoño), an aurora, a rainbow (arcoíris), a flood where things float (inundación) - each with its own light at every hour, what it does to the floor, and sound. Use whenever the user names one of them, when a scene happens outdoors with weather or in a desert, or when a story needs a mood that weather gives (a crisis as a storm, a leak of data as a flood, a frozen project as snow). Never draw rain, snow, water, bolts or clouds by hand.
+description: Contains the weather (Efectos Climáticos), ready to use over any lit 3D place, room or flat scene of a video - rain (lluvia), a storm with bolts and thunder (tormenta, rayos), a tornado that tears words off, a day of heat (calor), a sandstorm (tormenta de arena), snow (nieve), a blizzard (ventisca), fog (niebla), cherry petals (pétalos), autumn leaves (otoño), an aurora, a rainbow (arcoíris), a flood where things float (inundación) - each with its own light at every hour, what it does to the floor, and sound. Use whenever the user names one of them, when a scene happens outdoors with weather or in a desert, or when a story needs a mood that weather gives (a crisis as a storm, a leak of data as a flood, a frozen project as snow, terror as fog at night). Never draw rain, snow, water, bolts or clouds by hand.
 ---
 
 # The weather
@@ -68,5 +68,7 @@ In `vectorframes.weather_sound`: `rain_bed(dur)`, `wind_bed(dur, roar=, sand=)`,
 - The camera may walk as in any place; the bolts, clouds and funnel follow its turn.
 - Do not put two weathers in one scene. For a change, cut or dissolve between two scenes of the same place.
 - You cannot listen: do not say that it sounds good. `design.export` works, and levels are measured (rain about -27 LUFS, thunder -11 at its peak).
+
+**Terror**, suspense, an abandoned place: the fog at night with less light and colour, a lamp that fails and somebody who was not there. Read `references/horror.md`.
 
 Finished, one scene for each: `examples/weather.py` and `examples/nature.py`.

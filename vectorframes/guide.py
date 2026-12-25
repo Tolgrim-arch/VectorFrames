@@ -167,6 +167,8 @@ def status(project: str | Path) -> Status:
         st.problems = [str(exc)]
         st.stage, st.todo = "brief", "fix the Style or Tools line of brief.md"
         return st
+    if not gates.reviews(d, "plan"):                                           # once the storyboard is reviewed it is decided
+        st.notes += catalog.hints(d)
     st.done.append(f"brief ({gates.mode(d)} mode{f', style {style}' if style else ''}{', tools: ' + ', '.join(tools) if tools else ''})")
     for stage, file, skill in _WRITTEN:
         errs = [str(f) for f in story.check_stage(d, stage) if f.level == "error"]

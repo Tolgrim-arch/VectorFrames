@@ -31,6 +31,25 @@ SOUND = {"musica-original", "efectos-de-sonido"}
     ("Haz un comercial con los ShapeGuys: una zanahoria y un bolso", ["ShapeGuys"]),
     ("Haz una lluvia de billetes sobre la oficina", ["Efectos de Celebración"]),
     ("Un video sobre Makima y el final del manga", []),
+    ("Haz un short de terror en un bosque con niebla", ["Efectos Climáticos"]),
+    ("Un short sobre un pueblo abandonado, con mucha niebla", ["Efectos Climáticos"]),
+    ("Haz un video de terror sobre un hospital abandonado donde hay niebla y se va la luz", ["Efectos Climáticos", "Fallos Digitales"]),
+    ("Un short de terror sobre un juego abandonado, en un bosque con niebla donde se va la luz", ["Efectos Climáticos", "Fallos Digitales"]),
+    ("Que empiece a llover cuando diga que lo despidieron", ["Efectos Climáticos"]),
+    ("Pon un glitch cuando diga que el juego salió roto", ["Fallos Digitales"]),
+    ("Que caiga confeti cuando gane", ["Efectos de Celebración"]),
+    ("Que el precio estalle en monedas", ["Efectos de Celebración"]),
+    ("Que Ana salga de un portal", ["Energía y Magia"]),
+    ("Un eclipse sobre la ciudad", ["Efectos Espectaculares"]),
+    ("Quiero un short sobre la caída de Concord, y que empiece con un meteorito que aplasta el logo", ["Efectos Espectaculares"]),
+    ("Que el edificio se incendie", ["Efectos de Destrucción"]),
+    ("Haz un video sobre la niebla de Silent Hill", []),
+    ("Haz un short: el terremoto de Japón", []),
+    ("Haz un video sobre el portal de Steam", []),
+    ("Un video sobre la tormenta de críticas a Ubisoft", []),
+    ("Una lluvia de críticas cayó sobre EA", []),
+    ("Un video sobre cómo se forman los eclipses", []),
+    ("Un short sobre el bug que borró los servidores de GitLab", []),
 ])
 def test_a_request_names_its_tools(request_, tools):
     assert catalog.named_in(request_) == tools
@@ -93,3 +112,34 @@ def test_a_whole_request_leads_to_its_tool():
     assert catalog.pick("utiliza zoom al país para mostrar México").name == "Mapa Animado"
     with pytest.raises(ValueError, match="no tool"):
         catalog.pick("Utiliza Zoom al País y Vuelo por el Globo")
+
+
+def test_an_effect_that_only_the_topic_mentions_is_a_hint(tmp_path, capsys):
+    assert main(["new", "londres", "--root", str(tmp_path), "--request", "Un video sobre la niebla de Londres"]) == 0
+    assert "Maybe:" in (out := capsys.readouterr().out) and "tools efectos-climaticos" in out and "Tools:" not in out
+    p = tmp_path / "londres"
+    assert "- Tools: none" in (p / "brief.md").read_text(encoding="utf-8")
+    assert main(["status", str(p)]) == 0 and "niebla" in capsys.readouterr().out
+    catalog.read("efectos climaticos", p)
+    assert catalog.hints(p) == []
+
+
+def test_every_request_of_the_readme_for_an_effect_reaches_it():
+    """What README.md promises in italics works as it is, for the effects that people ask for without their name."""
+    readme, missed = (ROOT / "README.md").read_text(encoding="utf-8"), []
+    for slug in catalog.SEEN:
+        t = catalog.pick(slug.replace("-", " "))
+        section = re.split(r"^#{2,3} ", readme.split(f"### {t.name}\n", 1)[1], flags=re.MULTILINE)[0]
+        asks = re.findall(r'\*"(.+?)"\*', section)
+        assert asks, t.name
+        missed += [(t.name, q) for q in asks if t.name not in catalog.named_in(q)]
+    assert not missed
+
+
+def test_what_the_user_approved_says_so(capsys):
+    assert {t.slug for t in catalog.TOOLS if t.approved} >= {"efectos-climaticos", "fallos-digitales", "efectos-de-celebracion", "energia-y-magia", "efectos-espectaculares"}
+    assert "Approved by the user" in catalog.read("fallos digitales") and "Approved by the user" not in catalog.read("serpientes")
+
+
+def test_the_fog_of_terror_can_be_built():
+    assert [s.id for s in load(str(ROOT / "examples" / "horror.py")).scenes] == ["wood", "ward"]

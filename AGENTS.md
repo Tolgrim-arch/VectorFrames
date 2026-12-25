@@ -22,7 +22,7 @@ puts its pieces in look.py; `status` then tells you when to read it. For a proje
 **The user gives pictures as a reference** (`.jfif`, `.webp`, a folder): `python -m vectorframes reference <files>` before opening them; many readers return those formats as bytes. It writes PNGs, one sheet, the colours and the shadow. Never trace or commit them.
 
 ## Tools (named or chosen by you)
-"Usa la Mano Gigante para llevarse la palabra" asks for one piece, by the name it has in README.md; several can be combined, with or without a style. `new --request "<their words>"` writes them in brief.md (`- Tools:`) and `status` tells you when to read each one.
+"Usa la Mano Gigante para llevarse la palabra" asks for one piece, by the name it has in README.md; several can be combined, with or without a style. `new --request "<their words>"` writes them in brief.md (`- Tools:`) and `status` tells you when to read each one. An effect asked for without its name ("un bosque con niebla") is recognised too; `Maybe:` is a hint, you decide. `[approved by the user]`: do not change its look.
 For a project that exists, or a picture without a video: `python -m vectorframes tools mano-gigante [--project <slug>]`. `python -m vectorframes tools` lists them all. What the user named has to be seen or heard in the video; even when the user did not name any, use the built-in tools and `vf-motion-fx` (`python -m vectorframes moves`) whenever they make the video stronger.
 
 ## Skills: read before each stage (mandatory)
@@ -43,7 +43,7 @@ review of a stage does not open until its skills have been read.
 | The user names the Globo Terráqueo, the Mapa Animado or one of their animations (Vuelo por el Globo, Giro al Lugar, Zoom al País, Ruta con Paradas, Travesía en Barco, Mapa de Datos), or a country, a city, a journey or data by country is shown | `vf-maps` | a scene, or a .gif or .svg |
 | A place, a background, a street, a shop or a room is seen, a character stands in a world with light and shadow, or the user names the Escenarios 3D, the tienda de consolas, the puesto de fideos or a moment of the day (amanecer, mañana, mediodía, tarde, noche) | `vf-places` | a scene, or a file with `place(light)` and the sheet of its five moments |
 | The user names the Efectos Espectaculares, a meteorite, a tsunami, a volcano, an eclipse or zero gravity, or a hook needs something enormous | `vf-spectacle` | a scene, and its sound |
-| The user names the Efectos Climáticos, or there is rain, a storm, thunder, a tornado, heat, a desert, a sandstorm, snow, fog, petals, autumn, an aurora, a rainbow or a flood in a scene | `vf-weather` | a scene, and its sound |
+| The user names the Efectos Climáticos, or there is rain, a storm, thunder, a tornado, heat, a desert, a sandstorm, snow, fog, petals, autumn, an aurora, a rainbow or a flood in a scene, or a story of terror | `vf-weather` | a scene, and its sound |
 | The user names Energía y Magia, or there is a portal, an aura, glowing particles, speed lines, or a change of place that has to be an event | `vf-magic` | a scene, its sound, or the passage between two |
 | The user names the Efectos de Destrucción, or something explodes, burns, smokes, collapses, cracks or trembles in a scene | `vf-destruction` | a scene, and its sound |
 | The user names the Fallos Digitales, or there is a glitch, a bug, a blue screen, a crash, a blackout, sparks or a world in pixels | `vf-faults` | a scene, and its sound |
