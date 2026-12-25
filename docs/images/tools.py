@@ -49,8 +49,7 @@ def places(only=()):
 CLIMATES = {"lluvia": (0.3, 2.4), "tormenta": (0.7, 2.8), "tornado": (0.8, 3.2), "calor": (0.7, 2.8), "arena": (0.5, 2.4)}      # scene of examples/weather.py: where its GIF begins, how long it is
 PARTIES = {"confeti": (0.3, 2.6), "fuegos": (1.4, 2.9), "monedas": (0.6, 2.6), "billetes": (0.6, 2.6), "fiesta": (0.3, 2.8)}      # the same, of examples/celebration.py
 FAILURES = {"glitch": (0.6, 2.8), "azul": (0.8, 3.4), "apagon": (0.6, 3.6), "pixeles": (0.5, 3.4), "cambio": (0.3, 3.0)}
-
-
+EVENTS = {"meteorito": (0.6, 2.9), "eclipse": (0.5, 2.6), "gravedad": (0.6, 3.4), "volcan": (0.8, 3.2), "tsunami": (1.2, 2.9)}      # the same of examples/spectacle.py
 RUINS = {"explosion": (0.6, 2.6), "incendio": (0.6, 2.6), "terremoto": (0.5, 2.8), "derrumbe": (0.5, 2.8), "humo": (0.5, 2.8)}     # the same, of examples/destruction.py
 
 
@@ -177,6 +176,8 @@ def main(only):
         cut("destruction", "efectos-de-destruccion", RUINS)
     if not only or "failures" in only:
         cut("faults", "fallos-digitales", FAILURES)
+    if not only or "events" in only:
+        cut("spectacle", "efectos-espectaculares", EVENTS)
     if not only or "parties" in only:
         cut("celebration", "efectos-de-celebracion", PARTIES)
     if not only or "poses" in only:

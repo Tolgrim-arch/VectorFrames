@@ -119,7 +119,9 @@ def scenery(name: str, light: str | Light = "morning") -> Place:
     """A ready-made place by its name in English or Spanish, at a moment: dawn, morning, noon, afternoon, night (amanecer, mañana, mediodía, tarde, noche)."""
     for key, (build, others, _) in SCENERY.items():
         if _plain(name) in map(_plain, (key, *others)):
-            return build(light)
+            place = build(light)
+            place.again = (build, len(place.sheets), len(place.pieces), len(place.lamps), len(place.things))       # so that a change of light in the middle of a scene can build it again: see spectacle.relit
+            return place
     raise ValueError(f"no place {name!r}: there are {', '.join(SCENERY)}. To make another, read the skill vf-places")
 
 

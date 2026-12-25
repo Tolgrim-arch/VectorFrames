@@ -59,6 +59,7 @@ from vectorframes.pulse.film import window
 from vectorframes.scenery import scenery
 from vectorframes.shaders import Blend, flicker, glitch, neon, vignette
 from vectorframes.space import Space
+from vectorframes.spectacle import spectacle
 from vectorframes.strokes import arrow, mark, sparkle
 from vectorframes.svgfile import load_svg
 from vectorframes.technical import Iso, leader, phone, terminal
@@ -180,6 +181,10 @@ show("escenarios-3d", Group("stall3d", y=-660, children=[stall.element("stall", 
 gale = weather("storm", "afternoon", strikes=(0.9, 2.1), seed=3)
 soil = [ridge("hills", "#5f7583", height=260, seed=3, y=900), Rect("soil", x=540, y=990, w=W, h=240, fill="#5b6b5a"), tree("elm", "round", 560, "#5f8170", x=800, y=960), Group("home", x=330, y=900, children=[Rect("hw", y=-90, w=300, h=200, fill="#c9a98c"), Path("hr", d="M-190 -180L0 -330L190 -180Z", fill="#8a4f4a"), Rect("hd", x=-70, y=-60, w=74, h=140, fill="#6d4a3f"), Rect("hn", x=70, y=-100, w=84, h=84, fill="#ffdf8f")])]
 show("efectos-climaticos", *gale.around(D, *soil, floor=930, horizon=880, w=W, h=W))
+
+burst = spectacle("volcano", "afternoon", at=0.6)
+shore = [ridge("dunes", "#6d8a72", height=120, seed=6, y=930), Rect("shore", x=540, y=1000, w=W, h=180, fill="#58705c"), tree("oak", "round", 420, "#4f7a5c", x=860, y=990), Group("house", x=250, y=960, scale_x=0.8, scale_y=0.8, children=[Rect("uw", y=-90, w=300, h=200, fill="#d9b48f"), Path("ur", d="M-190 -180L0 -330L190 -180Z", fill="#8a4f4a"), Rect("ud", x=-70, y=-60, w=74, h=140, fill="#6d4a3f"), Rect("un", x=70, y=-100, w=84, h=84, fill="#ffdf8f")])]
+show("efectos-espectaculares", *burst.around(D, *shore, floor=930, horizon=880, w=W, h=W))
 
 wreck = Destruction(seed=2).explosion(0.45, (620, 960), size=0.72, stones=11, linger=0.7).breaks(Group("shut", x=330, y=250, children=[Rect("shutp", w=470, h=150, r=26, fill="#fff6e2"), word("shutw", "ADIÓS", 0, 0, 110, INK)]), 0.5, floor=1000, n=12)
 yard = [ridge("dhills", "#8fb3a8", height=230, seed=5, y=900), Rect("dsoil", x=540, y=990, w=W * 1.1, h=240, fill="#d8b98f"), Group("dhome", x=250, y=905, children=[Rect("dw", y=-110, w=300, h=240, fill="#e9c9a4"), Path("dr", d="M-190 -220L0 -370L190 -220Z", fill="#c8553d"), Rect("dd", x=-70, y=-60, w=74, h=140, fill="#6d4a3f"), Rect("dn", x=70, y=-120, w=84, h=84, fill="#8fc1d6")])]

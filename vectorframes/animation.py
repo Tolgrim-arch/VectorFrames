@@ -7,6 +7,7 @@ the Python preview and in the baked HyperFrames runtime.
 
 from __future__ import annotations
 
+import functools
 import math
 import random
 from collections.abc import Sequence
@@ -97,12 +98,16 @@ def along(d: str, *pairs: Sequence[Any]) -> tuple[Anim, Anim, Anim]:
     return _Along(d, progress, 0), _Along(d, progress, 1), _Along(d, progress, 2)
 
 
+@functools.lru_cache(maxsize=1 << 17)
+def _corner(k: int) -> float:
+    return random.Random(k).uniform(-1, 1)                                     # to start a generator costs more than all the rest: water and smoke ask for the same corners thousands of times
+
+
 def _noise1(x: float, seed: int) -> float:
     """Smooth deterministic 1D value noise in [-1, 1] (AE wiggle-like, seeded)."""
     i = math.floor(x)
     f = x - i
-    a = random.Random(seed * 1_000_003 + i).uniform(-1, 1)
-    b = random.Random(seed * 1_000_003 + i + 1).uniform(-1, 1)
+    a, b = _corner(seed * 1_000_003 + i), _corner(seed * 1_000_003 + i + 1)
     s = f * f * (3 - 2 * f)
     return a + (b - a) * s
 
