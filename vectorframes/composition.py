@@ -248,34 +248,26 @@ _RUNTIME = r"""
 """
 
 
-PAGE_LIMIT = 8_000_000                                                          # HyperFrames refuses a page over 16 MB
-
-
-def _scripts(out: Path, texts: list[str]) -> str:
-    """The scripts of the page. A video with much that is redrawn (fire, water, places) weighs more than HyperFrames takes in one file: then the heavy ones go beside it, in `data/`."""
-    beside = out / "data"
-    for old in beside.glob("vf_*.js"):
-        old.unlink()
-    split = sum(map(len, texts)) > PAGE_LIMIT
-    tags = []
-    for i, text in enumerate(texts):
-        if split and len(text) > 200_000:
-            beside.mkdir(exist_ok=True)
-            (beside / f"vf_{i}.js").write_text(text, encoding="utf-8")
-            tags.append(f'  <script src="data/vf_{i}.js"></script>')
-        else:
-            tags.append(f"  <script>{text}</script>")
-    return "\n".join(tags)
-
-
 def compile_hyperframes(comp: Composition, out_dir: str | Path, *, composition_id: str = "main") -> Path:
-    """Write `out_dir/index.html` (+ copied audio, + `data/` when it is heavy) as a HyperFrames project. Returns the html path."""
+    """Write `out_dir/index.html` (+ copied audio) as a HyperFrames project. Returns the html path."""
     page = Page()
     token = PAGE.set(page)
     try:
         return _compile(comp, out_dir, composition_id, page)
     finally:
         PAGE.reset(token)
+
+
+HEAVY = 100_000                                                                # characters: HyperFrames refuses a page of more than 16 MB, and a lit place has 2 MB of drawings
+
+
+def _script(text: str, name: str, out: Path) -> str:
+    """A script of the page; a heavy one goes to its own file next to it."""
+    if len(text) < HEAVY:
+        return f"  <script>{text}</script>\n"
+    (out / "js").mkdir(exist_ok=True)
+    (out / "js" / f"{name}.js").write_text(text, encoding="utf-8")
+    return f'  <script src="js/{name}.js"></script>\n'
 
 
 def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: Page) -> Path:
@@ -314,6 +306,8 @@ def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: 
             f'    <audio id="vf_audio" src="audio/{src.name}" data-start="{comp.audio.start}" '
             f'data-duration="{adur}" data-track-index="2" data-volume="{comp.audio.volume}"></audio>\n'
         )
+    shutil.rmtree(out / "js", ignore_errors=True)                              # those of the last time
+    scripts = [f"window.__VF = {json.dumps(data, separators=(',', ':'))};", *page.scripts.values(), _RUNTIME]
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -332,8 +326,7 @@ def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: 
   <div id="root" data-composition-id="{composition_id}" data-start="0" data-duration="{comp.duration}" data-width="{w}" data-height="{h}">
 {chr(10).join(divs)}
 {audio_tag}  </div>
-{_scripts(out, [f'window.__VF = {json.dumps(data, separators=(",", ":"))};', *page.scripts.values(), _RUNTIME])}
-</body>
+{"".join(_script(text, f"part{i}", out) for i, text in enumerate(scripts))}</body>
 </html>
 """
     path = out / "index.html"

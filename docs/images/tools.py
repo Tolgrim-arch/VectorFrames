@@ -47,20 +47,21 @@ def places(only=()):
 
 
 CLIMATES = {"lluvia": (0.3, 2.4), "tormenta": (0.7, 2.8), "tornado": (0.8, 3.2), "calor": (0.7, 2.8), "arena": (0.5, 2.4)}      # scene of examples/weather.py: where its GIF begins, how long it is
+FAILURES = {"glitch": (0.6, 2.8), "azul": (0.8, 3.4), "apagon": (0.6, 3.6), "pixeles": (0.5, 3.4), "cambio": (0.3, 3.0)}
 
 
 RUINS = {"explosion": (0.6, 2.6), "incendio": (0.6, 2.6), "terremoto": (0.5, 2.8), "derrumbe": (0.5, 2.8), "humo": (0.5, 2.8)}     # the same, of examples/destruction.py
 
 
-def cut(example, tool, pieces):
-    """GIFs of README.md cut from a finished video (minutes): the places are painted in 3D, which `gif` does not do. build/<example>.mp4 is used if it is there."""
+def cut(example, prefix, table):
+    """The GIFs of README.md that come from the finished video (minutes): the places are painted in 3D, which `gif` does not do. build/<example>.mp4 is used if it is there."""
     video, t = ROOT / "build" / f"{example}.mp4", 0.0
     if not video.is_file():
         subprocess.run([sys.executable, "-m", "vectorframes", "render", str(ROOT / "examples" / f"{example}.py"), "-o", str(video)], cwd=ROOT, check=True)
     for s in load(str(ROOT / "examples" / f"{example}.py")).scenes:
-        if s.id in pieces:
-            at, dur = pieces[s.id]
-            out = HOME / f"{tool}-{s.id}.gif"
+        if s.id in table:
+            at, dur = table[s.id]
+            out = HOME / f"{prefix}-{s.id}.gif"
             subprocess.run([_ffmpeg(), "-v", "error", "-y", "-ss", f"{t + at:.3f}", "-t", str(dur), "-i", str(video), "-vf", "fps=10,scale=216:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=72:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle", str(out)], check=True)
             print(f"{out.name}: {out.stat().st_size // 1024} KB")
         t += s.duration
@@ -173,6 +174,8 @@ def main(only):
         cut("weather", "efectos-climaticos", CLIMATES)
     if not only or "destruction" in only:
         cut("destruction", "efectos-de-destruccion", RUINS)
+    if not only or "failures" in only:
+        cut("faults", "fallos-digitales", FAILURES)
     if not only or "poses" in only:
         poses()
     if not only or "shapeguys-sheets" in only:

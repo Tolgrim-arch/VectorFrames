@@ -26,7 +26,7 @@ Build in this order: background and masses → subject in its key poses → `boa
 A figure or object that will be repeated or is hard to recognise (people, vehicles, animals, hands) is drawn alone first, large and small, and shown to someone who has not read the storyboard: "what is this?" Only then place it in the scenes. Redrawing it after fourteen scenes costs a review round each time.
 
 ## Look at what you made
-You cannot judge code; open images. After each scene: `boards` (composition) `preview <slug> --from A --to B` (movement) or `preview <slug> --at 0.8 27.5 39` (exact moments, large). When something looks wrong, name what is wrong in the picture before touching numbers.
+You cannot judge code; open images. After each scene: `boards` (composition) `preview <slug> --from A --to B` (movement) or `preview <slug> --at 0.8 27.5 39` (exact moments, large). With a lit 3D place add `--real`: the browser paints it as in the video, and in a fraction of the time. When something looks wrong, name what is wrong in the picture before touching numbers.
 `look` and `boards` also print measured problems: text out of the frame, under the platform's interface, too small, colliding or without contrast. They are facts; fix them or change the design. An empty list does not mean that the picture is good.
 
 ## Render

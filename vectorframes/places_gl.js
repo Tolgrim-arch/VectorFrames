@@ -240,11 +240,11 @@ window.VFPlaces = (() => {
       const g = el.getContext("2d"); g.clearRect(0, 0, el.width, el.height); g.drawImage(own, 0, own.height - el.height, el.width, el.height, 0, 0, el.width, el.height); el.shown = el.dataset.now;
     }
   }
-  function paint() {                                                           // only the scene that is seen: a video with six places would take a minute to open
+  function paint() {
     const same = new Map();
     for (const el of document.querySelectorAll("canvas.vf-place")) {
       const R = places[el.dataset.place], scene = el.closest(".vf-scene");
-      if (!R || !R.S || el.shown === el.dataset.now || (scene && scene.style.display === "none")) continue;
+      if (!R || !R.S || el.shown === el.dataset.now || (scene && scene.style.display === "none") || el.closest('g[opacity="0"]')) continue;      // what nobody sees is painted when it is seen: all of a long video at once is half a minute, and HyperFrames waits 45 s for a page
       const now = el.dataset.now.split(" ").map(Number), over = el.dataset.over === "1", bare = el.dataset.bare === "1", at = 5 + 4 * R.S.figures.length, H = R.S.h;
       const [cut, x0, y0, x1, y1] = over ? now.slice(at, at + 5) : [0], box = over ? [Math.max(0, x0 - 8), Math.max(0, H - y1 - 8), Math.max(1, x1 - x0 + 16), Math.max(1, y1 - y0 + 16)] : null;
       if (over && wetness(R, now)) { draw(R, now, true, [{ el, bare, cut: 0, box }]); continue; }

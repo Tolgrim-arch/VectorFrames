@@ -43,6 +43,7 @@ from vectorframes.charts import bars
 from vectorframes.deform import squash, wave
 from vectorframes.destruction import Destruction
 from vectorframes.drawing import contact
+from vectorframes.faults import fault
 from vectorframes.irasuto_cast import saved
 from vectorframes.irasuto_snake import Snake
 from vectorframes.motion import SplitText, counter, rise, spread
@@ -182,6 +183,8 @@ show("efectos-climaticos", *gale.around(D, *soil, floor=930, horizon=880, w=W, h
 wreck = Destruction(seed=2).explosion(0.45, (620, 960), size=0.72, stones=11, linger=0.7).breaks(Group("shut", x=330, y=250, children=[Rect("shutp", w=470, h=150, r=26, fill="#fff6e2"), word("shutw", "ADIÓS", 0, 0, 110, INK)]), 0.5, floor=1000, n=12)
 yard = [ridge("dhills", "#8fb3a8", height=230, seed=5, y=900), Rect("dsoil", x=540, y=990, w=W * 1.1, h=240, fill="#d8b98f"), Group("dhome", x=250, y=905, children=[Rect("dw", y=-110, w=300, h=240, fill="#e9c9a4"), Path("dr", d="M-190 -220L0 -370L190 -220Z", fill="#c8553d"), Rect("dd", x=-70, y=-60, w=74, h=140, fill="#6d4a3f"), Rect("dn", x=70, y=-120, w=84, h=84, fill="#8fc1d6")])]
 show("efectos-de-destruccion", *wreck.around(D, *yard, floor=900, w=W, h=W), background="#bfe0ea")
+yard = [Rect("fsky", x=540, y=540, w=W, h=W, fill="#8fc9e6"), ridge("fhills", "#6fa287", height=260, seed=3, y=900), Rect("fsoil", x=540, y=990, w=W, h=240, fill="#d9b98a"), tree("felm", "round", 560, "#4f8f6a", x=800, y=960), Group("fhome", x=330, y=900, children=[Rect("fw", y=-90, w=300, h=200, fill="#f0d9b8"), Path("fr", d="M-190 -180L0 -330L190 -180Z", fill="#c8553f"), Rect("fd", x=-70, y=-60, w=74, h=140, fill="#6d4a3f"), Rect("fn", x=70, y=-100, w=84, h=84, fill="#7fb9d8")])]
+show("fallos-digitales", *fault("pixels", at=0.3, dur=1.2, cell=54).around(D, *yard, w=W, h=W))
 
 globe = Globe("globe", y=540, r=400, view="Madrid", tilt=-10, frame=(W, W)).route(["Madrid", "Nueva York"], at=0.2, dur=1.8, follow=True, size=1.4)
 show("globo-terraqueo", globe.element(D), background="#101b33")

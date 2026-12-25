@@ -150,15 +150,6 @@ def test_it_goes_with_a_weather_and_with_the_sky_of_a_fire(tmp_path):
     assert smoky_light("noche").name == "night" and smoky_light("tarde").cover > 0
 
 
-def test_a_heavy_page_keeps_its_data_beside_it(tmp_path, monkeypatch):
-    comp = Composition(scenes=[Scene("s", 1.0, elements=[fire("f"), fire("g", x=700, seed=3)])])
-    light = compile_hyperframes(comp, tmp_path / "a").read_text(encoding="utf-8")
-    assert "src=" not in light and not (tmp_path / "a" / "data").exists()
-    monkeypatch.setattr("vectorframes.composition.PAGE_LIMIT", 100_000)
-    heavy = compile_hyperframes(comp, tmp_path / "a").read_text(encoding="utf-8")
-    assert 'src="data/vf_0.js"' in heavy and (tmp_path / "a" / "data" / "vf_0.js").read_text(encoding="utf-8") in light
-
-
 # ---- a flat scene
 @pytest.mark.parametrize("kind", KINDS)
 def test_a_flat_scene_gets_each_one_between_its_things(kind, tmp_path):
