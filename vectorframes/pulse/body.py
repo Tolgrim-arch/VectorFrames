@@ -193,10 +193,18 @@ class Body:
 
     def __init__(self, c: Canvas, t: float, *, at: Point = (0.0, 0.0), zoom: float = 1.0, centre: Point = (180.0, 330.0), loop: float = 32.0) -> None:
         self.c, self.t, self.at, self.zoom, self.centre, self.loop = c, t, at, zoom, centre, loop
+        self._many: dict[str, int] = {}
 
     def point(self, x: float, y: float) -> Point:
         """Where a point of the body falls on the canvas: for a label, a spark or a glow."""
         return self.centre[0] + (x - self.at[0]) * self.zoom, self.centre[1] + (y - self.at[1]) * self.zoom
+
+    def mark(self, kind: str, x: float, y: float, r: float = 10.0, who: object = None) -> None:
+        """Says where a thing is, so that `v.name` and `v.say` can point at it and `check` can ask for its name. The pieces do it alone; do it for what you draw yourself. who: which one, by default its order."""
+        px, py = self.point(x, y)
+        if -r * self.zoom < px < 360 + r * self.zoom and -r * self.zoom < py < 640 + r * self.zoom:
+            n = self._many[kind] = self._many.get(kind, 0) + 1
+            self.c.marks.append((kind, n - 1 if who is None else who, px, py, r * self.zoom))
 
     def _turn(self, times: int, phase: float = 0.0) -> float:
         return math.tau * (times * self.t / self.loop + phase)
@@ -207,6 +215,8 @@ class Body:
         return -r < px < 360 + r and -r < py < 640 + r
 
     def blob(self, x: float, y: float, rx: float, ry: float, ramp: str | Sequence[str], **kw) -> None:
+        if ramp == "crust":
+            self.mark("crust", x + 0.6 * rx, y, ry)                               # beside its middle, where a face may be
         if self._seen(x, y, 1.6 * max(rx, ry)):
             blob(self.c, *self.point(x, y), rx * self.zoom, ry * self.zoom, RAMPS[ramp] if isinstance(ramp, str) else ramp, **kw)
 
@@ -280,6 +290,9 @@ class Body:
             xs = np.linspace(x0, x1, 40)
             edge = [(x, top + 5 * math.sin(x / 17) + 3 * math.sin(x / 7.3)) for x in xs]
             self._band(edge, low, tuple(self._bruise(q, hurt) for q in ramp))
+        aside = self.at[0] + max(118 / zoom, min(150 / zoom, wound * wide / 2 + 40))        # beside a wound, in sight
+        self.mark("skin", aside, y + 14 * thick, 8, "top")
+        self.mark("dermis", aside, y + 130 * thick, 8, "deep")
         r = _noise(41, 200)
         for k in range(22):                                                        # fibres of the dermis
             fx, fy = -230 + 460 * r[k], y + (62 + 168 * r[k + 30]) * thick
@@ -289,6 +302,7 @@ class Body:
         for k in range(26):                                                        # globes of fat
             row, i = divmod(k, 9)
             self.blob(-208 + 52 * i + 26 * (row % 2), y + (292 + 45 * row) * thick, 25, 22, "fat", square=2.6)
+            self.mark("fat", -208 + 52 * i + 26 * (row % 2), y + (292 + 45 * row) * thick, 22)
         for row in range(3, -1, -1):                                               # the epidermis, from below: every row flatter and paler
             h = (15, 11, 8, 6)[3 - row] * thick
             yy = y + (4, 11, 20, 32)[row] * thick
@@ -358,8 +372,9 @@ class Body:
             q = r[4 * k:4 * k + 4]
             x = ((k + 0.7 * q[0]) / count * span + (flow * speed)) % span - span / 2
             y = (q[1] - 0.5) * 1.35 * (half - 17) + 5 * math.sin(self._turn(6, q[2]))
-            self.red(x, y, 16, spin=0.9 * math.sin(self._turn(5, q[3])), mood=mood if faces and k % 3 == 0 else "", look=(0.8, 0), seed=k)
+            self.red(x, y, 16, spin=0.9 * math.sin(self._turn(5, q[3])), mood=mood if faces and k % 3 == 0 else "", look=(0.8, 0), seed=k, who=f"run{k}")
         for side in (-1, 1):
+            self.mark("vessel", self.at[0] - 70 / self.zoom, side * (half + w.thick / 2), w.thick / 2, side)
             self._net(w, side, beat)
             for n in range(-5, 6):
                 x, y, turn = self._cell(w, side, n, beat, half)
@@ -386,6 +401,7 @@ class Body:
                 state = w.cut.get((side, line, n))
                 k = 0.0 if state is None else _value(state, beat)
                 if k < 0.02:
+                    self.mark("thread", (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 5, f"{side}_{line}_{n}")
                     self.rope([a, b], 4.2, "thread", twist=5)
                     continue
                 for p, q, s in ((a, b, 1), (b, a, -1)):                              # each half springs back and curls
@@ -410,24 +426,27 @@ class Body:
             p = out((u - 0.35) / 0.65, 3)
             x, y, thin = gx + (rest[0] - gx) * p, gy + side * 8 + (rest[1] - gy - side * 8) * p, 1.0
         y += 2.5 * math.sin(self._turn(7, q[2]))
-        self.red(x, y, 16 * (1 - gone), spin=0.5 * math.sin(4 * q[3] + self._turn(3)), thin=thin, mood=mood if k % 2 == 0 else "", look=(0, -0.7 * side), seed=k)
+        self.red(x, y, 16 * (1 - gone), spin=0.5 * math.sin(4 * q[3] + self._turn(3)), thin=thin, mood=mood if k % 2 == 0 else "", look=(0, -0.7 * side), seed=k, who=f"out{k}")
         return x, y
 
-    def red(self, x: float, y: float, r: float = 16, *, spin: float = 0.0, thin: float = 1.0, mood: str = "", look: Point = (0, 0), seed: int = 0) -> None:
+    def red(self, x: float, y: float, r: float = 16, *, spin: float = 0.0, thin: float = 1.0, mood: str = "", look: Point = (0, 0), seed: int = 0, who: object = None) -> None:
         """A red blood cell: a disc that is hollow in the middle."""
+        self.mark("red", x, y, r, who)
         self.blob(x, y, r * thin, r * (1 - 0.24 * abs(math.sin(spin))) / max(thin, 0.6) ** 0.5, "red", angle=0.6 * spin, dent=0.0 if mood else 0.8)
         if mood:
             self.face(x, y - 0.08 * r, r / 21, mood, look, seed=seed)
 
-    def platelet(self, x: float, y: float, r: float = 9, *, awake: float = 0.0, mood: str = "") -> None:
+    def platelet(self, x: float, y: float, r: float = 9, *, awake: float = 0.0, mood: str = "", who: object = None) -> None:
         """A platelet: a small smooth disc that puts out arms when it wakes up (awake 1) and plugs a hole."""
+        self.mark("platelet", x, y, r, who)
         turn = self._turn(4, x / 97)
         self.blob(x, y, r, r, "platelet", wobble=lambda a: 1 + awake * 0.42 * np.maximum(0, np.cos(6 * a + turn)) ** 3 + 0.04 * np.sin(3 * a))
         if mood:
             self.face(x, y, r / 17, mood, seed=round(x))
 
-    def white(self, x: float, y: float, r: float = 30, *, mood: str = "happy", look: Point = (0, 0), eat: float = 0.0) -> None:
+    def white(self, x: float, y: float, r: float = 30, *, mood: str = "happy", look: Point = (0, 0), eat: float = 0.0, who: object = None) -> None:
         """A white cell that cleans: soft, always changing. eat: 0..1, it swells as it swallows."""
+        self.mark("white", x, y, r, who)
         a0 = self._turn(3, y / 211)
         self.blob(x, y, r * (1 + 0.12 * eat), r * (1 - 0.06 * eat), "white", wobble=lambda a: 1 + 0.09 * np.sin(3 * a + 2 * a0) + 0.06 * np.sin(5 * a - 3 * a0))
         for k in range(3):
@@ -435,19 +454,21 @@ class Body:
         self.face(x, y - 0.25 * r, r / 24, mood, look, seed=3)
 
     # ------------------------------------------------------------------------- what harms and what cures
-    def drop(self, x: float, y: float, r: float = 13, *, mood: str = "", stretch: float = 0.0) -> None:
+    def drop(self, x: float, y: float, r: float = 13, *, mood: str = "", stretch: float = 0.0, who: object = None) -> None:
         """A drop of poison or of a drug that falls. stretch: 0..1 with its speed."""
+        self.mark("drop", x, y, r, who)
         self.blob(x, y, r * (1 - 0.22 * stretch), r * (1 + 0.5 * stretch), "toxin", wobble=lambda a: 1 + 0.34 * np.maximum(0, -np.sin(a)) ** 6)
         if mood:
             self.face(x, y + 0.12 * r, r / 19, mood, seed=round(x))
 
-    def toxin(self, x: float, y: float, r: float = 17, *, to: float = -90.0, bite: float = 0.0, mood: str = "angry", asleep: float = 0.0, size: float = 1.0) -> None:
+    def toxin(self, x: float, y: float, r: float = 17, *, to: float = -90.0, bite: float = 0.0, mood: str = "angry", asleep: float = 0.0, size: float = 1.0, who: object = None) -> None:
         """An enzyme of a poison: a green ball with scissors. x, y: the point that its blades cut. to: degrees of the direction in which it cuts (-90 up). bite: 1 closed .. 0 open.
         asleep: 0..1, blocked by an antibody: it loses its colour and its blades fall."""
         r *= size
         a = math.radians(to)
         ux, uy = math.cos(a), math.sin(a)
         bx, by = self.toxin_middle(x, y, r, to)
+        self.mark("toxin", bx, by, r, who)
         ramp = RAMPS["toxin"] if asleep < 0.05 else tuple("#" + "".join(f"{round(p + (q - p) * 0.72 * asleep):02x}" for p, q in zip(rgb(h), (150, 158, 178), strict=True)) for h in RAMPS["toxin"])
         spread = math.radians(4 + 34 * (1 - bite) * (1 - 0.6 * asleep) + 16 * asleep)
         steel = ("#7f88b4", "#b9c2e4", "#eef3ff") if asleep < 0.5 else ("#5f6480", "#7f849e", "#a4a8bd")
@@ -466,12 +487,13 @@ class Body:
         a = math.radians(to)
         return x - math.cos(a) * 2.05 * r, y - math.sin(a) * 2.05 * r
 
-    def antibody(self, x: float, y: float, size: float = 1.0, *, to: float = 90.0, mood: str = "happy", grip: float = 0.0) -> None:
+    def antibody(self, x: float, y: float, size: float = 1.0, *, to: float = 90.0, mood: str = "happy", grip: float = 0.0, who: object = None) -> None:
         """An antibody of a serum or of the body: a blue Y that grabs. x, y: what it holds, between its two arms; to: degrees of the direction in which it looks (90 down). grip: 0 open .. 1 closed round it."""
         a = math.radians(to)
         ux, uy = math.cos(a), math.sin(a)
         nx, ny = -uy, ux
         jx, jy = x - ux * 31 * size, y - uy * 31 * size
+        self.mark("antibody", jx, jy, 16 * size, who)
         self.rope([(jx - ux * 27 * size, jy - uy * 27 * size), (jx, jy)], 11 * size, "medicine")
         for s in (-1, 1):
             w = (25 - 5 * grip) * size
@@ -481,8 +503,9 @@ class Body:
         self.blob(jx, jy, 12.5 * size, 12.5 * size, "medicine")
         self.face(jx, jy - 1, 0.62 * size, mood, (ux * 0.8, uy * 0.8), seed=round(x + y))
 
-    def germ(self, x: float, y: float, r: float = 15, *, mood: str = "angry", angle: float = 0.0) -> None:
+    def germ(self, x: float, y: float, r: float = 15, *, mood: str = "angry", angle: float = 0.0, who: object = None) -> None:
         """A bacterium, with its hairs."""
+        self.mark("germ", x, y, 1.2 * r, who)
         for k in range(5):
             s = (k - 2) * 0.34 * r
             wave = [(x - math.sin(angle) * 0 + s + 1.6 * math.sin(self._turn(24, k / 5) + j), y + (0.6 + 0.28 * j) * r) for j in range(4)]
@@ -493,6 +516,9 @@ class Body:
     def fibrin(self, left: Sequence[Point], right: Sequence[Point], upto: float = 1.0, *, width: float = 3.6) -> None:
         """The threads of a clot between two edges, one after another: every point of one side goes to two of the other."""
         pairs = [(p, right[(i + j) % len(right)]) for i, p in enumerate(left) for j in (0, 1)]
+        if pairs and upto * len(pairs) >= 1:
+            a, b = pairs[int(min(upto, 0.999) * len(pairs)) // 2]
+            self.mark("fibrin", (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 6, "net")
         for i, (a, b) in enumerate(pairs):
             u = out(min(1.0, max(0.0, upto * len(pairs) - i)), 3)
             if u > 0.02:
@@ -503,6 +529,7 @@ class Body:
     def fang(self, x: float, y: float, depth: float, *, width: float = 17.0, long: float = 260.0) -> None:
         """A hollow tooth that comes from above. y: the surface; depth: how far under it is its tip."""
         tip = y + depth
+        self.mark("fang", x, tip - 45, width / 2)
         pts = [(x - width / 2, tip - long), (x + width / 2, tip - long), (x + width * 0.46, tip - 60), (x + 1.5, tip), (x - 1.5, tip), (x - width * 0.46, tip - 60)]
         self.c.shape([self.point(*p) for p in pts], RAMPS["fang"], round_=5 * self.zoom, outline=LINE)
         self.rope([(x, tip - long), (x, tip - 8)], 3.4, ("#2c9440", "#62c942", "#aef05a"), line=None)
@@ -510,6 +537,7 @@ class Body:
     def tube(self, x: float, y: float, blood: float = 1.0, *, w: float = 46.0, h: float = 150.0, tilt: float = 0.0, clotted: float = 0.0) -> None:
         """A test tube with blood that is tilted to see whether it has clotted: liquid blood keeps its surface level, a clot turns with the glass. x, y: its bottom; tilt: degrees."""
         a = math.radians(tilt)
+        self.mark("tube", x + h * 0.3 * math.sin(a), y - h * 0.3 * math.cos(a), w / 2)
         turn = lambda p: (x + p[0] * math.cos(a) - p[1] * math.sin(a), y + p[0] * math.sin(a) + p[1] * math.cos(a))
         bottom = [(w / 2 * math.sin(q), -w / 2 + w / 2 * math.cos(q)) for q in np.linspace(math.pi / 2, -math.pi / 2, 14)]
         glass = [(w / 2, -h), *bottom, (-w / 2, -h)]

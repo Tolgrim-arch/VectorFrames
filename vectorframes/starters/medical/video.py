@@ -78,6 +78,21 @@ for a_, b_, lines, note in [
 ]:
     v.sign(a_, b_, lines, y=78, bare=True, note=note, note_at=a_ + 1 if note else None)
 
+# ----------------------------------------------------------------------------- 3b. WHAT IS THAT? A name for each thing when it appears, and what it does. Whoever watches only sees little balls until somebody tells them
+v.name(8.75, 11.5, "skin")
+v.name(10.75, 15.5, "red:1")
+v.name(11.75, 15.75, "fat")
+v.name(16.5, 20.5, "platelet:0")
+v.name(25, 29.4, "fibrin")
+v.name(38.75, 42.75, "germ:7")
+v.name(41.25, 45.75, "white")
+v.name(46.25, 50, "crust")
+v.name(50.25, 53.9, "skin:new", "PIEL NUEVA", note="cerró la herida")
+v.say(4, 5.75, "¡Ay!", lambda t: tuple(k / 3 + (p - k / 3) * closer(t, ck.at) for p, k in zip((146, 297), KNEE)), to=(285, 215))            # and what they say gives the context
+v.say(21, 23.8, "¡De aquí no pasas!", "platelet:4")
+v.say(42.75, 44.45, "¡Oh, no!", "germ:7")
+v.say(55, 59.95, "Si se hincha o duele\nmás, ve al médico", (238, 392), to=(128, 303))
+
 # ----------------------------------------------------------------------------- 4. INSIDE THE BODY. Canvas of 360 x 640; the surface of the skin is at y = TOP of the body
 TOP, WIDE, DEEP = -120, 92, 150
 SPOTS = [(0, 2), (-8, -22), (11, -30), (-16, -49), (8, -56), (28, -72), (-24, -77), (3, -84), (-13, -107), (19, -106)]     # where each platelet stays, from the bottom of the wound up
@@ -112,12 +127,14 @@ def inside(c, t):
             if since > -0.5:
                 s = -1 if k % 2 else 1
                 x_, yy = arrive(since, (s * 210, y_ + 70), (x, y_), dur=0.5, bend=26)
-                view.platelet(x_, yy, 13 * squash(since, 0.35) * (1 - smooth(min(1, max(0, b - 46)))), awake=min(1.0, max(0.0, since / 0.12)), mood="happy" if since > 0 else "wow")
+                view.platelet(x_, yy, 13 * squash(since, 0.35) * (1 - smooth(min(1, max(0, b - 46)))), awake=min(1.0, max(0.0, since / 0.12)), mood="happy" if since > 0 else "wow", who=k)
                 if 0 <= since < 0.4:
                     hud.sparks(c, *view.point(x, y_), since, n=7, reach=26, colour="#ffe98a")
     if net > 0 and b < 46:
         rows = [TOP + d for d in (6, 32, 58, 84)]
         view.fibrin([(-half(y_) - 4, y_) for y_ in rows], [(half(y_ + 12) + 4, y_ + 12) for y_ in rows], net)
+    if b > 50:
+        view.mark("skin", 15, TOP + 26, 5, "new")                                    # what has just grown, under the crust
     if b > 45.6:
         scab(view, t, b)
     defence(view, c, t, b)
@@ -134,7 +151,7 @@ def bleeding(view, t, b):
         s, far = (-1 if k % 2 else 1), 66 + 21 * (k // 2 % 5) + 9 * (k // 10)
         climb, side = min(1.0, u / 0.55), smooth(max(0.0, (u - 0.35) / 0.65))
         lift = 34 * math.sin(math.pi * side)
-        view.red(s * (6 + (far - 6) * side), 0 + (TOP - 14) * climb - lift - 13 * (k // 10), 14, spin=6 * (1 - u), mood="wow" if u < 1 else "sad", seed=k)
+        view.red(s * (6 + (far - 6) * side), 0 + (TOP - 14) * climb - lift - 13 * (k // 10), 14, spin=6 * (1 - u), mood="wow" if u < 1 else "sad", seed=k, who=k)
 
 
 def scab(view, t, b):
@@ -160,7 +177,7 @@ def defence(view, c, t, b):
         return
     for k, (q, (x, y)) in enumerate(zip(CATCH, GERMS, strict=True)):
         if b < q:
-            view.germ(x + 3 * math.sin(math.tau * b / 2 + k), y + 3 * math.cos(math.tau * b / 2 + 2 * k), 14, mood="angry" if q - b > 0.6 else "wow", angle=0.3 * math.sin(k + b))
+            view.germ(x + 3 * math.sin(math.tau * b / 2 + k), y + 3 * math.cos(math.tau * b / 2 + 2 * k), 14, mood="angry" if q - b > 0.6 else "wow", angle=0.3 * math.sin(k + b), who=k)
         elif t - ck.at(q) < 0.5:
             hud.wave(c, *view.point(x, y), t - ck.at(q), reach=54, colour="#ffffff")
     view.white(*track(b, ROUTE, over=0.8), 33, eat=v.glow("catch", t, 0.15), mood="happy", look=(0.4, 0.2))
@@ -174,6 +191,11 @@ STONE = (STOP + 150, FLOOR + 6)
 KNEE = (STOP + 34, FLOOR - 118)
 
 
+def closer(t, at):
+    """The camera of the accident. What is said there asks for it too, so that the tail of its balloon stays at the mouth."""
+    return 1 + 0.05 * smooth(min(1, max(0, (t - at(-4)) / (6 * BEAT)))) + 0.75 * smooth(min(1, max(0, (t - at(4)) / (1.6 * BEAT)))) + 0.05 * math.exp(-max(0, t - at(3)) / 0.1) * (t >= at(3))
+
+
 def accident(at, dur):
     place = still("bg", scenery("park", "morning").element("bg_p", dur), zoom=1.7)
     walker = look.who("victim", "kid", -60, FLOOR, SIZE).walk(STOP, 0.0, at(2.05)).feel("happy").feel("panicked", at=at(1.9)).pose("rest").pose("banzai", at=at(1.9)).feel("crying", at=at(3.3)).pose("despair", at=at(3.3))
@@ -183,7 +205,7 @@ def accident(at, dur):
     pop = Beat(lambda t: 0 if t < at(5) - 0.05 else 1 + 0.8 * math.exp(-max(0.0, t - at(5)) / 0.1))
     mark = Group("mk", x=KNEE[0], y=KNEE[1], scale_x=pop, scale_y=pop, children=[Ellipse("mk0", rx=24, ry=17, fill="#d8485a"), Ellipse("mk1", x=-4, y=2, rx=12, ry=8, fill="#a81c34")])
     blows = [sparks("hit", at(2), color="#ff9a4c", core="#fff1a8", reach=200, n=14, x=STONE[0] - 30, y=STONE[1] - 40), dust("puff", at(3), x=STOP + 60, y=FLOOR, w=620, n=18), ring("rg", at(5), r=110, color="#ff5a4c", x=KNEE[0], y=KNEE[1])]
-    near = Beat(lambda t: 1 + 0.05 * smooth(min(1, max(0, (t - at(-4)) / (6 * BEAT)))) + 0.75 * smooth(min(1, max(0, (t - at(4)) / (1.6 * BEAT)))) + 0.05 * math.exp(-max(0, t - at(3)) / 0.1) * (t >= at(3)))
+    near = Beat(lambda t: closer(t, at))
     flash = Rect("red", x=540, y=960, w=W, h=H, fill="#ff3b2f", opacity=Beat(lambda t: 0.35 * math.exp(-(t - at(3)) / 0.08) if t >= at(3) - 1e-6 else 0.0))
     return [Group("jolt", x=jolt([at(2)], 16), y=jolt([at(3)], 30), children=[push("cam", near, *KNEE, [place, stone, up, mark, *blows])]), flash]
 
@@ -235,11 +257,11 @@ def cured(s):
 @v.scene(53.6, 60, "#f6ead2")
 def advice(s):
     a = s.at
-    doc = look.who("doctor", "doc", 800, 1800, 1.15, turn=-0.4).feel("happy").pose("explain").pose("thumb", at=a(59))
-    well = look.who("victim", "well", 330, 1800, 1.15).feel("happy").pose("rest").feel("joyful", at=a(59)).pose("banzai", at=a(59))
-    cards = [look.card(f"c{k}", icon, name, a(56 + k), ok=True, x=215 + 325 * k, y=765) for k, (icon, name) in enumerate((("wash", "LAVA"), ("dry", "SECA"), ("cover", "CUBRE")))]
+    doc = look.who("doctor", "doc", 800, 1800, 1.0, turn=-0.4).feel("happy").pose("explain").pose("thumb", at=a(59))
+    well = look.who("victim", "well", 330, 1800, 1.0).feel("happy").pose("rest").feel("joyful", at=a(59)).pose("banzai", at=a(59))
+    cards = [look.card(f"c{k}", icon, name, a(56 + k), ok=True, x=215 + 325 * k, y=640) for k, (icon, name) in enumerate((("wash", "LAVA"), ("dry", "SECA"), ("cover", "CUBRE")))]
     world = [room("ro"), well.element(s.duration), doc.element(s.duration)]
-    return [dive("dv", world, [s.pixels("in", inside)], a(54.5), dur=0.45, x=345, y=1700, zoom=7, back=True, ring="#a4ecff"), Group("cs", y=jolt([a(56), a(57), a(58)], 14), children=cards)]
+    return [dive("dv", world, [s.pixels("in", inside)], a(54.5), dur=0.45, x=345, y=1710, zoom=7, back=True, ring="#a4ecff"), Group("cs", y=jolt([a(56), a(57), a(58)], 14), children=cards)]
 
 
 @v.scene(60, 64, "#8fc3e0")

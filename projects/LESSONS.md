@@ -46,3 +46,7 @@ In mordedura-serpiente the gold words fell over a gold net in six parts; the who
 
 ## L012 · any · 2026-12-25 · Show an agent that knows nothing the exact words of the user: a ready effect that is not reached does not exist
 Five families of effects were finished, documented and approved, and 27 of 47 natural requests ('un bosque con niebla', 'que caiga confeti cuando gane') did not lead to any of them: only their names did
+
+## L013 · storyboard · 2026-12-25 · Name every thing that is seen when it appears, with what it does in four words: a dot, a line and a card (v.name, callout)
+- Seen in: rodilla
+The user saw 'only little balls interacting' in the knee video: nobody had told what a red cell, a platelet or a germ was, and he said that this is where people leave

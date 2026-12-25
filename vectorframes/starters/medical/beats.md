@@ -20,5 +20,9 @@
 - 54..60: WHAT TO DO: three cards on 56, 57 and 58 | a clack and a bell each
 - 60..64: THE FIRST SCENE AGAIN, already walking; the question opens at 62 | the first bar of the song -->
 
+## Names
+<!-- Every kind of thing that is seen, its name, what it does in four words that a child knows, and the beat on which it is named. Nobody knows what the little balls are until this says it.
+- piel, "tu barrera", 8.75 · glóbulo rojo, "lleva el oxígeno", 10.75 · grasa, "amortigua golpes", 11.75 · plaqueta, "tapa las heridas", 16.5 · fibrina, "hilos que sujetan", 25 · bacteria, "puede infectarte", 38.75 · glóbulo blanco, "te defiende", 41.25 · costra, "protege la herida", 46.25 · piel nueva, 50.25 -->
+
 ## Loop
 <!-- Which scene crosses the end (`looped(s, 60, accident)`) and what somebody is doing on beat 64, which is frame 0. -->

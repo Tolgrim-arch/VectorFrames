@@ -81,6 +81,8 @@ TOOLS = (
     Tool("Naturaleza Viva", ("living nature", "naturaleza"), "vectorframes.nature", "trees, hills, clouds, grass and water that sway", (*_DRAW, "`vectorframes.nature`")),
     Tool("Paisaje Píxel", ("pixel landscape", "pixelscape", "paisaje pixel art"), "vectorframes.pixelscape.pixelscape", "pixel-art backgrounds with parallax: mountains, city, forest, sea, space, cave",
          (*_KIT, "`vectorframes.pixelscape`")),
+    Tool("Nombres y Globos", ("names and balloons", "nombres con linea", "etiquetas con linea", "callouts", "globos de texto", "globo de texto", "speech balloons", "nombre de cada cosa"), "vectorframes.callouts.callout, balloon; v.name, v.say",
+         "a white dot on a thing, a line and its name with what it does, that follow it while it moves; and balloons with what characters say", (*_KIT, "`vectorframes.callouts`")),
     Tool("Vista Isométrica", ("isometric view", "vista explotada", "exploded view", "isometrico"), "vectorframes.technical.Iso", "solids seen from above that come apart, with measures and names",
          (*_KIT, "`vectorframes.technical`")),
     Tool("Pantallas y Terminal", ("screens and terminal", "terminal animada", "pantallas"), "vectorframes.technical", "phones, windows and a terminal that types", (*_KIT, "`vectorframes.technical`")),

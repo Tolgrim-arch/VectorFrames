@@ -55,6 +55,10 @@ viper = look.snake("viper", 868, 1625, 1.35, facing=-1).feel("angry", at=s.at(1)
 
 `arrive(since, start, end)` is a path that lands on its hit, `squash(since)` the jump of what was hit. A piece that is missing goes to `vectorframes/pulse/body.py`, not to the video.
 
+## Its name, always
+To who watches, a red cell is a little red ball. Each kind of piece is named when it appears: `v.name(10, 14, "red")` draws a white dot on it, a line, and GLÓBULO ROJO / *lleva el oxígeno*, and follows it. All the pieces have a usual name in Spanish and in English (`Pulse(language="en")`); yours: `v.name(a, b, "germ:3", "SALMONELLA", note="viene en la comida")`, for the one drawn with `who=3`. `v.say(a, b, "¡Yo lo tapo!", "platelet:2")` is its balloon. What you draw with `blob` says where it is with `view.mark("virus", x, y, r)`. `check` lists what is seen and never named; `v.known("skin")` if the picture has already explained it.
+In a video with a voice: `callout` and `balloon` of `vectorframes.callouts`, in px, opened on the word that names the thing.
+
 ## A whole short, or a scene that says something medical
 A whole short like the one of the snakebite (32 s, on the beat, in a loop) has its own skill, with a film to begin from: `vf-medical-short`. In any other video:
 - Everything small has a face that says what it feels: a cell in fear explains a haemorrhage without a word.

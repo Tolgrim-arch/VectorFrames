@@ -7,15 +7,16 @@ import pytest
 np = pytest.importorskip("numpy")
 
 from vectorframes import beats
+from vectorframes.callouts import balloon, callout
 from vectorframes.composition import Composition, Scene
 from vectorframes.elements import Rect
 from vectorframes.irasuto_care import card, drip, plaster, splash
 from vectorframes.irasuto_snake import COATS, Snake
 from vectorframes.project import new_project
-from vectorframes.pulse import Beat, Body, Canvas, Clock, Pulse, Song, Vessel, dive, looped
+from vectorframes.pulse import Beat, Body, Canvas, Clock, Pulse, Song, Vessel, dive, looped, names
 from vectorframes.pulse.body import arrive, healed, squash
 from vectorframes.pulse.canvas import Coarse
-from vectorframes.pulse.film import still, window
+from vectorframes.pulse.film import signs, still, window
 
 
 def seen(draw, t=0.0):
@@ -184,3 +185,79 @@ def test_a_dive_near_an_edge_never_shows_what_is_beyond_the_scene():
         for t in (0.2, 0.25, 0.3, 0.4, 0.5, 0.7, 0.9, 1.0):
             k, px, py = (world.prop(n, t) for n in ("scale_x", "x", "y"))
             assert px - x * k <= 1e-6 and py - y * k <= 1e-6 and px + (1080 - x) * k >= 1080 - 1e-6 and py + (1920 - y) * k >= 1920 - 1e-6
+
+
+# ----------------------------------------------------------------------------- the names of things (pulse/names.py)
+def named(*, name=True, **kw):
+    v = Pulse(Clock(120, 4), **kw)
+    v.on("hit", [0, 4, 8, 12], "pop")
+
+    def inside(c, t):
+        b = Body(c, t)
+        b.red(-60 + 20 * t, 40, 16)
+        b.red(300, 40, 16)
+        if v.clock.to_beat(t) > 8:
+            b.germ(60, 90, who="g")
+
+    @v.scene(0, 16)
+    def only(s):
+        return [s.pixels("in", inside)]
+    if name:
+        v.name(1, 6, "red")
+        v.name(9, 14, "germ:g", "SALMONELLA", note="viene en la comida")
+    return v
+
+
+def test_a_name_follows_its_thing_and_its_card_stays_in_the_safe_area():
+    v = named()
+    red = v.signs[0]
+    assert (red.data["text"], red.data["note"]) == names.KNOWN["es"]["red"]
+    a, b = (names.where(v, red, "red", t) for t in (1.0, 2.0))
+    assert b[2] - a[2] == pytest.approx(20) and names.chosen(v, red, "red") == 0          # the one that is in sight, not the one outside
+    x, y = names.place(v, red, 1.0)
+    w, h = names.size(v, red.data["text"], red.data["note"])
+    assert x - w / 2 >= names.SAFE[0] and x + w / 2 <= names.SAFE[2] and y - h / 2 >= names.SAFE[1] and y + h / 2 <= names.SAFE[3]
+    assert not (abs(x - a[2]) < w / 2 and abs(y - a[3]) < h / 2)                          # it does not cover what it names
+    assert any("SALMONELLA" in e.to_svg(0.0) for e in signs(v, 5.5)) and not signs(v, 3.5)
+
+
+def test_check_says_what_nobody_has_named():
+    assert not [e for e in named().check() if "nobody says" in e or "points at nothing" in e]
+    missing = [e for e in named(name=False).check() if "nobody says" in e]
+    assert len(missing) == 2 and "GLÓBULO ROJO" in missing[0] and "BACTERIA" in missing[1]
+    v = named(name=False, language="en")
+    v.known("germ")
+    assert len(m := [e for e in v.check() if "nobody says" in e]) == 1 and "RED BLOOD CELL" in m[0]
+    v = named()
+    v.name(2, 6, "germ:g")
+    assert any("points at nothing" in e for e in v.check())
+    late = named(name=False)
+    late.name(12, 15.5, "red")
+    assert any("its name comes at 12" in e for e in late.check())
+
+
+def test_a_name_needs_what_only_the_author_knows():
+    v = named(name=False)
+    with pytest.raises(ValueError, match="no usual name"):
+        v.name(1, 5, "virus")
+    with pytest.raises(ValueError, match="needs its text"):
+        v.name(1, 5, (100, 200), "RODILLA")
+    v.name(1, 5, (100, 200), "RODILLA", to=(200, 300))
+    v.say(1, 5, "¡Ay!", "red")
+    assert len(signs(v, 1.5)) == 2
+
+
+def test_names_are_also_written_in_a_video_that_is_all_pixels():
+    v = Pulse(Clock(120, 2))
+    v.draw(lambda c, t: Body(c, t).red(0, 40, 16))
+    v.name(1, 6, "red")
+    v.say(1, 6, "¡Hola!", "red")
+    assert {x for x, _ in v.canvas(1.5).texts} >= {"GLÓBULO ROJO", "lleva el oxígeno", "¡Hola!"}
+
+
+def test_a_balloon_stays_in_the_frame_and_a_callout_leaves():
+    assert "ROJO" in callout("a", "ROJO", (100, 100), (500, 500), start=1, end=2).to_svg(1.5)
+    assert callout("a", "ROJO", (100, 100), (500, 500), start=1, end=2).prop("opacity", 2.0) == 0
+    b = balloon("b", "Una frase larga", (20, 500))
+    box = next(k for k in b.children if k.id == "b_box")
+    assert 20 + box.prop("x", 1) - box.children[0].w / 2 >= 0

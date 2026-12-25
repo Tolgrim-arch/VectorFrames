@@ -14,6 +14,7 @@ in order, with the eyes closed between scenes; then the rest, beside the narrati
 - [opening] What is in the very first frame, without text, and why would someone stop?
 - [ending] How does the last image answer the first, and what does it pay that was planted earlier?
 - [true] What is drawn or written on screen that research.md does not support, or that a company or a person could call unfair?
+- [names] List every kind of thing that is seen. Which one would somebody who knows nothing of the subject call "a little ball" or "a box", and where does the picture tell them its name and what it does?
 - [feasible] Which image is hard for the engine, and does its force depend on detail that will not be there?
 
 Typical origins: a scene that cannot be explained without the voice → storyboard or look (the idea). A sentence with no possible picture → script.
