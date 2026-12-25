@@ -209,7 +209,10 @@ The meteorite can fall on a spot of the place or break your word; the tsunami ca
 ### Efectos de Destrucción
 *(destruction effects)* An explosion, smoke, fire, debris, cracks and an earthquake, over any Escenario 3D or flat scene. They light the place and throw real shadows, the camera trembles, the buildings lean, your words break into blocks or burn, and each one brings its sound.
 
-> *"Usa los Efectos de Destrucción: una explosión en la calle cuando digo cierre"*
+| Explosión | Incendio | Terremoto y grietas | Derrumbe | Humo |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/images/tools/efectos-de-destruccion-explosion.gif" width="170" alt="A ball of fire opens in a street of Tokyo at night and the title breaks into blocks"> | <img src="docs/images/tools/efectos-de-destruccion-incendio.gif" width="170" alt="A shop of consoles on fire, and the title burns with it"> | <img src="docs/images/tools/efectos-de-destruccion-terremoto.gif" width="170" alt="An old street trembles, its houses lean and the floor cracks"> | <img src="docs/images/tools/efectos-de-destruccion-derrumbe.gif" width="170" alt="The ceiling of a studio falls in pieces that bounce and stay"> | <img src="docs/images/tools/efectos-de-destruccion-humo.gif" width="170" alt="Smoke rises from a server until it catches fire"> |
+| *"Usa los Efectos de Destrucción: una explosión en la calle cuando digo cierre"* | *"Haz un incendio en la tienda y que se queme el título"* | *"Que un terremoto sacuda la calle y se abran grietas"* | *"Con escombros que caen del techo del estudio"* | *"Que salga humo negro del servidor"* |
 
 They mix with each other and with the [weather](#efectos-climáticos). Over any drawing, too:
 
