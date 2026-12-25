@@ -7,7 +7,7 @@ import pytest
 from vectorframes import Composition, Group, Rect, Scene, Text
 from vectorframes.cli import main
 from vectorframes.composition import compile_hyperframes
-from vectorframes.faults import KINDS, Glitch, apart, chequered, fault, kind_of, redrawn, sad_face, wired
+from vectorframes.faults import KINDS, Glitch, apart, chequered, fault, kind_of, redrawn, sad_face, screened, wired
 from vectorframes.faults_power import _Spark, arc, dark_light, sparks
 from vectorframes.irasuto import Irasuto
 from vectorframes.placeview import browser
@@ -135,6 +135,12 @@ def test_broken_sheets_keep_their_outline():
     p = scenery("noodle-stall", "noon")
     s = max(p.sheets, key=lambda s: len(s.marks))
     assert chequered(s).body[0][0] == s.body[0][0] and wired(s).body != s.body
+
+
+@pytest.mark.parametrize("when", ["night", "noon"])
+def test_signs_turn_into_blue_screens_by_day_too(when):
+    p = scenery("shibuya", when)
+    assert sum(screened(p, s, "#0b5fd8") is not None for s in p.sheets) >= 8
 
 
 # ---- the sound

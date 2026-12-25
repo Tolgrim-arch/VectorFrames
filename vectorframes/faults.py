@@ -26,7 +26,7 @@ from vectorframes.animation import Anim
 from vectorframes.colour import mix
 from vectorframes.elements import PAGE, Element, Group, Outline, Path, Rect, Text
 from vectorframes.pathmath import bounds
-from vectorframes.places import Camera, Glow, Place, Sheet, _basis, _Eye, dot, normal
+from vectorframes.places import Camera, Glow, Place, Sheet, Unlit, _basis, _Eye, dot, normal
 from vectorframes.shaders import Effect, Shader, chroma, grade, retimed
 from vectorframes.weather import _Of
 
@@ -372,6 +372,8 @@ def open_sky(p: Place) -> tuple[float, float, float]:
     k, tops = 27, [p.space.horizon] * 27
     for s in p.sheets:
         for f, _ in s.body if s.seen else ():
+            if _extent(f) < 0.02 * max(math.dist(q, f[0]) for q in f) ** 2:    # a wire crosses the sky and hides nothing
+                continue
             if line := p.space.outline(f):
                 x0, y0, x1, _y = bounds(line)
                 for i in range(max(0, math.floor(x0 / p.w * k)), min(k, math.ceil(x1 / p.w * k))):
@@ -383,10 +385,10 @@ def open_sky(p: Place) -> tuple[float, float, float]:
 
 def screened(p: Place, s: Sheet, blue: str) -> Sheet | None:
     """A sheet that shines (a television, a sign, the glass of a monitor) as a small blue screen with its sad face; None if it is not one, or too small to be read."""
-    if not s.seen or s.move:
+    if not s.seen or s.move or not s.takes:                                    # nor a mountain of the backdrop
         return None
-    whole = len(s.body) == 1 and isinstance(s.body[0][1], Glow)
-    lights = [s.body[0][0]] if whole else [f for f, c in s.marks if isinstance(c, Glow)]
+    whole = len(s.body) == 1 and isinstance(s.body[0][1], (Glow, Unlit))         # by day it is off, and it is the same screen
+    lights = [s.body[0][0]] if whole else [f for f, c in s.marks if isinstance(c, (Glow, Unlit))]
     n = normal(s.body[0][0])
     if not lights or abs(n[1]) > 0.12:                                         # neither ceilings nor the shade of a lamp
         return None

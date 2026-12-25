@@ -51,6 +51,12 @@ class Glow(str):
     __slots__ = ()
 
 
+class Unlit(str):
+    """The colour of something with a light inside that is off: painted as any other, and still known to be a lamp, a sign or a screen."""
+
+    __slots__ = ()
+
+
 # ----------------------------------------------------------------------------- the light of each moment
 @dataclass(frozen=True)
 class Light:
@@ -419,7 +425,7 @@ class Place:
     def glow(self, day: str, night: str, k: float = 1.0) -> str:
         """The colour of something with a light inside: `day` when it is off, `night`, shining, when it is on."""
         on = self.light.lamps * k
-        return Glow(_over(self.light.lit(day), night, min(1.0, 0.8 + 0.2 * on))) if on > 0.3 else day              # half on does not exist: it would be a grey window
+        return Glow(_over(self.light.lit(day), night, min(1.0, 0.8 + 0.2 * on))) if on > 0.3 else day if isinstance(day, Glow) else Unlit(day)              # half on does not exist: it would be a grey window
 
     def stand(self, who: Any, x: Any, z: Any = None, tall: float = 1.6, *, y: Any = 0.0, height: float = 660, casts: bool = True, tint: bool = True) -> Place:
         """A character on its feet at (x, z), `tall` metres high: `Irasuto`, `Character`, or any element whose origin is between its feet and that is `height` px high.
