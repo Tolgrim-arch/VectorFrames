@@ -170,7 +170,7 @@ def siguiente(s):
     go, count = s.T("suéltale"), s.T("cuántos")
     end = count + 0.95
     hops = lambda x0, x1, t0, n, dt=0.34: ([(t0 + dt * i, x0 + (x1 - x0) * i / n, "linear") for i in range(n + 1)], [v for i in range(n) for v in ((t0 + dt * (i + 0.5), 1540 - 60, OUT), (t0 + dt * (i + 1), 1540, INTO))])
-    xs, ys = hops(215, -260, go - 0.3, 4)
+    xs, ys = hops(215, -420, go - 0.3, 4)
     berry = L.patient("b", L.cured("red", L.BERRY), L.crown(), x=keys(*xs), y=1540, w=260, alive=False)
     berry.y = keys((go - 0.3, 1540), *ys)
     t = go + 0.1
