@@ -29,6 +29,7 @@ SOUND = {"musica-original", "efectos-de-sonido"}
     ("Usa a Makima para explicar el precio", ["Makima"]),
     ("Haz un video con Makima y la mano gigante", ["Mano Gigante", "Makima"]),
     ("Haz un comercial con los ShapeGuys: una zanahoria y un bolso", ["ShapeGuys"]),
+    ("Haz una lluvia de billetes sobre la oficina", ["Efectos de Celebración"]),
     ("Un video sobre Makima y el final del manga", []),
 ])
 def test_a_request_names_its_tools(request_, tools):
@@ -54,7 +55,7 @@ def test_a_tool_is_added_to_a_brief_from_before_the_names(tmp_path):
     brief = p / "brief.md"
     brief.write_text(re.sub(r"^- Tools:.*\n", "", brief.read_text(encoding="utf-8"), flags=re.MULTILINE), encoding="utf-8")
     catalog.read("Partículas", p)
-    catalog.read("confetti", p)
+    catalog.read("particles", p)
     assert brief.read_text(encoding="utf-8").count("- Tools: Partículas\n") == 1
 
 

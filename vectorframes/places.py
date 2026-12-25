@@ -15,6 +15,7 @@ The look is fixed in this file and in places_gl.js: change both together, and lo
 from __future__ import annotations
 
 import base64
+import functools
 import hashlib
 import json
 import math
@@ -168,6 +169,7 @@ class Sheet:
     out: P3 | None = None                                                      # the side of a solid that is outside: from the other one it is not seen
     of: str = ""                                                               # what it is made of, for a season that repaints it: "crown", "leaf", "pine"
     born: float | None = None                                                  # the second at which it appears: a crack, a scorch. It throws no shadow
+    piece: int | None = None                                                   # which thing of the place it belongs to: see `Place.pieces` and `Place.loose`
 
 
 @dataclass
@@ -183,6 +185,18 @@ class Lamp:
 
 
 @dataclass
+class Loose:
+    """A thing of the place that moves as one solid: at(t) gives how far it is from its place (metres in x, y, z) and how it is turned around its middle (degrees around x, y, z)."""
+
+    pivot: P3
+    at: Callable[[float], Sequence[float]]
+    reach: float = 3.0                                                         # metres that it goes away, at most
+
+    def now(self, t: float) -> tuple[float, ...]:
+        return tuple(round(v, 4) for v in self.at(t))
+
+
+@dataclass
 class Figure:
     who: Any
     x: Any
@@ -194,6 +208,7 @@ class Figure:
     tint: bool = True
     el: Any = None
     px: float = 0.0                                                            # height of `el` in its own units
+    roll: Any = 0.0                                                            # degrees that it is turned around its middle, with its shadow
 
 
 # ----------------------------------------------------------------------------- small geometry
@@ -219,6 +234,12 @@ def moved(move: tuple[float, float, float, float], t: float) -> P3:
     v = math.sqrt(x * x + y * y + z * z)
     k = (v * t) % loop / v if v else 0.0
     return x * k, y * k, z * k
+
+
+def spun(rx: float, ry: float, rz: float) -> tuple[P3, P3, P3]:
+    """The rows of a turn around x, then y, then z, in degrees. The same as in places_gl.js."""
+    (a, b), (c, d), (e, f) = ((math.cos(math.radians(v)), math.sin(math.radians(v))) for v in (rx, ry, rz))
+    return (e * c, e * d * b - f * a, e * d * a + f * b), (f * c, f * d * b + e * a, f * d * a - e * b), (-d, c * b, c * a)
 
 
 def dot(a: Sequence[float], b: Sequence[float]) -> float:
@@ -340,6 +361,10 @@ class Place:
         self.clouds: list[tuple[list[tuple[float, float, float]], float]] = CLOUDS
         self.sway: Any = 0.0                                                       # metres that everything leans to the right for each metre of height; an `Anim` in an earthquake
         self.things: list[tuple[Any, ...]] = []                                    # see `amid`
+        self.pieces: list[tuple[str, tuple[int, int]]] = []                        # everything that was built with one call (a chair, a box): its name, and its first sheet and the one after the last
+        self.loose: dict[int, Loose] = {}                                          # those that move: number of the piece -> how
+        self._piece: int | None = None
+        self.again: tuple[Any, ...] | None = None                                  # how `scenery` built it
         self.water: Any = None                                                     # see `flood`
 
     # ------------------------------------------------------------------ building
@@ -357,6 +382,7 @@ class Place:
             kw["casts"] = False
         if self._move is not None:
             kw = {**kw, "move": self._move, "casts": False}
+        kw.setdefault("piece", self._piece)
         self.sheets.append(Sheet(list(body), list(marks), **kw))
         return self.sheets[-1]
 
@@ -370,6 +396,30 @@ class Place:
             yield self
         finally:
             self._move = before
+
+    @contextmanager
+    def thing(self, name: str = "thing") -> Iterator[int]:
+        """What is built inside is one thing, that can come off its place as a whole: `with p.thing("sign") as sign: p.box(...); p.drum(...)`, and then `p.let(sign, at)`.
+        Every piece of furniture and every box is already one by itself; inside another one it is part of it."""
+        if self._piece is not None:
+            yield self._piece
+            return
+        self._piece, first = len(self.pieces), len(self.sheets)
+        self.pieces.append((name, (first, first)))
+        try:
+            yield self._piece
+        finally:
+            self.pieces[self._piece] = (name, (first, len(self.sheets)))
+            self._piece = None
+
+    def let(self, piece: int, at: Callable[[float], Sequence[float]], *, pivot: P3 | None = None, reach: float = 3.0) -> Place:
+        """A thing of the place moves as one solid, with its shadow: at(t) -> (metres in x, y, z from where it was, degrees around x, y, z). It turns around its middle, or around `pivot`."""
+        a, b = self.pieces[piece][1]
+        q = [v for s in self.sheets[a:b] for f, _ in s.body for v in f]
+        if not q:
+            raise ValueError(f"the thing {piece} has nothing to move")
+        self.loose[piece] = Loose(pivot or tuple((min(v[c] for v in q) + max(v[c] for v in q)) / 2 for c in range(3)), at, reach)
+        return self
 
     @contextmanager
     def awake(self, on: float = 1.0) -> Iterator[Place]:
@@ -406,8 +456,9 @@ class Place:
         a, b, e, f, g, i = x, x + w, y, y + h, z, z + d
         faces = [([(a, e, i), (b, e, i), (b, f, i), (a, f, i)], (0, 0, 1), color), ([(a, e, g), (b, e, g), (b, e, i), (a, e, i)], (0, -1, 0), side or color), ([(a, f, g), (b, f, g), (b, f, i), (a, f, i)], (0, 1, 0), top or color),
                  ([(a, e, g), (a, e, i), (a, f, i), (a, f, g)], (-1, 0, 0), side or color), ([(b, e, g), (b, e, i), (b, f, i), (b, f, g)], (1, 0, 0), side or color), ([(a, e, g), (b, e, g), (b, f, g), (a, f, g)], (0, 0, -1), color)]
-        for p, n, c in faces:
-            self.add((p, c), marks=marks if n == (0, 0, -1) else (), out=n, **kw)
+        with self.thing("box"):
+            for p, n, c in faces:
+                self.add((p, c), marks=marks if n == (0, 0, -1) else (), out=n, **kw)
 
     def lamp(self, x: float, y: float, z: float, color: str = "#ffd08a", *, reach: float = 4.0, power: float = 1.0, aim: P3 = (0, -1, 0), halo: float = 0.0, shadows: bool = True, always: bool = False, level: Any = None) -> None:
         """A light with a colour, that is on as much as the moment says (`always`: also by day). It gives back the colours of the day around it, up to `reach` metres, inside a wide cone towards `aim`.
@@ -660,6 +711,13 @@ class Place:
                 return self.painted(t, camera, prefix, nearer=nearer, bare=bare, floor=floor)
             finally:
                 self.lamps = kept
+        if self.loose:                                                         # what is loose, where it is at t: its shadows come from there
+            kept = self.sheets, self.loose
+            self.sheets, self.loose = [self._let(s, t) for s in self.sheets], {}
+            try:
+                return self.painted(t, camera, prefix, nearer=nearer, bare=bare, floor=floor)
+            finally:
+                self.sheets, self.loose = kept
         from vectorframes.finish import Finish
 
         cam = (camera or Camera()).at(t)
@@ -684,6 +742,16 @@ class Place:
                 out.append(Blend(f"{prefix}h{k}", [Rect(f"{prefix}h{k}r", x=x, y=y, w=2 * r, h=2 * r, r=r, fill=Gradient(tuple((u / 5, lamp.color, 0.55 * lamp.power * (1 - u / 5) ** 2) for u in range(6)), radial=True))], "screen"))
         return Group(f"{prefix}_place", children=out, finish=Finish("crayon"))
 
+    def _let(self, s: Sheet, t: float) -> Sheet:
+        """A sheet where the thing that it belongs to is at t."""
+        if (k := self.loose.get(s.piece) if s.piece is not None else None) is None:
+            return s
+        x, y, z, *turn = k.now(t)
+        m, o = spun(*turn), k.pivot
+        go = lambda q: (dot(m[0], v := minus(q, o)) + o[0] + x, dot(m[1], v) + o[1] + y, dot(m[2], v) + o[2] + z)
+        faces = lambda f: [([go(q) for q in p], c) for p, c in f]
+        return replace(s, body=faces(s.body), marks=faces(s.marks), out=(dot(m[0], s.out), dot(m[1], s.out), dot(m[2], s.out)) if s.out else None)
+
     def now(self, t: float) -> list[Sheet]:
         """The sheets as they are at t seconds: those that slide, in their place; those that are not born, not yet; all of them leaning, in an earthquake."""
         lean = _at(self.sway, t)
@@ -695,7 +763,7 @@ class Place:
             go = lambda faces: [([(x + d[0] + lean * y, y + d[1], z + d[2]) for x, y, z in f], c) for f, c in faces]
             return replace(s, body=go(s.body), marks=go(s.marks))
 
-        return [slid(s) for s in self.sheets if s.born is None or t >= s.born - 1e-6]
+        return [slid(self._let(s, t)) for s in self.sheets if s.born is None or t >= s.born - 1e-6]
 
     def _time(self, t: float) -> float | None:
         """What the picture of the sheets depends on: the time if something slides for ever, until the last one is born, or never."""
@@ -705,10 +773,11 @@ class Place:
         return round(min(t, max(born) + 0.02), 4) if born else None
 
     def _live(self, t: float) -> list[float]:
-        """What also changes: how much it leans, the level of each lamp, and at the end the height of the water and its time."""
+        """What also changes: where the loose things are, how much it leans, the level of each lamp, and at the end the height of the water and its time."""
+        loose = [v for k in self.loose.values() for v in k.now(t)]
         if not isinstance(self.sway, Anim) and not self.sway and all(k.level is None for k in self.lamps[:6]) and not self.water:
-            return []
-        return [round(_at(self.sway, t), 5), *(1.0 if k.level is None else round(max(0.0, min(1.0, _at(k.level, t))), 3) for k in self.lamps[:6]), *((round(self.water.at(t), 4), round(t, 3)) if self.water else ())]
+            return loose
+        return [*loose, round(_at(self.sway, t), 5), *(1.0 if k.level is None else round(max(0.0, min(1.0, _at(k.level, t))), 3) for k in self.lamps[:6]), *((round(self.water.at(t), 4), round(t, 3)) if self.water else ())]
 
     def sky(self, prefix: str = "p", more: float = 0) -> list[Element]:
         """Paint for behind: more px at each side, for a camera that turns."""
@@ -747,6 +816,8 @@ class Place:
                     f.px = f.height * (k := round(_Eye(self.space, cam.at(0)).at(_at(f.x, 0), _at(f.z, 0))[2] * f.tall / f.height, 4))
                     f.who.x, f.who.y, f.who.size = 0, 0, k
                     f.el = f.who.element(dur)
+                if isinstance(f.roll, Anim) or f.roll:
+                    f.el = Group(f"{f.el.id}_roll", y=-0.5 * f.px, rotation=f.roll, children=[Group(f"{f.el.id}_up", y=0.5 * f.px, children=[f.el])])
         depth = lambda f, t=0.0: _Eye(self.space, cam.at(t))._view((_at(f.x, t), 0, _at(f.z, t)))[2]
         kids: list[Element] = [_Layer(f"{id}_l0", place=self, camera=cam, dur=dur, shadow_fps=shadow_fps, bare=bool(behind))]
         if behind:
@@ -783,7 +854,7 @@ class Place:
         """Whether something that is not the floor is ever nearer than so many metres, and in the picture."""
         for t in (0.0, dur / 2, dur):
             eye = _Eye(self.space, cam.at(t))
-            for s in self.sheets:
+            for s in self.now(t):
                 if s.seen and not _ground(s) and min(eye._view(q)[2] for p, _ in s.body for q in p) < far - 0.02 and _meet(_box("".join(eye.outline(p) for p, _ in s.body)), (0, 0, self.w, self.h)):
                     return True
         return False
@@ -793,7 +864,7 @@ class Place:
         for t in (0.0, dur / 3, dur * 2 / 3, dur):
             eye, x, z = _Eye(self.space, cam.at(t)), _at(f.x, t), _at(f.z, t)
             far, box = eye._view((x, 0, z))[2], self._around(f, t, cam)
-            for s in self.sheets:
+            for s in self.now(t):
                 if s.seen and min(eye._view(q)[2] for p, _ in s.body for q in p) < far - 0.02 and abs(normal(s.body[0][0])[1]) < 0.99 and (line := "".join(eye.outline(p) for p, _ in s.body)) and _meet(_box(line), box):
                     return True
         return False
@@ -810,15 +881,16 @@ class Place:
         for s in self.sheets:
             flat = lambda c, s=s: self._colour(s, c, True) if not s.takes else _over(c, li.haze, s.far) if s.far and not isinstance(c, Glow) else str(c)
             pack = lambda faces, s=s, flat=flat: [[[[round(v, 3) for v in q] for q in p], flat(c), int(isinstance(c, Glow) or not s.takes)] for p, c in faces]
-            sheets.append({"b": pack(s.body), "m": pack(s.marks), "c": int(s.casts), **({} if s.seen else {"h": 1}), **({"v": [round(v, 4) for v in s.move]} if s.move else {}), **({"n": s.out} if s.out else {}), **({"t": round(s.born, 4)} if s.born is not None else {})})
+            sheets.append({"b": pack(s.body), "m": pack(s.marks), "c": int(s.casts), **({} if s.seen else {"h": 1}), **({"v": [round(v, 4) for v in s.move]} if s.move else {}), **({"n": s.out} if s.out else {}), **({"t": round(s.born, 4)} if s.born is not None else {}), **({"p": list(self.loose).index(s.piece)} if s.piece in self.loose else {})})
         u = unit(cross((0, 1, 0), self.sun))
         v = cross(self.sun, u)
         seen = [q for s in self.sheets if s.takes and s.seen for p, _ in s.body for q in self._in_view(p)] or [(0, 0, 5)]
         depth = [dot(q, self.sun) for s in self.sheets if s.casts for p, _ in s.body for q in p] + [dot(q, self.sun) for q in seen]
+        depth += [dot(k.pivot, self.sun) + side * (k.reach + 1) for k in self.loose.values() for side in (-1, 1)]
         span = [(min(d), max(d)) for d in ([dot(q, u) for q in seen], [dot(q, v) for q in seen], depth)]
         return {"w": self.w, "h": self.h, "sun": self.sun, "u": u, "v": v, "mid": [round((a + b) / 2, 3) for a, b in span], "half": [round((b - a) / 2 + 0.3, 3) for a, b in span], "eye": eye, "yaw": math.atan2(self.space.s, self.space.c),
                 "f": self.space.f, "horizon": self.space.horizon, "cx": self.space.cx, "focus": self.focus, "key": li.key, "haze": li.haze, "blue": li.blue, "ember": li.ember, "peach": li.peach, "veil": li.veil, "veiled": li.veiled, "air": li.air, "aired": li.aired,
-                "lamps": [{"at": k.at, "color": k.color, "reach": k.reach, "power": round(k.power, 3), "aim": k.aim, "halo": k.halo, "shadows": int(k.shadows)} for k in self.lamps[:6]], "live": len(self._live(0.0)), "sheets": sheets, **({"water": self.water.data()} if self.water else {})}
+                "lamps": [{"at": k.at, "color": k.color, "reach": k.reach, "power": round(k.power, 3), "aim": k.aim, "halo": k.halo, "shadows": int(k.shadows)} for k in self.lamps[:6]], "live": len(self._live(0.0)) - 6 * len(self.loose), "loose": [k.pivot for k in self.loose.values()], "sheets": sheets, **({"water": self.water.data()} if self.water else {})}
 
     def _in_view(self, p: Sequence[P3]) -> list[P3]:
         """The part of a face that the camera sees, with room for it to move."""
@@ -908,6 +980,8 @@ class _Layer(Element):
     bare: bool = False
     clock: Callable[[float], float] | None = None                              # the second of the place that is seen at t: `shaders.retimed` freezes it with this
     floor: bool = True
+    hidden: Any = None                                                         # a function of the time that says when it is not seen, and a second at which it is: two places that dissolve cost as one
+    shown_at: float = 0.0
 
     def __post_init__(self) -> None:
         super().__post_init__()
@@ -923,6 +997,8 @@ class _Layer(Element):
     def _state(self, t: float) -> str:
         """Everything that decides the picture at t, for the painter of the page."""
         t = self.clock(t) if self.clock else t
+        if self.hidden is not None and self.hidden(t):                             # nobody sees it: the page keeps the last picture and paints nothing
+            return self._state(self.shown_at)
         p, ts = self.place, self._poses()
         out = list(self.camera.at(t))
         for f in p.figures:
@@ -1152,8 +1228,18 @@ def _same_way(d: str) -> str:
     return d if not p or _turn(p) >= 0 else _line(p[::-1])
 
 
-__all__ = ["MOMENTS", "Camera", "Glow", "Lamp", "Light", "Place", "Sheet", "bar", "cup_mark", "flower", "moment", "ring", "star"]
+def whole(name: str, build: Callable[..., Any]) -> Callable[..., Any]:
+    """A function that draws one thing of a place, build(place, ...): all its sheets go together if gravity ends or something throws it."""
+    @functools.wraps(build)
+    def put(self: Place, *a: Any, **k: Any) -> Any:
+        with self.thing(name):
+            return build(self, *a, **k)
+
+    return put
+
+
+__all__ = ["MOMENTS", "Camera", "Glow", "Lamp", "Light", "Loose", "Place", "Sheet", "bar", "cup_mark", "flower", "moment", "ring", "star", "whole"]
 
 
 for _name, _piece in FURNITURE.items():                                        # p.table(...), p.fridge(...): see place_rooms.py
-    setattr(Place, _name, _piece)
+    setattr(Place, _name, whole(_name, _piece))

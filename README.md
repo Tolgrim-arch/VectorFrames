@@ -34,7 +34,10 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters)<br>Saved, by their name: [Makima](#saved-characters) |
 | Places with light | [Escenarios 3D](#escenarios-3d): [every ready place](docs/PLACES.md), at five hours of the day |
 | Weather | [Efectos Climáticos](#efectos-climáticos): rain, storm and thunder, tornado, heat, sandstorm, snow, blizzard, fog, petals, autumn, aurora, rainbow, flood |
+| Hooks of a whole world | [Efectos Espectaculares](#efectos-espectaculares): meteorite, tsunami, volcano, eclipse, zero gravity |
+| Destruction | [Efectos de Destrucción](#efectos-de-destrucción): explosion, smoke, fire, debris, cracks, earthquake |
 | Failures | [Fallos Digitales](#fallos-digitales): glitch, blue screen, blackout with sparks, a world that comes apart in pixels |
+| Celebration and money | [Efectos de Celebración](#efectos-de-celebración): confetti, fireworks, coins, banknotes, party |
 | The body and what harms it | [Cuerpo por Dentro · Serpientes](#cuerpo-por-dentro) |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
 | To tell what happened | [Línea de Tiempo en Camino · en Cinta · en Sendero · en Horizonte · en Épocas](#línea-de-tiempo) |
@@ -167,6 +170,31 @@ They work at the five moments of the day; in a room or a train they stay behind 
 
 `python -m vectorframes place noodle-stall --weather storm` paints a place under a weather. Source: [`examples/weather.py`](examples/weather.py) and [`examples/nature.py`](examples/nature.py). The agent finds them in the skill [`vf-weather`](.claude/skills/vf-weather/SKILL.md).
 
+### Efectos Espectaculares
+*(spectacular effects)* A meteorite, a tsunami, a volcano, an eclipse and zero gravity, for the first seconds of a video. Over any Escenario 3D or flat scene: the light changes while you look, things tremble, float or are swept away, and each one brings its sound.
+
+| Meteorito | Tsunami | Volcán | Eclipse | Gravedad cero |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/images/tools/efectos-espectaculares-meteorito.gif" width="170" alt="A ball of fire falls behind a quiet street and the sky burns"> | <img src="docs/images/tools/efectos-espectaculares-tsunami.gif" width="170" alt="A wall of water grows behind a street of Tokyo and covers the picture"> | <img src="docs/images/tools/efectos-espectaculares-volcan.gif" width="170" alt="A volcano bursts behind a beach with a lighthouse"> | <img src="docs/images/tools/efectos-espectaculares-eclipse.gif" width="170" alt="The moon covers the sun over the desert and the crown opens"> | <img src="docs/images/tools/efectos-espectaculares-gravedad.gif" width="170" alt="Everything in a gamer room comes off the floor"> |
+| *"Abre con un meteorito que cae detrás de la ciudad"* | *"Que un tsunami tape la pantalla y salga la siguiente escena"* | *"Un volcán en erupción cuando estalla la polémica"* | *"Un eclipse cuando cierra el estudio"* | *"Con gravedad cero en el cuarto gamer"* |
+
+The meteorite can fall on a spot of the place or break your word; the tsunami can leave the street flooded; the eclipse at night is a red moon. Over any drawing, too:
+
+<img src="docs/images/tools/efectos-espectaculares.gif" width="260" alt="A volcano bursts behind a small house and a tree">
+
+`python -m vectorframes place quiet-street --event meteorito --at 1.8` paints one. Source: [`examples/spectacle.py`](examples/spectacle.py). The agent finds them in the skill [`vf-spectacle`](.claude/skills/vf-spectacle/SKILL.md).
+
+### Efectos de Destrucción
+*(destruction effects)* An explosion, smoke, fire, debris, cracks and an earthquake, over any Escenario 3D or flat scene. They light the place and throw real shadows, the camera trembles, the buildings lean, your words break into blocks or burn, and each one brings its sound.
+
+> *"Usa los Efectos de Destrucción: una explosión en la calle cuando digo cierre"*
+
+They mix with each other and with the [weather](#efectos-climáticos). Over any drawing, too:
+
+<img src="docs/images/tools/efectos-de-destruccion.gif" width="260" alt="An explosion beside a small house breaks the word adiós into blocks">
+
+`python -m vectorframes place old-street --destruction explosion` paints a place with one. Source: [`examples/destruction.py`](examples/destruction.py). The agent finds them in the skill [`vf-destruction`](.claude/skills/vf-destruction/SKILL.md).
+
 ### Fallos Digitales
 *(digital failures)* The world itself fails: a glitch, a blue screen, a blackout with sparks and a world that comes apart in pixels, over any Escenario 3D or flat scene, each one with its sound.
 
@@ -180,6 +208,20 @@ Over any drawing, too, and together with the weather (a storm whose bolt takes t
 <img src="docs/images/tools/fallos-digitales.gif" width="260" alt="A flat scene with a house comes apart in pixels">
 
 `python -m vectorframes place tokyo-street --fault blackout --at 1.9` paints a place while it fails. Source: [`examples/faults.py`](examples/faults.py). The agent finds them in the skill [`vf-faults`](.claude/skills/vf-faults/SKILL.md).
+
+### Efectos de Celebración
+*(celebration effects)* Confetti, fireworks, and a rain of coins or banknotes, inside any Escenario 3D or flat scene. Every piece has weight: it passes behind people and walls, lands on tables, roofs and floor, and stays there. It never covers a face, and each one brings its sound.
+
+| Confeti | Fuegos artificiales | Lluvia de monedas | Lluvia de billetes | Fiesta |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/images/tools/efectos-de-celebracion-confeti.gif" width="170" alt="Two cannons of confetti in front of a console shop, and a title that jumps out"> | <img src="docs/images/tools/efectos-de-celebracion-fuegos.gif" width="170" alt="Fireworks light a street of Tokyo and write 10M in the sky"> | <img src="docs/images/tools/efectos-de-celebracion-monedas.gif" width="170" alt="Gold coins fall in a park and pile up"> | <img src="docs/images/tools/efectos-de-celebracion-billetes.gif" width="170" alt="Banknotes swing down over a noodle stall"> | <img src="docs/images/tools/efectos-de-celebracion-fiesta.gif" width="170" alt="Fireworks over the sea and confetti in front"> |
+| *"Usa los Efectos de Celebración: confeti cuando se lanza la consola"* | *"Con fuegos artificiales que escriban 10M sobre la calle de Tokio"* | *"Haz una lluvia de monedas en el parque"* | *"Con una lluvia de billetes sobre el puesto de fideos"* | *"Termina con un efecto de fiesta en la playa"* |
+
+A price can burst into coins, or a title jump out of the confetti. The sign of the money ($, €, ¥, £ or a star) and the colours are yours. Over any drawing, too:
+
+<img src="docs/images/tools/efectos-de-celebracion.gif" width="260" alt="A sign with a price swells and bursts into gold coins that stay on the floor">
+
+`python -m vectorframes place park --celebration monedas --at 2.5` paints a place with one of them. Source: [`examples/celebration.py`](examples/celebration.py). The agent finds them in the skill [`vf-celebration`](.claude/skills/vf-celebration/SKILL.md).
 
 ### Cuerpo por Dentro
 *(inside the body)* Skin, a blood vessel, cells with a face, venom, antibodies, clots and wounds that heal, in big dithered pixels. The camera goes into a character and comes out again. Made for medical shorts that loop, with everything on the music.

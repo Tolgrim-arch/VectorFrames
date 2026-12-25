@@ -24,7 +24,7 @@ HOME, ROOT = File(__file__).parent / "tools", File(__file__).parents[2]
 SECOND = {"Rig.turn": " que giran", "Rig.reach": " que alcanzan", "Liquid (letters)": ": letras"}
 SAYS = {"relaxed": "relajada", "open": "abierta", "reach": "va a tomar", "pinch": "pinza", "spread": "va a agarrar", "grip": "agarre", "point": "señala", "fist": "puño", "thumb": "pulgar arriba", "cocked": "va a golpear"}
 
-COVER = {"mano-gigante-person": 1.6, "mano-gigante-cards": 1.4, "mano-gigante-flick": 0.8, "mano-gigante-pencil": 3.9, "mano-gigante-eraser": 1.9, "mano-gigante-magnet": 2.9, "mano-gigante-lens": 3.4,
+COVER = {"efectos-de-destruccion": 0.8, "mano-gigante-person": 1.6, "mano-gigante-cards": 1.4, "mano-gigante-flick": 0.8, "mano-gigante-pencil": 3.9, "mano-gigante-eraser": 1.9, "mano-gigante-magnet": 2.9, "mano-gigante-lens": 3.4,
          "globo-terraqueo-flight": 1.6, "globo-terraqueo-place": 3.3, "mapa-animado-country": 3.0, "mapa-animado-journey": 3.9, "mapa-animado-data": 3.0, "mapa-animado-voyage": 3.8,
          "linea-de-tiempo-road": 4.9, "linea-de-tiempo-tape": 7.2, "linea-de-tiempo-path": 5.2, "linea-de-tiempo-depth": 2.8, "linea-de-tiempo-lanes": 4.6,
          "shapeguys-wake": 1.8, "shapeguys-kinds": 3.2, "shapeguys-moods": 2.8, "shapeguys-brows": 2.0, "shapeguys-love": 3.2, "shapeguys-temper": 1.5, "shapeguys-present": 3.4, "shapeguys-dance": 2.4}     # the moment seen before the file moves; else at 60 %
@@ -48,7 +48,10 @@ def places(only=()):
 
 CLIMATES = {"lluvia": (0.3, 2.4), "tormenta": (0.7, 2.8), "tornado": (0.8, 3.2), "calor": (0.7, 2.8), "arena": (0.5, 2.4)}      # scene of examples/weather.py: where its GIF begins, how long it is
 NATURE = {"nieve": (0.8, 2.4), "ventisca": (0.9, 2.3), "niebla": (0.6, 2.6), "petalos": (1.4, 2.4), "otono": (1.0, 2.4), "aurora": (0.6, 2.4), "arcoiris": (0.3, 2.4), "filtracion": (0.3, 3.0)}      # of examples/nature.py
+PARTIES = {"confeti": (0.3, 2.6), "fuegos": (1.4, 2.9), "monedas": (0.6, 2.6), "billetes": (0.6, 2.6), "fiesta": (0.3, 2.8)}      # the same, of examples/celebration.py
 FAILURES = {"glitch": (0.6, 2.8), "azul": (0.8, 3.4), "apagon": (0.6, 3.6), "pixeles": (0.5, 3.4), "cambio": (0.3, 3.0)}
+EVENTS = {"meteorito": (0.6, 2.9), "eclipse": (0.5, 2.6), "gravedad": (0.6, 3.4), "volcan": (0.8, 3.2), "tsunami": (1.2, 2.9)}      # the same of examples/spectacle.py
+RUINS = {"explosion": (0.6, 2.6), "incendio": (0.6, 2.6), "terremoto": (0.5, 2.8), "derrumbe": (0.5, 2.8), "humo": (0.5, 2.8)}     # the same, of examples/destruction.py
 
 
 def cut(example, prefix, table):
@@ -172,8 +175,14 @@ def main(only):
         cut("weather", "efectos-climaticos", CLIMATES)
     if not only or "nature" in only:
         cut("nature", "efectos-climaticos", NATURE)
+    if not only or "destruction" in only:
+        cut("destruction", "efectos-de-destruccion", RUINS)
     if not only or "failures" in only:
         cut("faults", "fallos-digitales", FAILURES)
+    if not only or "events" in only:
+        cut("spectacle", "efectos-espectaculares", EVENTS)
+    if not only or "parties" in only:
+        cut("celebration", "efectos-de-celebracion", PARTIES)
     if not only or "poses" in only:
         poses()
     if not only or "shapeguys-sheets" in only:

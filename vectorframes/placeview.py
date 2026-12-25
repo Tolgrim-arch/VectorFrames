@@ -2,7 +2,9 @@
 
     python -m vectorframes place console-shop                       # build/place/console-shop.png: dawn, morning, noon, afternoon, night
     python -m vectorframes place console-shop --moment night        # one, large
-    python -m vectorframes place console-shop --weather storm --at 1.23        # with rain, storm, snow, fog, flood... at that second
+    python -m vectorframes place console-shop --weather storm --at 1.23        # with rain, storm, snow, fog, flood... or a meteor, tsunami, volcano, eclipse or zero-gravity, at that second
+    python -m vectorframes place tokyo-street --celebration fireworks --at 1.9 # confetti, fireworks, coins, bills, money or party, at that second
+    python -m vectorframes place old-street --destruction explosion --at 1.3    # something happens at second 1: explosion, fire, smoke, debris, cracks or earthquake
     python -m vectorframes place console-shop --fault blackout --at 1.9        # with a glitch, a blue screen, a blackout or a world in pixels, that happens at 1.0
     python -m vectorframes place my_place.py --vector               # a file with a function `place(light)`; painted as in previews and SVG
 
@@ -101,8 +103,8 @@ def builder(what: str) -> Callable[..., Place]:
     return mod.place
 
 
-def look(what: str, moments: Sequence[str] = (), out: str | Path | None = None, *, vector: bool = False, camera: Camera | None = None, someone: bool = True, at: float = 0.0, weather: str | None = None, fault: str | None = None) -> list[Path]:
-    """The pictures of a place, and a sheet if there are several. A person stands in it, to judge sizes and the shadow. weather: any of `weather.KINDS` over it; an aurora is seen only at night, and a rainbow never. fault: glitch, bluescreen, blackout or pixels, that happens at 1.0 s."""
+def look(what: str, moments: Sequence[str] = (), out: str | Path | None = None, *, vector: bool = False, camera: Camera | None = None, someone: bool = True, at: float = 0.0, weather: str | None = None, destruction: str | None = None, fault: str | None = None, celebration: str | None = None) -> list[Path]:
+    """The pictures of a place, and a sheet if there are several. A person stands in it, to judge sizes and the shadow. weather: any of `weather.KINDS` over it (an aurora is seen only at night, and a rainbow never), or one of the events of spectacle.py. destruction: what happens in it at second 1, and it is looked at a moment later if `at` is 0. fault: glitch, bluescreen, blackout or pixels, that happens at 1.0 s. celebration: confetti, fireworks, coins, bills, money or party in it."""
     from PIL import Image, ImageDraw
 
     from vectorframes.preview import frame_png
@@ -113,30 +115,58 @@ def look(what: str, moments: Sequence[str] = (), out: str | Path | None = None, 
     folder.mkdir(parents=True, exist_ok=True)
     stem, files, pictures = Path(what).stem.replace(" ", "-"), [], []
     if weather:
-        from vectorframes.weather import kind_of
-        from vectorframes.weather import weather as sky_of
+        from vectorframes import spectacle
+        from vectorframes import weather as skies
 
-        weather = kind_of(weather)
-        if not moments:                                                        # the hours at which it can be seen
-            names = [n for n in names if (n == "night") == (weather == "aurora") or weather not in ("aurora", "rainbow")]
+        try:
+            weather, sky_of = skies.kind_of(weather), skies.weather
+        except ValueError as no:
+            try:
+                weather, sky_of = spectacle.kind_of(weather), spectacle.spectacle
+            except ValueError as neither:
+                raise ValueError(f"{no}; {str(neither).split(': use ')[-1]}") from None
+        if not moments and weather in ("aurora", "rainbow"):                    # the hours at which it can be seen
+            names = [n for n in names if (n == "night") == (weather == "aurora")]
         stem += f"-{weather}"
+    if celebration:
+        from vectorframes.celebration import celebration as party_of
+        from vectorframes.celebration import kind_of as party_kind
+
+        celebration = party_kind(celebration)
+        stem += f"-{celebration}"
+
     if fault:
         from vectorframes import faults
 
         fault = faults.kind_of(fault)
         stem += f"-{fault}"
 
+    if destruction:
+        from vectorframes.destruction import destruction as wreck
+        from vectorframes.destruction import kind_of as wreck_of
+
+        destruction = wreck_of(destruction)
+        stem, at = f"{stem}-{destruction}", at or {"explosion": 1.3, "cracks": 1.6}.get(destruction, 2.4)
+
     def ready(name: str) -> Composition:
         sky = sky_of(weather, name) if weather else None
-        p = build(sky.light if sky else name)
+        party = party_of(celebration, sky.light if sky else name) if celebration else None
+        p = build(sky.light if sky else party.light if party else name)
         if someone and not p.figures:
             from vectorframes.irasuto import Irasuto
 
             p.stand(Irasuto("someone", x=0, y=0, size=1, hair="ponytail", top="tee", top_color="#f2b84f", bottom="shorts", bottom_color="#5a77a8", hair_color="#5b3a34", extras=("backpack",), finish="soft_chalk").feel("happy").pose("wave"),
                     *((next(iter(p.spots)), None) if p.spots else (0, 5)), 1.5)
         dur = max(1.0, at + 0.5)
+        if destruction:
+            return Composition(p.w, p.h, 30, [Scene("place", dur, background="#000000", elements=wreck(destruction, 1.0).over(p, dur, camera, sky=sky))])
         if fault:
             return Composition(p.w, p.h, 30, [Scene("place", max(4.0, dur), background="#000000", elements=faults.fault(fault, 1.0).over(p, max(4.0, dur), camera, weather=sky))])
+        if party and not sky:
+            return Composition(p.w, p.h, 30, [Scene("place", dur, background="#000000", elements=party.over(p, dur, camera))])
+        behind = party.into(p, dur, camera) if party else []
+        if behind:
+            raise ValueError("fireworks do not go under a weather: give --weather or --celebration")
         if sky:
             return Composition(p.w, p.h, 30, [Scene("place", dur, background="#000000", elements=sky.over(p, dur, camera))])
         return composition(p, camera, dur)

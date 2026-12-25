@@ -1,7 +1,7 @@
 """The weather over ready places and over a flat scene: rain, a storm, a tornado that takes the title away, heat, a sandstorm, and rain on the glass.
     python -m vectorframes preview examples/weather.py --count 12       # slow: the lit places in vector
     python examples/weather.py                                          # its sound; then
-    python -m vectorframes render examples/weather.py out.mp4"""
+    python -m vectorframes render examples/weather.py -o out.mp4"""
 
 from pathlib import Path as File
 

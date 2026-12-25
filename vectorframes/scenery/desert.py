@@ -6,7 +6,7 @@ import math
 from collections.abc import Sequence
 
 from vectorframes.colour import light, mix, shadow
-from vectorframes.places import Glow, Place
+from vectorframes.places import Glow, Place, whole
 
 SAND, GREEN, STONE = "#ecc48c", "#6fa07c", "#cf8d6c"
 
@@ -105,6 +105,9 @@ def _fire(p: Place, x: float, z: float, s: float = 1.0) -> None:
         for f in (flame(0.2, 0.62, "#ee7a48", 0), flame(0.14, 0.44, "#f9b552", 0.01), flame(0.075, 0.25, "#fff0b8", 0.02)):
             p.add(f, casts=False)
         p.lamp(x, 0.62 * s, z - 0.16, "#ffb765", reach=4.6, aim=(0, -0.6, 0.35), halo=0.9)
+
+
+_cactus, _rock, _skull, _fire = whole("cactus", _cactus), whole("rock", _rock), whole("skull", _skull), whole("campfire", _fire)   # each one is a thing that can come off the ground
 
 
 def _ripples(p: Place, n: int, x0: float, x1: float, z0: float, z1: float, color: str = SAND) -> list:

@@ -10,12 +10,11 @@ window.VFPlaces = (() => {
   const SUN = `uniform vec3 U,V,L,mid,wide; vec3 sun(vec3 p){ return (vec3(dot(p,U),dot(p,V),dot(p,L))-mid)/wide; }`;
   const LAMP = `const float T=${SPREAD.toFixed(2)}, n=${NEAR.toFixed(3)}; float deep(float z,float f){ return (f+n)/(f-n)-2.*f*n/((f-n)*z); }`;
   const EYE = `uniform vec3 eye; uniform vec4 cam; uniform float yaw; vec4 seen(vec3 p){ vec3 d=p-eye; float c=cos(yaw),s=sin(yaw); vec3 r=vec3(d.x*c-d.z*s, d.y, d.x*s+d.z*c); float a=.2,b=4000.; return vec4(r.x*cam.x+cam.z*r.z, r.y*cam.y+cam.w*r.z, r.z*(b+a)/(b-a)-2.*a*b/(b-a), r.z); }`;
+  const LOOSE = `uniform mat3 spin; uniform vec3 pivot; vec3 let_(vec3 p){ return spin*(p-pivot)+pivot; }`;                           // a thing that has come off its place: see Place.loose
   const CUT = `in vec2 q; uniform sampler2D pose; out vec4 o; void main(){ if(q.x>=0. && texture(pose,q).r<.5) discard; o=vec4(1.); }`;
-  const SHADERS = {
-    sun: [`in vec3 pos; in vec2 uv; out vec2 q; uniform vec3 move; ${SUN} void main(){ q=uv; gl_Position=vec4(sun(pos+move),1.); }`, CUT],
-    lamp: [`in vec3 pos; in vec2 uv; out vec2 q; uniform vec3 move,at,A,B,C; uniform float reach; ${LAMP} void main(){ q=uv; vec3 v=pos+move-at; float z=dot(v,C); gl_Position=vec4(dot(v,A)/T, dot(v,B)/T, deep(max(z,1e-4),reach)*z, z); }`, CUT],
-    main: [`in vec3 pos,col,nor; in vec2 uv; out vec3 W,C,N; uniform vec3 slide; uniform float sway; uniform vec2 mirror; ${EYE} void main(){ W=pos+slide; C=col; N=nor; vec3 p=W+vec3(sway*W.y,0.,0.); if(mirror.x>0.) p.y=2.*mirror.y-p.y; gl_Position=seen(p); }`,
-      `in vec3 W,C,N; out vec4 o; ${SUN} ${LAMP} uniform sampler2D map; uniform sampler2D lm0,lm1,lm2,lm3,lm4,lm5; uniform vec3 key,blue,ember,peach,veil,air; uniform float veiled,aired,bias,soften,nearer; uniform vec2 mirror; uniform int lamps,whole; float A;
+  const PLACE = `in vec3 pos,col,nor; in vec2 uv; out vec3 W,C,N; uniform vec3 slide; uniform float sway; uniform vec2 mirror; ${LOOSE} ${EYE} invariant gl_Position; void main(){ W=let_(pos)+slide; C=col; N=spin*nor; vec3 p=W+vec3(sway*W.y,0.,0.); if(mirror.x>0.) p.y=2.*mirror.y-p.y; gl_Position=seen(p); }`;
+  // fast: nothing is discarded, so what is hidden is not lit; and beside the picture it says, for up to four distances (cuts), what is nearer (negative: the floor does not count)
+  const LIT = fast => `in vec3 W,C,N; ${fast ? "layout(location=0) out vec4 o; layout(location=1) out vec4 m; uniform vec4 cuts; uniform int lies;" : "out vec4 o;"} ${SUN} ${LAMP} uniform sampler2D map; uniform sampler2D lm0,lm1,lm2,lm3,lm4,lm5; uniform vec3 key,blue,ember,peach,veil,air; uniform float veiled,aired,bias,soften,nearer; uniform vec2 mirror; uniform int lamps,whole; float A;
       uniform vec3 lat[6],lcol[6],lA[6],lB[6],lC[6]; uniform vec3 lpar[6]; // reach, power, throws
       float hit(vec3 s,vec2 d,vec2 tilt){ return texture(map,s.xy+d).r<s.z+dot(tilt,d)-bias?1.:0.; }      // tilt: the depth of the surface itself at each sample, so that it never shades itself
       float far(int i,vec2 u){ return i==0?texture(lm0,u).r:i==1?texture(lm1,u).r:i==2?texture(lm2,u).r:i==3?texture(lm3,u).r:i==4?texture(lm4,u).r:texture(lm5,u).r; }
@@ -25,8 +24,9 @@ window.VFPlaces = (() => {
           int k=0; for(;k<24;k++){ if(k==8 && (s==0. || s==8.)) break; float j=float((k*7)%24), g=j*2.39996, r=sqrt((j+.5)/24.)*.0032; s+=far(i,u+vec2(cos(g),sin(g))*r)<me?0.:1.; } a*=s/float(k); }      // the first eight are spread over all of it: if they agree, the rest would say the same
         return min(a,1.); }
       void main(){
+        ${fast ? "A=1.; float z=1./gl_FragCoord.w; bool low=W.y<.2 && lies==1; vec4 near=vec4(0.); for(int i=0;i<4;i++) near[i]=cuts[i]!=0. && z<abs(cuts[i]) && !(cuts[i]<0. && low)?1.:0.; m=near;" : `
         A=1.; if((nearer!=0. && 1./gl_FragCoord.w>=abs(nearer)) || (nearer<0. && W.y<.2 && (N.y>.9 || N==vec3(0.)))){ if(whole==0) discard; A=0.; }     // negative: the floor does not count. whole: under water everything is painted, and only its alpha says what is nearer
-        if(mirror.x>0. && W.y<mirror.y) discard;
+        if(mirror.x>0. && W.y<mirror.y) discard;`}
         if(N==vec3(0.)){ o=vec4(C,A); return; }
         float k=-dot(N,L), hard=1., soft=1.;
         if(k>.02){ vec3 s=sun(W+N*.006)*.5+.5; hard=0.; soft=0.; vec2 tilt=vec2(dot(N,U)*wide.x,dot(N,V)*wide.y)/k/wide.z;
@@ -35,7 +35,11 @@ window.VFPlaces = (() => {
         vec3 edge=mix(ember,mix(ember,blue,.62),smoothstep(.5,.68,soft)); edge=mix(edge,blue,smoothstep(.66,.86,soft));
         vec3 on=mix(C*key*mix(vec3(1.),peach,smoothstep(0.,.5,soft)),air,aired), c=mix(on,mix(C*edge,veil,veiled),hard);
         for(int i=0;i<lamps;i++) c=mix(c,C*lcol[i],lamp(i));
-        o=vec4(c,A); }`],
+        o=vec4(c,A); }`;
+  const SHADERS = {
+    sun: [`in vec3 pos; in vec2 uv; out vec2 q; uniform vec3 move; ${LOOSE} ${SUN} void main(){ q=uv; gl_Position=vec4(sun(let_(pos)+move),1.); }`, CUT],
+    lamp: [`in vec3 pos; in vec2 uv; out vec2 q; uniform vec3 move,at,A,B,C; uniform float reach; ${LOOSE} ${LAMP} void main(){ q=uv; vec3 v=let_(pos)+move-at; float z=dot(v,C); gl_Position=vec4(dot(v,A)/T, dot(v,B)/T, deep(max(z,1e-4),reach)*z, z); }`, CUT],
+    main: [PLACE, LIT(false)], fast: [PLACE, LIT(true)], depth: [PLACE, `void main(){}`],
     // the water of place_water.py: a grid that goes from the feet of the camera to the horizon, with the picture of what is under it, the mirror of what is over it, lines of light and foam where it touches
     water: [`in vec3 pos; out vec3 W; uniform float level,swell,time,fan; ${EYE} void main(){ float z=.25*pow(1600.,pos.y), x=pos.x*z*fan, c=cos(yaw), s=sin(yaw); W=vec3(eye.x+x*c+z*s,level,eye.z+z*c-x*s);
         W.y+=swell*smoothstep(40.,8.,z)*(.5*sin(1.7*W.x+.9*W.z+1.9*time)+.3*sin(-1.1*W.x+2.3*W.z+1.3*time+1.)+.2*sin(3.7*W.x-1.9*W.z+2.9*time+2.)); gl_Position=seen(W); }`,
@@ -69,12 +73,12 @@ window.VFPlaces = (() => {
     folk: [`in vec3 pos; in vec2 uv; out vec2 q; out float y; uniform vec3 move; uniform vec2 mirror; ${EYE} void main(){ q=uv; vec3 p=pos+move; y=p.y; p.y=2.*mirror.y-p.y; gl_Position=seen(p); }`, `in vec2 q; in float y; out vec4 o; uniform sampler2D pose; uniform vec2 mirror; uniform vec3 key; void main(){ vec4 c=texture(pose,q); if(c.a<.5||y<mirror.y) discard; o=vec4(c.rgb/c.a*key,1.); }`],
     halo: [`in vec3 pos; out vec2 q; uniform vec3 at; uniform float size; ${EYE} void main(){ q=pos.xy; vec4 p=seen(at), d=seen(at+(eye-at)*.07); gl_Position=vec4((p.xy+pos.xy*size*cam.xy)*d.w/p.w,d.zw); }`, `in vec2 q; out vec4 o; uniform vec3 tone; uniform float power; void main(){ float a=max(0.,1.-length(q)); o=vec4(tone*a*a*.55*power,0.); }`],
     // the same small crayon as Finish("crayon") of the vector painter: smooth noise in two octaves, no marks in any direction
-    post: [`in vec3 pos; void main(){ gl_Position=vec4(pos.xy,0.,1.); }`, `uniform sampler2D img,sky; uniform vec2 slide,size; uniform vec3 turn; uniform int whole; out vec4 o;
+    post: [`in vec3 pos; void main(){ gl_Position=vec4(pos.xy,0.,1.); }`, `uniform sampler2D img,sky,mask; uniform vec4 layer; uniform vec2 slide,size; uniform vec3 turn; uniform int whole; out vec4 o;
       vec2 h(vec2 p){ uvec2 q=uvec2(ivec2(p)+70000); q=q*1664525u+1013904223u; q.x+=q.y*1664525u; q.y+=q.x*1664525u; q^=q>>16u; q.x+=q.y*1664525u; q.y+=q.x*1664525u; q^=q>>16u; float a=float(q.x&65535u)*9.5874e-5; return vec2(cos(a),sin(a)); }
       float g1(vec2 p){ vec2 i=floor(p),f=p-i,s=f*f*(3.-2.*f); return mix(mix(dot(h(i),f),dot(h(i+vec2(1,0)),f-vec2(1,0)),s.x),mix(dot(h(i+vec2(0,1)),f-vec2(0,1)),dot(h(i+1.),f-1.),s.x),s.y); }
       float n(vec2 p){ return (g1(p)+.5*g1(p*2.+37.))*.5; }
       vec3 speck(vec3 c,float a,float v,float dark,float light){ return mix(mix(c,vec3(.1,.06,.16)*a,max(0.,v)*dark),vec3(1.,.97,.88)*a,max(0.,-v)*light); }
-      void main(){ vec2 g=gl_FragCoord.xy, p=g-slide; vec2 d=vec2(n(p/4.3),n(p/4.3+300.))*3.74; vec2 u=(g+d)/size; vec4 a=texture(img,u); float k=a.a; vec3 c=a.rgb*(whole==1?k:1.); if(turn.z>0.){ c+=texture(sky,vec2((u.x*size.x+turn.x)/turn.y,1.-u.y)).rgb*(1.-a.a); k=1.; }
+      void main(){ vec2 g=gl_FragCoord.xy, p=g-slide; vec2 d=vec2(n(p/4.3),n(p/4.3+300.))*3.74; vec2 u=(g+d)/size; vec4 a=texture(img,u); float k=a.a; vec3 c=a.rgb*(whole==1?k:1.); if(layer!=vec4(0.)){ k=dot(texture(mask,u),layer); c=a.a>0.?a.rgb/a.a*k:vec3(0.); } if(turn.z>0.){ c+=texture(sky,vec2((u.x*size.x+turn.x)/turn.y,1.-u.y)).rgb*(1.-a.a); k=1.; }
         c=speck(c,k,n(p*vec2(.009,.013)+900.),.09,.12); c=speck(c,k,n(p/2.3+500.),.3,.33); o=vec4(c,k); }`],
   };
 
@@ -90,6 +94,11 @@ window.VFPlaces = (() => {
     gl.useProgram(prog.p);
     for (const [k, v] of Object.entries(values)) { const w = prog.where[k]; if (!w) continue; const [l, t] = w;
       if (t === gl.FLOAT) gl.uniform1f(l, v); else if (t === gl.INT || t === gl.SAMPLER_2D) gl.uniform1i(l, v); else gl[{ [gl.FLOAT_VEC2]: "uniform2fv", [gl.FLOAT_VEC3]: "uniform3fv", [gl.FLOAT_VEC4]: "uniform4fv" }[t]](l, v.flat ? v.flat() : v); }
+  }
+  const STAY = [0, 0, 0, 0, 0, 0];
+  function loosen(prog, pivot, p) {                                              // the turn of a thing around x, then y, then z, and its middle. The same as `spun` in places.py
+    const [a, b, c, d, e, f] = [3, 4, 5].flatMap(i => [Math.cos(p[i] * Math.PI / 180), Math.sin(p[i] * Math.PI / 180)]);
+    gl.uniformMatrix3fv(prog.where.spin[0], false, [e * c, f * c, -d, e * d * b - f * a, f * d * b + e * a, c * b, e * d * a + f * b, f * d * a - e * b, c * a]); if (prog.where.pivot) gl.uniform3fv(prog.where.pivot[0], pivot);
   }
   function texture(kind, w, h, filter) {
     const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texStorage2D(gl.TEXTURE_2D, 1, kind, w, h);
@@ -107,12 +116,13 @@ window.VFPlaces = (() => {
     P = Object.fromEntries(Object.entries(SHADERS).map(([k, v]) => [k, program(v)]));
     P.quad = buffer([-1, -1, 0, 3, -1, 0, -1, 3, 0]); P.square = buffer([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0]);
     P.ms = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, P.ms);
-    for (const [at, f] of [[gl.COLOR_ATTACHMENT0, gl.RGBA8], [gl.DEPTH_STENCIL_ATTACHMENT, gl.DEPTH24_STENCIL8]]) { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, f, W, H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r); }
+    for (const [at, f] of [[gl.COLOR_ATTACHMENT0, gl.RGBA8], [gl.COLOR_ATTACHMENT1, gl.RGBA8], [gl.DEPTH_STENCIL_ATTACHMENT, gl.DEPTH24_STENCIL8]]) { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, f, W, H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r); }
     P.flat = texture(gl.RGBA8, W, H, gl.LINEAR); P.ff = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, P.ff); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, P.flat, 0); P.size = [W, H];
+    P.mask = texture(gl.RGBA8, W, H, gl.LINEAR); P.mf = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, P.mf); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, P.mask, 0);
     P.white = texture(gl.R8, 1, 1, gl.NEAREST); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1, 1, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([255]));
   }
 
-  const layer = (w, h) => { const c = texture(gl.RGBA8, w, h, gl.LINEAR), d = texture(gl.DEPTH24_STENCIL8, w, h, gl.NEAREST), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, c, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.TEXTURE_2D, d, 0); return { c, d, f, w, h, key: "" }; };
+  const layer = (w, h) => { const c = texture(gl.RGBA8, w, h, gl.LINEAR), d = texture(gl.DEPTH24_STENCIL8, w, h, gl.NEAREST), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, c, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.TEXTURE_2D, d, 0); return { c, d, f, key: "" }; };
   const pour = (from, to, w, h, bits) => { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, to); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, bits, gl.NEAREST); };
   function pool() {                                                              // what only a place with water needs: a picture of what is dry for each canvas (dry), a mirror of half its size with and without the figures, and the grid
     if (P.mirror) return;
@@ -140,7 +150,7 @@ window.VFPlaces = (() => {
     for (const s of S.sheets) {
       const p = s.b[0][0], n = newell(p), side = dot(n, sub(S.eye, p[0])) < 0 ? -1 : 1, up = s.n || n.map(x => x * side);
       const put1 = ([q, c, own]) => put(q, rgb(c), own ? [0, 0, 0] : up, n);
-      const run = { body: s.b.map(put1), marks: s.m.map(put1), move: s.v, born: s.t }; if (!s.h) runs.push(run); if (s.c) casts.push(...run.body);
+      const run = { body: s.b.map(put1), marks: s.m.map(put1), move: s.v, born: s.t, lies: s.p === undefined && Math.abs(n[1]) > .9 ? 1 : 0, piece: s.p }; if (!s.h) runs.push(run); if (s.c) casts.push(...run.body.map(b => [...b, s.p]));
     }
     const figures = [];
     for (const f of S.figures) {
@@ -157,16 +167,22 @@ window.VFPlaces = (() => {
 
   // ------------------------------------------------------------------ painting
   function project(S, c, p) { const a = S.yaw + c[3] * Math.PI / 180, x = p[0] - c[0], y = p[1] - S.eye[1] - c[1], z = p[2] - c[2], d = x * Math.sin(a) + z * Math.cos(a), m = S.f * c[4] / d; return [S.cx + m * (x * Math.cos(a) - z * Math.sin(a)), S.horizon - m * y]; }
-  function draw(R, now, over, bare, nth = 0) {
+  // one picture for a place and its layers, which are cut from it. Under water the layers are not a part of the picture: each one is painted (over)
+  const wetness = (R, now) => R.S.water && now[now.length - 2] > .003 ? now[now.length - 2] : 0;
+  function draw(R, now, over, canvases) {
+    const count = 6 * R.S.loose.length, let_ = i => [R.S.loose[i], loose.slice(6 * i, 6 * i + 6)];
+    const loose = count ? now.slice(-count - R.S.live, R.S.live ? -R.S.live : undefined) : []; if (count) now = [...now.slice(0, -count - R.S.live), ...(R.S.live ? now.slice(-R.S.live) : [])];
     const live = R.S.live ? now.slice(-R.S.live) : [0], level = i => live.length > 1 ? live[1 + i] : 1; if (R.S.live) now = now.slice(0, -R.S.live);      // how much everything leans, and the level of each lamp
-    const { S, runs, casts, figures } = R, W = S.w, H = S.h, c = now.slice(0, 5), poses = figures.map((_, i) => now.slice(5 + 4 * i, 9 + 4 * i)), rest = now.slice(5 + 4 * figures.length), time = now[now.length - 1], wet = S.water && live[live.length - 2] > .003 ? live[live.length - 2] : 0;
-    const shade = poses.map(p => wet ? [p[0], Math.round(p[1] * 30) / 30, p[2], p[3]] : p), thrown = shade.filter((_, i) => figures[i].casts).join(" ");      // what floats goes up and down in every frame: its shadow follows it in steps of 3 cm
+    const { S, runs, casts, figures } = R, W = S.w, H = S.h, c = now.slice(0, 5), poses = figures.map((_, i) => now.slice(5 + 4 * i, 9 + 4 * i)), rest = now.slice(5 + 4 * figures.length), time = now[now.length - 1], wet = wetness(R, live), cuts = [...new Set(canvases.map(q => q.cut).filter(q => q))], both = on => gl.drawBuffers([gl.COLOR_ATTACHMENT0, on ? gl.COLOR_ATTACHMENT1 : gl.NONE]);
+    const shade = poses.map(p => wet ? [p[0], Math.round(p[1] * 30) / 30, p[2], p[3]] : p), thrown = `${shade.filter((_, i) => figures[i].casts).join(" ")} ${loose}`;      // what floats goes up and down in every frame: its shadow follows it in steps of 3 cm
     const attrs = () => { gl.bindBuffer(gl.ARRAY_BUFFER, R.b); [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 2, 36]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, o); }); };
     const plain = b => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); [1, 2, 3].forEach(i => gl.disableVertexAttribArray(i)); };
     const light = { U: S.u, V: S.v, L: S.sun, mid: S.mid, wide: S.half };
     gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL);
     if (R.shades !== `at ${thrown}`) {                                            // the maps of shadows, only when somebody moved
-      const throwers = (prog, values) => { bind(1, P.white); use(prog, { ...values, pose: 1, move: [0, 0, 0] }); for (const [a, n] of casts) gl.drawArrays(gl.TRIANGLES, a, n);
+      const throwers = (prog, values) => { bind(1, P.white); use(prog, { ...values, pose: 1, move: [0, 0, 0] }); loosen(prog, STAY.slice(3), STAY); let on = -1;
+        for (const [a, n, p = -1] of casts) { if (p !== on) { if (p < 0) { loosen(prog, STAY.slice(3), STAY); use(prog, { move: [0, 0, 0] }); } else { const [o, q] = let_(p); loosen(prog, o, q); use(prog, { move: q.slice(0, 3) }); } on = p; } gl.drawArrays(gl.TRIANGLES, a, n); }
+        loosen(prog, STAY.slice(3), STAY);
         figures.forEach((f, i) => { if (!f.casts) return; bind(1, f.poses[poses[i][3]]); use(prog, { move: shade[i].slice(0, 3) }); gl.drawArrays(gl.TRIANGLES, ...f.run); }); };
       attrs(); const into = m => { gl.bindFramebuffer(gl.FRAMEBUFFER, m.f); gl.viewport(0, 0, m.n, m.n); gl.clear(gl.DEPTH_BUFFER_BIT); };
       into(R.sun); throwers(P.sun, light);
@@ -175,36 +191,42 @@ window.VFPlaces = (() => {
     }
     const eye = { eye: [S.eye[0] + c[0], S.eye[1] + c[1], S.eye[2] + c[2]], yaw: S.yaw + c[3] * Math.PI / 180, cam: [2 * S.f * c[4] / W, 2 * S.f * c[4] / H, 2 * S.cx / W - 1, 1 - 2 * S.horizon / H] };
     const box = over ? [Math.max(0, rest[1] - 8), Math.max(0, H - rest[4] - 8), Math.max(1, rest[3] - rest[1] + 16), Math.max(1, rest[4] - rest[2] + 16)] : null;
-    const all = gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT, wide = box && wet ? [box[0] & -64, box[1] & -64, (box[2] + 191) & -64, (box[3] + 191) & -64] : box;      // under water it is kept, so a little more is painted: a thing that rocks stays inside
+    const all = gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT, nth = canvases[0].nth, wide = box && [box[0] & -64, box[1] & -64, (box[2] + 191) & -64, (box[3] + 191) & -64];      // it is kept, so a little more than the box is painted: a thing that rocks stays inside
     // what does not change while only the water moves is painted once: everything dry, and the mirror without figures
-    const same = wet ? `${R.id = R.id || (P.ids = (P.ids || 0) + 1)} ${c} ${live.slice(0, -2)} ${S.sheets.some(s => s.v) ? time : S.sheets.filter(s => s.t !== undefined && s.t <= time).length} ${thrown}` : "", dry = wet ? P.dry[nth] = P.dry[nth] || layer(W, H) : null, key = `${same} ${over ? [rest[0], wide] : ""}`;
+    const same = wet ? `${R.id = R.id || (P.ids = (P.ids || 0) + 1)} ${c} ${live.slice(0, -2)} ${S.sheets.some(s => s.v) ? time : S.sheets.filter(s => s.t !== undefined && s.t <= time).length} ${thrown}` : "", dry = wet ? P.dry[nth] = P.dry[nth] || layer(W, H) : null, key = `${same} ${over ? [rest[0], wide] : ""} ${cuts}`;
     const fresh = !wet || dry.key !== key;
-    gl.clearColor(0, 0, 0, 0); gl.stencilMask(255); gl.bindFramebuffer(gl.FRAMEBUFFER, P.ms); gl.viewport(0, 0, W, H); if (fresh) gl.clear(all);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, P.ms); both(cuts.length); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.stencilMask(255); if (fresh) gl.clear(all);
     if (wide) { gl.enable(gl.SCISSOR_TEST); gl.scissor(...wide); }
     bind(0, R.sun.map); S.lamps.forEach((l, i) => { if (l.map) bind(2 + i, l.map.map); }); for (let i = S.lamps.length; i < 6; i++) bind(2 + i, P.white);
     const six = f => { const a = S.lamps.map(f).flat(); while (a.length < 18) a.push(0); return a; };
-    attrs(); use(P.main, { ...light, ...eye, map: 0, lm0: 2, lm1: 3, lm2: 4, lm3: 5, lm4: 6, lm5: 7, key: rgb(S.key), blue: rgb(S.blue), ember: rgb(S.ember), peach: rgb(S.peach), veil: rgb(S.veil), veiled: S.veiled, air: rgb(S.air), aired: S.aired, bias: .0048 / S.half[2], soften: .0154, nearer: over ? rest[0] : 0, whole: wet && over ? 1 : 0, mirror: [0, 0], sway: live[0],
-      lamps: S.lamps.length, lat: six(l => l.at), lcol: six(l => rgb(l.color)), lA: six(l => l.A), lB: six(l => l.B), lC: six(l => l.aim), lpar: six((l, i) => [l.reach, l.power * level(i), l.map ? 1 : 0]) });
-    const sheets = () => {
+    attrs(); if (fresh) use(P.depth, { ...eye, mirror: [0, 0], sway: live[0] });
+    const lit = wet ? P.main : P.fast; const paints = { ...light, ...eye, map: 0, lm0: 2, lm1: 3, lm2: 4, lm3: 5, lm4: 6, lm5: 7, key: rgb(S.key), blue: rgb(S.blue), ember: rgb(S.ember), peach: rgb(S.peach), veil: rgb(S.veil), veiled: S.veiled, air: rgb(S.air), aired: S.aired, bias: .0048 / S.half[2], soften: .0154, nearer: over ? rest[0] : 0, whole: wet && over ? 1 : 0, mirror: [0, 0], sway: live[0],
+      lamps: S.lamps.length, lat: six(l => l.at), lcol: six(l => rgb(l.color)), lA: six(l => l.A), lB: six(l => l.B), lC: six(l => l.aim), lpar: six((l, i) => [l.reach, l.power * level(i), l.map ? 1 : 0]), cuts: [0, 1, 2, 3].map(i => cuts[i] || 0) };
+    const sheets = (prog, bare) => {                                           // bare: only the depth, so that then only what is seen is lit
+    if (bare) gl.colorMask(false, false, false, false);
     gl.enable(gl.STENCIL_TEST); gl.enable(gl.POLYGON_OFFSET_FILL); let id = 0;
-    let slid = false; const slide = d => gl.uniform3fv(P.main.where.slide[0], d);
-    slide([0, 0, 0]);
+    let slid = false; const slide = d => gl.uniform3fv(prog.where.slide[0], d);
+    slide([0, 0, 0]); loosen(prog, STAY.slice(3), STAY); let on = -1;
     for (const r of runs) {                                                      // marks are paint: they go where their sheet has been painted, and never compete with it for depth
       if (r.born > time) continue;
+      if (prog.where.lies) gl.uniform1i(prog.where.lies[0], r.lies);         // it is floor
       if (r.move) { const [x, y, z, loop] = r.move, v = Math.hypot(x, y, z), k = v ? (v * time) % loop / v : 0; slide([x * k, y * k, z * k]); slid = true; } else if (slid) { slide([0, 0, 0]); slid = false; }
+      if ((r.piece ?? -1) !== on) { on = r.piece ?? -1; if (on < 0) { loosen(prog, STAY.slice(3), STAY); if (!r.move) slide([0, 0, 0]); } else { const [o, q] = let_(on); loosen(prog, o, q); slide(q.slice(0, 3)); } }
       if (++id > 254) { id = 1; gl.clear(gl.STENCIL_BUFFER_BIT); }
       gl.stencilFunc(gl.ALWAYS, id, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE); let k = 0;
       for (const [a, n] of r.body) { gl.polygonOffset(-k * 0.02, -k++ * 4); gl.drawArrays(gl.TRIANGLES, a, n); }
+      if (bare) continue;
       gl.stencilFunc(gl.EQUAL, id, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP); gl.disable(gl.DEPTH_TEST); for (const [a, n] of r.marks) gl.drawArrays(gl.TRIANGLES, a, n); gl.enable(gl.DEPTH_TEST);
     }
-    gl.disable(gl.STENCIL_TEST); gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.disable(gl.STENCIL_TEST); gl.disable(gl.POLYGON_OFFSET_FILL); if (bare) { gl.colorMask(true, true, true, true); gl.clear(gl.STENCIL_BUFFER_BIT); }
     };
-    if (fresh) sheets();
+    if (fresh) sheets(P.depth, true);
+    use(lit, paints); if (fresh) sheets(lit);
     if (wet) {
       gl.disable(gl.SCISSOR_TEST); if (fresh) { pour(P.ms, dry.f, W, H, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); dry.key = key; }
       const mirrored = `${same} ${wet}`, whole = `${mirrored} ${now.slice(0, 5 + 4 * figures.length)}`, [w, h] = [W >> 1, H >> 1];
       if (P.mirror.key !== whole) {                                              // the mirror: the place upside down under the level of the water. Its layers share it
-        if (P.still.key !== mirrored) { gl.bindFramebuffer(gl.FRAMEBUFFER, P.still.f); gl.viewport(0, 0, w, h); gl.clear(all); use(P.main, { mirror: [1, wet], nearer: 0, whole: 0 }); sheets(); P.still.key = mirrored; }
+        if (P.still.key !== mirrored) { gl.bindFramebuffer(gl.FRAMEBUFFER, P.still.f); gl.viewport(0, 0, w, h); gl.clear(all); use(P.main, { mirror: [1, wet], nearer: 0, whole: 0 }); sheets(P.main); P.still.key = mirrored; }
         pour(P.still.f, P.mirror.f, w, h, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.bindFramebuffer(gl.FRAMEBUFFER, P.mirror.f); gl.viewport(0, 0, w, h);
         figures.forEach((f, i) => { if (!f.painted.length) return; bind(1, f.painted[poses[i][3]]); use(P.folk, { ...eye, pose: 1, move: poses[i].slice(0, 3), mirror: [1, wet], key: rgb(S.key) }); gl.drawArrays(gl.TRIANGLES, ...f.run); });
         P.mirror.key = whole;
@@ -218,25 +240,39 @@ window.VFPlaces = (() => {
       if (!over) { pour(dry.f, P.ff, W, H, gl.DEPTH_BUFFER_BIT); gl.bindFramebuffer(gl.FRAMEBUFFER, P.ff); }      // for the halos
     }
     if (!over && S.lamps.some(l => l.halo)) {
-      plain(P.square); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
+      if (!wet) both(false); plain(P.square); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
       for (const [i, l] of S.lamps.entries()) if (l.halo) { use(P.halo, { ...eye, at: l.at, size: l.halo, tone: rgb(l.color), power: l.power * level(i) }); gl.drawArrays(gl.TRIANGLES, 0, 6); }
       gl.disable(gl.BLEND); gl.depthMask(true);
     }
     gl.disable(gl.SCISSOR_TEST);
     if (!wet) pour(P.ms, P.ff, W, H, gl.COLOR_BUFFER_BIT);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); if (box) { gl.enable(gl.SCISSOR_TEST); gl.scissor(box[0] ? box[0] + 6 : 0, box[1] ? box[1] + 6 : 0, Math.max(1, box[2] - 12), Math.max(1, box[3] - 12)); }      // the crayon moves each point some px: at the edge it would take nothing
+    if (cuts.length) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, P.ms); gl.readBuffer(gl.COLOR_ATTACHMENT1); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, P.mf); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.readBuffer(gl.COLOR_ATTACHMENT0); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.DEPTH_TEST);
     const a = project(S, [0, 0, 0, 0, 1], S.focus), b = project(S, c, S.focus);  // the crayon travels with the place: still on the screen, it would look like a dirty glass
-    plain(P.quad); bind(8, P.flat); bind(9, R.sky);
-    use(P.post, { img: 8, sky: 9, size: [W, H], slide: [b[0] - a[0], a[1] - b[1]], turn: [S.more + Math.tan(c[3] * Math.PI / 180) * S.f, R.wide, over || bare ? 0 : 1], whole: wet && over ? 1 : 0 });
-    gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
+    plain(P.quad); bind(8, P.flat); bind(9, R.sky); bind(10, P.mask);
+    for (const { el, bare, cut, box } of canvases) {
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      if (box) { gl.enable(gl.SCISSOR_TEST); gl.scissor(box[0] ? box[0] + 6 : 0, box[1] ? box[1] + 6 : 0, Math.max(1, box[2] - 12), Math.max(1, box[3] - 12)); }      // the crayon moves each point some px: at the edge it would take nothing
+      use(P.post, { img: 8, sky: 9, mask: 10, layer: [0, 1, 2, 3].map(i => cut && cuts.indexOf(cut) === i ? 1 : 0), size: [W, H], slide: [b[0] - a[0], a[1] - b[1]], turn: [S.more + Math.tan(c[3] * Math.PI / 180) * S.f, R.wide, cut || over || bare ? 0 : 1], whole: wet && over ? 1 : 0 });
+      gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
+      const g = el.getContext("2d"); g.clearRect(0, 0, el.width, el.height); g.drawImage(own, 0, own.height - el.height, el.width, el.height, 0, 0, el.width, el.height); el.shown = el.dataset.now;
+    }
   }
   function paint() {
-    const nth = new Map();
+    const same = new Map(), count = new Map();
     for (const el of document.querySelectorAll("canvas.vf-place")) {
-      const R = places[el.dataset.place], scene = el.closest(".vf-scene"), n = nth.get(scene) || 0; nth.set(scene, n + 1);
-      if (!R || !R.S || el.shown === el.dataset.now || scene && scene.style.display === "none" || el.closest('g[opacity="0"]')) continue;      // what nobody sees is painted when it is seen: all of a long video at once is half a minute, and HyperFrames waits 45 s for a page
-      draw(R, el.dataset.now.split(" ").map(Number), el.dataset.over === "1", el.dataset.bare === "1", n);
-      const g = el.getContext("2d"); g.clearRect(0, 0, el.width, el.height); g.drawImage(own, 0, own.height - el.height, el.width, el.height, 0, 0, el.width, el.height); el.shown = el.dataset.now;
+      const R = places[el.dataset.place], scene = el.closest(".vf-scene"), nth = count.get(scene) || 0; count.set(scene, nth + 1);
+      if (!R || !R.S || el.shown === el.dataset.now || (scene && scene.style.display === "none") || el.closest('g[opacity="0"]')) continue;      // what nobody sees is painted when it is seen: all of a long video at once is half a minute, and HyperFrames waits 45 s for a page
+      const now = el.dataset.now.split(" ").map(Number), over = el.dataset.over === "1", bare = el.dataset.bare === "1", at = 5 + 4 * R.S.figures.length, H = R.S.h;
+      const [cut, x0, y0, x1, y1] = over ? now.slice(at, at + 5) : [0], box = over ? [Math.max(0, x0 - 8), Math.max(0, H - y1 - 8), Math.max(1, x1 - x0 + 16), Math.max(1, y1 - y0 + 16)] : null;
+      if (over && wetness(R, now)) { draw(R, now, true, [{ el, bare, cut: 0, box, nth }]); continue; }
+      const place = over ? [...now.slice(0, at), ...now.slice(at + 5)] : now, key = `${el.dataset.place} ${place}`;
+      if (!same.has(key)) same.set(key, { R, place, canvases: [] });
+      same.get(key).canvases.push({ el, bare, cut, box, nth });
+    }
+    for (const { R, place, canvases } of same.values()) {
+      const far = [...new Set(canvases.map(q => q.cut).filter(q => q))];
+      for (let i = 0; i < Math.max(1, far.length); i += 4) draw(R, place, false, canvases.filter(q => q.cut ? far.slice(i, i + 4).includes(q.cut) : !i));
     }
   }
   const api = { paint, add(key, S) { places[key] = {}; waiting.push(load(S).then(R => { places[key] = R; })); api.ready = Promise.all(waiting).then(() => { paint(); document.documentElement.dataset.places = "ready"; }); (window.__hf = window.__hf || {}).buildReady = { ...(window.__hf.buildReady || {}), vfPlaces: api.ready }; } };

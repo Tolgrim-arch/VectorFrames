@@ -38,9 +38,11 @@ from vectorframes import (
 from vectorframes.align import Word
 from vectorframes.bigtools import part
 from vectorframes.captions import caption_elements
+from vectorframes.celebration import celebration
 from vectorframes.character import Character
 from vectorframes.charts import bars
 from vectorframes.deform import squash, wave
+from vectorframes.destruction import Destruction
 from vectorframes.drawing import contact
 from vectorframes.faults import fault
 from vectorframes.irasuto_cast import saved
@@ -57,6 +59,7 @@ from vectorframes.pulse.film import window
 from vectorframes.scenery import scenery
 from vectorframes.shaders import Blend, flicker, glitch, neon, vignette
 from vectorframes.space import Space
+from vectorframes.spectacle import spectacle
 from vectorframes.strokes import arrow, mark, sparkle
 from vectorframes.svgfile import load_svg
 from vectorframes.technical import Iso, leader, phone, terminal
@@ -179,8 +182,17 @@ gale = weather("storm", "afternoon", strikes=(0.9, 2.1), seed=3)
 soil = [ridge("hills", "#5f7583", height=260, seed=3, y=900), Rect("soil", x=540, y=990, w=W, h=240, fill="#5b6b5a"), tree("elm", "round", 560, "#5f8170", x=800, y=960), Group("home", x=330, y=900, children=[Rect("hw", y=-90, w=300, h=200, fill="#c9a98c"), Path("hr", d="M-190 -180L0 -330L190 -180Z", fill="#8a4f4a"), Rect("hd", x=-70, y=-60, w=74, h=140, fill="#6d4a3f"), Rect("hn", x=70, y=-100, w=84, h=84, fill="#ffdf8f")])]
 show("efectos-climaticos", *gale.around(D, *soil, floor=930, horizon=880, w=W, h=W))
 
+burst = spectacle("volcano", "afternoon", at=0.6)
+shore = [ridge("dunes", "#6d8a72", height=120, seed=6, y=930), Rect("shore", x=540, y=1000, w=W, h=180, fill="#58705c"), tree("oak", "round", 420, "#4f7a5c", x=860, y=990), Group("house", x=250, y=960, scale_x=0.8, scale_y=0.8, children=[Rect("uw", y=-90, w=300, h=200, fill="#d9b48f"), Path("ur", d="M-190 -180L0 -330L190 -180Z", fill="#8a4f4a"), Rect("ud", x=-70, y=-60, w=74, h=140, fill="#6d4a3f"), Rect("un", x=70, y=-100, w=84, h=84, fill="#ffdf8f")])]
+show("efectos-espectaculares", *burst.around(D, *shore, floor=930, horizon=880, w=W, h=W))
+
+wreck = Destruction(seed=2).explosion(0.45, (620, 960), size=0.72, stones=11, linger=0.7).breaks(Group("shut", x=330, y=250, children=[Rect("shutp", w=470, h=150, r=26, fill="#fff6e2"), word("shutw", "ADIÓS", 0, 0, 110, INK)]), 0.5, floor=1000, n=12)
+yard = [ridge("dhills", "#8fb3a8", height=230, seed=5, y=900), Rect("dsoil", x=540, y=990, w=W * 1.1, h=240, fill="#d8b98f"), Group("dhome", x=250, y=905, children=[Rect("dw", y=-110, w=300, h=240, fill="#e9c9a4"), Path("dr", d="M-190 -220L0 -370L190 -220Z", fill="#c8553d"), Rect("dd", x=-70, y=-60, w=74, h=140, fill="#6d4a3f"), Rect("dn", x=70, y=-120, w=84, h=84, fill="#8fc1d6")])]
+show("efectos-de-destruccion", *wreck.around(D, *yard, floor=900, w=W, h=W), background="#bfe0ea")
 yard = [Rect("fsky", x=540, y=540, w=W, h=W, fill="#8fc9e6"), ridge("fhills", "#6fa287", height=260, seed=3, y=900), Rect("fsoil", x=540, y=990, w=W, h=240, fill="#d9b98a"), tree("felm", "round", 560, "#4f8f6a", x=800, y=960), Group("fhome", x=330, y=900, children=[Rect("fw", y=-90, w=300, h=200, fill="#f0d9b8"), Path("fr", d="M-190 -180L0 -330L190 -180Z", fill="#c8553f"), Rect("fd", x=-70, y=-60, w=74, h=140, fill="#6d4a3f"), Rect("fn", x=70, y=-100, w=84, h=84, fill="#7fb9d8")])]
 show("fallos-digitales", *fault("pixels", at=0.3, dur=1.2, cell=54).around(D, *yard, w=W, h=W))
+party = celebration("coins", "noon", at=0.6, until=1.5, strength=1.0, seed=2).burst(Group("price", x=540, y=330, children=[Rect("pr_plate", w=800, h=270, r=36, fill="#fff6e2"), word("pr", "$ 1.999", 0, 0, 170, "#22304a")]), at=0.7)
+show("efectos-de-celebracion", *party.around(D, Rect("lawn", x=540, y=820, w=W, h=520, fill="#9cc77a"), Rect("path", x=540, y=880, w=W, h=400, fill="#e9c48d"), floor=730, horizon=560, w=W, h=W))
 
 globe = Globe("globe", y=540, r=400, view="Madrid", tilt=-10, frame=(W, W)).route(["Madrid", "Nueva York"], at=0.2, dur=1.8, follow=True, size=1.4)
 show("globo-terraqueo", globe.element(D), background="#101b33")

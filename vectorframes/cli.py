@@ -513,8 +513,10 @@ def _main(argv: list[str] | None = None) -> int:
     pl.add_argument("--turn", type=float, default=0.0, help="degrees that the camera turns, to see that nothing is missing at the sides")
     pl.add_argument("--slide", type=float, default=0.0, help="metres that the camera walks to the right")
     pl.add_argument("--at", type=float, default=0.0, help="the second to look at, in a place where something moves by itself (moving-train)")
-    pl.add_argument("--weather", help="rain, storm, tornado, heat, sandstorm, snow, blizzard, fog, petals, autumn, aurora, rainbow or flood over it (or lluvia, nieve, niebla...); a storm has its bolt at --at 1.23, a flood is seen high at --at 3")
+    pl.add_argument("--weather", "--event", help="rain, storm, tornado, heat, sandstorm, snow, blizzard, fog, petals, autumn, aurora, rainbow or flood over it (or lluvia, nieve, niebla...); a storm has its bolt at --at 1.23, a flood is seen high at --at 3. Also meteor, tsunami, volcano, eclipse or zero-gravity (or meteorito, volcán, gravedad cero...): look at --at 0.8, 1.8 and 3.5")
+    pl.add_argument("--destruction", help="explosion, fire, smoke, debris, cracks or earthquake at second 1 (explosión, fuego, humo, escombros, grietas, terremoto); see the skill vf-destruction")
     pl.add_argument("--fault", help="glitch, bluescreen, blackout or pixels over it (or apagon, 'pantalla azul'...); it fails at --at 1.0, so look later")
+    pl.add_argument("--celebration", help="confetti, fireworks, coins, bills, money or party in it (or confeti, monedas, billetes...); see it at --at 2")
     pl.add_argument("-o", "--out", help="a folder (default: ./build/place)")
     rh = sub.add_parser("rhythm", help="how tightly picture and sound are tied in any MP4: tempo, distance to the beat, hits seen and heard together, loop")
     rh.add_argument("video")
@@ -667,7 +669,7 @@ def _main(argv: list[str] | None = None) -> int:
         if not a.what:
             print(listed())
             return 0
-        print("\n".join(map(str, placeview.look(a.what, a.moment, a.out, vector=a.vector, camera=placeview.Camera(x=a.slide, turn=a.turn), at=a.at, weather=a.weather, fault=a.fault))))
+        print("\n".join(map(str, placeview.look(a.what, a.moment, a.out, vector=a.vector, camera=placeview.Camera(x=a.slide, turn=a.turn), at=a.at, weather=a.weather, destruction=a.destruction, fault=a.fault, celebration=a.celebration))))
         return 0
     if a.cmd == "rhythm":
         from vectorframes import rhythm
