@@ -182,6 +182,7 @@ class Lamp:
     halo: float = 0.0
     shadows: bool = True
     level: Any = None                                                          # an `Anim` from 0 to 1 that multiplies its power: an explosion, a fire that flickers, a lamp that fails
+    dyes: float = 1.0                                                          # how much it colours the characters: a strong blue makes a skin green
 
 
 @dataclass
@@ -208,6 +209,7 @@ class Figure:
     tint: bool = True
     el: Any = None
     px: float = 0.0                                                            # height of `el` in its own units
+    when: float = 0.0                                                          # the second at which its distance and its light are taken, if it walks: the one at which it is where it matters
     roll: Any = 0.0                                                            # degrees that it is turned around its middle, with its shadow
 
 
@@ -597,7 +599,7 @@ class Place:
     def _tint_now(self, x: float, z: float, tall: float, y: float) -> Callable[[float], tuple[list[float], list[float]]] | None:
         """The same at each moment, when a lamp whose level changes reaches the figure; None if there is not one."""
         spots = [(x + dx * tall, y + dy * tall, z) for dx, dy in ((0, 0.9), (-0.12, 0.6), (0.12, 0.6), (0, 0.35))]
-        live = [(lamp.level, rgb(_over(lamp.color, "#ffffff", 0.4)), k) for lamp in self.lamps if lamp.level is not None and (k := 0.7 * max(self.lamp_at(lamp, p) for p in spots)) > 0.01]
+        live = [(lamp.level, rgb(_over(lamp.color, "#ffffff", 0.4)), k) for lamp in self.lamps if lamp.level is not None and (k := 0.7 * lamp.dyes * max(self.lamp_at(lamp, p) for p in spots)) > 0.01]
         if not live:
             return None
         mul, plus = self.tint(x, z, tall, y)
@@ -818,7 +820,7 @@ class Place:
                     f.el = f.who.element(dur)
                 if isinstance(f.roll, Anim) or f.roll:
                     f.el = Group(f"{f.el.id}_roll", y=-0.5 * f.px, rotation=f.roll, children=[Group(f"{f.el.id}_up", y=0.5 * f.px, children=[f.el])])
-        depth = lambda f, t=0.0: _Eye(self.space, cam.at(t))._view((_at(f.x, t), 0, _at(f.z, t)))[2]
+        depth = lambda f: _Eye(self.space, cam.at(0.0))._view((_at(f.x, f.when), 0, _at(f.z, f.when)))[2]
         kids: list[Element] = [_Layer(f"{id}_l0", place=self, camera=cam, dur=dur, shadow_fps=shadow_fps, bare=bool(behind))]
         if behind:
             turned = _Shift(self, cam) if isinstance(cam.turn, Anim) else _Shift(self, cam).value(0.0)
@@ -838,7 +840,7 @@ class Place:
             put = [_Foot(self, cam, f, k) for k in range(3)]
             moves = any(isinstance(v, Anim) for v in (cam.x, cam.y, cam.z, cam.turn, cam.zoom, f.x, f.y, f.z))
             x, y, s = put if moves else [a.value(0.0) for a in put]
-            stands = (_at(f.x, 0), _at(f.z, 0), f.tall, _at(f.y, 0))
+            stands = (_at(f.x, f.when), _at(f.z, f.when), f.tall, _at(f.y, f.when))
             mul, plus = self.tint(*stands) if f.tint else ([1, 1, 1], [0, 0, 0])
             now = self._tint_now(*stands) if f.tint else None
             same = all(abs(m - 1) < 0.004 for m in mul) and all(abs(a) < 0.004 for a in plus)

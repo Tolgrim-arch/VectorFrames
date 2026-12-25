@@ -34,6 +34,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters)<br>Saved, by their name: [Makima](#saved-characters) |
 | Places with light | [Escenarios 3D](#escenarios-3d): [every ready place](docs/PLACES.md), at five hours of the day |
 | Weather | [Efectos Climáticos](#efectos-climáticos): rain, storm and thunder, tornado, heat, sandstorm, snow, blizzard, fog, petals, autumn, aurora, rainbow, flood |
+| Energy and magic | [Energía y Magia](#energía-y-magia): portals, auras, glowing particles, speed lines, passages between places |
 | Hooks of a whole world | [Efectos Espectaculares](#efectos-espectaculares): meteorite, tsunami, volcano, eclipse, zero gravity |
 | Destruction | [Efectos de Destrucción](#efectos-de-destrucción): explosion, smoke, fire, debris, cracks, earthquake |
 | Failures | [Fallos Digitales](#fallos-digitales): glitch, blue screen, blackout with sparks, a world that comes apart in pixels |
@@ -169,6 +170,27 @@ They work at the five moments of the day; in a room or a train they stay behind 
 <img src="docs/images/tools/efectos-climaticos.gif" width="260" alt="A storm over a small house and a tree, with two bolts">
 
 `python -m vectorframes place noodle-stall --weather storm` paints a place under a weather. Source: [`examples/weather.py`](examples/weather.py) and [`examples/nature.py`](examples/nature.py). The agent finds them in the skill [`vf-weather`](.claude/skills/vf-weather/SKILL.md).
+
+### Energía y Magia
+*(energy and magic)* Portals, auras, glowing particles and speed lines, over any Escenario 3D or flat scene. They light the floor and the people around them, stand in the depth of the place, and each one brings its sound. Some of them take the viewer to the next scene without a cut.
+
+| Portal | Aura de poder | Aura de calma | Aura oscura | Partículas brillantes |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/images/tools/energia-y-magia-portal.gif" width="170" alt="A violet portal opens in a forest and a girl jumps out of it"> | <img src="docs/images/tools/energia-y-magia-poder.gif" width="170" alt="Golden flames of energy run up a girl among the speed lines of a manga"> | <img src="docs/images/tools/energia-y-magia-calma.gif" width="170" alt="A girl in a temple inside a still blue light with stars that turn around her"> | <img src="docs/images/tools/energia-y-magia-oscura.gif" width="170" alt="Black flames with a violet edge around a man in a server room"> | <img src="docs/images/tools/energia-y-magia-particulas.gif" width="170" alt="A sign made of light on a beach"> |
+| *"Usa Energía y Magia: que salga de un portal en el bosque"* | *"Ponle un aura de poder cuando supera las cien mil estrellas"* | *"Con un aura de calma en el templo"* | *"Muestra a la empresa con un aura oscura"* | *"Que el logo aparezca con partículas brillantes"* |
+
+**From one place to the next**: a portal that shows the next scene and swallows the picture, a whip among speed lines, a wave of light.
+
+| Portal | Látigo | Ola de luz |
+|:---:|:---:|:---:|
+| <img src="docs/images/tools/energia-y-magia-ciudad.gif" width="200" alt="A portal in a street of Tokyo shows a desert, grows and becomes the whole picture"> | <img src="docs/images/tools/energia-y-magia-latigo.gif" width="200" alt="The picture whips from a server room to a beach among speed lines"> | <img src="docs/images/tools/energia-y-magia-ola.gif" width="200" alt="A wave of golden stars turns a beach into a street of Tokyo"> |
+| *"Cambia de escenario con un portal mágico"* | *"Pasa a la playa con líneas de velocidad"* | *"Pasa a la ciudad con partículas mágicas"* |
+
+Over any drawing, too:
+
+<img src="docs/images/tools/energia-y-magia.gif" width="260" alt="A portal opens on a flat hill, drinks the word ayer, and a ShapeGuy shines with an aura">
+
+`python -m vectorframes preview examples/magic.py --real --at 1.1 2.0` paints them as in the video. Source: [`examples/magic.py`](examples/magic.py). The agent finds them in the skill [`vf-magic`](.claude/skills/vf-magic/SKILL.md).
 
 ### Efectos Espectaculares
 *(spectacular effects)* A meteorite, a tsunami, a volcano, an eclipse and zero gravity, for the first seconds of a video. Over any Escenario 3D or flat scene: the light changes while you look, things tremble, float or are swept away, and each one brings its sound.
@@ -812,6 +834,7 @@ python -m vectorframes draw picture.py --of ana    # an illustration on its own:
 python -m vectorframes hooks my-video                     # candidate openings: what is heard by second 3, when the topic is named
 python -m vectorframes lessons                            # what past videos taught (projects/LESSONS.md); `add`, `show`
 python -m vectorframes preview my-video --from 2 --to 3   # consecutive frames of a range
+python -m vectorframes preview my-video --real --at 4.2     # with the lit 3D places painted as in the video
 python -m vectorframes review my-video            # movement sheets, one PNG per scene, for the final review
 python -m vectorframes build my-video             # projects/my-video/build/index.html (HyperFrames project)
 python -m vectorframes lint my-video              # npx hyperframes lint

@@ -46,6 +46,8 @@ def places(only=()):
     (ROOT / "docs" / "PLACES.md").write_text("\n".join(page) + "\n", encoding="utf-8")
 
 
+SPELLS = {"portal": ("portal", 0.4, 3.0), "poder": ("poder", 0.6, 2.4), "calma": ("calma", 0.4, 2.4), "oscura": ("oscura", 0.4, 2.4), "particulas": ("particulas", 0.4, 2.4),
+          "ciudad": ("ciudad", 2.6, 3.2), "latigo": ("oscura", 2.9, 1.6), "ola": ("particulas", 3.1, 2.2)}      # the same of examples/magic.py, with the name of each GIF; the last three cross to the next scene
 CLIMATES = {"lluvia": (0.3, 2.4), "tormenta": (0.7, 2.8), "tornado": (0.8, 3.2), "calor": (0.7, 2.8), "arena": (0.5, 2.4)}      # scene of examples/weather.py: where its GIF begins, how long it is
 NATURE = {"nieve": (0.8, 2.4), "ventisca": (0.9, 2.3), "niebla": (0.6, 2.6), "petalos": (1.4, 2.4), "otono": (1.0, 2.4), "aurora": (0.6, 2.4), "arcoiris": (0.3, 2.4), "filtracion": (0.3, 3.0)}      # of examples/nature.py
 PARTIES = {"confeti": (0.3, 2.6), "fuegos": (1.4, 2.9), "monedas": (0.6, 2.6), "billetes": (0.6, 2.6), "fiesta": (0.3, 2.8)}      # the same, of examples/celebration.py
@@ -55,17 +57,19 @@ RUINS = {"explosion": (0.6, 2.6), "incendio": (0.6, 2.6), "terremoto": (0.5, 2.8
 
 
 def cut(example, prefix, table):
-    """The GIFs of README.md that come from the finished video (minutes): the places are painted in 3D, which `gif` does not do. build/<example>.mp4 is used if it is there."""
-    video, t = ROOT / "build" / f"{example}.mp4", 0.0
+    """The GIFs of README.md that come from the finished video (minutes): the places are painted in 3D, which `gif` does not do. build/<example>.mp4 is used if it is there.
+    table: scene: (where in it the GIF begins, how long it is), or name of the GIF: (scene, where, how long)."""
+    video, starts, t = ROOT / "build" / f"{example}.mp4", {}, 0.0
     if not video.is_file():
         subprocess.run([sys.executable, "-m", "vectorframes", "render", str(ROOT / "examples" / f"{example}.py"), "-o", str(video)], cwd=ROOT, check=True)
     for s in load(str(ROOT / "examples" / f"{example}.py")).scenes:
-        if s.id in table:
-            at, dur = table[s.id]
-            out = HOME / f"{prefix}-{s.id}.gif"
-            subprocess.run([_ffmpeg(), "-v", "error", "-y", "-ss", f"{t + at:.3f}", "-t", str(dur), "-i", str(video), "-vf", "fps=10,scale=216:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=72:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle", str(out)], check=True)
-            print(f"{out.name}: {out.stat().st_size // 1024} KB")
+        starts[s.id] = t
         t += s.duration
+    for name, row in table.items():
+        scene, at, dur = row if len(row) == 3 else (name, *row)
+        out = HOME / f"{prefix}-{name}.gif"
+        subprocess.run([_ffmpeg(), "-v", "error", "-y", "-ss", f"{starts[scene] + at:.3f}", "-t", str(dur), "-i", str(video), "-vf", "fps=10,scale=216:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=72:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle", str(out)], check=True)
+        print(f"{out.name}: {out.stat().st_size // 1024} KB")
 
 
 def poses():
@@ -183,6 +187,8 @@ def main(only):
         cut("spectacle", "efectos-espectaculares", EVENTS)
     if not only or "parties" in only:
         cut("celebration", "efectos-de-celebracion", PARTIES)
+    if not only or "magic" in only:
+        cut("magic", "energia-y-magia", SPELLS)
     if not only or "poses" in only:
         poses()
     if not only or "shapeguys-sheets" in only:

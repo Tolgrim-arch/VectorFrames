@@ -46,8 +46,9 @@ def _npx(args: list[str], cwd: Path) -> int:
         print("npx not found: install Node.js >= 22 to use HyperFrames (see `vectorframes doctor`)", file=sys.stderr)
         return 3
     quiet = {"HYPERFRAMES_NO_TELEMETRY": "1", "HYPERFRAMES_NO_UPDATE_CHECK": "1", "NPM_CONFIG_UPDATE_NOTIFIER": "false"}
+    slow = {f"PRODUCER_{n}_READY_TIMEOUT_MS": "600000" for n in ("PLAYER", "RENDER")}      # a film with many 3D places needs more than its 45 s to open on a small machine
     paths = {f"HYPERFRAMES_{n.upper()}_PATH": exe for n in ("ffmpeg", "ffprobe") if (exe := find(n))}
-    return subprocess.call([shutil.which("npx"), "-y", HYPERFRAMES, *args], cwd=cwd, env={**quiet, **paths, **os.environ})
+    return subprocess.call([shutil.which("npx"), "-y", HYPERFRAMES, *args], cwd=cwd, env={**quiet, **slow, **paths, **os.environ})
 
 
 def projects() -> list[Path]:

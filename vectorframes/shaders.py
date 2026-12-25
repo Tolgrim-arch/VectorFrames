@@ -569,6 +569,8 @@ def retimed(e: Element, clock: Callable[[float], float], suffix: str = "_re") ->
         c.go = lambda t: go(clock(t))
     if hasattr(e, "clock"):                                                    # the picture of a lit place, and what else asks for the time by itself
         c.clock = lambda t, own=e.clock: own(clock(t)) if own else clock(t)
+        if hasattr(e, "_drawn"):
+            c._drawn = {}                                                      # what it has drawn belongs to its own time
     c._area = None
     return c
 
