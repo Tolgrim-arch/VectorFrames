@@ -105,7 +105,7 @@ def test_the_page_holds_the_place_once_and_waits_for_it(tmp_path):
     assert 'class="vf-place"' in html and "buildReady" in html and html.count("VFPlaces=") + html.count("VFPlaces =") == 1
     ids = re.findall(r'\bid="([^"]+)"', html)
     assert len(ids) == len(set(ids))
-    assert not re.search(r"<script[^>]+src=", html)
+    assert all((tmp_path / src).is_file() for src in re.findall(r'<script[^>]+src="([^"]+)"', html))      # nothing from the network
 
 
 def test_a_page_without_places_does_not_carry_the_painter(tmp_path):

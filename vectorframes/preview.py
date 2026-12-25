@@ -66,13 +66,9 @@ def contact_sheet(comp: Composition, out: str | Path, *, count: int = 8, width: 
     count = len(times)
     columns = max(1, min(columns, count, 1984 // (width + 8)))
     if real:
-        import os
-        from concurrent.futures import ThreadPoolExecutor
+        from vectorframes.placeview import shots
 
-        from vectorframes.placeview import shot
-
-        with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as several:
-            painted = list(several.map(lambda t: shot(comp, t), times))
+        painted = shots(comp, times)
     sheet = Image.new("RGB", (columns * (width + 8) + 8, -(-count // columns) * (h + 36)), "#111111")
     d = ImageDraw.Draw(sheet)
     for i, t in enumerate(times):
