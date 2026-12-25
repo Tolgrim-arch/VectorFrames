@@ -2,7 +2,7 @@
 
     python -m vectorframes place console-shop                       # build/place/console-shop.png: dawn, morning, noon, afternoon, night
     python -m vectorframes place console-shop --moment night        # one, large
-    python -m vectorframes place console-shop --weather storm --at 1.23        # with rain, storm, tornado, heat or sandstorm, at that second
+    python -m vectorframes place console-shop --weather storm --at 1.23        # with rain, storm, tornado, heat or sandstorm, or a meteor, tsunami, volcano, eclipse or zero-gravity, at that second
     python -m vectorframes place tokyo-street --celebration fireworks --at 1.9 # confetti, fireworks, coins, bills, money or party, at that second
     python -m vectorframes place old-street --destruction explosion --at 1.3    # something happens at second 1: explosion, fire, smoke, debris, cracks or earthquake
     python -m vectorframes place console-shop --fault blackout --at 1.9        # with a glitch, a blue screen, a blackout or a world in pixels, that happens at 1.0
@@ -104,7 +104,7 @@ def builder(what: str) -> Callable[..., Place]:
 
 
 def look(what: str, moments: Sequence[str] = (), out: str | Path | None = None, *, vector: bool = False, camera: Camera | None = None, someone: bool = True, at: float = 0.0, weather: str | None = None, destruction: str | None = None, fault: str | None = None, celebration: str | None = None) -> list[Path]:
-    """The pictures of a place, and a sheet if there are several. A person stands in it, to judge sizes and the shadow. weather: rain, storm, tornado, heat or sandstorm over it. destruction: what happens in it at second 1, and it is looked at a moment later if `at` is 0. fault: glitch, bluescreen, blackout or pixels, that happens at 1.0 s. celebration: confetti, fireworks, coins, bills, money or party in it."""
+    """The pictures of a place, and a sheet if there are several. A person stands in it, to judge sizes and the shadow. weather: rain, storm, tornado, heat or sandstorm over it, or one of the events of spectacle.py. destruction: what happens in it at second 1, and it is looked at a moment later if `at` is 0. fault: glitch, bluescreen, blackout or pixels, that happens at 1.0 s. celebration: confetti, fireworks, coins, bills, money or party in it."""
     from PIL import Image, ImageDraw
 
     from vectorframes.preview import frame_png
@@ -115,10 +115,16 @@ def look(what: str, moments: Sequence[str] = (), out: str | Path | None = None, 
     folder.mkdir(parents=True, exist_ok=True)
     stem, files, pictures = Path(what).stem.replace(" ", "-"), [], []
     if weather:
-        from vectorframes.weather import kind_of
-        from vectorframes.weather import weather as sky_of
+        from vectorframes import spectacle
+        from vectorframes import weather as skies
 
-        weather = kind_of(weather)
+        try:
+            weather, sky_of = skies.kind_of(weather), skies.weather
+        except ValueError as no:
+            try:
+                weather, sky_of = spectacle.kind_of(weather), spectacle.spectacle
+            except ValueError as neither:
+                raise ValueError(f"{no}; {str(neither).split(': use ')[-1]}") from None
         stem += f"-{weather}"
     if celebration:
         from vectorframes.celebration import celebration as party_of

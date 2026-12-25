@@ -293,6 +293,26 @@
     ]
    }
   },
+  "vf-spectacle": {
+   "stage": "look",
+   "use_when": "the user names Efectos Espectaculares, a meteorite, a tsunami, a volcano, an eclipse, a red moon or zero gravity, or the first seconds need a hook on the scale of a world",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "a scene of video.py",
+    "its sound in sound_design.py"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "its blow falls on the second that was chosen"
+    ],
+    "judged": [
+     "the event is the picture of the sentence",
+     "what follows the blow has time to be seen"
+    ]
+   }
+  },
   "vf-weather": {
    "stage": "look",
    "use_when": "the user names Efectos Climáticos, rain, a storm, thunder, a tornado, a day of heat, a desert or a sandstorm, or a scene needs weather or the mood that it gives",

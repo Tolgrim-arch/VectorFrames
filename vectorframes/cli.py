@@ -513,7 +513,7 @@ def _main(argv: list[str] | None = None) -> int:
     pl.add_argument("--turn", type=float, default=0.0, help="degrees that the camera turns, to see that nothing is missing at the sides")
     pl.add_argument("--slide", type=float, default=0.0, help="metres that the camera walks to the right")
     pl.add_argument("--at", type=float, default=0.0, help="the second to look at, in a place where something moves by itself (moving-train)")
-    pl.add_argument("--weather", help="rain, storm, tornado, heat or sandstorm over it (or lluvia, tormenta, calor...); a storm has its bolt at --at 1.23")
+    pl.add_argument("--weather", "--event", help="rain, storm, tornado, heat or sandstorm over it (or lluvia, tormenta, calor...); a storm has its bolt at --at 1.23. Also meteor, tsunami, volcano, eclipse or zero-gravity (or meteorito, volcán, gravedad cero...): look at --at 0.8, 1.8 and 3.5")
     pl.add_argument("--destruction", help="explosion, fire, smoke, debris, cracks or earthquake at second 1 (explosión, fuego, humo, escombros, grietas, terremoto); see the skill vf-destruction")
     pl.add_argument("--fault", help="glitch, bluescreen, blackout or pixels over it (or apagon, 'pantalla azul'...); it fails at --at 1.0, so look later")
     pl.add_argument("--celebration", help="confetti, fireworks, coins, bills, money or party in it (or confeti, monedas, billetes...); see it at --at 2")

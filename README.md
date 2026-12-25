@@ -34,6 +34,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters)<br>Saved, by their name: [Makima](#saved-characters) |
 | Places with light | [Escenarios 3D](#escenarios-3d): [every ready place](docs/PLACES.md), at five hours of the day |
 | Weather | [Efectos Climáticos](#efectos-climáticos): rain, storm and thunder, tornado, heat, sandstorm |
+| Hooks of a whole world | [Efectos Espectaculares](#efectos-espectaculares): meteorite, tsunami, volcano, eclipse, zero gravity |
 | Destruction | [Efectos de Destrucción](#efectos-de-destrucción): explosion, smoke, fire, debris, cracks, earthquake |
 | Failures | [Fallos Digitales](#fallos-digitales): glitch, blue screen, blackout with sparks, a world that comes apart in pixels |
 | Celebration and money | [Efectos de Celebración](#efectos-de-celebración): confetti, fireworks, coins, banknotes, party |
@@ -158,6 +159,20 @@ They work at the five moments of the day; in a room or a train they stay behind 
 <img src="docs/images/tools/efectos-climaticos.gif" width="260" alt="A storm over a small house and a tree, with two bolts">
 
 `python -m vectorframes place noodle-stall --weather storm` paints a place under a weather. Source: [`examples/weather.py`](examples/weather.py). The agent finds them in the skill [`vf-weather`](.claude/skills/vf-weather/SKILL.md).
+
+### Efectos Espectaculares
+*(spectacular effects)* A meteorite, a tsunami, a volcano, an eclipse and zero gravity, for the first seconds of a video. Over any Escenario 3D or flat scene: the light changes while you look, things tremble, float or are swept away, and each one brings its sound.
+
+| Meteorito | Tsunami | Volcán | Eclipse | Gravedad cero |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/images/tools/efectos-espectaculares-meteorito.gif" width="170" alt="A ball of fire falls behind a quiet street and the sky burns"> | <img src="docs/images/tools/efectos-espectaculares-tsunami.gif" width="170" alt="A wall of water grows behind a street of Tokyo and covers the picture"> | <img src="docs/images/tools/efectos-espectaculares-volcan.gif" width="170" alt="A volcano bursts behind a beach with a lighthouse"> | <img src="docs/images/tools/efectos-espectaculares-eclipse.gif" width="170" alt="The moon covers the sun over the desert and the crown opens"> | <img src="docs/images/tools/efectos-espectaculares-gravedad.gif" width="170" alt="Everything in a gamer room comes off the floor"> |
+| *"Abre con un meteorito que cae detrás de la ciudad"* | *"Que un tsunami tape la pantalla y salga la siguiente escena"* | *"Un volcán en erupción cuando estalla la polémica"* | *"Un eclipse cuando cierra el estudio"* | *"Con gravedad cero en el cuarto gamer"* |
+
+The meteorite can fall on a spot of the place or break your word; the tsunami can leave the street flooded; the eclipse at night is a red moon. Over any drawing, too:
+
+<img src="docs/images/tools/efectos-espectaculares.gif" width="260" alt="A volcano bursts behind a small house and a tree">
+
+`python -m vectorframes place quiet-street --event meteorito --at 1.8` paints one. Source: [`examples/spectacle.py`](examples/spectacle.py). The agent finds them in the skill [`vf-spectacle`](.claude/skills/vf-spectacle/SKILL.md).
 
 ### Efectos de Destrucción
 *(destruction effects)* An explosion, smoke, fire, debris, cracks and an earthquake, over any Escenario 3D or flat scene. They light the place and throw real shadows, the camera trembles, the buildings lean, your words break into blocks or burn, and each one brings its sound.
