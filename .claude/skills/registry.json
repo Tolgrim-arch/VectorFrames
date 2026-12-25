@@ -293,6 +293,26 @@
     ]
    }
   },
+  "vf-spectacle": {
+   "stage": "look",
+   "use_when": "the user names Efectos Espectaculares, a meteorite, a tsunami, a volcano, an eclipse, a red moon or zero gravity, or the first seconds need a hook on the scale of a world",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "a scene of video.py",
+    "its sound in sound_design.py"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "its blow falls on the second that was chosen"
+    ],
+    "judged": [
+     "the event is the picture of the sentence",
+     "what follows the blow has time to be seen"
+    ]
+   }
+  },
   "vf-weather": {
    "stage": "look",
    "use_when": "the user names Efectos Climáticos, rain, a storm, thunder, a tornado, a day of heat, a desert or a sandstorm, or a scene needs weather or the mood that it gives",
@@ -313,6 +333,66 @@
     ]
    }
   },
+  "vf-destruction": {
+   "stage": "look",
+   "use_when": "the user names Efectos de Destrucción, an explosion, fire, smoke, debris, cracks or an earthquake, or something explodes, burns, collapses or shakes in a scene",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "a scene of video.py",
+    "its sound in sound_design.py"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "no more than three explosions in a second"
+    ],
+    "judged": [
+     "the destruction means something in the story",
+     "the characters and the words react to it"
+    ]
+   }
+  },
+  "vf-faults": {
+   "stage": "look",
+   "use_when": "the user names Fallos Digitales, a glitch, a bug, a blue screen, a crash, a blackout, sparks or a world in pixels, or a story has a hack, a broken launch or servers that go down",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "a scene of video.py",
+    "its sound in sound_design.py"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "bursts are at least 1 s apart"
+    ],
+    "judged": [
+     "the failure is the picture of a fact of the story",
+     "the world was whole before, and the character notices"
+    ]
+   }
+  },
+  "vf-celebration": {
+   "stage": "look",
+   "use_when": "the user names Efectos de Celebración, confetti, fireworks, a rain of coins or banknotes or a party, or a scene celebrates something or speaks of money earned, raised, lost or spent",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "a scene of video.py",
+    "its sound in sound_design.py"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "no piece covers a face"
+    ],
+    "judged": [
+     "the burst falls on its word and pays off the story",
+     "titles are read over the pieces"
+    ]
+   }
+  },
   "vf-magic": {
    "stage": "look",
    "use_when": "the user names Energía y Magia, a portal, an aura, glowing particles or speed lines, somebody arrives, leaves or gets stronger, or the change of place has to be an event",
@@ -325,7 +405,7 @@
    "accepted_when": {
     "verified": [
      "it renders",
-     "the crossing was seen in consecutive frames with preview --3d"
+     "the crossing was seen in consecutive frames with preview --real"
     ],
     "judged": [
      "the magic is what the story says at that word",

@@ -1,5 +1,5 @@
 """Energy and magic over ready places: a portal that somebody jumps out of, three auras, points of light, speed lines, a word that a portal drinks, and three ways to pass from one place to the next.
-    python -m vectorframes preview examples/magic.py --3d --at 1.1 2.0        # as in the video, with its 3D places
+    python -m vectorframes preview examples/magic.py --real --at 1.1 2.0        # as in the video, with its 3D places
     python examples/magic.py                                                  # its sound; then
     python -m vectorframes render examples/magic.py -o out.mp4"""
 

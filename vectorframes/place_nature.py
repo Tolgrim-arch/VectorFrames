@@ -34,7 +34,7 @@ def pine(self: Place, h: float = 6.0, w: float = 3.0, colors: Sequence[str] = PI
         out.append(([*edge, top], colors[0]))
         out.append(([*(tuple((a * 0.86 - w * 0.03 if c == 0 else a + h * 0.03 if c == 1 else a) for c, a in enumerate(e)) for e in edge[: n + 2]), (top[0], top[1] - h * 0.01, 0.0)], colors[1]))
         out.append(([*(tuple((a * 0.72 - w * 0.05 if c == 0 else a + h * 0.055 if c == 1 else a) for c, a in enumerate(e)) for e in edge[1: n - 1]), (top[0] - w * 0.01, top[1] - h * 0.05, 0.0)], colors[2]))
-    self.add(*out, **kw)
+    self.add(*out, **{"of": "pine", **kw})
 
 
 @piece
@@ -74,7 +74,7 @@ def tuft(self: Place, w: float = 0.6, h: float = 0.4, n: int = 13, colors: Seque
         out.append(([(x - b, 0, 0), (x + b, 0, 0), ((x + tx) / 2 + b * 0.7, t * 0.6, 0), (tx, t, 0), ((x + tx) / 2 - b * 0.7, t * 0.6, 0)], colors[(i * 2) % len(colors)]))
         if flower and i % 3 == 1:
             out += [(ring(tx, t, 0, w * 0.075, 8), flower), (ring(tx, t, 0, w * 0.03, 6), BUTTER)]
-    self.add(*out)
+    self.add(*out, of="leaf")
 
 
 @piece
@@ -94,7 +94,7 @@ def fern(self: Place, w: float = 1.0, h: float = 0.7, n: int = 7, colors: Sequen
             for s in (-1, 1):
                 tip = (x + nx * s * L + (x2 - x) / d * L * 0.6, y + ny * s * L + (y2 - y) / d * L * 0.6)
                 out.append(([(x, y, 0), ((x + tip[0]) / 2 + (x2 - x) / d * 0.025, (y + tip[1]) / 2 + (y2 - y) / d * 0.025, 0), (tip[0], tip[1], 0), ((x + tip[0]) / 2 - (x2 - x) / d * 0.025, (y + tip[1]) / 2 - (y2 - y) / d * 0.025, 0)], c))
-    self.add(*out)
+    self.add(*out, of="leaf")
 
 
 @piece

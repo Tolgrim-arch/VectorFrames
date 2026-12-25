@@ -490,8 +490,8 @@ def _main(argv: list[str] | None = None) -> int:
             p.add_argument("--to", dest="t1", type=float)
             p.add_argument("--at", type=float, nargs="+", metavar="S", help="these seconds and no others: --at 0.8 27.5 39")
             p.add_argument("--beats", type=float, nargs="+", metavar="B", help="in a pulse project: these beats, as in --beats 0 8 8.5")
+            p.add_argument("--real", action="store_true", help="painted by the browser, as the video: for scenes with a lit 3D place, where it is the picture to judge and also the faster one")
             p.add_argument("--width", type=int, help="width of each frame in px (default 240; with --at, as large as fits)")
-            p.add_argument("--3d", dest="real", action="store_true", help="painted by the browser of this machine, as in the video: use it to judge scenes with lit 3D places")
         if name == "render":
             p.add_argument("--quality", default="standard")
             p.add_argument("--skip-story-check", action="store_true", help="render even if checks or reviews are not passed (recorded in production.md)")
@@ -514,7 +514,10 @@ def _main(argv: list[str] | None = None) -> int:
     pl.add_argument("--turn", type=float, default=0.0, help="degrees that the camera turns, to see that nothing is missing at the sides")
     pl.add_argument("--slide", type=float, default=0.0, help="metres that the camera walks to the right")
     pl.add_argument("--at", type=float, default=0.0, help="the second to look at, in a place where something moves by itself (moving-train)")
-    pl.add_argument("--weather", help="rain, storm, tornado, heat or sandstorm over it (or lluvia, tormenta, calor...); a storm has its bolt at --at 1.23")
+    pl.add_argument("--weather", "--event", help="rain, storm, tornado, heat or sandstorm over it (or lluvia, tormenta, calor...); a storm has its bolt at --at 1.23. Also meteor, tsunami, volcano, eclipse or zero-gravity (or meteorito, volcán, gravedad cero...): look at --at 0.8, 1.8 and 3.5")
+    pl.add_argument("--destruction", help="explosion, fire, smoke, debris, cracks or earthquake at second 1 (explosión, fuego, humo, escombros, grietas, terremoto); see the skill vf-destruction")
+    pl.add_argument("--fault", help="glitch, bluescreen, blackout or pixels over it (or apagon, 'pantalla azul'...); it fails at --at 1.0, so look later")
+    pl.add_argument("--celebration", help="confetti, fireworks, coins, bills, money or party in it (or confeti, monedas, billetes...); see it at --at 2")
     pl.add_argument("-o", "--out", help="a folder (default: ./build/place)")
     rh = sub.add_parser("rhythm", help="how tightly picture and sound are tied in any MP4: tempo, distance to the beat, hits seen and heard together, loop")
     rh.add_argument("video")
@@ -667,7 +670,7 @@ def _main(argv: list[str] | None = None) -> int:
         if not a.what:
             print(listed())
             return 0
-        print("\n".join(map(str, placeview.look(a.what, a.moment, a.out, vector=a.vector, camera=placeview.Camera(x=a.slide, turn=a.turn), at=a.at, weather=a.weather))))
+        print("\n".join(map(str, placeview.look(a.what, a.moment, a.out, vector=a.vector, camera=placeview.Camera(x=a.slide, turn=a.turn), at=a.at, weather=a.weather, destruction=a.destruction, fault=a.fault, celebration=a.celebration))))
         return 0
     if a.cmd == "rhythm":
         from vectorframes import rhythm

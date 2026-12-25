@@ -34,7 +34,7 @@ composition = Composition(scenes=[Scene("s", D, background="#000000", elements=[
 - **A flat scene**: `*m.around(dur, background, house, hero)`, with positions in px: `m.portal((x, y))` is its foot, `m.aura("power", on=hero)`, or `on=(x, y), h=600`. Put the landscape in one `Group`, first: the door stands in front of it and behind the rest.
 - **Sound**, in sound_design.py: `m.sound(design, s.start, s.duration)`: doors, landings, auras, lines. `gain=` moves all of it.
 - **With weather**: `m.over(place, dur, camera, weather=storm)`, the place built with `storm.light`.
-- **See it** as in the video: `python -m vectorframes preview file.py --3d --at 1.1 2.0`.
+- **See it** as in the video: `python -m vectorframes preview file.py --real --at 1.1 2.0`.
 
 ## What you choose
 - `magic(color)`: `violet` (arcane), `blue`, `green`, `gold`, `red`, `pink`, `dark`, their names in Spanish, or one `"#38c0ff"` of a brand. Auras have their own colour unless `color=` says another.
@@ -71,7 +71,7 @@ In `vectorframes.energy`, elements for any scene: `conjure(logo, at=1.7)` someth
 - The door is behind who comes out of it: its z is greater. If it is refused, put it farther.
 - A place that is seen twice at once (door, passage) costs twice the render during that second only.
 - Lines flow and lights breathe; nothing blinks. Do not add flashes: a screen that blinks can hurt people with epilepsy.
-- Judge the second of the crossing in consecutive frames: `preview file.py --3d --from 4.2 --to 5 --count 8`.
+- Judge the second of the crossing in consecutive frames: `preview file.py --real --from 4.2 --to 5 --count 8`.
 - You cannot listen: do not say that it sounds good; levels are measured.
 
 Finished, with everything: `examples/magic.py`.

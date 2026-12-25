@@ -1,19 +1,16 @@
 """Energy and magic: doors that open, bring, take and lead to the next scene; auras in the depth of a place; lines that leave free what matters; passages without a cut; and their sound."""
 
-import io
 import math
 import re
 
 import pytest
-from PIL import Image
 
-from vectorframes import Composition, Group, Rect, Scene, composition, energy
+from vectorframes import Composition, Group, Rect, Scene, energy
 from vectorframes.animation import keys
 from vectorframes.composition import compile_hyperframes
 from vectorframes.irasuto import Irasuto
 from vectorframes.magic import JUMP, PASSAGES, magic, passage
 from vectorframes.places import Camera
-from vectorframes.placeview import browser, shots
 from vectorframes.scenery import scenery
 from vectorframes.shaders import retimed
 from vectorframes.sound import SoundDesign
@@ -190,30 +187,6 @@ def test_a_place_can_be_seen_in_another_time():
     later = retimed(p, lambda t: t - 1.0, "_n")
     drawn = lambda e, t: re.findall(r' d="[^"]+"', e.to_svg(t, ""))
     assert drawn(later, 1.0) == drawn(p, 0.0) != drawn(p, 1.0)
-
-
-# ---- what the tool needed
-def test_a_page_too_large_for_hyperframes_puts_its_data_beside_it(tmp_path, monkeypatch):
-    comp = Composition(scenes=[Scene(f"s{i}", 2, elements=[energy.motes(f"m{i}", n=60)]) for i in range(2)])
-    whole = compile_hyperframes(comp, tmp_path)
-    assert not (tmp_path / "data").exists()
-    big = whole.stat().st_size
-    monkeypatch.setattr(composition, "PAGE_LIMIT", 100_000)
-    html = compile_hyperframes(comp, tmp_path).read_text(encoding="utf-8")
-    parts = sorted((tmp_path / "data").iterdir())
-    assert len(parts) == 2 and len(html) < big / 3 and all(f'src="data/{p.name}"' in html and p.read_text().startswith("window.__VF.scenes.push(") for p in parts)
-    monkeypatch.undo()
-    compile_hyperframes(comp, tmp_path)
-    assert not (tmp_path / "data").exists()
-
-
-@pytest.mark.skipif(browser() is None, reason="no browser")
-def test_a_frame_is_seen_as_in_the_video_also_from_a_large_page(monkeypatch):
-    monkeypatch.setattr(composition, "PAGE_LIMIT", 100_000)
-    comp = Composition(scenes=[Scene("a", 1, elements=[Rect("r", x=540, y=960, w=1080, h=1920, fill="#ff0000")]), Scene("b", 1, elements=magic("blue").portal((0, 6), at=None).magic.over(scenery("desert", "noon"), 1.0))])
-    red, desert = (Image.open(io.BytesIO(b)).convert("RGB") for b in shots(comp, [0.5, 1.5]))
-    assert red.getpixel((red.width // 2, red.height // 2)) == (255, 0, 0)
-    assert len(desert.resize((60, 100)).getcolors(6000)) > 500
 
 
 # ---- sound

@@ -41,7 +41,7 @@ stall.stand(ana, "guest", tall=1.5)                               # or stand(ana
 walk = Camera(x=keys((0, -.6), (D, -.05, "smooth")), turn=keys((0, -4), (D, 0, "smooth")))
 composition = Composition(scenes=[Scene("s", D, background="#000000", elements=[stall.element("stall", D, walk)])])
 ```
-`python -m vectorframes place noodle-stall` paints its five moments in one sheet. The same lines go in a scene of video.py, with `s.duration`. **Rain, a storm, a tornado, heat, sand** over any of them, with their light: skill `vf-weather`, or `place noodle-stall --weather storm`. To pass from one hour to another, cut or dissolve between two scenes of the same place with the same camera.
+`python -m vectorframes place noodle-stall` paints its five moments in one sheet. The same lines go in a scene of video.py, with `s.duration`. **Rain, a storm, a tornado, heat, sand** over any of them, with their light: skill `vf-weather`, or `place noodle-stall --weather storm`. **A glitch, a blue screen, a blackout with sparks, a world in pixels** over any of them: skill `vf-faults`, or `--fault blackout --at 1.9`. **Confetti, fireworks, coins, banknotes** in it: skill `vf-celebration`. To pass from one hour to another, cut or dissolve between two scenes of the same place with the same camera.
 
 ## The five moments are the norm
 **Every ready-made place exists at dawn, morning, noon, afternoon and night**: the user asked for it. One function `place(light)` builds them all; `p.light.name` says which one it is, for the few things that change:
@@ -96,7 +96,7 @@ Two or three rounds are normal.
 Changing it: both painters together (the vector one in `places.py`, the 3D one in `places_gl.js`), then the five moments of every ready place again, and only if the user asks.
 
 ## Traps
-- `video.py` paints in 3D; `boards`, SVG files and `preview` use the vector painter: the same picture, but slow (8 s a frame, 25 at night). **`preview <file or slug> --3d` paints as the video does** (4 s a frame): use it for any scene with a place.
+- `video.py` paints in 3D; `boards`, SVG files and `preview` use the vector painter: the same picture, but slow (8 s a frame, 25 at night). **`preview <file or slug> --real` paints as the video does** (4 s a frame): use it for any scene with a place.
 - Things that are alive in the air of a place: weather in `vf-weather`, portals, auras and lights in `vf-magic`.
 - A render costs 2 to 4 s per frame here without a graphics card, only while the camera or somebody moves. A camera that rests costs nothing: move, then stop.
 - Look at the first and the last frame of the camera: whoever stands near the edge gets cut (`--turn`, `--slide`).
