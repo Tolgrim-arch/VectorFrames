@@ -14,7 +14,7 @@ window.VFPlaces = (() => {
   const SHADERS = {
     sun: [`in vec3 pos; in vec2 uv; out vec2 q; uniform vec3 move; ${SUN} void main(){ q=uv; gl_Position=vec4(sun(pos+move),1.); }`, CUT],
     lamp: [`in vec3 pos; in vec2 uv; out vec2 q; uniform vec3 move,at,A,B,C; uniform float reach; ${LAMP} void main(){ q=uv; vec3 v=pos+move-at; float z=dot(v,C); gl_Position=vec4(dot(v,A)/T, dot(v,B)/T, deep(max(z,1e-4),reach)*z, z); }`, CUT],
-    main: [`in vec3 pos,col,nor; in vec2 uv; out vec3 W,C,N; uniform vec3 slide; ${EYE} void main(){ W=pos+slide; C=col; N=nor; gl_Position=seen(W); }`,
+    main: [`in vec3 pos,col,nor; in vec2 uv; out vec3 W,C,N; uniform vec3 slide; uniform float sway; ${EYE} void main(){ W=pos+slide; C=col; N=nor; gl_Position=seen(W+vec3(sway*W.y,0.,0.)); }`,
       `in vec3 W,C,N; out vec4 o; ${SUN} ${LAMP} uniform sampler2D map; uniform sampler2D lm0,lm1,lm2,lm3,lm4,lm5; uniform vec3 key,blue,ember,peach,veil,air; uniform float veiled,aired,bias,soften,nearer; uniform int lamps;
       uniform vec3 lat[6],lcol[6],lA[6],lB[6],lC[6]; uniform vec3 lpar[6]; // reach, power, throws
       float hit(vec3 s,vec2 d,vec2 tilt){ return texture(map,s.xy+d).r<s.z+dot(tilt,d)-bias?1.:0.; }      // tilt: the depth of the surface itself at each sample, so that it never shades itself
@@ -25,7 +25,7 @@ window.VFPlaces = (() => {
           for(int k=0;k<24;k++){ float g=float(k)*2.39996, r=sqrt((float(k)+.5)/24.)*.0032; s+=far(i,u+vec2(cos(g),sin(g))*r)<me?0.:1.; } a*=s/24.; }
         return min(a,1.); }
       void main(){
-        if(nearer>0. && 1./gl_FragCoord.w>=nearer) discard;
+        if(nearer!=0. && 1./gl_FragCoord.w>=abs(nearer)) discard; if(nearer<0. && W.y<.2 && (N.y>.9 || N==vec3(0.))) discard;     // negative: the floor does not count
         if(N==vec3(0.)){ o=vec4(C,1.); return; }
         float k=-dot(N,L), hard=1., soft=1.;
         if(k>.02){ vec3 s=sun(W+N*.006)*.5+.5; hard=0.; soft=0.; vec2 tilt=vec2(dot(N,U)*wide.x,dot(N,V)*wide.y)/k/wide.z;
@@ -98,7 +98,7 @@ window.VFPlaces = (() => {
     for (const s of S.sheets) {
       const p = s.b[0][0], n = newell(p), side = dot(n, sub(S.eye, p[0])) < 0 ? -1 : 1, up = s.n || n.map(x => x * side);
       const put1 = ([q, c, own]) => put(q, rgb(c), own ? [0, 0, 0] : up, n);
-      const run = { body: s.b.map(put1), marks: s.m.map(put1), move: s.v }; if (!s.h) runs.push(run); if (s.c) casts.push(...run.body);
+      const run = { body: s.b.map(put1), marks: s.m.map(put1), move: s.v, born: s.t }; if (!s.h) runs.push(run); if (s.c) casts.push(...run.body);
     }
     const figures = [];
     for (const f of S.figures) {
@@ -115,6 +115,7 @@ window.VFPlaces = (() => {
   // ------------------------------------------------------------------ painting
   function project(S, c, p) { const a = S.yaw + c[3] * Math.PI / 180, x = p[0] - c[0], y = p[1] - S.eye[1] - c[1], z = p[2] - c[2], d = x * Math.sin(a) + z * Math.cos(a), m = S.f * c[4] / d; return [S.cx + m * (x * Math.cos(a) - z * Math.sin(a)), S.horizon - m * y]; }
   function draw(R, now, over, bare) {
+    const live = R.S.live ? now.slice(-R.S.live) : [0], level = i => live.length > 1 ? live[1 + i] : 1; if (R.S.live) now = now.slice(0, -R.S.live);      // how much everything leans, and the level of each lamp
     const { S, runs, casts, figures } = R, W = S.w, H = S.h, c = now.slice(0, 5), poses = figures.map((_, i) => now.slice(5 + 4 * i, 9 + 4 * i)), rest = now.slice(5 + 4 * figures.length), time = now[now.length - 1];
     const attrs = () => { gl.bindBuffer(gl.ARRAY_BUFFER, R.b); [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 2, 36]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, o); }); };
     const plain = b => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); [1, 2, 3].forEach(i => gl.disableVertexAttribArray(i)); };
@@ -134,12 +135,13 @@ window.VFPlaces = (() => {
     if (box) { gl.enable(gl.SCISSOR_TEST); gl.scissor(...box); }
     bind(0, R.sun.map); S.lamps.forEach((l, i) => { if (l.map) bind(2 + i, l.map.map); }); for (let i = S.lamps.length; i < 6; i++) bind(2 + i, P.white);
     const six = f => { const a = S.lamps.map(f).flat(); while (a.length < 18) a.push(0); return a; };
-    attrs(); use(P.main, { ...light, ...eye, map: 0, lm0: 2, lm1: 3, lm2: 4, lm3: 5, lm4: 6, lm5: 7, key: rgb(S.key), blue: rgb(S.blue), ember: rgb(S.ember), peach: rgb(S.peach), veil: rgb(S.veil), veiled: S.veiled, air: rgb(S.air), aired: S.aired, bias: .0048 / S.half[2], soften: .0154, nearer: over ? rest[0] : 0,
-      lamps: S.lamps.length, lat: six(l => l.at), lcol: six(l => rgb(l.color)), lA: six(l => l.A), lB: six(l => l.B), lC: six(l => l.aim), lpar: six(l => [l.reach, l.power, l.map ? 1 : 0]) });
+    attrs(); use(P.main, { ...light, ...eye, map: 0, lm0: 2, lm1: 3, lm2: 4, lm3: 5, lm4: 6, lm5: 7, key: rgb(S.key), blue: rgb(S.blue), ember: rgb(S.ember), peach: rgb(S.peach), veil: rgb(S.veil), veiled: S.veiled, air: rgb(S.air), aired: S.aired, bias: .0048 / S.half[2], soften: .0154, nearer: over ? rest[0] : 0, sway: live[0],
+      lamps: S.lamps.length, lat: six(l => l.at), lcol: six(l => rgb(l.color)), lA: six(l => l.A), lB: six(l => l.B), lC: six(l => l.aim), lpar: six((l, i) => [l.reach, l.power * level(i), l.map ? 1 : 0]) });
     gl.enable(gl.STENCIL_TEST); gl.enable(gl.POLYGON_OFFSET_FILL); let id = 0;
     let slid = false; const slide = d => gl.uniform3fv(P.main.where.slide[0], d);
     slide([0, 0, 0]);
     for (const r of runs) {                                                      // marks are paint: they go where their sheet has been painted, and never compete with it for depth
+      if (r.born > time) continue;
       if (r.move) { const [x, y, z, loop] = r.move, v = Math.hypot(x, y, z), k = v ? (v * time) % loop / v : 0; slide([x * k, y * k, z * k]); slid = true; } else if (slid) { slide([0, 0, 0]); slid = false; }
       if (++id > 254) { id = 1; gl.clear(gl.STENCIL_BUFFER_BIT); }
       gl.stencilFunc(gl.ALWAYS, id, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE); let k = 0;
@@ -149,7 +151,7 @@ window.VFPlaces = (() => {
     gl.disable(gl.STENCIL_TEST); gl.disable(gl.POLYGON_OFFSET_FILL);
     if (!over && S.lamps.some(l => l.halo)) {
       plain(P.square); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
-      for (const l of S.lamps) if (l.halo) { use(P.halo, { ...eye, at: l.at, size: l.halo, tone: rgb(l.color), power: l.power }); gl.drawArrays(gl.TRIANGLES, 0, 6); }
+      for (const [i, l] of S.lamps.entries()) if (l.halo) { use(P.halo, { ...eye, at: l.at, size: l.halo, tone: rgb(l.color), power: l.power * level(i) }); gl.drawArrays(gl.TRIANGLES, 0, 6); }
       gl.disable(gl.BLEND); gl.depthMask(true);
     }
     gl.disable(gl.SCISSOR_TEST);

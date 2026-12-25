@@ -159,6 +159,7 @@ class Sheet:
     seen: bool = True                                                          # False: nobody sees it, only its shadow (a branch or a wall that is "out of the picture")
     move: tuple[float, float, float, float] | None = None                      # it slides for ever: metres per second in x, y, z, and the metres after which it begins again. It throws no shadow
     out: P3 | None = None                                                      # the side of a solid that is outside: from the other one it is not seen
+    born: float | None = None                                                  # the second at which it appears: a crack, a scorch. It throws no shadow
 
 
 @dataclass
@@ -170,6 +171,7 @@ class Lamp:
     aim: P3 = (0.0, -1.0, 0.0)
     halo: float = 0.0
     shadows: bool = True
+    level: Any = None                                                          # an `Anim` from 0 to 1 that multiplies its power: an explosion, a fire that flickers, a lamp that fails
 
 
 @dataclass
@@ -293,6 +295,19 @@ def _affine(mul: Sequence[float], add: Sequence[float]) -> Effect:
     return Effect(lambda b, src, t: b.both(b.matrix(src, *rows, (0, 0, 0, 1, 0)), src, "in"))
 
 
+def _affine_now(at: Callable[[float], tuple[Sequence[float], Sequence[float]]]) -> Effect:
+    def make(b, src: str, t: float) -> str:
+        mul, add = at(t)
+        return b.both(b.matrix(src, *(tuple(mul[i] if j == i else add[i] if j == 4 else 0 for j in range(5)) for i in range(3)), (0, 0, 0, 1, 0), live=True), src, "in")
+
+    return Effect(make)
+
+
+def _ground(s: Sheet) -> bool:
+    """Whether a sheet is floor: flat, and no higher than a step."""
+    return all(q[1] < 0.2 for p, _ in s.body for q in p) and abs(normal(s.body[0][0])[1]) > 0.9
+
+
 # ----------------------------------------------------------------------------- the place
 class Place:
     def __init__(self, light: str | Light = "morning", *, width: int = 1080, height: int = 1920, horizon: float | None = None, eye: float = 1.55, turn: float = 0.0, lens: float = 1.16,
@@ -315,6 +330,8 @@ class Place:
         self.spots: dict[str, tuple[float, ...]] = {}                              # where somebody can stand: name -> x, z and, if there is a step, its height
         self.focus = focus or (7 * self.space.s, eye + 1, 7 * self.space.c)
         self.clouds: list[tuple[list[tuple[float, float, float]], float]] = CLOUDS
+        self.sway: Any = 0.0                                                       # metres that everything leans to the right for each metre of height; an `Anim` in an earthquake
+        self.things: list[tuple[Any, ...]] = []                                    # see `amid`
 
     # ------------------------------------------------------------------ building
     def add(self, *body: Face, marks: Sequence[Face] = (), **kw: Any) -> Sheet:
@@ -327,6 +344,8 @@ class Place:
         if self._awake:
             warm = lambda c: c if isinstance(c, Glow) else self.glow(c, _over(c, "#ffd99a", 0.2), self._awake)
             body, marks = [(q, warm(c)) for q, c in body], [(q, warm(c)) for q, c in marks]
+        if kw.get("born") is not None:
+            kw["casts"] = False
         if self._move is not None:
             kw = {**kw, "move": self._move, "casts": False}
         self.sheets.append(Sheet(list(body), list(marks), **kw))
@@ -381,12 +400,19 @@ class Place:
         for p, n, c in faces:
             self.add((p, c), marks=marks if n == (0, 0, -1) else (), out=n, **kw)
 
-    def lamp(self, x: float, y: float, z: float, color: str = "#ffd08a", *, reach: float = 4.0, power: float = 1.0, aim: P3 = (0, -1, 0), halo: float = 0.0, shadows: bool = True, always: bool = False) -> None:
+    def lamp(self, x: float, y: float, z: float, color: str = "#ffd08a", *, reach: float = 4.0, power: float = 1.0, aim: P3 = (0, -1, 0), halo: float = 0.0, shadows: bool = True, always: bool = False, level: Any = None) -> None:
         """A light with a colour, that is on as much as the moment says (`always`: also by day). It gives back the colours of the day around it, up to `reach` metres, inside a wide cone towards `aim`.
-        Put it just outside the thing that shines, which is painted with `Glow`. halo: metres of the light seen in the air."""
+        Put it just outside the thing that shines, which is painted with `Glow`. halo: metres of the light seen in the air. level: an `Anim` from 0 to 1, for a light that is born, flickers or dies; it lights the
+        characters too, and goes before the other lamps, because a place paints six."""
         k = power * (1.0 if always else self.light.lamps)
         if k > 0:
-            self.lamps.append(Lamp(self.placed((x, y, z)), color, reach, k, unit(self.placed(aim, direction=True)), halo, shadows))
+            self.lamps.insert(len(self.lamps) if level is None else 0, Lamp(self.placed((x, y, z)), color, reach, k, unit(self.placed(aim, direction=True)), halo, shadows, level))
+
+    def amid(self, far: float, things: Sequence[Element]) -> Place:
+        """Elements in px that stand on the floor of the place, `far` metres from the camera: an explosion, a fire, a cloud of smoke. What is nearer, characters too, passes in front of them; the floor never does.
+        `element` puts them there, and so does everything that calls it, as a weather."""
+        self.things.append((far, list(things), True))
+        return self
 
     def glow(self, day: str, night: str, k: float = 1.0) -> str:
         """The colour of something with a light inside: `day` when it is off, `night`, shining, when it is on."""
@@ -501,9 +527,28 @@ class Place:
         mul = [k * (1 - li.aired) * (1 - dark) + b * (1 - li.veiled / 3) * dark for k, b in zip(key, blue, strict=True)]
         plus = [a * li.aired * (1 - dark) + v * li.veiled / 3 * dark for a, v in zip(air, veil, strict=True)]
         for lamp in self.lamps:
+            if lamp.level is not None:                                         # see `_tint_now`
+                continue
             k = 0.7 * max(self.lamp_at(lamp, p) for p in spots)
             mul, plus = [m * (1 - k) + c * k for m, c in zip(mul, rgb(_over(lamp.color, "#ffffff", 0.4)), strict=True)], [a * (1 - k) for a in plus]
         return mul, plus
+
+    def _tint_now(self, x: float, z: float, tall: float, y: float) -> Callable[[float], tuple[list[float], list[float]]] | None:
+        """The same at each moment, when a lamp whose level changes reaches the figure; None if there is not one."""
+        spots = [(x + dx * tall, y + dy * tall, z) for dx, dy in ((0, 0.9), (-0.12, 0.6), (0.12, 0.6), (0, 0.35))]
+        live = [(lamp.level, rgb(_over(lamp.color, "#ffffff", 0.4)), k) for lamp in self.lamps if lamp.level is not None and (k := 0.7 * max(self.lamp_at(lamp, p) for p in spots)) > 0.01]
+        if not live:
+            return None
+        mul, plus = self.tint(x, z, tall, y)
+
+        def now(t: float) -> tuple[list[float], list[float]]:
+            m, a = mul, plus
+            for level, tone, top in live:
+                k = top * max(0.0, min(1.0, _at(level, t)))
+                m, a = [v * (1 - k) + c * k for v, c in zip(m, tone, strict=True)], [v * (1 - k) for v in a]
+            return m, a
+
+        return now
 
     # ------------------------------------------------------------------ vector painter
     def _colour(self, s: Sheet, c: str, lit: bool, lamps: Sequence[tuple[Lamp, float]] = ()) -> str:
@@ -596,8 +641,15 @@ class Place:
             before = max(before, now)
         return out
 
-    def painted(self, t: float = 0.0, camera: Camera | None = None, prefix: str = "p", *, nearer: float | None = None, bare: bool = False) -> Group:
-        """Everything as vector shapes under one crayon. nearer: only what is closer to the camera than so many metres, to be put over a figure. bare: without its sky."""
+    def painted(self, t: float = 0.0, camera: Camera | None = None, prefix: str = "p", *, nearer: float | None = None, bare: bool = False, floor: bool = True) -> Group:
+        """Everything as vector shapes under one crayon. nearer: only what is closer to the camera than so many metres, to be put over a figure; floor=False: without the ground. bare: without its sky."""
+        if any(k.level is not None for k in self.lamps):                       # the lamps as they are at t
+            kept, self.lamps = self.lamps, [k if k.level is None else replace(k, power=k.power * max(0.0, min(1.0, _at(k.level, t))), level=None) for k in self.lamps]
+            try:
+                self.lamps = [k for k in self.lamps if k.power > 0.01]
+                return self.painted(t, camera, prefix, nearer=nearer, bare=bare, floor=floor)
+            finally:
+                self.lamps = kept
         from vectorframes.finish import Finish
 
         cam = (camera or Camera()).at(t)
@@ -609,7 +661,7 @@ class Place:
             turned = math.tan(math.radians(cam[3])) * self.space.f
             out += [] if bare else [Group(f"{prefix}_sky", x=-turned, children=self.sky(prefix))]
         else:
-            shown = [s for s in shown if max(eye._view(q)[2] for p, _ in s.body for q in p) < nearer]
+            shown = [s for s in shown if max(eye._view(q)[2] for p, _ in s.body for q in p) < nearer and (floor or not _ground(s))]
         for i, s in enumerate(_far_first(shown, eye)):
             out += self._sheet(i, s, eye, figures, f"{prefix}{i}")
         for k, lamp in enumerate(self.lamps if nearer is None else ()):
@@ -620,15 +672,30 @@ class Place:
         return Group(f"{prefix}_place", children=out, finish=Finish("crayon"))
 
     def now(self, t: float) -> list[Sheet]:
-        """The sheets as they are at t seconds: those that slide, in their place."""
+        """The sheets as they are at t seconds: those that slide, in their place; those that are not born, not yet; all of them leaning, in an earthquake."""
+        lean = _at(self.sway, t)
+
         def slid(s: Sheet) -> Sheet:
-            if s.move is None:
+            if s.move is None and not lean:
                 return s
-            d = moved(s.move, t)
-            go = lambda faces: [([(x + d[0], y + d[1], z + d[2]) for x, y, z in f], c) for f, c in faces]
+            d = moved(s.move, t) if s.move else (0.0, 0.0, 0.0)
+            go = lambda faces: [([(x + d[0] + lean * y, y + d[1], z + d[2]) for x, y, z in f], c) for f, c in faces]
             return replace(s, body=go(s.body), marks=go(s.marks))
 
-        return [slid(s) for s in self.sheets]
+        return [slid(s) for s in self.sheets if s.born is None or t >= s.born - 1e-6]
+
+    def _time(self, t: float) -> float | None:
+        """What the picture of the sheets depends on: the time if something slides for ever, until the last one is born, or never."""
+        if any(s.move for s in self.sheets):
+            return round(t, 4)
+        born = [s.born for s in self.sheets if s.born is not None]
+        return round(min(t, max(born) + 0.02), 4) if born else None
+
+    def _live(self, t: float) -> list[float]:
+        """What also changes: how much it leans, and the level of each lamp."""
+        if not isinstance(self.sway, Anim) and not self.sway and all(k.level is None for k in self.lamps[:6]):
+            return []
+        return [round(_at(self.sway, t), 5), *(1.0 if k.level is None else round(max(0.0, min(1.0, _at(k.level, t))), 3) for k in self.lamps[:6])]
 
     def sky(self, prefix: str = "p", more: float = 0) -> list[Element]:
         """Paint for behind: more px at each side, for a camera that turns."""
@@ -656,9 +723,9 @@ class Place:
         return out
 
     # ------------------------------------------------------------------ for a scene
-    def element(self, id: str, dur: float = 4.0, camera: Camera | None = None, *, shadow_fps: float = 8, behind: Sequence[Element] = (), within: Sequence[tuple[float, Sequence[Element]]] = ()) -> Group:
+    def element(self, id: str, dur: float = 4.0, camera: Camera | None = None, *, shadow_fps: float = 8, behind: Sequence[Element] = (), within: Sequence[tuple[Any, ...]] = ()) -> Group:
         """The place with its figures, as one element of a scene. shadow_fps: new silhouettes per second for the shadow of a figure that moves.
-        behind: elements in px between the sky and everything that is built (a bolt, a balloon, a plane). within: (metres, elements): the same, at a distance: what is nearer covers them. `weather.over` uses both."""
+        behind: elements in px between the sky and everything that is built (a bolt, a balloon, a plane). within: (metres, elements): the same, at a distance: what is nearer covers them. `weather.over` uses both. Those of `amid` go too."""
         cam = camera or Camera()
         for f in self.figures:
             if f.el is None:
@@ -672,20 +739,41 @@ class Place:
         if behind:
             turned = _Shift(self, cam) if isinstance(cam.turn, Anim) else _Shift(self, cam).value(0.0)
             kids = [Group(f"{id}_sky", x=turned, children=self.sky(f"{id}s", MORE)), *behind, *kids]
-        for k, (far, things) in enumerate(sorted(within, key=lambda w: -w[0])):
-            kids += [*things, _Layer(f"{id}_w{k}", place=self, camera=cam, dur=dur, shadow_fps=shadow_fps, cut=far)]
+        amid = sorted([*within, *self.things], key=lambda w: -w[0])
+
+        def between(than: float) -> None:
+            """What stands farther than so many metres, before what comes next."""
+            while amid and amid[0][0] >= than:
+                far, things, standing = (*amid.pop(0), False)[:3]
+                kids.extend(things)
+                if not standing or self._nearer(far, cam, dur):
+                    kids.append(_Layer(f"{id}_w{len(within) + len(self.things) - len(amid) - 1}", place=self, camera=cam, dur=dur, shadow_fps=shadow_fps, cut=far, floor=not standing))
+
         for i, f in enumerate(sorted(self.figures, key=depth, reverse=True)):
+            between(depth(f))
             put = [_Foot(self, cam, f, k) for k in range(3)]
             moves = any(isinstance(v, Anim) for v in (cam.x, cam.y, cam.z, cam.turn, cam.zoom, f.x, f.y, f.z))
             x, y, s = put if moves else [a.value(0.0) for a in put]
-            mul, plus = self.tint(_at(f.x, 0), _at(f.z, 0), f.tall, _at(f.y, 0)) if f.tint else ([1, 1, 1], [0, 0, 0])
+            stands = (_at(f.x, 0), _at(f.z, 0), f.tall, _at(f.y, 0))
+            mul, plus = self.tint(*stands) if f.tint else ([1, 1, 1], [0, 0, 0])
+            now = self._tint_now(*stands) if f.tint else None
             same = all(abs(m - 1) < 0.004 for m in mul) and all(abs(a) < 0.004 for a in plus)
             m = 0.75 * f.px
-            who = f.el if same else Shader(f"{id}_t{i}", [f.el], _affine(mul, plus), area=(-m, -f.px - m * 0.6, 2 * m, f.px + m))
+            who = f.el if same and not now else Shader(f"{id}_t{i}", [f.el], _affine_now(now) if now else _affine(mul, plus), area=(-m, -f.px - m * 0.6, 2 * m, f.px + m))
             kids.append(Group(f"{id}_f{i}", x=x, y=y, scale_x=s, scale_y=s, children=[who]))
             if self._in_front(f, cam, dur):
                 kids.append(_Layer(f"{id}_l{i + 1}", place=self, camera=cam, dur=dur, shadow_fps=shadow_fps, over=f))
+        between(-1e9)
         return Group(id, children=kids)
+
+    def _nearer(self, far: float, cam: Camera, dur: float) -> bool:
+        """Whether something that is not the floor is ever nearer than so many metres, and in the picture."""
+        for t in (0.0, dur / 2, dur):
+            eye = _Eye(self.space, cam.at(t))
+            for s in self.sheets:
+                if s.seen and not _ground(s) and min(eye._view(q)[2] for p, _ in s.body for q in p) < far - 0.02 and _meet(_box("".join(eye.outline(p) for p, _ in s.body)), (0, 0, self.w, self.h)):
+                    return True
+        return False
 
     def _in_front(self, f: Figure, cam: Camera, dur: float) -> bool:
         """Whether something of the place is ever nearer than a figure and over it."""
@@ -709,7 +797,7 @@ class Place:
         for s in self.sheets:
             flat = lambda c, s=s: self._colour(s, c, True) if not s.takes else _over(c, li.haze, s.far) if s.far and not isinstance(c, Glow) else str(c)
             pack = lambda faces, s=s, flat=flat: [[[[round(v, 3) for v in q] for q in p], flat(c), int(isinstance(c, Glow) or not s.takes)] for p, c in faces]
-            sheets.append({"b": pack(s.body), "m": pack(s.marks), "c": int(s.casts), **({} if s.seen else {"h": 1}), **({"v": [round(v, 4) for v in s.move]} if s.move else {}), **({"n": s.out} if s.out else {})})
+            sheets.append({"b": pack(s.body), "m": pack(s.marks), "c": int(s.casts), **({} if s.seen else {"h": 1}), **({"v": [round(v, 4) for v in s.move]} if s.move else {}), **({"n": s.out} if s.out else {}), **({"t": round(s.born, 4)} if s.born is not None else {})})
         u = unit(cross((0, 1, 0), self.sun))
         v = cross(self.sun, u)
         seen = [q for s in self.sheets if s.takes and s.seen for p, _ in s.body for q in self._in_view(p)] or [(0, 0, 5)]
@@ -717,7 +805,7 @@ class Place:
         span = [(min(d), max(d)) for d in ([dot(q, u) for q in seen], [dot(q, v) for q in seen], depth)]
         return {"w": self.w, "h": self.h, "sun": self.sun, "u": u, "v": v, "mid": [round((a + b) / 2, 3) for a, b in span], "half": [round((b - a) / 2 + 0.3, 3) for a, b in span], "eye": eye, "yaw": math.atan2(self.space.s, self.space.c),
                 "f": self.space.f, "horizon": self.space.horizon, "cx": self.space.cx, "focus": self.focus, "key": li.key, "blue": li.blue, "ember": li.ember, "peach": li.peach, "veil": li.veil, "veiled": li.veiled, "air": li.air, "aired": li.aired,
-                "lamps": [{"at": k.at, "color": k.color, "reach": k.reach, "power": round(k.power, 3), "aim": k.aim, "halo": k.halo, "shadows": int(k.shadows)} for k in self.lamps[:6]], "sheets": sheets}
+                "lamps": [{"at": k.at, "color": k.color, "reach": k.reach, "power": round(k.power, 3), "aim": k.aim, "halo": k.halo, "shadows": int(k.shadows)} for k in self.lamps[:6]], "live": len(self._live(0.0)), "sheets": sheets}
 
     def _in_view(self, p: Sequence[P3]) -> list[P3]:
         """The part of a face that the camera sees, with room for it to move."""
@@ -796,7 +884,7 @@ def _bare(svg: str) -> str:
 
 @dataclass
 class _Layer(Element):
-    """The picture of a place: a canvas painted by places_gl.js in a page, vector shapes everywhere else. over: only what is nearer than this figure; cut: than so many metres. bare: without its sky."""
+    """The picture of a place: a canvas painted by places_gl.js in a page, vector shapes everywhere else. over: only what is nearer than this figure; cut: than so many metres (floor=False: and is not the ground). bare: without its sky."""
 
     place: Any = None
     camera: Any = None
@@ -806,6 +894,7 @@ class _Layer(Element):
     cut: float | None = None
     bare: bool = False
     clock: Callable[[float], float] | None = None                              # the second of the place that is seen at t: `shaders.retimed` freezes it with this
+    floor: bool = True
 
     def __post_init__(self) -> None:
         super().__post_init__()
@@ -828,9 +917,10 @@ class _Layer(Element):
         if self.over is not None:
             out += [round(_Eye(p.space, self.camera.at(t))._view((_at(self.over.x, t), 0, _at(self.over.z, t)))[2] - 0.02, 3), *(round(v) for v in p._around(self.over, t, self.camera))]
         elif self.cut is not None:
-            out += [self.cut, 0, 0, p.w, p.h]
-        if any(s.move for s in p.sheets):
-            out.append(round(t, 4))
+            out += [self.cut if self.floor else -self.cut, 0, 0, p.w, p.h]
+        if (now := p._time(t)) is not None:
+            out.append(now)
+        out += p._live(t)
         return " ".join(_n(v) for v in out)
 
     def _which(self, f: Figure, k: int) -> int:
@@ -857,10 +947,10 @@ class _Layer(Element):
             t = self.clock(t) if self.clock else t
             far = self.cut if self.over is None else _Eye(p.space, self.camera.at(t))._view((_at(self.over.x, t), 0, _at(self.over.z, t)))[2]
             moving = [(_at(f.x, t), _at(f.y, t), _at(f.z, t), f.el.to_svg(t) if f.casts else "") for f in p.figures]
-            key = (self.camera.at(t), str(moving), prefix, t if any(s.move for s in p.sheets) else 0)
+            key = (self.camera.at(t), str(moving), prefix, p._time(t), str(p._live(t)))
             if key not in self._drawn:
                 self._drawn.clear()
-                self._drawn[key] = p.painted(t, self.camera, f"{self.id}p", nearer=far, bare=self.bare).to_svg(t, prefix)
+                self._drawn[key] = p.painted(t, self.camera, f"{self.id}p", nearer=far, bare=self.bare, floor=self.floor).to_svg(t, prefix)
             return self._drawn[key]
         from vectorframes.svgfile import illustration, svg_text
 
