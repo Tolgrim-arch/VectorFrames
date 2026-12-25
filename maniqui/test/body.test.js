@@ -189,3 +189,25 @@ test('el pulgar tiene grosor de dedo', () => {
   const thick = Math.max(...ys) - Math.min(...ys);
   assert.ok(thick > 0.013, 'grosor ' + (thick * 1000).toFixed(1) + ' mm');
 });
+
+// Cortes horizontales del lado izquierdo: hueco entre piernas y ancho total.
+function slice(m, y) {
+  const xs = [];
+  for (const q of m.quads) for (let i = 0; i < 4; i++) {
+    const a = m.positions[q[i]], b = m.positions[q[(i + 1) % 4]];
+    if ((a[1] - y) * (b[1] - y) > 0 || a[1] === b[1] || a[0] < 0 || b[0] < 0 || a[0] > 0.3) continue;
+    xs.push(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]));
+  }
+  return { gap: 2 * Math.min(...xs), width: 2 * Math.max(...xs) };
+}
+test('piernas de mujer: muslos casi juntos, cadera más ancha en el muslo alto y sin cruces', () => {
+  const m = at({}), h = Math.max(...m.positions.map(p => p[1]));
+  for (const f of [0.48, 0.43]) assert.ok(slice(m, h * f).gap < 0.025, 'muslos separados ' + slice(m, h * f).gap);
+  assert.ok(slice(m, h * 0.31).gap < 0.05, 'rodillas separadas');
+  assert.ok(slice(m, h * 0.52).width > slice(m, h * 0.69).width * 1.45, 'cadera frente a cintura');
+  for (const over of [{ muslos: 1, pantorrillas: 1, rodillas: 1, separacionPiernas: -1, cadera: -1 }, {}]) {
+    const c = at(over), H = Math.max(...c.positions.map(p => p[1]));
+    for (let f = 0.04; f < 0.46; f += 0.02) assert.ok(slice(c, H * f).gap > 0, 'piernas cruzadas a ' + f.toFixed(2));
+  }
+  assert.ok(slice(at({ separacionPiernas: 1 }), h * 0.43).gap > 0.02, 'el deslizador debe separar');
+});

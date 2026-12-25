@@ -10,6 +10,8 @@
 
   const PRESETS = {
     'Figura base': {},
+    'Reloj de arena': { busto: 0.55, bustoProyeccion: 0.3, cintura: -0.45, cadera: 0.55, gluteos: 0.65, gluteosProyeccion: 0.45, muslos: 0.55, pantorrillas: 0.15, hombros: -0.2, pies: -0.2 },
+    'Natural': { altura: 166, busto: -0.45, cintura: 0.15, cadera: 0.05, gluteos: -0.15, gluteosProyeccion: -0.1, muslos: 0.1, hombros: -0.1, vientre: 0.15, tacon: 0 },
     'Atlética': { altura: 172, hombros: 0.55, torax: 0.3, cintura: -0.1, vientre: -0.5, busto: -0.3, gluteos: 0.3, muslos: 0.35, pantorrillas: 0.45, brazos: 0.4, cuelloAncho: 0.2, mandibula: 0.3 },
     'Curvilínea': { altura: 165, busto: 0.6, cintura: -0.2, cadera: 0.65, gluteos: 0.75, gluteosProyeccion: 0.6, muslos: 0.6, mejillas: 0.35, brazos: 0.15 },
     'Esbelta': { altura: 175, piernas: 0.4, cuelloLargo: 0.4, cintura: -0.1, cadera: -0.45, busto: -0.45, muslos: -0.5, brazos: -0.4, gluteos: -0.35, menton: 0.2 },
