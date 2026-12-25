@@ -22,6 +22,7 @@ import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -57,7 +58,7 @@ class _Sign:
 
 class Pulse:
     def __init__(self, clock: Clock, song: Song | None = None, *, theme: hud.Theme | None = None, line: str = "#120d24", handle: str = "", music: float = 1.0, effects: float = 1.0,
-                 seed: int = 1, pixel: int = PIXEL, mix: float = MIX) -> None:
+                 seed: int = 1, pixel: int = PIXEL, mix: float = MIX, language: str = "es") -> None:
         """pixel: size of the pixels of the picture in the 1080x1920 video (4 is the size of the style, chosen by the user; 3 is finer, 5, 6 and 8 larger); the letters are always of 3. mix: how much of
         each surface is dithered, 0 to 1. Both can change at any time: the picture is always drawn in the same 360x640 numbers."""
         self.clock, self.song, self.theme, self.line, self.handle = clock, song, theme or hud.Theme(), line, handle
@@ -75,6 +76,11 @@ class Pulse:
         self.parts: list[tuple[float, float, str, Callable]] = []
         self.above: Callable | None = None
         self._film = None
+        self.language = language                                                 # of the usual names of `v.name`
+        self.plain: set[str] = set()                                             # pieces that need no name: `v.known`
+        self._places: dict[int, tuple[float, float]] = {}                         # where the card of each name goes, and which thing it follows
+        self._chosen: dict[tuple, Any] = {}
+        self._painted: list[tuple] = []
 
     # ------------------------------------------------------------------------- events
     def on(self, name: str, beats, sound: str = "", *, seconds: bool = False, step: int | list[int] | None = None, climb: bool = False, octave: int = 2, hz: float = 0.0,
@@ -171,17 +177,36 @@ class Pulse:
         if note and note_at is not None and note_at != a:
             self.on("notes", note_at % self.clock.beats, "blip", step=4, gain=0.3)
 
-    def tag(self, a: float, b: float, text: str, at, to, *, colour: str = "", side: str = "", sound: str = "tick") -> None:
-        """The name of a thing. at and to: a point, or a function of the seconds that gives it (`lambda t: camera(t).point(1, 2, 0)`)."""
-        self._sign("tag", a, b, sound, 0.45, text=text, at=at, to=to, colour=colour, side=side)
+    def tag(self, a: float, b: float, text: str, at, to, *, note: str = "", colour: str = "", side: str = "", sound: str = "tick") -> None:
+        """The name of a thing. at and to: a point of 360x640, or a function of the seconds that gives it (`lambda t: camera(t).point(1, 2, 0)`). note: what it does, in four words.
+        to: the near edge of the card; in a video with scenes, its middle."""
+        self._sign("tag", a, b, sound, 0.45, text=text, at=at, to=to, note=note, colour=colour, side=side)
+
+    def name(self, a: float, b: float, what, text: str = "", *, note: str | None = None, to=None, sound: str = "tick") -> None:
+        """What is this? A white dot on the thing, a line, and its name with what it does; it follows the thing while it moves (pulse/names.py).
+
+        what: a piece of `Body` ("red", "platelet:3"), which already has its usual name and finds the place of its card alone; or a point or a function of the seconds, with `text` and `to`."""
+        from vectorframes.pulse import names
+
+        if isinstance(what, str):
+            usual = ("", "") if text and note is not None else names.default(self, what) if not text or names.of(what)[0] in names.KNOWN["en"] else ("", "")
+            text, note = text or usual[0], usual[1] if note is None else note
+        elif not text or to is None:
+            raise ValueError("v.name of a point needs its text and `to`, the middle of the card: v.name(4, 8, (520 / 3, 1200 / 3), \"RODILLA\", to=(250, 300))")
+        self._sign("tag", a, b, sound, 0.45, text=text, at=what, to=to, note=note or "", colour="", side="")
+
+    def known(self, *kinds: str) -> None:
+        """Pieces that a sign, a voice or the drawing itself already explains: `check` does not ask for their name."""
+        self.plain |= set(kinds)
 
     def shout(self, a: float, text: str, at, *, colour: str = "", life: float = 0.45, size: str = "big") -> None:
         """A word of comic over a hit. It makes no sound: the hit does."""
         self._sign("shout", a, min(a + life / self.clock.beat, self.clock.beats), "", 0, text=text, at=at, colour=colour, life=life, size=size)
 
-    def say(self, a: float, b: float, text: str, at, *, sound: str = "bubble") -> None:
-        """A character speaks."""
-        self._sign("say", a, b, sound, 0.5, text=text, at=at)
+    def say(self, a: float, b: float, text: str, at, *, to: tuple[float, float] | None = None, sound: str = "bubble") -> None:
+        """A character speaks. at: where the tail of its balloon points (the top of its head), a function of the seconds, or a piece of `Body` ("platelet:3").
+        to: in a video with scenes, the middle of the balloon, when over the head there is no room."""
+        self._sign("say", a, b, sound, 0.5, text=text, at=at, to=to)
 
     def draw(self, f):
         """Decorator: f(canvas, seconds) paints the picture. The signs go on top."""
@@ -226,11 +251,21 @@ class Pulse:
 
     def painted(self, draw: Callable[[Canvas, float], None], t: float, sharp: bool = False) -> np.ndarray:
         """What `draw` paints at a moment, one value per pixel of its own."""
+        return self.painting(draw, t, sharp)[0]
+
+    def painting(self, draw: Callable[[Canvas, float], None], t: float, sharp: bool = False) -> tuple[np.ndarray, list[tuple]]:
+        """The same, with where its pieces are (`Canvas.marks`). The last ones are kept: a name asks for the picture that has just been painted."""
+        for d, when, fine, *kept in self._painted:
+            if d is draw and fine == sharp and abs(when - t) < 1e-5:
+                return kept[0], kept[1]
         c = Canvas(line=self.line, mix=self.mixing) if sharp else self.blank()
         draw(c, t)
+        marks = c.marks
         if isinstance(c, Coarse) and c.late:                                      # letters stay fine, over pixels that are not
             c = c.fine()
-        return c.image()
+        marks = [*marks, *[("_text", k, (x0 + x1) / 2, (y0 + y1) / 2, max(x1 - x0, y1 - y0) / 2 + 4) for k, (_, (x0, y0, x1, y1)) in enumerate(c.texts)]]      # a name does not cover what is written
+        self._painted = [*self._painted[-3:], (draw, t, sharp, c.image(), marks)]
+        return self._painted[-1][3], marks
 
     def open_signs(self, now: float):
         """The signs that are seen at a moment, with the seconds since they opened and until they close."""
@@ -242,19 +277,26 @@ class Pulse:
 
     def _signs(self, c: Canvas, now: float) -> None:
         at = lambda p: p(now) if callable(p) else p
+        from vectorframes.pulse import names
+
         for s, since, left in self.open_signs(now):
             d, t = s.data, now + self.clock.duration if now < self.clock.at(s.a) - 1e-6 else now
             if s.kind == "sign":
                 n = None if d["note_at"] is None else t - self.clock.at(d["note_at"])
                 hud.plate(c, d["lines"], d["y"], since, self.theme, number=d["number"], note=d["note"], note_since=n, until=left, size=d["size"], bare=d["bare"])
             elif s.kind == "tag":
-                hud.label(c, d["text"], at(d["at"]), at(d["to"]), since, self.theme, colour=d["colour"], until=left, side=d["side"])
+                p, to = names.target(self, s, d["at"], now), names.place(self, s, now)
+                if p is None:
+                    continue
+                if d["to"] is None:                                              # the middle of the card, and `label` asks for its near edge
+                    to = (to[0] + names.size(self, d["text"], d["note"])[0] / 2 * (1 if to[0] < p[0] else -1), to[1])
+                hud.label(c, d["text"], names.rim(p, to), to, since, self.theme, colour=d["colour"], until=left, side=d["side"], note=d["note"])
             elif s.kind == "shout":
                 x, y = at(d["at"])
                 hud.shout(c, d["text"], x, y, since, self.theme, life=d["life"], colour=d["colour"], size=d["size"])
             else:
-                x, y = at(d["at"])
-                hud.balloon(c, d["text"], x, y, since, self.theme, until=left)
+                if p := names.target(self, s, d["at"], now):
+                    hud.balloon(c, d["text"], p[0], p[1] - p[2], since, self.theme, until=left)
 
     # ------------------------------------------------------------------------- pictures
     def blank(self) -> Canvas:
@@ -329,6 +371,9 @@ class Pulse:
         global _VIDEO
         _VIDEO = self
         self.film                                                                 # built once, before this process is copied  # noqa: B018
+        from vectorframes.pulse import names
+
+        names.settle(self)
         cores = os.cpu_count() or 1
         if cores < 2 or len(jobs) < 4 or "fork" not in mp.get_all_start_methods():
             yield from map(f, jobs)
@@ -495,7 +540,7 @@ class Pulse:
         for s in self.signs:
             if self.film and s.kind == "sign" and (low := s.data["y"] + 40 * len(s.data["lines"]) + (24 if s.data["note"] else 0)) > SAFE[3]:
                 out.append(f"the sign of beat {s.a:g} reaches y {low:g} of 640, under the texts of the app: the limit is {SAFE[3]}")
-            if self.film:                                                         # a sharp plate is made to fit in width
+            if self.film:                                                         # a sharp plate is made to fit in width, and names are checked with what they name
                 continue
             t = min(ck.at(s.a) + 0.4, ck.at(s.b) - 0.08) % ck.duration
             c = Canvas(line=self.line)
@@ -509,6 +554,9 @@ class Pulse:
                     out.append(f"{text!r} leaves the safe area at beat {s.a:g} (box {x0},{y0} to {x1},{y1}; safe {SAFE})")
                 elif x1 > RIGHT[0] and y1 > RIGHT[1]:
                     out.append(f"{text!r} is under the buttons of the app at beat {s.a:g} (ends in x {x1}; under y {RIGHT[1]} stay left of {RIGHT[0]})")
+        from vectorframes.pulse import names
+
+        out += names.problems(self)
         a, b, c, d = (self._whole(t) for t in (0.0, ck.duration - 1 / ck.fps, 1 / ck.fps, ck.duration - 2 / ck.fps))
         seam, usual = float(np.abs(a - b).mean()), float(np.abs(a - c).mean() + np.abs(b - d).mean()) / 2
         near = [float(np.abs(self._whole(t) - self._whole(t - 1 / ck.fps)).mean()) for t in map(ck.at, (1, 2, ck.beats - 2, ck.beats - 1))] if seam > max(5.0, 3 * usual) else [seam]

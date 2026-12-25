@@ -2,6 +2,7 @@
     python -m vectorframes preview examples/tools.py --count 40
     python docs/images/tools.py                            # the pictures of README.md"""
 
+import math
 from pathlib import Path as File
 
 from vectorframes import (
@@ -37,6 +38,7 @@ from vectorframes import (
 )
 from vectorframes.align import Word
 from vectorframes.bigtools import part
+from vectorframes.callouts import balloon, callout
 from vectorframes.captions import caption_elements
 from vectorframes.celebration import celebration
 from vectorframes.character import Character
@@ -270,6 +272,17 @@ def inside(c, t):
 
 
 show("cuerpo-por-dentro", window("in", inside, x=540, y=540), background="#120a2c")
+
+
+def two(c, t):
+    b = Body(c, t, centre=(180, 320), loop=D * 4)
+    b.tissue()
+    b.red(-85 + 22 * t, -30 + 12 * math.sin(3 * t), 46, mood="calm")
+    b.platelet(95, 78, 38, awake=min(1.0, max(0.0, (t - 1.2) / 0.2)), mood="happy")
+
+
+show("nombres-y-globos", window("in2", two, x=540, y=540), callout("nm", "GLÓBULO ROJO", lambda t: (540 + 3 * (-85 + 22 * t) + 40, 450 + 36 * math.sin(3 * t) - 90), (690, 170), start=0.4, end=D - 0.2, note="lleva el oxígeno", size=62),
+     balloon("sp", "¡Yo tapo la herida!", (800, 670), to=(420, 890), start=1.3, end=D - 0.2, size=62), background="#120a2c")
 boot = Path("boot", d="M-60 -330V-70C-60 -40 -70 0 -66 0H150C150 -44 110 -72 66 -84V-330Z", fill="#8a5a3c", x=250, y=900)
 sole = Path("sole", d="M-74 -14H156V16H-74Z", fill="#4b3226", x=250, y=900)
 bite = Snake("viper", 790, 920, 1.5, facing=-1).feel("angry", at=0.4).strike(1.3, to=(330, 800)).feel("calm", at=2.0).element(D)

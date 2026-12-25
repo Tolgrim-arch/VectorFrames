@@ -44,7 +44,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | The body and what harms it | [Cuerpo por Dentro · Serpientes](#cuerpo-por-dentro) |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
 | To tell what happened | [Línea de Tiempo en Camino · en Cinta · en Sendero · en Horizonte · en Épocas](#línea-de-tiempo) |
-| To explain | [Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
+| To explain | [Nombres y Globos · Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
 | Text and shapes | [Texto en Piezas · Subtítulos Vivos · Metamorfosis](#text-and-shapes) |
 | Surface and energy | [Partículas · Hecho a Mano · Texturas de Imprenta · Filtro Dithering](#surface-and-energy) |
 | Real things | [Imágenes Reales · Logo Vectorial](#real-things) |
@@ -578,6 +578,12 @@ They keep their hair, clothes and colours in every video. Ask for them by their 
 | *"Dibuja la oficina con el Escenario en Perspectiva"* | *"Que empiece en un valle con la Naturaleza Viva"* | *"Pon de fondo un Paisaje Píxel de ciudad"* |
 
 ### To explain
+| Nombres y Globos |
+|---|
+| <img src="docs/images/tools/nombres-y-globos.gif" width="260" alt="A red blood cell is named with a line, and a platelet speaks"> |
+| Nobody has to guess what a little red ball is: a white dot, a line and its name with what it does, that follow it while it moves, and balloons for who speaks. Every video that explains uses it, and `check` says what was left without a name. |
+| *"Usa Nombres y Globos para que se entienda qué es cada cosa"* |
+
 | Gráficos Animados | Pantallas y Terminal | Vista Isométrica |
 |---|---|---|
 | <img src="docs/images/tools/graficos-animados.gif" width="260" alt="Bars grow for four programming languages"> | <img src="docs/images/tools/pantallas-y-terminal.gif" width="260" alt="A terminal types git push and a phone rises"> | <img src="docs/images/tools/vista-isometrica.gif" width="260" alt="A chip rises from a board and is named"> |

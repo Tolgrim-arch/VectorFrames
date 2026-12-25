@@ -11,7 +11,7 @@
     @v.overlay                                         # above every scene, in seconds of the video
     def above(s): return [...]
 
-Everything else is as in any pulse project: events, `v.sign` (here drawn sharp, with the letters of `v.letters`), check, boards, mix and render. The frames are drawn
+Everything else is as in any pulse project: events, `v.sign`, `v.name` and `v.say` (here drawn sharp, with the letters of `v.letters`), check, boards, mix and render. The frames are drawn
 by the same engine as the previews, so what you review is what is delivered, without Node or a browser.
 """
 
@@ -375,6 +375,9 @@ def jolt(at: list[float], size: float = 26, fall: float = 0.09) -> Beat:
 
 
 def signs(v: Pulse, now: float) -> list[Element]:
+    from vectorframes import callouts
+    from vectorframes.pulse import names
+
     out: list[Element] = []
     for k, (s, since, left) in enumerate(v.open_signs(now)):
         d = s.data
@@ -391,8 +394,14 @@ def signs(v: Pulse, now: float) -> list[Element]:
             tone = d["colour"] or v.theme.accent
             word = [Text(f"p{k}{n}", text=d["text"], size=size, weight=800, family=v.letters, fill=c, stroke=c if n == "o" else None, stroke_width=size * 0.2) for n, c in (("o", v.theme.paper), ("i", tone))]
             out.append(Group(f"p{k}", x=x * SCALE, y=y * SCALE - 60 * u, rotation=-6, opacity=min(1.0, 3 * (1 - u)), children=word).scale(1 + 0.5 * math.exp(-since / 0.05)))
-        else:
-            raise ValueError(f"v.{s.kind} is for a picture that is all pixels: with @v.scene, draw it inside the scene (a Text, a bubble, an arrow of strokes)")
+        elif p := names.target(v, s, d["at"], now):
+            if s.kind == "tag":
+                to = names.place(v, s, now)
+                x, y = names.rim(p, to)
+                out.append(callouts.callout(f"p{k}", d["text"], (x * SCALE, y * SCALE), (to[0] * SCALE, to[1] * SCALE), start=-since, end=left, note=d["note"], family=v.letters, fill=v.theme.dark,
+                                            accent=d["colour"] or v.theme.frame_light))
+            else:
+                out.append(callouts.balloon(f"p{k}", d["text"], (p[0] * SCALE, (p[1] - p[2]) * SCALE), d["to"] and (d["to"][0] * SCALE, d["to"][1] * SCALE), start=-since, end=left, family=v.letters))
     return out
 
 

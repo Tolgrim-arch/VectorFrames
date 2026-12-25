@@ -23,6 +23,8 @@ revealed, changes scale or meaning. A step with nothing, unless it is a pause yo
 Prefer one stage that persists to a stage per scene: if objects stay, turn into others and the camera travels among them, it is a film; if each scene clears the screen, it is a slide deck. Choose now the **signature shot** (the image that only this video could have, at its peak) and let the scenes around it be simpler.
 The idea that carries the video must be noticed by someone who has not been told: if it depends on a missing shadow or a small label, exaggerate it or show it happening.
 
+**In a video that explains, name what is seen.** Who watches is not a biologist nor a programmer: to them a red cell is a little ball and a server is a box. people leave a video when they do not know what they are looking at. Write in `Text` the name of each new thing and what it does in four words ("GLÓBULO ROJO / lleva el oxígeno"), on the word that mentions it: a white dot on the thing, a line and a card that follows it (`callout`, in `vectorframes.callouts`). What characters say in a balloon (`balloon`) gives the context. One or two at once, two seconds each.
+
 **Before inventing how an event is drawn, see if it exists.** These are finished, with light, sound and a place that reacts, and the user approved their look. Write their name in `Happens` and read `python -m vectorframes tools <name> --project <slug>`:
 
 | In the story | Ready |

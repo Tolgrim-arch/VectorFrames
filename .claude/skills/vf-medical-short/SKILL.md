@@ -49,7 +49,20 @@ Choose for your story: who (age, clothes, place), the blow of beat 2, the three 
 
 An organ or a cell that does not exist is made with `blob`, `rope` and `face` in `vectorframes/pulse/body.py`, for every video, not inside this one.
 
-## 4. Draw it
+## 4. Say what everything is
+The user, on the first knee: "solo un tipo que sabe de biología lo entendería, mientras que alguien como yo solo ve bolitas interactuando entre sí". **Whoever watches has never heard of a platelet.** Every kind of thing gets a white dot, a line and its name when it appears; `check` refuses a piece that nobody names.
+```python
+v.name(10.75, 15.5, "red")                                          # GLÓBULO ROJO / lleva el oxígeno. It follows the cell and finds the place of its card
+v.name(16.5, 20.5, "platelet:0", note="tapa las heridas")           # that one: draw it with who=0. The one that lives longest and moves least
+v.name(50.25, 53.9, "skin:new", "PIEL NUEVA", note="cerró la herida")   # your own: view.mark("skin", x, y, r, "new") where you draw it
+v.say(21, 23.8, "¡De aquí no pasas!", "platelet:4")                 # what they say gives the context
+```
+- The name, and under it **what it does in four words that a child knows**: "hilos que sujetan", not "proteína fibrosa". Nothing in the picture is assumed to be known: neither the colour nor the face says it.
+- One or two names at once, each open two seconds, one after another and not all on the same beat. Name the thing before it acts.
+- A balloon for a feeling or an intention ("¡Oh, no!", "Si se hincha, ve al médico"), five words or fewer, three to five in the film. `to=` puts it beside a head that has no room above.
+- `mordedura-serpiente` was made before this rule: copy its rhythm, not its lack of names.
+
+## 5. Draw it
 Read `vf-body` for the pieces and `vf-pulse` for events and signs. What the starter solves:
 - **The song** (`vf-composing`): `harm` in minor, `CURE` in major from bar 9 or 10, and `sweep` shuts at 8 and opens with the cure. Write another tune: `TUNE`, root and chords.
 - **Harm and cure are one number**, so nothing stays half broken: `healed(17, 48)` breaks on 17 and is whole on 48; a `track` that goes down one step per beat closes a wound.
@@ -71,8 +84,9 @@ def again(s): return looped(s, 60, accident)
 ```
 On beat 64 they have to be in the middle of a step. The sign of the question crosses too: `v.sign(62, 64 + 4.75, ...)`.
 
-## 5. Look, review, deliver
+## 6. Look, review, deliver
 `check`, `boards` (open every sheet), `critique <slug> pulse`, `render`, `rhythm`. Besides the questions of the review:
+- Point at each thing with a finger, on any beat: can somebody who left school at twelve say what it is and what it is doing?
 - Cover the signs: are the harm and the cure understood? Is it clear on beat 5 WHERE it hurts?
 - Is the wound in the same place of the body on beats 5, 7 and 33, and does the lens open exactly on it?
 - Is anything of the harm still there on beat 53 (a loose cell, an open row of skin)?

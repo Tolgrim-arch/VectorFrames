@@ -59,6 +59,7 @@ class Canvas:
         self.section = np.zeros((h, w), bool)                                    # pixels that show a cut face, after `solids`
         self.under: tuple[int, np.ndarray, np.ndarray] | None = None               # the picture in larger pixels: their size, them, and how they look here
         self.texts: list[tuple[str, tuple[float, float, float, float]]] = []       # what was written and where, for the checks
+        self.marks: list[tuple] = []                                             # what was drawn and where, for its names (pulse/names.py)
 
     # ------------------------------------------------------------------------- backgrounds
     def fill(self, colour: str) -> Canvas:

@@ -60,6 +60,7 @@ angle = track(ck.to_beat(t), [(12, 0.0), (14, 0.6)], over=0.25)        # it trav
 - The same action always has the same sound. A row of equal ones climbs (`climb=True`) or walks through the chord (`step=[0, 4, 7]`).
 - Between hits something continues: the camera drifts, the disc turns, the light moves. Never a frozen frame, the music included: it never goes silent. Open `build/music.png` after every mix.
 - **A machine, or the inside of anything**: read `references/machines.md` before drawing it. Gears, chains, engines, pistons and electric motors are ready, and so are cuts, layers that open one per beat, and X-rays.
+- **Name what is seen.** In a video that explains, who watches does not know what the parts are: each one gets a dot, a line, its name and what it does in four words when it appears (`v.tag`, `v.name`), and who acts speaks in balloons (`v.say`).
 - Look at each part as soon as it draws: `preview --beats`. At full size at least once: big pixels hide errors in a small sheet.
 - What moves too fast to be seen needs `@v.blur`.
 

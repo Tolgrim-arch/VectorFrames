@@ -11,6 +11,7 @@ Open every `review/beats_*.png` in order, and the parts you doubt closer: `pytho
 - [rest] Where does it thin out without going silent, and what does the next hit gain? (build/music.png has no black column)
 - [reading] Which sign or tag asks to be read while something more interesting moves?
 - [true] Which figure or movement is not as in reality, and does the viewer have a way to know?
+- [names] List every kind of thing that is seen. Which one would somebody who knows nothing of the subject call "a little ball" or "a box", and where does the picture tell them its name and what it does?
 - [drawing] Which piece would be hardest to name without its tag, and what would make it clear?
 - [loop] What is different between the last frame and the first?
 

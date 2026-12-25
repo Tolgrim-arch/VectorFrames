@@ -14,6 +14,7 @@ Open every page of `review/boards_*.png`. Cover the right column and write down 
 - [noticed] Would someone who was not told the visual idea notice it? In which frame?
 - [opening] Would the first frame, still and without text, stop someone? Why?
 - [ending] How does the last frame answer the first, and does it have time?
+- [names] List every kind of thing that is seen. Which one would somebody who knows nothing of the subject call "a little ball" or "a box", and where does the picture tell them its name and what it does?
 - [readable] What text or detail will not be read on a phone in the time it is there?
 
 Typical origins: there is no film without the voice → story or script (`Channels`). Scenes that are slides → storyboard. A composition that does not work → storyboard or look.

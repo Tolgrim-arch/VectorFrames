@@ -161,8 +161,8 @@ def plate(c: Canvas, lines: list[str], y: float, since: float, th: Theme, *, num
 
 
 @_legible
-def label(c: Canvas, text: str, at: tuple[float, float], to: tuple[float, float], since: float, th: Theme, *, colour: str = "", until: float | None = None, side: str = "") -> None:
-    """A name with a thin line to what it names. at: the thing; to: the middle of the near edge of the label. The line runs, the box opens, the word types."""
+def label(c: Canvas, text: str, at: tuple[float, float], to: tuple[float, float], since: float, th: Theme, *, colour: str = "", until: float | None = None, side: str = "", note: str = "") -> None:
+    """A name with a thin line to what it names. at: the thing; to: the middle of the near edge of the label. The line runs, the box opens, the word types. note: a second row, what it does."""
     if since < 0 or (until is not None and until <= 0):
         return
     colour = colour or th.accent
@@ -172,17 +172,20 @@ def label(c: Canvas, text: str, at: tuple[float, float], to: tuple[float, float]
     c.rect(round(at[0]) - 2, round(at[1]) - 2, 5, 5, th.dark).rect(round(at[0]) - 1, round(at[1]) - 1, 3, 3, th.light)
     if since < 0.08:
         return
-    w = letters.width(text) + 12
+    w = max(letters.width(text), letters.width(note) if note else 0) + 12
+    more = 12 if note else 0
     open_ = w * min((since - 0.08) / 0.08, 1.0)
     side = side or ("left" if to[0] < at[0] else "right")
     x = to[0] - w if side == "left" else to[0]
     x = min(max(x, 6), c.w - 6 - w)
     x0 = x + w - open_ if side == "left" else x
-    y = to[1] - 7
-    c.rect(x0 + 1, y + 2, open_, 14, th.dark, 0.6).rect(x0 - 1, y - 1, open_ + 2, 15, th.dark).rect(x0, y, open_, 13, th.paper)
+    y = to[1] - 7 - more / 2
+    c.rect(x0 + 1, y + 2, open_, 14 + more, th.dark, 0.6).rect(x0 - 1, y - 1, open_ + 2, 15 + more, th.dark).rect(x0, y, open_, 13 + more, th.paper)
     if open_ > 5:
-        c.rect(x, y, 3, 13, colour)
+        c.rect(x, y, 3, 13 + more, colour)
     write(c, text, x + 7, y + 3, th.ink, letters_shown=(since - 0.14) * TYPE * 1.4)
+    if note:
+        write(c, note, x + 7, y + 15, th.accent, letters_shown=(since - 0.24) * TYPE * 1.4)
 
 
 @_legible
