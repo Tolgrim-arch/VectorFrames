@@ -204,10 +204,10 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     const torsoDY = p.torsoLargo * 0.028;
     // [y, medio ancho, fondo delante, fondo detrás, centro z]
     const T = [
-      [0.945, 0.163, 0.072, 0.096, -0.008],
-      [0.985, 0.174, 0.076, 0.104, -0.008],
-      [1.028, 0.168, 0.074, 0.096, -0.006],
-      [1.080, 0.136, 0.068, 0.072, -0.004],
+      [0.945, 0.167, 0.074, 0.088, -0.008],
+      [0.985, 0.170, 0.076, 0.090, -0.008],
+      [1.028, 0.159, 0.073, 0.084, -0.006],
+      [1.080, 0.132, 0.067, 0.070, -0.004],
       [1.160, 0.087, 0.060, 0.055, 0.000],
       [1.196, 0.091, 0.064, 0.058, 0.000],
       [1.232, 0.100, 0.070, 0.063, -0.002],
@@ -219,7 +219,6 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
       [1.430, 0.044, 0.035, 0.043, -0.018],
     ];
     const hipW = [1, 1, 1, 0.75, 0.15], waistW = [0, 0, 0, 0.55, 1, 0.8, 0.3];
-    const gY = 0.995 + p.gluteosAltura * 0.04;
     const waistDY = p.cinturaAltura * 0.022;
     const torso = T.map((r, ri) => {
       let [y, w, front, back, cz] = r;
@@ -239,13 +238,6 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
         let x = Math.sin(a) * w;
         let z = cz + c * (c > 0 ? front : back);
         let yy = y + legDY;
-        // glúteos
-        if (ri <= 4) {
-          const cw = [0, 0, 0, 0, 0.12, 0.55, 1, 0.95, 0.28][i];
-          const rw = gauss(r[0] - gY, 0.070 + p.gluteos * 0.012);
-          z -= (0.030 + p.gluteosProyeccion * 0.028 + p.gluteos * 0.012) * cw * rw;
-          x *= 1 + p.gluteos * 0.07 * rw * (c < 0 ? 1 : 0);
-        }
         // vientre
         if (ri >= 1 && ri <= 5) z += p.vientre * 0.032 * [1, 0.85, 0.45, 0, 0, 0, 0, 0, 0][i] * gauss(r[0] - 1.09, 0.065);
         const mid = i === 0 || i === 8;
@@ -259,7 +251,7 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
 
     /* ---------- entrepierna y pierna ---------- */
     const bot = torso[0];
-    const cr = [v(0, 0.920 + legDY, 0.030, true), v(0, 0.908 + legDY, -0.008, true), v(0, 0.922 + legDY, -0.055, true)];
+    const cr = [v(0, 0.902 + legDY, 0.044, true), v(0, 0.886 + legDY, -0.006, true), v(0, 0.904 + legDY, -0.060, true)];
     let prev = bot.concat([cr[2], cr[1], cr[0]]); // 12 vértices: 0 frente, 9-11 cara interna
     const footS = 1 + p.pies * 0.12, t = p.tacon;
     const thigh = 1 + p.muslos * 0.2, calf = 1 + p.pantorrillas * 0.2;
@@ -271,7 +263,7 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     const along = y => ankleY + (y - 0.085) * (legTop - ankleY) / (0.915 - 0.085);
     // [y de referencia, cx, cz, radio x, radio z, escala]
     const L = [
-      [0.855, hx + 0.001, -0.006, 0.079, 0.084, thigh],
+      [0.855, hx + 0.001, -0.006, 0.077, 0.084, thigh],
       [0.755, hx - 0.001, -0.004, 0.066, 0.070, thigh],
       [0.650, 0.078 + spread * 0.35, -0.002, 0.049, 0.053, lerp(1, thigh, 0.7)],
       [0.570, 0.077 + spread * 0.55, 0.000, 0.038, 0.041, lerp(1, knee, 0.6)],
@@ -295,9 +287,9 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     };
     for (const [y, cx, cz, rx, rz, k] of L) {
       const next = ring12(cx, along(y), cz, rx * k, rz * k, 0);
-      // el glúteo continúa en la parte alta del muslo, sin escalón
-      const under = (y === 0.855 ? 0.14 : 0) * (0.030 + p.gluteosProyeccion * 0.028 + p.gluteos * 0.012);
-      [0, 0, 0, 0, 0, 0.35, 0.8, 1, 0.75, 0.3, 0, 0].forEach((w, i) => { V[next[i]][2] -= under * w; });
+      // cara interna del muslo algo plana: las piernas se separan en un arco limpio
+      const flatten = y === 0.855 ? 0.16 : y === 0.755 ? 0.07 : 0;
+      for (const i of next) if (V[i][0] < cx) V[i][0] = cx - (cx - V[i][0]) * (1 - flatten);
       strip(prev, next, true); prev = next;
     }
     // pie: interpola entre apoyo plano y tacón. [y, z, rx, rz, inclinación]
@@ -354,21 +346,33 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     const knu = palm(0.078, 1.3, 0.008, [0, 0.003, 0.004, 0, -0.008]);
     strip(prev, mid, true, i => i === 9); // cara frontal libre: de ahí nace el pulgar
     strip(mid, knu, true);
-    const digit = (base, dir, len, shrink) => {
+    const digit = (base, dir, len) => {
       const c = [0, 1, 2].map(k => base.reduce((s, i) => s + V[i][k], 0) / 4);
       let last = base;
-      for (const [f, s] of [[0.12, 0.78], [0.55, 0.66], [1, 0.45]]) {
-        const next = base.map(i => v(...[0, 1, 2].map(k => c[k] + (V[i][k] - c[k]) * s * shrink + dir[k] * len * f * hand)));
+      for (const [f, s] of [[0.12, 0.90], [0.55, 0.84], [0.86, 0.78], [1, 0.62]]) {
+        const next = base.map(i => v(...[0, 1, 2].map(k => c[k] + (V[i][k] - c[k]) * s + dir[k] * len * f * hand)));
         strip(last, next, true); last = next;
       }
       quad(last[0], last[1], last[2], last[3]);
     };
-    const lens = [0.062, 0.072, 0.066, 0.050], fan = [0.09, 0.02, -0.05, -0.16];
+    const lens = [0.064, 0.074, 0.068, 0.052], fan = [0.09, 0.02, -0.05, -0.16];
     for (let i = 0; i < 4; i++) {
       const n = Math.hypot(1, fan[i]);
-      digit([knu[i], knu[i + 1], knu[8 - i], knu[9 - i]], [1 / n, 0, fan[i] / n], lens[i], 1);
+      digit([knu[i], knu[i + 1], knu[8 - i], knu[9 - i]], [1 / n, 0, fan[i] / n], lens[i]);
     }
-    digit([prev[0], mid[0], mid[9], prev[9]], [0.7, -0.12, 0.7], 0.056, 0.7);
+    // pulgar: anillos de sección propia, no heredan el canto fino de la palma
+    {
+      const base = [prev[0], mid[0], mid[9], prev[9]];
+      const c = [0, 1, 2].map(k => base.reduce((s, i) => s + V[i][k], 0) / 4);
+      const dir = [0.74, -0.14, 0.66], side = [0.66, 0, -0.74], up = [0.1, 0.99, 0.09];
+      let last = base;
+      for (const [d, r] of [[0.014, 0.0135], [0.034, 0.0115], [0.050, 0.0105], [0.058, 0.0082]]) {
+        const next = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) =>
+          v(...[0, 1, 2].map(k => c[k] + (dir[k] * d + side[k] * a * r + up[k] * b * r) * hand)));
+        strip(last, next, true); last = next;
+      }
+      quad(last[0], last[1], last[2], last[3]);
+    }
     // baja el brazo desde la pose T alrededor del hombro
     const drop = p.poseBrazos * 46 * RAD;
     for (let i = armStart; i < V.length; i++) {
@@ -558,23 +562,116 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     return { positions: V.concat(E, F), quads: t.quads };
   }
 
-  // Volumen del busto sobre la malla ya suave: redondo, más lleno por debajo.
-  function sculpt(m, p) {
-    const cy = 1.292 + p.piernas * 0.055 + p.torsoLargo * 0.028 + p.bustoAltura * 0.032;
-    const size = 1 + p.busto * 0.22;
-    const cx = 0.057 + p.bustoSeparacion * 0.010 + p.busto * 0.004 + p.torax * 0.004;
-    const amp = 0.048 + p.busto * 0.032 + p.bustoProyeccion * 0.018;
-    for (const q of m.positions) {
-      if (q[2] < 0 || Math.abs(q[0]) > 0.16) continue;
-      const dx = (Math.abs(q[0]) - cx) / (0.064 * size), up = q[1] > cy;
-      const dy = (q[1] - cy) / ((up ? 0.094 : 0.066) * size);
-      const r2 = dx * dx + dy * dy;
-      if (r2 >= 1) continue;
-      const w = Math.pow(1 - r2, up ? 1.7 : 1.15);
-      q[2] += amp * w;
-      q[0] += Math.sign(q[0]) * amp * 0.2 * w * Math.min(1, Math.abs(q[0]) / 0.03);
-      q[1] -= amp * 0.12 * w;
+  const smooth01 = t => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
+  const neighborCache = [];
+  function neighbors(m, detail) {
+    if (!neighborCache[detail]) {
+      const n = m.positions.map(() => new Set());
+      for (const q of m.quads) for (let i = 0; i < 4; i++) { n[q[i]].add(q[(i + 1) % 4]); n[q[(i + 1) % 4]].add(q[i]); }
+      neighborCache[detail] = n.map(x => [...x]);
     }
+    return neighborCache[detail];
+  }
+  // Suavizado local; lambda/mu alternos (Taubin) para no encoger.
+  function relax(P, near, ids, weights, passes) {
+    for (let it = 0; it < passes * 2; it++) {
+      const k = it % 2 ? -0.53 : 0.5;
+      const moved = ids.map((i, n) => [0, 1, 2].map(c => {
+        let avg = 0; for (const j of near[i]) avg += P[j][c];
+        return P[i][c] + (avg / near[i].length - P[i][c]) * k * weights[n];
+      }));
+      ids.forEach((i, n) => { P[i] = moved[n]; });
+    }
+  }
+  // Dos volúmenes elípticos (busto o glúteos): la piel se proyecta desde su centro sobre
+  // el elipsoide, así quedan redondos desde cualquier ángulo y separados en el medio.
+  // front = 1 para el pecho, -1 para la espalda.
+  function balloons(m, near, o) {
+    const P = m.positions, { cx, cy, front, protrude, lean, slope, fillet } = o;
+    // el fondo siempre supera a lo que sobresale: el volumen crece en redondo, no como lámina
+    const radii = o.radii.slice();
+    radii[2] = Math.max(radii[2], protrude + 0.026);
+    // superficie bajo el centro, antes de deformar
+    const z = surfaceZ({ positions: front > 0 ? P : P.map(q => [q[0], q[1], -q[2]]), quads: m.quads }, cx, cy);
+    const skin = z === null ? 0.07 : z * front;
+    const C = [cx, cy, skin + front * (protrude - radii[2])];
+    const move = new Set();
+    const project = (i, k) => {
+      const q = P[i];
+      const side = q[0] < 0 ? -1 : 1, x = Math.abs(q[0]);
+      if (x > cx + radii[0] * 1.5 || Math.abs(q[1] - cy) > radii[1] * 1.7 || (q[2] - C[2]) * front < -radii[2] * 0.25) return;
+      const d = [x - C[0], q[1] - C[1], q[2] - C[2]];
+      // eje inclinado: el volumen apunta un poco hacia fuera
+      const dx = d[0] - d[2] * front * lean, ry = d[1] > 0 ? radii[1] : radii[3];
+      // gota: por arriba el volumen pierde fondo y baja en pendiente; por abajo queda lleno
+      const rz = radii[2] * (1 - slope * smooth01(d[1] / (Math.hypot(d[0], d[1], d[2]) || 1) / 0.8));
+      const len = Math.hypot(dx / radii[0], d[1] / ry, d[2] / rz);
+      if (len < 1e-6) return;
+      const t = 1 / len, h = k ? Math.max(k - Math.abs(t - 1), 0) / k : 0;
+      const grow = Math.max(t, 1) + h * h * h * k / 6; // unión con un pequeño filete
+      const w = smooth01(x / 0.030) * smooth01(((q[2] - C[2]) * front + radii[2] * 0.25) / (radii[2] * 0.5));
+      if (w <= 0 || grow <= 1.0005) return;
+      move.add(i);
+      const s = 1 + (grow - 1) * w;
+      P[i] = [side * (C[0] + d[0] * s), C[1] + d[1] * s, C[2] + d[2] * s];
+    };
+    P.forEach((q, i) => project(i, fillet)); // el filete de unión solo en la primera pasada
+    // reparte los vértices y el borde para que no queden pliegues ni picos
+    const ring = new Set(move.keys());
+    for (let r = 0; r < (o.passes ? 5 : 2); r++) for (const i of [...ring]) for (const j of near[i]) ring.add(j);
+    const ids = [...ring];
+    // la línea media queda quieta: conserva el canalillo y el surco entre nalgas
+    const w = ids.map(i => (move.has(i) ? 0.8 : 0.9) * smooth01(Math.abs(P[i][0]) / 0.028));
+    // suavizar reparte las caras estiradas; volver a proyectar recupera la redondez
+    for (let round = 0; round < o.passes; round++) {
+      relax(P, near, ids, w, 2);
+      for (const i of move) project(i, 0);
+    }
+    relax(P, near, ids, w, o.passes ? 3 : 0);
+  }
+
+  function sculpt(m, p, detail) {
+    const P = m.positions, near = neighbors(m, detail);
+    const legDY = p.piernas * 0.055, torsoDY = p.torsoLargo * 0.028;
+    // unión de cadera y piernas sin escalón ni hoyuelo
+    const ids = [], w = [];
+    P.forEach((q, i) => {
+      if (Math.abs(q[0]) > 0.25) return;
+      const k = smooth01((q[1] - (0.74 + legDY)) / 0.10) * smooth01((1.13 + legDY - q[1]) / 0.08);
+      if (k > 0) { ids.push(i); w.push(k); }
+    });
+    relax(P, near, ids, w, detail ? 4 : 0);
+    // el punto donde se separan las piernas: suavizado sin compensar, rellena el hoyuelo
+    const fork = [], fw = [];
+    P.forEach((q, i) => {
+      const k = smooth01(2 * (1 - Math.hypot(q[0] / 0.055, (q[1] - (0.875 + legDY)) / 0.085)));
+      if (k > 0) { fork.push(i); fw.push(k); }
+    });
+    for (let it = 0; it < [0, 5][detail]; it++) {
+      const moved = fork.map((i, n) => [0, 1, 2].map(c => {
+        let avg = 0; for (const j of near[i]) avg += P[j][c];
+        return P[i][c] + (avg / near[i].length - P[i][c]) * 0.5 * fw[n];
+      }));
+      fork.forEach((i, n) => { P[i] = moved[n]; });
+    }
+
+    const passes = [0, 6][detail];
+    const g = 1 + p.gluteos * 0.17;
+    balloons(m, near, {
+      front: -1, passes, lean: 0.12, slope: 0.18, fillet: 0.50,
+      cx: 0.073 + p.gluteos * 0.006 + p.cadera * 0.009,
+      cy: 0.982 + legDY + p.gluteosAltura * 0.038,
+      radii: [0.094 * g, 0.098 * g, 0.092 * g, 0.076 * g],
+      protrude: 0.040 + p.gluteosProyeccion * 0.020 + p.gluteos * 0.010,
+    });
+    const b = 1 + p.busto * 0.24;
+    balloons(m, near, {
+      front: 1, passes, lean: 0.20, slope: 0.36, fillet: 0.50,
+      cx: 0.063 + p.bustoSeparacion * 0.010 + p.busto * 0.006 + p.torax * 0.004,
+      cy: 1.272 + legDY + torsoDY + p.bustoAltura * 0.032 - Math.max(0, p.busto) * 0.012,
+      radii: [0.069 * b, 0.088 * b, 0.072 * b, 0.062 * b],
+      protrude: 0.046 + p.busto * 0.025 + p.bustoProyeccion * 0.015,
+    });
     return m;
   }
 
@@ -628,8 +725,11 @@ textarea{width:100%;height:90px;background:#141517;color:var(--texto);border:1px
     for (const s of SLIDERS) p[s.id] = Math.min(s.max, Math.max(s.min, +p[s.id]));
     const h = halfMesh(p);
     let m = orient(mirror(h));
-    for (let level = 0; level < detail; level++) m = subdivide(m, level);
-    sculpt(m, p);
+    // los volúmenes se forman en el nivel 1; la última subdivisión redondea sus facetas,
+    // así los tres niveles de detalle tienen la misma forma
+    if (detail > 0) m = subdivide(m, 0);
+    sculpt(m, p, Math.min(detail, 1));
+    if (detail > 1) m = subdivide(m, 1);
     const f = h.face;
     const headFaces = m.quads.filter(q => q.every(i => m.positions[i][1] >= f.y - 0.004 && m.positions[i][2] > f.z));
     const eyeS = (1 + p.ojosTamano * 0.2) * f.s, mouthS = (1 + p.bocaTamano * 0.25) * f.s;

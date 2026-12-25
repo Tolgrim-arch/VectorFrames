@@ -152,3 +152,40 @@ test('los tres niveles de detalle son mallas cerradas', () => {
     assert.ok(volume(m) > 0.02);
   }
 });
+
+// Ángulo entre caras vecinas: un pico o un pliegue se delata con un quiebre brusco.
+function worstKink(m, inside) {
+  const P = m.positions, normal = q => {
+    const [a, b, c, d] = q.map(i => P[i]), u = c.map((v, k) => v - a[k]), w = d.map((v, k) => v - b[k]);
+    const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...n) || 1;
+    return n.map(v => v / l);
+  };
+  const seen = new Map(); let worst = 0;
+  m.quads.forEach(q => {
+    if (!q.every(i => inside(P[i]))) return;
+    const n = normal(q);
+    for (let i = 0; i < 4; i++) {
+      const k = [q[i], q[(i + 1) % 4]].sort((a, b) => a - b).join('_');
+      if (seen.has(k)) worst = Math.max(worst, Math.acos(Math.min(1, n.reduce((s, v, c) => s + v * seen.get(k)[c], 0))) * 180 / Math.PI);
+      else seen.set(k, n);
+    }
+  });
+  return worst;
+}
+test('busto y glúteos son redondos: sin picos ni pliegues bruscos', () => {
+  const big = { busto: 1, bustoProyeccion: 1, gluteos: 1, gluteosProyeccion: 1 };
+  for (const over of [{}, big, { busto: -1, gluteos: -1 }]) {
+    const m = at(over), h = Math.max(...m.positions.map(p => p[1]));
+    const chest = worstKink(m, p => p[2] > 0.04 && Math.abs(p[0]) > 0.025 && Math.abs(p[0]) < 0.14 && p[1] > h * 0.70 && p[1] < h * 0.80);
+    const back = worstKink(m, p => p[2] < -0.04 && Math.abs(p[0]) > 0.03 && Math.abs(p[0]) < 0.17 && p[1] > h * 0.53 && p[1] < h * 0.66);
+    console.log(`quiebre máximo ${JSON.stringify(over)}: busto ${chest.toFixed(0)}°, glúteos ${back.toFixed(0)}°`);
+    assert.ok(chest < 30 && back < 30);
+  }
+});
+test('el pulgar tiene grosor de dedo', () => {
+  const m = B.build({ poseBrazos: 0 }, 2), xm = Math.max(...m.positions.map(p => p[0]));
+  const hand = m.positions.filter(p => p[0] > xm - 0.13), zm = Math.max(...hand.map(p => p[2]));
+  const tip = hand.filter(p => p[2] > zm - 0.016), ys = tip.map(p => p[1]);
+  const thick = Math.max(...ys) - Math.min(...ys);
+  assert.ok(thick > 0.013, 'grosor ' + (thick * 1000).toFixed(1) + ' mm');
+});
