@@ -57,6 +57,10 @@ def _lights(kind: str, li: Light) -> Light:
         return _under(li, 0.84, "#c2c4ae", "#94988f", ("#4b5661", "#76806f", "#c3bb8c"), ("#7d8579", "#5a625f"), "#a5a78b", lamps=0.6, cover=0.7)
     if kind == "sandstorm":
         return _under(li, 0.8, "#efc793", "#d2a072", ("#c08a55", "#d9a567", "#ecc488"), ("#e6bd86", "#cf9c66"), "#dfae72", lamps=0.4, edge=0.25)
+    if kind != "heat":
+        from vectorframes.weather_nature import nature_light
+
+        return nature_light(kind, li)
     if li.name == "night":                                                     # heat: at night it stays in the air, not in the light
         return li.but(key=mix(li.key, "#d8a0a8", 0.18), haze=mix(li.haze, "#a86f86", 0.25), sky=(li.sky[0], mix(li.sky[-1], "#a86f86", 0.35)))
     low = li.name in ("dawn", "afternoon")
@@ -69,6 +73,15 @@ KINDS: dict[str, tuple[tuple[str, ...], str]] = {                               
     "tornado": (("torbellino", "huracan", "twister", "ciclon"), "a funnel that turns and sways, with dust at its foot and things that fly around it"),
     "heat": (("calor", "dia caluroso", "ola de calor", "hot", "hot day", "heat wave", "calor de desierto", "desierto", "desert"), "a great sun with its rays, bleached colours and air that boils over the ground"),
     "sandstorm": (("tormenta de arena", "arena", "dust storm", "sand"), "sand that runs along the ground and through the air, and a wall of dust"),
+    # the eight of weather_nature.py
+    "snow": (("nieve", "nevada", "nevando", "dia de nieve", "snowy", "snowfall"), "flakes in three depths, and snow on the roofs, the trees and the floor, with footprints"),
+    "blizzard": (("ventisca", "tormenta de nieve", "nevasca", "snowstorm", "snow storm"), "snow that the wind drives across, banks of white, and a place that fades"),
+    "fog": (("niebla", "neblina", "bruma", "mist", "foggy"), "banks of fog between the things of the place, and lamps with a halo"),
+    "petals": (("petalos", "petalos de cerezo", "cerezos en flor", "sakura", "cherry blossom", "blossom", "primavera", "spring"), "trees in blossom, petals that fall turning over, and a carpet of them"),
+    "autumn": (("otono", "hojas de otono", "hojas", "fall", "autumn leaves", "leaves"), "trees of red and gold, leaves in the wind and on the floor"),
+    "aurora": (("aurora boreal", "auroras", "northern lights"), "curtains of light that wave over a night of stars"),
+    "rainbow": (("arcoiris", "arco iris", "despues de la lluvia"), "a rainbow that is drawn over the place, puddles and last drops that shine"),
+    "flood": (("inundacion", "inundado", "crecida", "diluvio", "flooded"), "water that rises, reflects the place, wets everybody and carries things, under the rain"),
 }
 
 
@@ -569,14 +582,22 @@ class Weather:
         place_sound(self, design, start, dur, gain, indoors)
 
 
+NATURE = ("snow", "blizzard", "fog", "petals", "autumn", "aurora", "rainbow", "flood")
 STRENGTH = {"rain": (0.6, 0.14), "storm": (1.0, 0.32), "tornado": (0.9, 0.9), "heat": (0.7, 0.0), "sandstorm": (0.62, 1.0)}      # by default: how strong, and the wind
 
 
-def weather(kind: str, when: str | Light = "morning", *, strength: float | None = None, wind: float | None = None, strikes: Sequence[float] | None = None, tornado: Any = None, seed: int = 1) -> Weather:
-    """A whole weather by its name in English or Spanish: rain (lluvia), storm (tormenta), tornado, heat (día caluroso), sandstorm (tormenta de arena), at a moment of the day (dawn, morning, noon, afternoon, night).
+def weather(kind: str, when: str | Light = "morning", *, strength: float | None = None, wind: float | None = None, strikes: Sequence[float] | None = None, tornado: Any = None, seed: int = 1, **own: Any) -> Weather:
+    """A whole weather by its name in English or Spanish: rain (lluvia), storm (tormenta), tornado, heat (día caluroso), sandstorm (tormenta de arena), snow (nieve), blizzard (ventisca), fog (niebla), petals (pétalos), autumn (otoño), aurora, rainbow (arcoíris), flood (inundación), at a moment of the day (dawn, morning, noon, afternoon, night).
     strength: 0.25 light, 0.6 normal, 1 all of it. wind: negative blows to the left. strikes: seconds of the bolts inside the scene, 1 s apart at least; a storm without them has one at 1.2.
-    tornado: a `Tornado` of your own, for instance one that takes things."""
+    tornado: a `Tornado` of your own, for instance one that takes things.
+    own: what only one of them understands: gusts=(1.5,) for petals and autumn, level= (metres, a number or an `Anim`) and color= for a flood, at= for the second at which the rainbow is drawn, cover= (0 to 1) for the snow on things."""
     k = kind_of(kind)
+    if k in NATURE:
+        from vectorframes.weather_nature import nature
+
+        return nature(k, weather_light(k, "night" if k == "aurora" and when == "morning" else when), strength, wind, seed, own)
+    if own:
+        raise TypeError(f"weather({k!r}) has no {', '.join(own)}")
     if k == "storm" and strikes is None:
         strikes = (1.2,)
     return Weather(k, weather_light(k, when), STRENGTH[k][0] if strength is None else strength, STRENGTH[k][1] if wind is None else wind, tuple(strikes or ()), seed, tornado)
