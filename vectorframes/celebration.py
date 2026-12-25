@@ -448,7 +448,7 @@ class Celebration:
 
     # -- what it does with your things
     def write(self, text: str, at: float, **kw: Any) -> Celebration:
-        """A firework that opens as a word or a figure at `at`: write("1M", at=2.0, y=520, size=300, hold=1.4, color="#ffd76a"). Letters, figures and signs in capitals."""
+        """A firework that opens as a word or a figure at `at`: write("1M", at=2.0, y=520, size=300, hold=1.4, color="#ffd76a"). Letters, figures and signs in capitals. What you leave out is chosen: in a place, the largest that the open sky lets us read whole."""
         if self.kind not in ("fireworks", "party"):
             raise ValueError(f"only fireworks write, not {self.kind!r}: use 'fireworks' or 'party'")
         self._words.append((text, {"at": at, **kw}))
@@ -505,23 +505,23 @@ class Celebration:
             out.append(Group(f"{el.id}_show", x=cx, y=cy, opacity=seen, children=[Group(f"{el.id}_still", x=-cx, y=-cy, children=[el])]).scale(size))
         return out
 
-    def _sky(self, dur: float, id: str, horizon: float, w: float, h: float, gaps: Sequence[float] = ()) -> list[Element]:
+    def _sky(self, dur: float, id: str, horizon: float, w: float, h: float, gaps: Sequence[float] = (), room: Any = None) -> list[Element]:
         if self.kind not in ("fireworks", "party"):
             self.show = None
             return []
         from vectorframes.fireworks import Show
 
-        self.show = Show(dur, light=self.light, shots=self.shots, strength=self.strength, colors=self.colors, words=self._words, horizon=horizon, w=w, h=h, gaps=gaps, seed=self.seed)
+        self.show = Show(dur, light=self.light, shots=self.shots, strength=self.strength, colors=self.colors, words=self._words, horizon=horizon, w=w, h=h, gaps=gaps, room=room, seed=self.seed)
         return self.show.elements(id)
 
     # -- a whole scene
     def around(self, dur: float, *things: Element, floor: float = 1500, horizon: float | None = None, id: str = "c", background: Element | Sequence[Element] | None = None, clear: Sequence[Extent] = (), w: float = W, h: float = H) -> list[Element]:
         """The elements of a scene: a sky, the pieces that fall behind your things, your things, and those in front. floor: y of the ground at the feet of your things, where the pieces stay.
-        background: your own elements in place of the sky. clear: boxes (x0, y0, x1, y1) before which nothing falls: a face, a figure that has to be read."""
+        background: your own elements in place of the sky. clear: boxes (x0, y0, x1, y1) before which nothing falls: a figure that has to be read; the faces of the characters of `irasuto` are known."""
         line = floor - 0.16 * h if horizon is None else horizon
         place = Place(self.light, width=round(w), height=round(h), horizon=line)
         feet = place.space.f * place.space.eye / max(40.0, floor - line)            # how many metres away your things stand
-        stage = Stage(place, dur, wind=self.wind, split=min(9.0, max(2.2, feet)), clear=clear)
+        stage = Stage(place, dur, wind=self.wind, split=min(9.0, max(2.2, feet)), clear=[*_heads(things, dur), *clear])
         place.clouds = [CLOUDS[0 if self.light.sun[0] >= 0 else 1]]
         back = [Group(f"{id}_sky", children=place.sky(f"{id}s"))] if background is None else [background] if isinstance(background, Element) else list(background)
         shown = self._sky(dur, f"{id}_fw", line, w, h)
@@ -540,7 +540,7 @@ class Celebration:
 
     def into(self, place: Place, dur: float, camera: Camera | None = None, *, id: str = "place") -> list[Element]:
         """The same without painting the place, to put it under a weather: `party.into(stall, D, camera)`, and then `rain.over(stall, D, camera)`. It returns what goes in the sky, for `place.element(behind=)`."""
-        from vectorframes.fireworks import light_up
+        from vectorframes.fireworks import OpenSky, light_up
         from vectorframes.weather import _gaps, _Of
 
         cam = camera or Camera()
@@ -549,7 +549,7 @@ class Celebration:
         for (lo, _), mine in zip(stage.cuts, self._pieces(stage, f"{id}_c"), strict=True):
             if mine:
                 place.amid(lo + 0.001, stage.framed(f"{id}_z{round(100 * lo)}", mine))
-        shown = self._sky(dur, f"{id}_fw", place.space.horizon, place.w, place.h, _gaps(place) if not place.inside else ())
+        shown = self._sky(dur, f"{id}_fw", place.space.horizon, place.w, place.h, _gaps(place) if not place.inside else (), None if place.inside else OpenSky(place))
         if self.show is None:
             return []
         light_up(self.show, place)
@@ -568,6 +568,25 @@ def _where(el: Element) -> Extent:
     if box is None:
         raise ValueError(f"{el.id!r} draws nothing: it cannot be revealed nor burst")
     return box
+
+
+def _heads(things: Sequence[Element], dur: float) -> list[Extent]:
+    """The faces of the characters of a flat scene, in px, wherever they go."""
+    out = []
+
+    def visit(e: Element, t: float, x: float, y: float, sx: float, sy: float) -> None:
+        if isinstance(e, Group):
+            x, y, sx, sy = x + sx * _at(e.x, t), y + sy * _at(e.y, t), sx * _at(e.scale_x, t), sy * _at(e.scale_y, t)
+            if e.id.endswith("_head"):
+                out.append((x - 150 * abs(sx), y - 265 * sy, x + 150 * abs(sx), y + 5 * sy))
+            else:
+                for c in e.children:
+                    visit(c, t, x, y, sx, sy)
+
+    for e in things:
+        for i in range(5):
+            visit(e, dur * i / 4, 0.0, 0.0, 1.0, 1.0)
+    return out
 
 
 STRENGTH = {"confetti": 0.6, "fireworks": 0.7, "coins": 0.6, "bills": 0.6, "money": 0.7, "party": 0.7}

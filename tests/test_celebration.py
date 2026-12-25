@@ -204,3 +204,28 @@ def test_each_celebration_sounds_on_its_moment():
     for sound in (celebration_sound.pop(), celebration_sound.papers(1.0), celebration_sound.notes(1.0), celebration_sound.register(), celebration_sound.coins(1.0, [(0.2, -0.5, 1.0)] * 300)):
         top = max(float(np.max(np.abs(s))) for s in sound)
         assert 0.002 < top < 1 and math.isfinite(top)
+
+
+def test_a_word_of_sparks_is_read_whole_between_the_buildings():
+    from vectorframes.fireworks import OpenSky
+
+    party = celebration("fireworks", "night", shots=()).write("10M", at=1.0)
+    street = scenery("tokyo-street", party.light)
+    room = OpenSky(street)
+    party.over(street, 3.0)
+    s = next(s for s in party.show.shells if s.form == "word")
+    from vectorframes.handwriting import width
+
+    x0, x1 = room(s.y - 0.5 * s.size, s.y + 0.5 * s.size)
+    half = width("10M", 1.0) * s.size / 2
+    assert x0 <= s.x - half and s.x + half <= x1 and s.size > 90
+    with pytest.raises(ValueError, match="no open sky"):
+        celebration("fireworks", "night").write("FELICIDADES", at=1.0).over(scenery("tokyo-street", party.light), 3.0)
+
+
+def test_nothing_falls_before_the_face_of_a_flat_scene():
+    from vectorframes.celebration import _heads
+
+    ana = Irasuto("ana", x=540, y=1560, size=1.0).element(3.0)
+    x0, y0, x1, y1 = _heads([ana], 3.0)[0]
+    assert x0 < 540 < x1 and 850 < y0 < y1 < 1250

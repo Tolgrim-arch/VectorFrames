@@ -2,7 +2,7 @@
 
 `Composition` = ordered `Scene`s (each with its own elements and local time) + optional audio.
 `compile_hyperframes(comp, out_dir)` writes a self-contained HyperFrames project:
-  - every scene as inline SVG,
+  - every scene as inline SVG, in one page; what is long in a large one goes to `data/`,
   - every animated property baked per frame (Python is the single source of truth),
   - a dependency-free runtime registered in `window.__timelines` (no GSAP, no CDN).
 """
@@ -108,7 +108,7 @@ class Composition:
         return Scene("overlay", self.duration, background="none", elements=list(self.overlays))
 
 
-APART = 200_000                                                                 # characters of a script from which it goes to its own file: HyperFrames refuses a page of more than 16 MB
+APART = 8_000_000                                                               # characters of a page from which its long scripts go to files of their own: HyperFrames refuses one of more than 16 MB
 
 
 def _runs(turns: list[int]) -> list[int] | int:
@@ -273,10 +273,10 @@ def compile_hyperframes(comp: Composition, out_dir: str | Path, *, composition_i
         PAGE.reset(token)
 
 
-def _script(out: Path, i: int, text: str) -> str:
-    """A script of the page: inside it, or in `data/` when it is long (the movement of a video, the pictures of its places)."""
+def _script(out: Path, i: int, text: str, apart: bool) -> str:
+    """A script of the page: inside it, or in `data/` (the movement of a long video, the pictures of its places)."""
     path = out / "data" / f"{i}.js"
-    if len(text) <= APART:
+    if not apart:
         return f"  <script>{text}</script>\n"
     path.parent.mkdir(exist_ok=True)
     path.write_text(text, encoding="utf-8")
@@ -321,7 +321,9 @@ def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: 
         )
     for old in (out / "data").glob("[0-9]*.js"):
         old.unlink()
-    scripts = "".join(_script(out, i, text) for i, text in enumerate((f"window.__VF = {json.dumps(data, separators=(',', ':'))};", *page.scripts.values(), _RUNTIME)))
+    texts = [f"window.__VF = {json.dumps(data, separators=(',', ':'))};", *page.scripts.values(), _RUNTIME]
+    large = sum(map(len, texts)) > APART
+    scripts = "".join(_script(out, i, text, large and len(text) > APART // 40) for i, text in enumerate(texts))
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>

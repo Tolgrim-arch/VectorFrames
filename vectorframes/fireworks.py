@@ -67,10 +67,58 @@ class Light_(Anim):
         return self.top * best
 
 
-class Show:
-    """The fireworks of a scene. shots: the seconds at which they open; None: one every 0.7 s or so, and three at the end. words: (text, how) as in `Celebration.write`. gaps: x where most sky is seen."""
+class OpenSky:
+    """The sky of a place that no building, tree or sign covers. Wires and poles do not count."""
 
-    def __init__(self, dur: float, *, light: Light | None = None, shots: Sequence[float] | None = None, strength: float = 0.7, colors: Sequence[str] = (), words: Sequence[tuple[str, dict[str, Any]]] = (), horizon: float = 1165, w: float = 1080, h: float = 1920, gaps: Sequence[float] = (), forms: Sequence[str] = FORMS, seed: int = 1) -> None:
+    N = 60
+
+    def __init__(self, place: Place) -> None:
+        self.step, self.taken = place.w / self.N, []                            # (column, from y, to y)
+        for s in place.sheets:
+            for p, _ in s.body if s.seen else ():
+                for sub in flatten(line, 4) if (line := place.space.outline(p)) else ():
+                    if max(q[0] for q in sub) - min(q[0] for q in sub) > 26:
+                        self.taken += self._columns(sub)
+
+    def _columns(self, sub: Sequence[tuple[float, float]]) -> list[tuple[int, float, float]]:
+        rows: dict[int, list[float]] = {}
+        for (ax, ay), (bx, by) in pairwise([*sub, sub[0]]):
+            x0, x1 = min(ax, bx), max(ax, bx)
+            for i in range(max(0, int(x0 // self.step)), min(self.N - 1, int(x1 // self.step)) + 1):
+                for x in (max(x0, i * self.step), min(x1, (i + 1) * self.step)):
+                    rows.setdefault(i, []).extend([ay + (by - ay) * (x - ax) / (bx - ax)] if x1 - x0 > 1e-6 else [ay, by])
+        return [(i, min(ys), max(ys)) for i, ys in rows.items() if max(ys) - min(ys) > 14]
+
+    def __call__(self, y0: float, y1: float) -> tuple[float, float]:
+        """The widest open piece between two heights of the picture: from x to x."""
+        shut = {i for i, a, b in self.taken if b > y0 and a < y1}
+        best, start = (0, 0), 0
+        for i in range(self.N + 1):
+            if i == self.N or i in shut:
+                best, start = max(best, (start, i), key=lambda q: q[1] - q[0]), i + 1
+        return best[0] * self.step, best[1] * self.step
+
+
+def _fit(room: Any, one: float, most: float, horizon: float, how: dict[str, Any]) -> tuple[float, float, float]:
+    """Where a word is read whole and largest: its x, its y and its size. one: how wide it is at size 1."""
+    best = (0.0, 0.0, 0.0)
+    for y in [how["y"]] if "y" in how else [horizon * k for k in (0.42, 0.36, 0.30, 0.24, 0.18)]:
+        for k in range(12):
+            size = most * 0.88 ** k
+            x0, x1 = room(y - 0.62 * size, y + 0.62 * size)
+            if (x := how.get("x")) is not None:
+                x0, x1 = (max(x0, 2 * x - x1), min(x1, 2 * x - x0)) if x0 < x < x1 else (x, x)
+            if (x1 - x0) * 0.9 >= one * size:
+                if size > best[2] * 1.05:
+                    best = ((x0 + x1) / 2, y, size)
+                break
+    return best
+
+
+class Show:
+    """The fireworks of a scene. shots: the seconds at which they open; None: one every 0.7 s or so, and three at the end. words: (text, how) as in `Celebration.write`. gaps: x where most sky is seen. room: for a band of the sky (y0, y1), the widest piece of it that nothing covers (x0, x1)."""
+
+    def __init__(self, dur: float, *, light: Light | None = None, shots: Sequence[float] | None = None, strength: float = 0.7, colors: Sequence[str] = (), words: Sequence[tuple[str, dict[str, Any]]] = (), horizon: float = 1165, w: float = 1080, h: float = 1920, gaps: Sequence[float] = (), room: Any = None, forms: Sequence[str] = FORMS, seed: int = 1) -> None:
         self.dur, self.light, self.w, self.h, self.horizon = dur, light or MOMENTS["night"], w, h, horizon
         r, colors = random.Random(seed * 7 + 2), list(colors) or list(COLORS)
         said = [how["at"] for _, how in words]
@@ -94,8 +142,13 @@ class Show:
                 raise ValueError(f"write() takes at, x, y, size, hold and color, not {', '.join(sorted(extra))}")
             from vectorframes.handwriting import width
 
-            size = how.get("size") or min(0.30 * w, 0.86 * w / max(0.2, width(text, 1.0)))
-            self.shells.append(Shell(how["at"], how.get("x", w / 2), how.get("y", horizon * 0.42), 0.5 * w, "word", how.get("color", "#ffd76a"), "#fff6d8", seed * 100 + 70 + i, how.get("hold", 1.5) + 0.7, text, size))
+            one = max(0.2, width(text, 1.0))
+            x, y, size = how.get("x", w / 2), how.get("y", horizon * 0.42), how.get("size") or min(0.30 * w, 0.86 * w / one)
+            if room and "size" not in how:
+                x, y, size = _fit(room, one, size, horizon, how)
+                if size < 0.075 * w:
+                    raise ValueError(f"there is no open sky for {text!r} in this place: a shorter text, a place with more sky (coast, park), or x, y and size chosen by you")
+            self.shells.append(Shell(how["at"], x, y, 0.5 * w, "word", how.get("color", "#ffd76a"), "#fff6d8", seed * 100 + 70 + i, how.get("hold", 1.5) + 0.7, text, size))
         for s in self.shells:                                                   # the sky is free when a word is written
             wait = min((q - s.at for q in said if q > s.at), default=99.0)
             if s.form != "word" and wait < s.life:
@@ -252,7 +305,7 @@ class _Burst:
                 q = thin * (0.75 if s.form != "palm" else 0.5)
                 white.append(_poly([(a[0] + q, a[1]), (a[0], a[1] + q), (a[0] - q, a[1]), (a[0], a[1] - q)]))
         if u < 0.16:                                                            # the blow itself: a white star that opens and is gone
-            q, n = s.r * 0.34 * math.sin(math.pi * (u + 0.03) / 0.19), 12
+            q, n = s.r * 0.22 * math.sin(math.pi * (u + 0.03) / 0.19), 12
             white.append(_poly([(s.x + q * (1 if i % 2 else 0.42) * math.cos(math.pi * i / n), s.y + q * (1 if i % 2 else 0.42) * math.sin(math.pi * i / n)) for i in range(2 * n)]))
         return "".join(one) or NONE, "".join(two) or NONE, "".join(white) or NONE
 
@@ -276,7 +329,7 @@ class _Burst:
             q *= 0.52
             white.append(_poly([(px + q, py), (px, py + q), (px - q, py), (px, py - q)]))
         if u < 0.14:
-            q = s.size * 0.8 * math.sin(math.pi * (u + 0.03) / 0.17)
+            q = s.size * 0.5 * math.sin(math.pi * (u + 0.03) / 0.17)
             white.append(_poly([(s.x + q * (1 if i % 2 else 0.4) * math.cos(math.pi * i / 12), s.y + q * (1 if i % 2 else 0.4) * math.sin(math.pi * i / 12)) for i in range(24)]))
         return "".join(one), "".join(two) or NONE, "".join(white)
 

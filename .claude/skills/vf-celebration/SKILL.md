@@ -25,12 +25,12 @@ from vectorframes.scenery import scenery
 
 D = 5.0
 ana = Irasuto("ana", hair="ponytail", top="hoodie", top_color="#f2b84f", finish="soft_chalk").feel("surprised")
-party = celebration("fireworks", "night", shots=(0.8, 1.5, 2.1)).write("10M", at=2.9, y=440)      # 1. which, at what hour, and its seconds
+party = celebration("fireworks", "night", shots=(0.8, 1.5, 2.1)).write("10M", at=2.9)      # 1. which, at what hour, and its seconds
 street = scenery("tokyo-street", party.light).stand(ana, "street", tall=1.5)                      # 2. the place, with its light
 composition = Composition(scenes=[Scene("s", D, background="#000000", elements=party.over(street, D))])   # 3. over()
 ```
 - **A lit place**: `party.over(place, dur, camera)` gives all the elements, the place too. Characters stand in it **before**: nothing falls before their faces, and coins look for the floor beside them.
-- **A flat scene**: `party.around(dur, hero, house, floor=1560)`. `floor`: the y where pieces stay. `background=` your own sky or colour; `clear=[(x0, y0, x1, y1)]` a box before which nothing falls.
+- **A flat scene**: `party.around(dur, hero, house, floor=1560)`. `floor`: the y where pieces stay. `background=` your own sky or colour; `clear=[(x0, y0, x1, y1)]` a box before which nothing falls (the faces of `Irasuto` are already known).
 - **Sound**, in sound_design.py: `party.sound(design, s.start, s.duration)`, **after** `over` or `around` (it knows then where each coin landed). `gain=` moves all of it.
 - **See it** without a video: `python -m vectorframes place park --celebration monedas --moment tarde --at 2.5`.
 
@@ -41,7 +41,7 @@ composition = Composition(scenes=[Scene("s", D, background="#000000", elements=p
 - **Your own things in it**, before `over` or `around`, and do not add them to the scene again:
   - `.reveal(title, at=0.5)`: it appears with a jump out of the burst. For the confetti, the second of a cannon.
   - `.burst(price, at=1.2)`: it swells and becomes coins or papers: a price that disappears, a zero that is celebrated.
-  - `.write("10M", at=2.9, y=440, size=300, hold=1.4, color="#ffd76a")`: sparks write it in the sky. Capitals, figures and signs; up to about 5 characters. It needs open sky at that `y`.
+  - `.write("10M", at=2.9, hold=1.4, color="#ffd76a")`: sparks write it in the sky. Capitals, figures and signs; up to about 5 characters. In a place it looks for the open sky where it is read whole and largest; `x`, `y` and `size` are there to choose it yourself.
 
 ## With other effects
 - Under a weather: `sky = weather("rain", "night")`, `party = celebration("bills", sky.light)`, `party.into(stall, D, camera)` and then `sky.over(stall, D, camera)`. Not with fireworks, `reveal` or `burst`.

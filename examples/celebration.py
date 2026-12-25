@@ -37,7 +37,7 @@ shop = scenery("console-shop", c.light).stand(ana(), "door", tall=1.5)
 show("confeti", c, D, c.over(shop, D, near(D)))
 
 D = 5.4
-c = celebration("fireworks", "night", shots=(0.8, 1.5, 2.1, 5.0)).write("10M", at=2.9, y=440)
+c = celebration("fireworks", "night", shots=(0.8, 1.5, 2.1, 5.0)).write("10M", at=2.9)
 street = scenery("tokyo-street", c.light).stand(ana("surprised"), "street", tall=1.5)
 show("fuegos", c, D, c.over(street, D, Camera(zoom=keys((0, 1.05), (D, 1, "smooth")))))
 
