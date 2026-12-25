@@ -26,6 +26,7 @@ from vectorframes.irasuto_props import _Kit
 Q = "corner"
 NOODLE, BROTH, RICE, WOOD = "#f7dc8f", "#e0a04c", "#fffdf6", "#c89058"
 DEEP = 0.3                                                                      # half the height of a rim seen from above, against half its width
+SLEEVE = 22                                                                     # half the width of a sleeve, and some air
 BASE = -6.0                                                                    # where a dish stands, from the waist
 
 
@@ -171,8 +172,8 @@ class Meal:
         if self.dish:
             tool = TOOLS[self.dish["tool"]](f"{who.id}_{self.dish['tool']}")
             soup = (12.0, BASE + self.dish["rim"] + 6)
-            low, high = (-52, 14) if self.dish["tool"] == "chopsticks" else (-40, 6)
-            a, b = _away(soup, (tool.tip, 0), low), _away((3.0, self.mouth[1] + 9), (tool.tip, 0), high)
+            lows, high = ((-52, -58, -64, -70, -76), 14) if self.dish["tool"] == "chopsticks" else ((-40, -48, -56, -64), 6)
+            ways, b = [(low, _away(soup, (tool.tip, 0), low)) for low in lows], _away((3.0, self.mouth[1] + 9), (tool.tip, 0), high)
             self.tool, grip, by = tool, tool.held["grip"], tool.held["by"]
         else:
             box = food._outer_box() or (0.0, 0.0, 1.0, 1.0)
@@ -185,18 +186,20 @@ class Meal:
             near = (0.14, 0.03) if self.cup else getattr(food, "bite", (0.12, 0.2))          # the point that goes to the mouth
             self.tool = food if self.cup else bitten(food, near)               # it has been begun: so the bite does not come and go
             u, v = by = knows.get("by") or GRIPS[grip](w, h)
-            low, high = 0.0, -34.0 if self.cup else -8.0
-            a, b = (62.0, -112.0), _away((0.0, self.mouth[1]), ((u - near[0]) * w, (v - near[1]) * h), high)
+            high = -34.0 if self.cup else -8.0
+            ways, b = [(0.0, (x, y)) for y in (-132.0, -142.0, -152.0, -162.0) for x in (48.0, 36.0, 60.0, 24.0, 72.0)], _away((0.0, self.mouth[1]), ((u - near[0]) * w, (v - near[1]) * h), high)
+        wide = SHOULDER[0] * (who.build - 1)                                   # the shoulders of a wide body are further out
+        self.kind, self.wider, self.b = grip, wide, (b[0] - wide, b[1])
+        low, a = self._elbows(ways)
         self.turn = float(high - low)
         who.hold(self.tool, grip, at, until, hand=hand, to=a, by=by, angle=low)
         held = who.holds[-1]
         held["meal"] = self
         self.mouthful()                                                        # after `hold`, which measures the tool alone
-        if self.dish:
-            held["flip"] = self.n == 0
-        wide = SHOULDER[0] * (who.build - 1)
-        self.a, self.b, self.kind = (a[0] - wide, a[1]), (b[0] - wide, b[1]), held["arm"][2]
-        self.ups = self._elbows()
+        held["flip"] = self.n == 0                                              # what goes to the mouth, and a handle, are on their side
+        if held["arm"][2] != grip:                                              # a hand that measures what it takes
+            self.kind = held["arm"][2]
+            self._elbows(ways)
         self.low_arm, self.high_arm, self._arms = self._arm(0.0), self._arm(1.0), {}
         held["arm"] = self.low_arm
         when, arms = who.gestures[-1]
@@ -209,29 +212,62 @@ class Meal:
     def _path(self, w: float) -> tuple[float, float]:
         return self.a[0] + (self.b[0] - self.a[0]) * w, self.a[1] + (self.b[1] - self.a[1]) * w
 
+    def _elbow(self, up: float, w: float) -> tuple[float, float]:
+        r, long = math.radians(up), UPPER * self._upper(w)
+        return SHOULDER[0] + long * math.sin(r), SHOULDER[1] + long * math.cos(r)
+
+    def _upper(self, w: float) -> float:
+        """How long the upper arm is seen: one that hangs comes towards us as the hand goes up."""
+        return 1.0 if self.dish else 1 - 0.42 * w
+
     def _fore(self, up: float, w: float) -> tuple[float, float]:
         """Where the forearm points, in degrees, and how long it is seen, for an upper arm that is known."""
-        (x, y), r = self._path(w), math.radians(up)
-        dx, dy = x - SHOULDER[0] - UPPER * math.sin(r), y - SHOULDER[1] - UPPER * math.cos(r)
+        (x, y), (ex, ey) = self._path(w), self._elbow(up, w)
+        dx, dy = x - ex, y - ey
         return math.degrees(math.atan2(dx, dy)), (math.hypot(dx, dy) - HAND - OUT.get(_kind(self.kind), 8)) / FORE
 
-    def _elbows(self) -> tuple[float, float]:
-        """The upper arm at the dish and at the mouth: outside the body, low, and so that the forearm neither vanishes nor goes round on the way."""
-        best = (math.inf, 20.0, 30.0)
-        for p in range(4, 90, 4):
-            for q in range(4, 90, 4):
-                way = [self._fore(p + (q - p) * k / 6, k / 6) for k in range(7)]
-                turns = sum(abs((n[0] - m[0] + 180) % 360 - 180) for m, n in pairwise(way))
-                long = [v for _, v in way]
-                cost = 6 * max(0.0, 0.34 - min(long)) + 4 * max(0.0, max(long) - 1.25) + 0.5 * abs(long[0] - 0.86) + 0.5 * abs(long[-1] - 0.86) + turns / 110 + abs(p - q) / 60 + abs(p - 24) / 90 + max(0, max(p, q) - 60) / 40
-                best = min(best, (cost, float(p), float(q)))
-        return best[1:]
+    def _sunk(self, up: float, w: float) -> float:
+        """How many px of the arm are over the opening or the wall of the dish. The near half of the dish is drawn over the arm: an elbow there looks dipped in the soup."""
+        if not self.dish:
+            return 0.0
+        (x, y), (ex, ey), out, rx, rim = self._path(w), self._elbow(up, w), 0.0, self.dish["w"] / 2, BASE + self.dish["rim"]
+        for k in range(9):                                                      # from the middle of the upper arm to the elbow, and on to the wrist
+            q = k / 4 - 1
+            px, py = (ex + (SHOULDER[0] - ex) * -q * 0.6, ey + (SHOULDER[1] - ey) * -q * 0.6) if q < 0 else (ex + (x - ex) * q * 0.7, ey + (y - ey) * q * 0.7)
+            side = abs(px + self.wider) / (rx + SLEEVE)
+            if side < 1:
+                out = max(out, py - (rim - (rx * DEEP + SLEEVE) * math.sqrt(1 - side * side)))
+        return out
+
+    def _elbows(self, ways: list[tuple[float, tuple[float, float]]]) -> tuple[float, tuple[float, float]]:
+        """The upper arm at the dish and at the mouth: outside the body and the dish, and so that the forearm neither vanishes nor goes round on the way.
+        ways: how the tool can enter the dish, its angle and where the hand is then, the best first. It gives back the chosen one."""
+        # over a dish the elbow is lifted, out to the side; with nothing in between it hangs low, beside the body
+        rest: Callable[[float], float] = (lambda a: abs(a - 62) / 60) if self.dish else (lambda a: abs(a - 14) / 60 + max(0.0, a - 30) / 12)
+        best, step = (math.inf,), 0.08 if self.dish else 0.01
+        for n, (low, a) in enumerate(ways):
+            self.a = (a[0] - self.wider, a[1])
+            for p in range(2, 94, 4):
+                if self._sunk(p, 0.0) * 0.15 > best[0]:
+                    continue
+                for q in range(2, 94, 4):
+                    way = [self._fore(p + (q - p) * k / 6, k / 6) for k in range(7)]
+                    turns = sum(abs((n[0] - m[0] + 180) % 360 - 180) for m, n in pairwise(way))
+                    long = [v for _, v in way]
+                    cost = 6 * max(0.0, 0.34 - min(long)) + 4 * max(0.0, max(long) - 1.25) + 0.5 * abs(long[0] - 0.86) + 0.5 * abs(long[-1] - 0.86) + turns / 110 + abs(p - q) / 60 + rest(p) + rest(q) + n * step
+                    if cost < best[0]:
+                        cost += 0.15 * max(self._sunk(p + (q - p) * k / 6, k / 6) for k in range(7))
+                    if cost < best[0]:
+                        best = cost, (float(p), float(q)), low, a
+        _, self.ups, low, a = best
+        self.a = (a[0] - self.wider, a[1])
+        return low, a
 
     def _arm(self, w: float) -> tuple:
         up = self.ups[0] + (self.ups[1] - self.ups[0]) * w
         first = self._fore(self.ups[0], 0.0)[0]
         f, long = self._fore(up, w)
-        return up, first + (f - first + 180) % 360 - 180, self.kind, 1.0, max(0.12, long)
+        return up, first + (f - first + 180) % 360 - 180, self.kind, self._upper(w), max(0.12, long)
 
     # -- the time -----------------------------------------------------------------
     def bites(self, end: float) -> list[float]:

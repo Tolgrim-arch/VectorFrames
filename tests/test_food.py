@@ -37,8 +37,8 @@ def test_the_hand_goes_to_the_mouth_and_the_loop_closes(dish, hand):
     comp = shown(ana)
     n = "right" if hand == "right" else "left"
     mouth, up, low = ana.anchor("mouth", 1.3), ana.anchor(f"hand_{n}", 1.3), ana.anchor(f"hand_{n}", 0.0)
-    near, far = math.dist(up, mouth), math.dist(low, mouth)
-    assert near < 190 * ana.size < 720 and near < far                             # a chopstick away, and it came from below
+    near = math.dist(up, mouth)
+    assert near < 190 * ana.size < 720 and up[1] < low[1]                             # a chopstick away, and it came from below
     assert not cut_heads(comp)
     assert ana.anchor(f"hand_{n}", 0.0) == pytest.approx(ana.anchor(f"hand_{n}", 3.2), abs=0.01)
     assert svg_text(comp, 0.4) != svg_text(comp, 1.3)
@@ -49,6 +49,26 @@ def test_everybody_can_eat(who):
     ana = Irasuto("ana", **who).eat(ramen("bowl")).fit(720, 720)
     shown(ana)
     assert math.dist(ana.anchor("mouth", 1.3), ana.anchor("hand_right", 1.3)) < 200 * ana.size
+
+
+@pytest.mark.parametrize("hand", ["right", "left"])
+@pytest.mark.parametrize("who", [{}, {"kind": "cat"}, {"age": "child"}, {"build": 1.3}])
+@pytest.mark.parametrize("dish", DISHES)
+def test_the_elbow_is_never_in_the_dish(dish, who, hand):
+    """The user, on a girl who eats ramen: her elbow was inside the bowl. Over a dish it is lifted and out; low only when nothing is in between."""
+    ana = Irasuto("ana", x=0, y=0, **who).eat(DISHES[dish]("food"), hand=hand)
+    figure, n = ana.element(3.2), 1 if hand == "right" else 0
+    bowl = box(figure, "ana_meal_back", 0)
+    for t in (0.0, 0.5, 0.8, 1.3, 2.4, 2.8):
+        shoulder, elbow = where(figure, f"ana_arm{n}", t), where(figure, f"ana_arm{n}_fore", t)
+        out = math.degrees(math.atan2(abs(elbow[0]) - abs(shoulder[0]), elbow[1] - shoulder[1]))
+        if bowl:
+            rim = -6 + ana.meals[0].dish["rim"]
+            assert elbow[1] + 20 < rim, "over the rim"
+            assert abs(elbow[0]) > bowl[2] - 20 and out > 45
+        else:
+            assert out < 35, "it hangs beside the body"
+    assert ana.holds[0]["flip"] is (hand == "left")                               # the bite and the handle of a cup are on the right side of each hand
 
 
 def test_two_eat_at_one_table():

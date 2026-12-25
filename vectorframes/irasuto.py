@@ -398,6 +398,7 @@ class Irasuto(Painted):
     def eat(self, food: Element, at: float = 0.0, until: float | None = None, *, every: float = 3.2, hand: str = "right", table: str | Element | None = "#c89058", mood: str = "happy", steam: bool = True, beside: Irasuto | None = None) -> Irasuto:
         """Eat a dish of `irasuto_food` (ramen, rice, soup), with its chopsticks or its spoon, or a thing taken with the hand (onigiri, burger, a cup): eat(ramen("bowl")).
         It brings all of it: the arm, the tool, the food on its way, the mouth, the eyes, the table and the dish on it, between the body and the arms. Do not draw them apart.
+        Over a dish the elbow is lifted and out; with a burger or a cup, and nothing in between, it hangs low.
         every: seconds of one bite; a picture that lasts a whole number of bites repeats without a jump. mood: the feeling while they chew. table: its colour, a desk of yours, or None.
         beside: somebody who already eats at that table: leo.eat(rice("b2"), beside=ana).fit(1080, 1080, x=780), drawn after ana, takes her table, her size and her height."""
         from vectorframes.irasuto_food import Meal
