@@ -24,7 +24,7 @@ HOME, ROOT = File(__file__).parent / "tools", File(__file__).parents[2]
 SECOND = {"Rig.turn": " que giran", "Rig.reach": " que alcanzan", "Liquid (letters)": ": letras"}
 SAYS = {"relaxed": "relajada", "open": "abierta", "reach": "va a tomar", "pinch": "pinza", "spread": "va a agarrar", "grip": "agarre", "point": "señala", "fist": "puño", "thumb": "pulgar arriba", "cocked": "va a golpear"}
 
-COVER = {"mano-gigante-person": 1.6, "mano-gigante-cards": 1.4, "mano-gigante-flick": 0.8, "mano-gigante-pencil": 3.9, "mano-gigante-eraser": 1.9, "mano-gigante-magnet": 2.9, "mano-gigante-lens": 3.4,
+COVER = {"efectos-de-destruccion": 0.8, "mano-gigante-person": 1.6, "mano-gigante-cards": 1.4, "mano-gigante-flick": 0.8, "mano-gigante-pencil": 3.9, "mano-gigante-eraser": 1.9, "mano-gigante-magnet": 2.9, "mano-gigante-lens": 3.4,
          "globo-terraqueo-flight": 1.6, "globo-terraqueo-place": 3.3, "mapa-animado-country": 3.0, "mapa-animado-journey": 3.9, "mapa-animado-data": 3.0, "mapa-animado-voyage": 3.8,
          "linea-de-tiempo-road": 4.9, "linea-de-tiempo-tape": 7.2, "linea-de-tiempo-path": 5.2, "linea-de-tiempo-depth": 2.8, "linea-de-tiempo-lanes": 4.6,
          "shapeguys-wake": 1.8, "shapeguys-kinds": 3.2, "shapeguys-moods": 2.8, "shapeguys-brows": 2.0, "shapeguys-love": 3.2, "shapeguys-temper": 1.5, "shapeguys-present": 3.4, "shapeguys-dance": 2.4}     # the moment seen before the file moves; else at 60 %
@@ -48,16 +48,20 @@ def places(only=()):
 
 CLIMATES = {"lluvia": (0.3, 2.4), "tormenta": (0.7, 2.8), "tornado": (0.8, 3.2), "calor": (0.7, 2.8), "arena": (0.5, 2.4)}      # scene of examples/weather.py: where its GIF begins, how long it is
 PARTIES = {"confeti": (0.3, 2.6), "fuegos": (1.4, 2.9), "monedas": (0.6, 2.6), "precio": (0.6, 2.4), "billetes": (0.6, 2.6), "fiesta": (0.3, 2.8)}      # the same, of examples/celebration.py
+FAILURES = {"glitch": (0.6, 2.8), "azul": (0.8, 3.4), "apagon": (0.6, 3.6), "pixeles": (0.5, 3.4), "cambio": (0.3, 3.0)}
 
 
-def clips(example, prefix, parts):
-    """The GIFs of README.md that are cut from a finished video (minutes): their places are painted in 3D, which `gif` does not do. build/<example>.mp4 is used if it is there."""
-    file, video, t = ROOT / "examples" / f"{example}.py", ROOT / "build" / f"{example}.mp4", 0.0
+RUINS = {"explosion": (0.6, 2.6), "incendio": (0.6, 2.6), "terremoto": (0.5, 2.8), "derrumbe": (0.5, 2.8), "humo": (0.5, 2.8)}     # the same, of examples/destruction.py
+
+
+def cut(example, prefix, table):
+    """The GIFs of README.md that come from the finished video (minutes): the places are painted in 3D, which `gif` does not do. build/<example>.mp4 is used if it is there."""
+    video, t = ROOT / "build" / f"{example}.mp4", 0.0
     if not video.is_file():
-        subprocess.run([sys.executable, "-m", "vectorframes", "render", str(file), "-o", str(video)], cwd=ROOT, check=True)
-    for s in load(str(file)).scenes:
-        if s.id in parts:
-            at, dur = parts[s.id]
+        subprocess.run([sys.executable, "-m", "vectorframes", "render", str(ROOT / "examples" / f"{example}.py"), "-o", str(video)], cwd=ROOT, check=True)
+    for s in load(str(ROOT / "examples" / f"{example}.py")).scenes:
+        if s.id in table:
+            at, dur = table[s.id]
             out = HOME / f"{prefix}-{s.id}.gif"
             subprocess.run([_ffmpeg(), "-v", "error", "-y", "-ss", f"{t + at:.3f}", "-t", str(dur), "-i", str(video), "-vf", "fps=10,scale=216:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=72:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle", str(out)], check=True)
             print(f"{out.name}: {out.stat().st_size // 1024} KB")
@@ -168,9 +172,13 @@ def main(only):
     if not only or "escenarios-3d" in only:
         places([w for w in only if w in SCENERY])
     if not only or "climates" in only:
-        clips("weather", "efectos-climaticos", CLIMATES)
+        cut("weather", "efectos-climaticos", CLIMATES)
+    if not only or "destruction" in only:
+        cut("destruction", "efectos-de-destruccion", RUINS)
+    if not only or "failures" in only:
+        cut("faults", "fallos-digitales", FAILURES)
     if not only or "parties" in only:
-        clips("celebration", "efectos-de-celebracion", PARTIES)
+        cut("celebration", "efectos-de-celebracion", PARTIES)
     if not only or "poses" in only:
         poses()
     if not only or "shapeguys-sheets" in only:

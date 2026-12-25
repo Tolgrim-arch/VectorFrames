@@ -567,6 +567,8 @@ def retimed(e: Element, clock: Callable[[float], float], suffix: str = "_re") ->
             setattr(c, name, [Effect(lambda b, s, t, x=x: x.make(b, s, clock(t)), x.reach) for x in v])
     if (go := getattr(e, "go", None)) is not None:                             # the tiles of a picture that is deformed
         c.go = lambda t: go(clock(t))
+    if hasattr(e, "clock"):                                                    # the picture of a lit place, and what else asks for the time by itself
+        c.clock = lambda t, own=e.clock: own(clock(t)) if own else clock(t)
     c._area = None
     return c
 

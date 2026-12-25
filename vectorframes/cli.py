@@ -489,6 +489,7 @@ def _main(argv: list[str] | None = None) -> int:
             p.add_argument("--to", dest="t1", type=float)
             p.add_argument("--at", type=float, nargs="+", metavar="S", help="these seconds and no others: --at 0.8 27.5 39")
             p.add_argument("--beats", type=float, nargs="+", metavar="B", help="in a pulse project: these beats, as in --beats 0 8 8.5")
+            p.add_argument("--real", action="store_true", help="painted by the browser, as the video: for scenes with a lit 3D place, where it is the picture to judge and also the faster one")
             p.add_argument("--width", type=int, help="width of each frame in px (default 240; with --at, as large as fits)")
         if name == "render":
             p.add_argument("--quality", default="standard")
@@ -513,6 +514,8 @@ def _main(argv: list[str] | None = None) -> int:
     pl.add_argument("--slide", type=float, default=0.0, help="metres that the camera walks to the right")
     pl.add_argument("--at", type=float, default=0.0, help="the second to look at, in a place where something moves by itself (moving-train)")
     pl.add_argument("--weather", help="rain, storm, tornado, heat or sandstorm over it (or lluvia, tormenta, calor...); a storm has its bolt at --at 1.23")
+    pl.add_argument("--destruction", help="explosion, fire, smoke, debris, cracks or earthquake at second 1 (explosión, fuego, humo, escombros, grietas, terremoto); see the skill vf-destruction")
+    pl.add_argument("--fault", help="glitch, bluescreen, blackout or pixels over it (or apagon, 'pantalla azul'...); it fails at --at 1.0, so look later")
     pl.add_argument("--celebration", help="confetti, fireworks, coins, bills, money or party in it (or confeti, monedas, billetes...); see it at --at 2")
     pl.add_argument("-o", "--out", help="a folder (default: ./build/place)")
     rh = sub.add_parser("rhythm", help="how tightly picture and sound are tied in any MP4: tempo, distance to the beat, hits seen and heard together, loop")
@@ -666,7 +669,7 @@ def _main(argv: list[str] | None = None) -> int:
         if not a.what:
             print(listed())
             return 0
-        print("\n".join(map(str, placeview.look(a.what, a.moment, a.out, vector=a.vector, camera=placeview.Camera(x=a.slide, turn=a.turn), at=a.at, weather=a.weather, celebration=a.celebration))))
+        print("\n".join(map(str, placeview.look(a.what, a.moment, a.out, vector=a.vector, camera=placeview.Camera(x=a.slide, turn=a.turn), at=a.at, weather=a.weather, destruction=a.destruction, fault=a.fault, celebration=a.celebration))))
         return 0
     if a.cmd == "rhythm":
         from vectorframes import rhythm
@@ -917,7 +920,7 @@ def _main(argv: list[str] | None = None) -> int:
             sc.check_ids()                                                     # the video would stop there: better to know it in the first look
         picture = out if out.suffix.lower() == ".png" else out / "sheet.png"
         picture.parent.mkdir(parents=True, exist_ok=True)
-        print(contact_sheet(comp, picture, count=a.count, start=a.t0, end=a.t1, at=a.at,
+        print(contact_sheet(comp, picture, count=a.count, start=a.t0, end=a.t1, at=a.at, real=a.real,
                             width=a.width or (min(800, max(240, 1900 // min(8, len(a.at)))) if a.at else 240)))
         return 0
     html = compile_hyperframes(comp, out)

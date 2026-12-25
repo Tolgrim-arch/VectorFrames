@@ -2,7 +2,7 @@
 
 `Composition` = ordered `Scene`s (each with its own elements and local time) + optional audio.
 `compile_hyperframes(comp, out_dir)` writes a self-contained HyperFrames project:
-  - every scene as inline SVG, in one page; what is long in a large one goes to `data/`,
+  - every scene as inline SVG,
   - every animated property baked per frame (Python is the single source of truth),
   - a dependency-free runtime registered in `window.__timelines` (no GSAP, no CDN).
 """
@@ -106,9 +106,6 @@ class Composition:
 
     def overlay_scene(self) -> Scene:
         return Scene("overlay", self.duration, background="none", elements=list(self.overlays))
-
-
-APART = 8_000_000                                                               # characters of a page from which its long scripts go to files of their own: HyperFrames refuses one of more than 16 MB
 
 
 def _runs(turns: list[int]) -> list[int] | int:
@@ -273,14 +270,16 @@ def compile_hyperframes(comp: Composition, out_dir: str | Path, *, composition_i
         PAGE.reset(token)
 
 
-def _script(out: Path, i: int, text: str, apart: bool) -> str:
-    """A script of the page: inside it, or in `data/` (the movement of a long video, the pictures of its places)."""
-    path = out / "data" / f"{i}.js"
-    if not apart:
+HEAVY = 100_000                                                                # characters: HyperFrames refuses a page of more than 16 MB, and a lit place has 2 MB of drawings
+
+
+def _script(text: str, name: str, out: Path) -> str:
+    """A script of the page; a heavy one goes to its own file next to it."""
+    if len(text) < HEAVY:
         return f"  <script>{text}</script>\n"
-    path.parent.mkdir(exist_ok=True)
-    path.write_text(text, encoding="utf-8")
-    return f'  <script src="data/{i}.js"></script>\n'
+    (out / "js").mkdir(exist_ok=True)
+    (out / "js" / f"{name}.js").write_text(text, encoding="utf-8")
+    return f'  <script src="js/{name}.js"></script>\n'
 
 
 def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: Page) -> Path:
@@ -319,11 +318,8 @@ def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: 
             f'    <audio id="vf_audio" src="audio/{src.name}" data-start="{comp.audio.start}" '
             f'data-duration="{adur}" data-track-index="2" data-volume="{comp.audio.volume}"></audio>\n'
         )
-    for old in (out / "data").glob("[0-9]*.js"):
-        old.unlink()
-    texts = [f"window.__VF = {json.dumps(data, separators=(',', ':'))};", *page.scripts.values(), _RUNTIME]
-    large = sum(map(len, texts)) > APART
-    scripts = "".join(_script(out, i, text, large and len(text) > APART // 40) for i, text in enumerate(texts))
+    shutil.rmtree(out / "js", ignore_errors=True)                              # those of the last time
+    scripts = [f"window.__VF = {json.dumps(data, separators=(',', ':'))};", *page.scripts.values(), _RUNTIME]
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -342,7 +338,7 @@ def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: 
   <div id="root" data-composition-id="{composition_id}" data-start="0" data-duration="{comp.duration}" data-width="{w}" data-height="{h}">
 {chr(10).join(divs)}
 {audio_tag}  </div>
-{scripts}</body>
+{"".join(_script(text, f"part{i}", out) for i, text in enumerate(scripts))}</body>
 </html>
 """
     path = out / "index.html"

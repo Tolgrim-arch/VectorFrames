@@ -34,6 +34,8 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters)<br>Saved, by their name: [Makima](#saved-characters) |
 | Places with light | [Escenarios 3D](#escenarios-3d): [every ready place](docs/PLACES.md), at five hours of the day |
 | Weather | [Efectos Climáticos](#efectos-climáticos): rain, storm and thunder, tornado, heat, sandstorm |
+| Destruction | [Efectos de Destrucción](#efectos-de-destrucción): explosion, smoke, fire, debris, cracks, earthquake |
+| Failures | [Fallos Digitales](#fallos-digitales): glitch, blue screen, blackout with sparks, a world that comes apart in pixels |
 | Celebration and money | [Efectos de Celebración](#efectos-de-celebración): confetti, fireworks, coins, banknotes, party |
 | The body and what harms it | [Cuerpo por Dentro · Serpientes](#cuerpo-por-dentro) |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
@@ -156,6 +158,31 @@ They work at the five moments of the day; in a room or a train they stay behind 
 <img src="docs/images/tools/efectos-climaticos.gif" width="260" alt="A storm over a small house and a tree, with two bolts">
 
 `python -m vectorframes place noodle-stall --weather storm` paints a place under a weather. Source: [`examples/weather.py`](examples/weather.py). The agent finds them in the skill [`vf-weather`](.claude/skills/vf-weather/SKILL.md).
+
+### Efectos de Destrucción
+*(destruction effects)* An explosion, smoke, fire, debris, cracks and an earthquake, over any Escenario 3D or flat scene. They light the place and throw real shadows, the camera trembles, the buildings lean, your words break into blocks or burn, and each one brings its sound.
+
+> *"Usa los Efectos de Destrucción: una explosión en la calle cuando digo cierre"*
+
+They mix with each other and with the [weather](#efectos-climáticos). Over any drawing, too:
+
+<img src="docs/images/tools/efectos-de-destruccion.gif" width="260" alt="An explosion beside a small house breaks the word adiós into blocks">
+
+`python -m vectorframes place old-street --destruction explosion` paints a place with one. Source: [`examples/destruction.py`](examples/destruction.py). The agent finds them in the skill [`vf-destruction`](.claude/skills/vf-destruction/SKILL.md).
+
+### Fallos Digitales
+*(digital failures)* The world itself fails: a glitch, a blue screen, a blackout with sparks and a world that comes apart in pixels, over any Escenario 3D or flat scene, each one with its sound.
+
+| Glitch | Pantalla azul | Apagón con chispas | Mundo en píxeles | Cambio de escena |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/images/tools/fallos-digitales-glitch.gif" width="170" alt="A street of Tokyo tears, and a building loses its texture"> | <img src="docs/images/tools/fallos-digitales-azul.gif" width="170" alt="The sky and the signs of a crossing turn into a blue screen with a sad face"> | <img src="docs/images/tools/fallos-digitales-apagon.gif" width="170" alt="The lamps of a street go off and sparks bounce on the floor"> | <img src="docs/images/tools/fallos-digitales-pixeles.gif" width="170" alt="A noodle stall comes apart in cubes and the girl is left alone"> | <img src="docs/images/tools/fallos-digitales-cambio.gif" width="170" alt="A forest comes apart in cubes and a room of servers appears"> |
+| *"Usa los Fallos Digitales: un glitch que rompe la calle cuando digo bug"* | *"Que salga una pantalla azul cuando se cae el juego"* | *"Haz un apagón con chispas en la calle de Tokio"* | *"Que el puesto de fideos se deshaga en píxeles"* | *"Pasa del bosque a los servidores deshaciéndolo en píxeles"* |
+
+Over any drawing, too, and together with the weather (a storm whose bolt takes the light away):
+
+<img src="docs/images/tools/fallos-digitales.gif" width="260" alt="A flat scene with a house comes apart in pixels">
+
+`python -m vectorframes place tokyo-street --fault blackout --at 1.9` paints a place while it fails. Source: [`examples/faults.py`](examples/faults.py). The agent finds them in the skill [`vf-faults`](.claude/skills/vf-faults/SKILL.md).
 
 ### Efectos de Celebración
 *(celebration effects)* Confetti, fireworks, and a rain of coins or banknotes, inside any Escenario 3D or flat scene. Every piece has weight: it passes behind people and walls, lands on tables, roofs and floor, and stays there. It never covers a face, and each one brings its sound.

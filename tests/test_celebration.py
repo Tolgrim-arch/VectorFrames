@@ -169,20 +169,6 @@ def test_what_lies_still_is_written_once():
     assert len(str(q)) < 400_000
 
 
-def test_a_long_script_goes_to_its_own_file(tmp_path, monkeypatch):
-    """HyperFrames refuses a page of more than 16 MB: the movement of a video and the pictures of its places do not count."""
-    from vectorframes import composition
-
-    r = lambda: [Rect("r", x=keys((0, 0), (1, 100, "linear")), y=0, w=5, h=5)]
-    assert "window.__VF = {" in page(r(), tmp_path) and not (tmp_path / "data").exists()
-    monkeypatch.setattr(composition, "APART", 10)
-    text = page(r(), tmp_path)
-    assert "window.__VF = {" not in text and '<script src="data/0.js"></script>' in text
-    assert (tmp_path / "data" / "0.js").read_text(encoding="utf-8").startswith("window.__VF = {")
-    monkeypatch.undo()
-    assert "window.__VF = {" in page(r(), tmp_path) and not list((tmp_path / "data").iterdir())
-
-
 def test_a_shape_in_whole_pixels_is_shorter():
     p = [(0.24, 0.31), (10.26, 0.4), (5.5, -8.74)]
     assert _poly(p) == "M0.2 0.3l10.1 0.1-4.8-9.1Z" and len(_poly(p, True)) < len(_poly(p))

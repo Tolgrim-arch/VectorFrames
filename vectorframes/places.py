@@ -51,6 +51,12 @@ class Glow(str):
     __slots__ = ()
 
 
+class Unlit(str):
+    """The colour of something with a light inside that is off: painted as any other, and still known to be a lamp, a sign or a screen."""
+
+    __slots__ = ()
+
+
 # ----------------------------------------------------------------------------- the light of each moment
 @dataclass(frozen=True)
 class Light:
@@ -160,6 +166,7 @@ class Sheet:
     seen: bool = True                                                          # False: nobody sees it, only its shadow (a branch or a wall that is "out of the picture")
     move: tuple[float, float, float, float] | None = None                      # it slides for ever: metres per second in x, y, z, and the metres after which it begins again. It throws no shadow
     out: P3 | None = None                                                      # the side of a solid that is outside: from the other one it is not seen
+    of: str = ""                                                               # what it is made of, for a season that repaints it: "crown", "leaf", "pine"
     born: float | None = None                                                  # the second at which it appears: a crack, a scorch. It throws no shadow
 
 
@@ -419,7 +426,7 @@ class Place:
     def glow(self, day: str, night: str, k: float = 1.0) -> str:
         """The colour of something with a light inside: `day` when it is off, `night`, shining, when it is on."""
         on = self.light.lamps * k
-        return Glow(_over(self.light.lit(day), night, min(1.0, 0.8 + 0.2 * on))) if on > 0.3 else day              # half on does not exist: it would be a grey window
+        return Glow(_over(self.light.lit(day), night, min(1.0, 0.8 + 0.2 * on))) if on > 0.3 else day if isinstance(day, Glow) else Unlit(day)              # half on does not exist: it would be a grey window
 
     def stand(self, who: Any, x: Any, z: Any = None, tall: float = 1.6, *, y: Any = 0.0, height: float = 660, casts: bool = True, tint: bool = True) -> Place:
         """A character on its feet at (x, z), `tall` metres high: `Irasuto`, `Character`, or any element whose origin is between its feet and that is `height` px high.
@@ -899,6 +906,7 @@ class _Layer(Element):
     over: Any = None
     cut: float | None = None
     bare: bool = False
+    clock: Callable[[float], float] | None = None                              # the second of the place that is seen at t: `shaders.retimed` freezes it with this
     floor: bool = True
 
     def __post_init__(self) -> None:
@@ -914,6 +922,7 @@ class _Layer(Element):
 
     def _state(self, t: float) -> str:
         """Everything that decides the picture at t, for the painter of the page."""
+        t = self.clock(t) if self.clock else t
         p, ts = self.place, self._poses()
         out = list(self.camera.at(t))
         for f in p.figures:
@@ -948,6 +957,7 @@ class _Layer(Element):
     def _shape(self, t: float = 0.0, prefix: str = "") -> str:
         p, page = self.place, PAGE.get()
         if page is None:
+            t = self.clock(t) if self.clock else t
             far = self.cut if self.over is None else _Eye(p.space, self.camera.at(t))._view((_at(self.over.x, t), 0, _at(self.over.z, t)))[2]
             moving = [(_at(f.x, t), _at(f.y, t), _at(f.z, t), f.el.to_svg(t) if f.casts else "") for f in p.figures]
             key = (self.camera.at(t), str(moving), prefix, p._time(t), str(p._live(t)))

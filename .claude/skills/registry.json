@@ -313,6 +313,46 @@
     ]
    }
   },
+  "vf-destruction": {
+   "stage": "look",
+   "use_when": "the user names Efectos de Destrucción, an explosion, fire, smoke, debris, cracks or an earthquake, or something explodes, burns, collapses or shakes in a scene",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "a scene of video.py",
+    "its sound in sound_design.py"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "no more than three explosions in a second"
+    ],
+    "judged": [
+     "the destruction means something in the story",
+     "the characters and the words react to it"
+    ]
+   }
+  },
+  "vf-faults": {
+   "stage": "look",
+   "use_when": "the user names Fallos Digitales, a glitch, a bug, a blue screen, a crash, a blackout, sparks or a world in pixels, or a story has a hack, a broken launch or servers that go down",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "a scene of video.py",
+    "its sound in sound_design.py"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "bursts are at least 1 s apart"
+    ],
+    "judged": [
+     "the failure is the picture of a fact of the story",
+     "the world was whole before, and the character notices"
+    ]
+   }
+  },
   "vf-celebration": {
    "stage": "look",
    "use_when": "the user names Efectos de Celebración, confetti, fireworks, a rain of coins or banknotes or a party, or a scene celebrates something or speaks of money earned, raised, lost or spent",
