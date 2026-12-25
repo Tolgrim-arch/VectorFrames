@@ -38,6 +38,7 @@ It follows the visual language of Irasutoya, the free drawings by Takashi Mifune
 - On the floor: `.walk(x)` (a pigeon and a hen move the head, a duck and a goose waddle, a sparrow hops), `.hop`, `.peck`, `.preen`, `.call` (crows, caws, quacks), `.flap`, `.sit`, `.sleep`, `.look_back`.
 - Ducks, geese and gulls: `.swim(x)`, `.dabble(at)`. `y` is the surface of the water, that cuts them; `pond(y=...)` paints it.
 - `carry=envelope("e", 130, y=38)` in the beak, in px of the scene. `extras`: scarf bow crown cap. Feelings open the beak and move the brow; anger and fear are read better with `.flap` and `.call`.
+- Snakes: `look.snake`, skill `vf-body`.
 - A new breed is a row of `BIRDS` and a new species a row of `FRAMES` in `vectorframes/irasuto_birds.py`.
 
 ## The humour of it
@@ -85,11 +86,11 @@ ana.feel("neutral").feel("surprised", at=s.T("bug")).pose("cheeks", at=s.T("bug"
 - `extras`: glasses moustache beard cap beanie headphones bow earrings scarf backpack crown tie (with `shirt`, an office one) messy (loose hairs). `nose="triangle"`: a red one.
 - `.pose(name)`: rest wave point point_up explain present think hips shrug cheer banzai stop phone offer thumb despair clasp cheeks crossed type guts peace double_peace hold punch cover invite, on the face chin ponder cover_mouth scratch_head like shush facepalm salute, and serve grab grab_up lean_on ok three rock pray clap no. `reach(x, y, "fist")` makes a new one.
 - **To hold a thing**: `.hold(cup("c", 90), at=, until=)`. The things in `images/holds.jpg` know how they are taken. `hand="left"`, `to=` chest side mouth up ahead down, or (x, y). For a thing of your own, `grip=`: wrap handle grip card pinch pen hang tray; both hands, edge sheet pad; `by=(u, v)` is where it is taken.
-- `.feel(name)`: the 61 names are in `images/expressions.jpg`; the strongest: flushed, sombre, sinister, enraged, panicked. Add to any of them what is in `images/details.jpg`: `feel("sad", shade=1, fx=("ellipsis", "chill"))`. Pairs: stern ponder, smug chin, queasy cover_mouth, sheepish scratch_head, wink like, delighted invite. Also `.gaze(x, y)` and `.talk(start, end)`, as in `Painted`.
+- `.feel(name)`: 61 names in `images/expressions.jpg`; strongest: flushed, sombre, sinister, enraged, panicked. Add to any of them what is in `images/details.jpg`: `feel("sad", shade=1, fx=("ellipsis", "chill"))`. Pairs: stern ponder, smug chin, queasy cover_mouth, sheepish scratch_head, wink like, delighted invite. Also `.gaze(x, y)` and `.talk(start, end)`, like `Painted`.
 - Things for animals: ball yarn bone carrot bowl cup barn fence hay egg branch envelope.
 - A drink (`images/drinks.jpg`): `can` with your brand (it turns and opens), `vending`, `soap`, `burst`, `ice`; whole: `projects/fizzpop`.
 - Things: laptop monitor phone server gamepad console sheet folder parcel coin bill magnifier bulb trophy lock clock bug fire desk chair bench plant tree building cloud sun flower; for a hand, mic pen book bag flag. All take `id, w`, base at x, y. Screens take `screen=[elements]`.
 - A thing that lives: `ShapeGuy` (`vf-shapeguys`).
 - `title`, `bubble(kind="speech" | "thought" | "shout", tail=(x, y))`, `sparkles`, `petals`.
 
-Look at `images/` before drawing. Scenes in `examples/gifs/`: `irasutoya_bug.py`, `_gestos.py`, `_repo.py`, `_juego.py`, `_fiesta.py`, `_makima.py`, `_objetos.py`; with pets, `_pelota.py`, `_gato.py`, `_conejo.py`, `_carrera.py`, `_granja.py`; with birds, `_palomas.py`, `_aguila.py`, `_estanque.py`.
+`images/` first. Scenes in `examples/gifs/`: `irasutoya_bug.py`, `_gestos.py`, `_repo.py`, `_juego.py`, `_fiesta.py`, `_makima.py`, `_objetos.py`; with pets, `_pelota.py`, `_gato.py`, `_conejo.py`, `_carrera.py`, `_granja.py`; with birds, `_palomas.py`, `_aguila.py`, `_estanque.py`.
