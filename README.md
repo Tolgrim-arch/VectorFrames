@@ -256,7 +256,7 @@ A price can burst into coins, or a title jump out of the confetti. The sign of t
 | <img src="docs/images/tools/cuerpo-por-dentro.gif" width="260" alt="Green enzymes cut the golden net of a blood vessel, red cells escape and the wall closes again"> | <img src="docs/images/tools/serpientes.gif" width="260" alt="A coiled snake draws back and bites a boot"> |
 | *"Usa el Cuerpo por Dentro para mostrar cómo cicatriza una herida"* | *"Usa las Serpientes: una víbora que muerde a un excursionista"* |
 
-A whole short: [`projects/mordedura-serpiente`](projects/mordedura-serpiente/beats.md). The agent finds them in the skill [`vf-body`](.claude/skills/vf-body/SKILL.md).
+**A whole medical short**, without a voice, on the beat and in a perfect loop: *"Haz un short médico de cómo se cierra un corte en el dedo"*. The skill [`vf-medical-short`](.claude/skills/vf-medical-short/SKILL.md) prepares the project with a film that already works, to be told again with another story. The first one: [`projects/mordedura-serpiente`](projects/mordedura-serpiente/beats.md). The agent finds them in the skill [`vf-body`](.claude/skills/vf-body/SKILL.md).
 
 ### Movement
 Everything that an expert in After Effects or Alight Motion would do, ready to use on a word, a character, a logo or a picture. **The name to say is over each GIF.** Put it in this sentence:

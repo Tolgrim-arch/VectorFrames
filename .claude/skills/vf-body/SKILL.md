@@ -1,6 +1,6 @@
 ---
 name: vf-body
-description: Contains the inside of a living body in dithered pixels (Cuerpo por Dentro), ready to use - skin cut from the side, a blood vessel with its cells, red and white cells, platelets, venom, antibodies, bacteria, clots, wounds that open and heal, a test tube - and the snakes of the style vector-irasutoya (Serpientes) that bite on the exact beat, with the dive of the camera from a character into the body and back. Use whenever a video is medical or biological - a haemorrhage, a wound, a bite, an infection, a medicine, how something heals - whenever a snake is seen, or when the user asks for a short like "science in 8 bits". It says what each piece means, what may be claimed with it, and the shape of a medical short that loops.
+description: Contains the inside of a living body in dithered pixels (Cuerpo por Dentro), ready to use - skin cut from the side, a blood vessel with its cells, red and white cells, platelets, venom, antibodies, bacteria, clots, wounds that open and heal, a test tube - and the snakes of the style vector-irasutoya (Serpientes) that bite on the exact beat, with the dive of the camera from a character into the body and back. Use whenever a video is medical or biological - a haemorrhage, a wound, a bite, an infection, a medicine, how something heals - whenever a snake is seen. It says what each piece means and what may be claimed with it. For a whole medical short from the start, use vf-medical-short.
 ---
 
 # The body, seen from inside
@@ -55,27 +55,11 @@ viper = look.snake("viper", 868, 1625, 1.35, facing=-1).feel("angry", at=s.at(1)
 
 `arrive(since, start, end)` is a path that lands on its hit, `squash(since)` the jump of what was hit. A piece that is missing goes to `vectorframes/pulse/body.py`, not to the video.
 
-## The shape of a medical short that loops
-Measured in the two references that the user sent: 32 s exactly, 120 bpm, 64 beats; 80 % of the cuts on a beat.
-| Beats | What |
-|---|---|
-| 0..8 | the accident or the question, with somebody. The question is on the first frame |
-| 6..8 | the dive |
-| 8..32 | the harm, in steps of 4 to 6 beats: how it is held, what breaks it, what escapes, why it does not stop by itself. One verb per part |
-| 30..32 | the breath: pad and heartbeat |
-| 32..38 | outside again: the test or the treatment |
-| 38..54 | the cure, with the same frames as the harm, played the other way: what was cut is tied. A counter that fills satisfies |
-| 54..60 | what to do, in one line, and what not to do |
-| 60..64 | the first scene has already begun. Draw 60..72 as ONE shot and show it from two places (`retimed`): the last frame is then followed by the first with no difference |
-- The song tells the same: minor and behind a filter while the harm works, major and open with the medicine.
+## A whole short, or a scene that says something medical
+A whole short like the one of the snakebite (32 s, on the beat, in a loop) has its own skill, with a film to begin from: `vf-medical-short`. In any other video:
 - Everything small has a face that says what it feels: a cell in fear explains a haemorrhage without a word.
-- Signs with `v.sign(..., bare=True)`: letters without a card. Put behind them blood or tissue, not the net or the cells: letters over gold threads are not read.
-
-## Honesty, which here matters more
-- Research first (`vf-research`): World Health Organization, reviews in PubMed Central. Every claim of a sign is in research.md, and what the drawing simplifies too.
-- **Say which venom, wound or disease it is.** A viper breaks vessels; a cobra acts on nerves. "This venom", never "venom".
-- What cures and what repairs are different: an antivenom stops the venom, the body rebuilds the tissue. Do not promise that damage is undone, and do not give days if the source does not.
-- First aid comes from the WHO or a national health service, and never a dose. If what people believe is dangerous (to tie, cut or suck a bite), show it crossed out.
+- Letters over gold threads or cells are not read: put blood or tissue behind them.
+- Every claim is in research.md, from the World Health Organization, a health service or a review in PubMed Central. **Say which venom, wound or disease it is.** What stops the harm and what repairs it are different: do not promise that damage is undone, and never give a dose.
 - Blood, not gore: cells, not open flesh of a person. No real patient.
 
 Other subjects with the same pieces: a cut that closes (skin, platelets, fibrin, crust), an infected wound (germ, white), a bruise and its colours (gap, spill, tissue), a vaccine (antibody, germ), a nosebleed (vessel, gap).

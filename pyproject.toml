@@ -25,7 +25,7 @@ vectorframes = "vectorframes.cli:main"
 include = ["vectorframes*"]
 
 [tool.setuptools.package-data]
-vectorframes = ["*.json", "*.dat", "*.js"]
+vectorframes = ["*.json", "*.dat", "*.js", "starters/*/*"]
 
 [tool.ruff]
 line-length = 140

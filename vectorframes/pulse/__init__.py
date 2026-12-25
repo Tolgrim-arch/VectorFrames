@@ -14,7 +14,7 @@ from vectorframes.pulse import body, hud, machines, synth, xray
 from vectorframes.pulse.body import Body, Vessel
 from vectorframes.pulse.canvas import Canvas
 from vectorframes.pulse.clock import Clock, Spin, back, out, smooth, step, tempo_for, track
-from vectorframes.pulse.film import Beat, dive, still
+from vectorframes.pulse.film import Beat, dive, jolt, looped, push, still
 from vectorframes.pulse.hud import Theme
 from vectorframes.pulse.solid import (
     Belt,
@@ -45,4 +45,4 @@ from vectorframes.pulse.solid import (
 from vectorframes.pulse.song import STYLES, Song
 from vectorframes.pulse.video import Pulse
 
-__all__ = ["STYLES", "Beat", "Belt", "Body", "Camera", "Canvas", "Clock", "Cut", "Mesh", "Paint", "Pulse", "Song", "Spin", "Theme", "Vessel", "back", "ball", "body", "box", "brushed", "circle", "coil", "copies", "cylinder", "dive", "gear", "gear_outline", "ground", "hud", "join", "lathe", "machines", "out", "ribbon", "ring", "rounded", "sector", "slab", "smooth", "smooth_path", "step", "still", "synth", "tempo_for", "track", "tube", "xray"]
+__all__ = ["STYLES", "Beat", "Belt", "Body", "Camera", "Canvas", "Clock", "Cut", "Mesh", "Paint", "Pulse", "Song", "Spin", "Theme", "Vessel", "back", "ball", "body", "box", "brushed", "circle", "coil", "copies", "cylinder", "dive", "gear", "gear_outline", "ground", "hud", "join", "jolt", "lathe", "looped", "machines", "out", "push", "ribbon", "ring", "rounded", "sector", "slab", "smooth", "smooth_path", "step", "still", "synth", "tempo_for", "track", "tube", "xray"]

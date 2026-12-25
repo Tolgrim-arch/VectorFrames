@@ -196,6 +196,9 @@ def new_project(root: str | Path, name: str, *, request: str = "", language: str
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name):
         raise ValueError(f"project name {name!r}: use lowercase letters, digits, '-' or '_', e.g. 'my-video'")
     both = [styles.pick(x) for x in style.split(",")] if style else styles.all_named_in(request)
+    medical = beats.medical_in(request) and format != "voice" and set(both) <= set(beats.MEDICAL)       # a short like the one of the snakebite: its styles, its format and its starter
+    if medical:
+        both = list(beats.MEDICAL)
     both.sort(key=lambda n: styles.names()[n].get("format") == "pulse")
     style = both[0] if both else ""
     mode = mode or ("assisted" if ask else "autonomous")
@@ -213,7 +216,7 @@ def new_project(root: str | Path, name: str, *, request: str = "", language: str
         styles.start(d, style)
     pixels = any(styles.names()[n].get("format") == "pulse" for n in both)
     if format == "pulse" or (not format and (pixels or beats.asked_in(request))):
-        beats.scaffold(d, name, mixed=len(both) > 1, sharp=not pixels)
+        beats.scaffold(d, name, mixed=len(both) > 1, sharp=not pixels, medical=medical)
     return d
 
 

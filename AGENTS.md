@@ -48,7 +48,8 @@ review of a stage does not open until its skills have been read.
 | The user names the Efectos de Destrucción, or something explodes, burns, smokes, collapses, cracks or trembles in a scene | `vf-destruction` | a scene, and its sound |
 | The user names the Fallos Digitales, or there is a glitch, a bug, a blue screen, a crash, a blackout, sparks or a world in pixels | `vf-faults` | a scene, and its sound |
 | The user names the Efectos de Celebración, or there is confetti, fireworks, a party, or coins or banknotes that fall in a scene | `vf-celebration` | a scene, and its sound |
-| The user names the Cuerpo por Dentro or the Serpientes, or the video is medical: a haemorrhage, a wound, a bite, an infection, how something heals | `vf-body` | a scene |
+| The user wants a whole medical short like the one of the snakebite ("un short médico de...", "qué pasa en tu cuerpo si..."): `new --request` prepares it with a film to begin from | `vf-medical-short` | the MP4 |
+| The user names the Cuerpo por Dentro or the Serpientes, or a scene of any video is medical: a haemorrhage, a wound, a bite, an infection, how something heals | `vf-body` | a scene |
 | The user names the ShapeGuys, or wants a shape, an object, a product or a logo to come alive with eyes, brows and sometimes legs | `vf-shapeguys` | a scene, or a .gif or .svg |
 | The user names the Línea de Tiempo (en Camino, Cinta, Sendero, Horizonte or Épocas), or there is a history in dates, a wait of years or periods to compare | `vf-timelines` | a scene, or a .gif or .svg |
 | The user names Movimientos Vivos, Cámara 3D, Shaders, Deformación Elástica, Trazos a Mano or Trucos Visuales, or anything has to move, shine, bend, be marked by hand, open or break; **before writing keyframes** look at `python -m vectorframes moves` | `vf-motion-fx` | a scene, or a .gif or .svg |

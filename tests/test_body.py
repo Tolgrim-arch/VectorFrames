@@ -6,10 +6,13 @@ import pytest
 
 np = pytest.importorskip("numpy")
 
+from vectorframes import beats
 from vectorframes.composition import Composition, Scene
 from vectorframes.elements import Rect
+from vectorframes.irasuto_care import card, drip, plaster, splash
 from vectorframes.irasuto_snake import COATS, Snake
-from vectorframes.pulse import Body, Canvas, Clock, Pulse, Song, Vessel, dive
+from vectorframes.project import new_project
+from vectorframes.pulse import Beat, Body, Canvas, Clock, Pulse, Song, Vessel, dive, looped
 from vectorframes.pulse.body import arrive, healed, squash
 from vectorframes.pulse.canvas import Coarse
 from vectorframes.pulse.film import still, window
@@ -123,3 +126,61 @@ def test_a_still_background_is_painted_once_for_all_frames(monkeypatch, tmp_path
     page = Rect("page", x=540, y=960, w=1080, h=1920, fill="#123456")
     c = Composition(scenes=[Scene("a", 1, elements=[still("bg", page, zoom=0.5)])])
     assert c.frame_svg(0.1) == c.frame_svg(0.6) and painted == [0.5] and len(list((tmp_path / "vectorframes-stills").iterdir())) == 1
+
+
+def test_a_closed_wound_leaves_the_skin_whole():
+    assert (seen(lambda b: b.skin(wound=0.0)) == seen(lambda b: b.skin(wound=1e-9))).all()
+    row = seen(lambda b: b.skin(-60))
+    assert not (row[:, :, 2] > row[:, :, 0])[row.shape[0] // 2 - 5 : row.shape[0] // 2, 40:50].any()                  # no dark hole between the cells of the middle
+
+
+@pytest.mark.parametrize(("request_", "medical"), [
+    ("haz un short médico como el de la mordedura, de cómo se cierra un corte en el dedo", True), ("shorts de información médica, como hemorragias", True), ("¿Qué pasa en tu cuerpo cuando te pica una abeja?", True), ("un video como el de la mordedura de serpiente", True),
+    ("a medical short about a burn", True), ("un video médico con voz en off sobre la gripe", False), ("un video sobre una polémica médica", False), ("un short de GitHub", False), ("un video narrado: qué pasa en tu cuerpo si no duermes", False)])
+def test_a_request_for_a_medical_short_is_recognised(request_, medical):
+    assert beats.medical_in(request_) is medical
+
+
+def test_a_medical_short_starts_from_a_film_that_works_and_does_not_let_it_through(tmp_path):
+    d = new_project(tmp_path, "corte", request="haz un short médico de cómo se cierra un corte")
+    brief = (d / "brief.md").read_text(encoding="utf-8")
+    assert "- Style: vector-irasutoya, pixelbeat\n- Format: pulse\n- Recipe: vf-medical-short" in brief and not (d / "script.md").exists()
+    v = beats.load(d / "video.py")
+    assert v.check() == [] and v.clock.duration == 32
+    (d / "research.md").write_text("# Research\n## Facts\n" + "".join(f"- Fact {k} | https://www.who.int/{k} | 2026-12-25\n" for k in range(4)) + "## Disputed or unknown\n- x\n## Oddest true thing\nIt is odd.\n", encoding="utf-8")
+    plan = (d / "beats.md").read_text(encoding="utf-8")
+    assert beats.plan_problems(plan)                                                     # the map of the starter is only shown
+    assert "vf-medical-short" in " ".join(beats.status(d).read)
+    (d / "beats.md").write_text("## Question\nq\n## Tempo\n- 120\n## Map\n- 0..8: a | b\n- 8..32: a | b\n- 32..64: a | b\n## Loop\nl\n", encoding="utf-8")
+    assert any("starter" in p for p in beats.status(d).problems)
+    assert new_project(tmp_path, "voz", request="un short médico de un corte", format="voice").joinpath("script.md").is_file()
+
+
+def test_the_shot_of_a_loop_is_the_same_one_from_both_ends():
+    v = Pulse(Clock(120, 4), Song(Clock(120, 4), "engine", [(0, "kick")]))
+    seen_at = []
+    draw = lambda at, dur: [Rect("r", x=Beat(lambda t: 100 * t), y=at(2), w=10, h=10, fill="#fff")] if not seen_at.append((at(-4), at(2), dur)) else []
+    v.scene(0, 8)(lambda s: looped(s, 12, draw))
+    v.scene(8, 12)(lambda s: [])
+    v.scene(12, 16)(lambda s: looped(s, 12, draw))
+    film = v.film
+    assert seen_at == [(0, 3, 6)] * 2
+    x = lambda t: film.frame_svg(t).split('id="', 1)[1]
+    assert "200" in x(0.0) and "200" not in x(1.0) and "196.6" in x(8 - 1 / 30)
+
+
+@pytest.mark.parametrize("icon", ["tie", "cut", "suck", "wash", "dry", "cover"])
+def test_cards_plasters_and_drops_are_drawn(icon):
+    for e in (card("c", icon, "ATAR", 0.5, ok=icon == "wash"), plaster("p", at=0.2), splash("s", 0.4), drip("d", [0.5])):
+        assert len(e.to_svg(0.6, "")) > 200
+    with pytest.raises(ValueError, match="no icon"):
+        card("c", "nothing", "X", 0)
+
+
+def test_a_dive_near_an_edge_never_shows_what_is_beyond_the_scene():
+    for x, y, back in ((330, 1800, True), (1050, 60, False)):
+        g = dive("d", [Rect("all", x=540, y=960, w=1080, h=1920, fill="#fff")], [], 1.0, x=x, y=y, back=back)
+        world = g.children[0]
+        for t in (0.2, 0.25, 0.3, 0.4, 0.5, 0.7, 0.9, 1.0):
+            k, px, py = (world.prop(n, t) for n in ("scale_x", "x", "y"))
+            assert px - x * k <= 1e-6 and py - y * k <= 1e-6 and px + (1080 - x) * k >= 1080 - 1e-6 and py + (1920 - y) * k >= 1920 - 1e-6

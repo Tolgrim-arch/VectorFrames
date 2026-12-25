@@ -274,6 +274,31 @@
     ]
    }
   },
+  "vf-medical-short": {
+   "stage": "all",
+   "use_when": "the user wants a whole medical short like the one of the snakebite: a wound, a bite, an infection, a medicine or how something heals, without a voice and in a loop; brief.md says `Recipe: vf-medical-short`",
+   "depends": [
+    "vf-research",
+    "vf-pulse"
+   ],
+   "references": {},
+   "deliverables": [
+    "beats.md",
+    "video.py",
+    "build/video.mp4"
+   ],
+   "accepted_when": {
+    "verified": [
+     "research.md has its facts with sources",
+     "nothing of the starter is left",
+     "it closes on itself and lasts 32 s"
+    ],
+    "judged": [
+     "the harm and the cure are understood with the signs covered",
+     "nothing is promised that the source does not say"
+    ]
+   }
+  },
   "vf-body": {
    "stage": "look",
    "use_when": "the user names Cuerpo por Dentro or Serpientes, the video is medical or biological (a haemorrhage, a wound, a bite, an infection, a medicine, how something heals), or a snake is seen",

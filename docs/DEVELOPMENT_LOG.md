@@ -265,6 +265,8 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     Lessons: warm lamps turn snow into sand, so its night has fewer; a `Path` that is only a line needs `fill=None` or it is filled black; a word that floats has to be sent away from the face with `x=`.
     Moving water painted the whole place again in each frame; now what is dry is painted once and kept (`dry` in `places_gl.js`), so a frame of still-level water went from 6 s to 1.2 s without a GPU.
     A shadow asks 12 of its 40 samples first, and 8 of the 24 of a lamp; if they agree it stops. Every place is a third faster and no pixel changes by more than one can see (mean difference 0.01 of 255).
+67. **The medical short as a recipe** (the user, on the snakebite: "excelente, ¿creaste una skill para que se pueda recrear ese tipo de video?"). There was `vf-body`, with the pieces and the shape, and asking for "un short médico como el de la mordedura" still scaffolded a video with a voice and a look of its own. Now `beats.medical_in` recognises it, `new` puts style, format, `Recipe: vf-medical-short` and a starter: a whole film about a scraped knee (`vectorframes/starters/medical`), which `status` does not let through until its story has been replaced.
+    What the first film had written by hand is in the tool: `looped` (one shot that crosses the end), `push`, `jolt` in `pulse/film.py`; `card`, `drip`, `plaster`, `splash` in `irasuto_care.py`. Found by making the second one: a closed wound left a gap in the epidermis, because the cells beside it were always pushed aside.
 
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.

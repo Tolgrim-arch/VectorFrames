@@ -18,6 +18,7 @@ If they asked only for a script or a storyboard, add `--deliver script` (or `sto
 If they name a style ("usa el estilo Vecinos"), keep that sentence in `--request`: `new` recognises it and prints `Style:`. If it does not, add `--style <name>` (list: `python -m vectorframes styles`).
 If they do **not** name a style, run `python -m vectorframes styles` and `python -m vectorframes tools` before `art.md`: adopt a built-in style or combine strengths from several styles and ready-made tools rather than drawing everything from scratch.
 A style may bring a format of its own: `pixelbeat` is without a voice and tied to the music. A request such as "todo sincronizado con la música" or "sin voz" gives that format to any other style (`new` prints `Format: pulse`; by hand, `--format pulse` or `--format voice`). Its project has `beats.md` and one gate instead of the table below; read `vf-pulse` and follow `status`.
+A whole medical short ("un short médico de...") is recognised too: `new` prints `Recipe: medical short`, and its skill is `vf-medical-short`.
 **Nothing is drawn before the written storyboard has passed its own review.** `look` and `boards` refuse, whatever the hurry.
 `status` reads the files and decides whether the production can move on. Do what `Next:` says until it says delivery.
 

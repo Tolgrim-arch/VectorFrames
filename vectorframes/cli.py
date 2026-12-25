@@ -790,7 +790,7 @@ def _main(argv: list[str] | None = None) -> int:
             print(pj.voice_request(proj))
         return 0
     if a.cmd == "new":
-        from vectorframes import beats, catalog, styles
+        from vectorframes import beats, catalog, gates, styles
         from vectorframes.project import new_project
 
         d = new_project(a.root, a.name, request=a.request, language=a.language, mode=a.mode, ask=a.ask, deliver=a.deliver, style=a.style, format=a.format)
@@ -798,6 +798,8 @@ def _main(argv: list[str] | None = None) -> int:
         if style := ", ".join(styles.all_of(d)):
             print(f"Style: {style} (its pieces are in look.py)")
         if beats.is_pulse(d):
+            if gates.setting(d, "Recipe"):
+                print("Recipe: medical short (skill vf-medical-short). video.py is already a whole film about a scraped knee: tell this story with it")
             print("Format: pulse (no voice, everything on the beat: the plan is beats.md, the skill vf-pulse). If they do want a voice: delete the folder and use --format voice")
         if tools := catalog.of(d):
             print(f"Tools: {', '.join(t.name for t in tools)}")

@@ -296,10 +296,11 @@ class Body:
             for i in range(-9, 10):
                 x = (i + 0.5 * (row % 2)) * 27
                 push = cut(yy)
-                if abs(x) < push + 12:
+                aside = min(1.0, push / 9)                                         # with the wound closed nothing is pushed: the row is whole again
+                if push > 0 and abs(x) < push + 12:
                     if abs(x) < push - 4:
                         continue
-                    x = math.copysign(push + 13, x or 1)
+                    x += (math.copysign(push + 13, x or 1) - x) * aside
                 if any(abs(x - hx) < 7 and yy - y < hd for hx, hd in holes) and row < 2:
                     continue
                 self.blob(x, yy, 13.6, h * 0.72, tuple(self._bruise(q, 0.7 * hurt) for q in ramp), square=2.8, line="#8a3a48")

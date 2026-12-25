@@ -326,11 +326,13 @@ def dive(id: str, outside: list[Element], inside: list[Element], at: float, *, d
         return 1 - q if back else q
 
     near = Beat(lambda t: zoom ** (u(t) ** 1.6))
-    slide = lambda p, middle: Beat(lambda t: p + (middle - p) * min(1.0, u(t) * 1.25))
+    def slide(p: float, whole: float) -> Beat:                                    # towards the middle, but never so soon that an edge of the scene is seen
+        return Beat(lambda t: min(p * near.value(t), max(whole - (whole - p) * near.value(t), p + (whole / 2 - p) * min(1.0, u(t) * 1.25))))
+
     far = math.hypot(max(x, W - x), max(y, H - y)) + 40
     size = Beat(lambda t: far * max(0.0, (u(t) - 0.3) / 0.7) ** 2.2)
     seen = Beat(lambda t: float(u(t) > 0.3))
-    px, py = slide(x, W / 2), slide(y, H / 2)
+    px, py = slide(x, W), slide(y, H)
     world = Group(f"{id}_out", x=px, y=py, scale_x=near, scale_y=near, opacity=Beat(lambda t: float(u(t) < 0.999)), children=[Group(f"{id}_pin", x=-x, y=-y, children=outside)])
     # the hole is still and its group grows; what is inside shrinks by the same amount, so that it stays in its place
     grow = Beat(lambda t: max(0.002, size.value(t) / 100))
@@ -338,6 +340,38 @@ def dive(id: str, outside: list[Element], inside: list[Element], at: float, *, d
     lens = Group(f"{id}_in", opacity=seen, x=px, y=py, scale_x=grow, scale_y=grow, clip=Ellipse(f"{id}_hole", rx=100), children=[still])
     edge = Ellipse(f"{id}_edge", x=px, y=py, rx=size, fill=None, stroke=ring, stroke_width=18, opacity=Beat(lambda t: float(0.3 < u(t) < 0.999)))
     return Group(id, children=[world, lens, edge])
+
+
+def looped(s: Part, first: float, draw: Callable[[Callable[[float], float], float], list[Element]], suffix: str = "lp") -> list[Element]:
+    """One shot that crosses the end of the video, for the scene of its start and for the one of its end: the last frame is then followed by the first with no difference.
+
+    first: the beat of its start, before the end of the video (60 of 64). draw(at, duration) draws it once: `at(beat)` is the second of the shot in which a beat of the START happens (at(2) is the hit of beat 2; at(-3) is beat 61).
+
+        @v.scene(0, 8)                                   @v.scene(60, 64)
+        def begins(s): return looped(s, 60, path)        def again(s): return looped(s, 60, path)"""
+    from vectorframes.shaders import retimed
+
+    ck = s.video.clock
+    lead = ck.beats - first
+    if not 0 < lead < ck.beats:
+        raise ValueError(f"looped(first={first:g}): it is the beat, before the end of the video ({ck.beats}), on which the shot of the start begins")
+    gone = ck.at(s.a - first if s.a >= first else s.a + lead)                      # seconds of the shot that have passed when this scene starts
+    after = min(s.video.parts, key=lambda p: p[0])[1]                              # the scene of the start
+    shot = Group(f"{suffix}_shot", children=draw(lambda b: ck.at(b + lead), ck.at(lead + after)))
+    return [retimed(shot, lambda t: t + gone)]
+
+
+def push(id: str, near: Any, x: float, y: float, children: list[Element], **kw: Any) -> Group:
+    """A camera that comes near a point, which stays where it is. near: a number or an animation, 1 = the whole picture."""
+    return Group(id, x=x, y=y, scale_x=near, scale_y=near, children=[Group(f"{id}_o", x=-x, y=-y, children=children)], **kw)
+
+
+def jolt(at: list[float], size: float = 26, fall: float = 0.09) -> Beat:
+    """The shake of a blow, for the x or the y of a group that holds the scene. at: seconds of the scene."""
+    def f(t: float) -> float:
+        since = min((t - e for e in at if t >= e - 1e-6), default=9.0)
+        return size * math.exp(-since / fall) * math.cos(since * 62) if since < 0.6 else 0.0
+    return Beat(f)
 
 
 def signs(v: Pulse, now: float) -> list[Element]:
@@ -362,4 +396,4 @@ def signs(v: Pulse, now: float) -> list[Element]:
     return out
 
 
-__all__ = ["Beat", "Coarse", "Part", "Pixels", "bare", "build", "dive", "frame", "held", "plate", "scene_svg", "signs", "still", "window"]
+__all__ = ["Beat", "Coarse", "Part", "Pixels", "bare", "build", "dive", "frame", "held", "jolt", "looped", "plate", "push", "scene_svg", "signs", "still", "window"]
