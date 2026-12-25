@@ -71,6 +71,13 @@
   {
    "at": "2026-12-23T09:27:38",
    "what": "rendered, quality standard"
+  },
+  {
+   "at": "2026-12-23T09:30:00",
+   "what": "delivered",
+   "version": "7b96d67341d4f094",
+   "part": "video",
+   "where": "project files, fizzpop/FizzPop.mp4"
   }
  ]
 }

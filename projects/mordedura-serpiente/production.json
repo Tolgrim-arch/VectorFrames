@@ -59,6 +59,14 @@
   {
    "at": "2026-12-25T17:52:01",
    "what": "rendered, quality draft"
+  },
+  {
+   "at": "2026-12-25T17:52:32",
+   "what": "delivered",
+   "version": "e1b187381fa9d95a",
+   "part": "video",
+   "where": "project files, zonas-seguras/mordedura_corregido.mp4",
+   "note": "draft quality"
   }
  ]
 }

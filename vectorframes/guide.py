@@ -86,6 +86,9 @@ def _installed() -> bool:
 
 
 # ----------------------------------------------------------------------------- status
+DELIVERED = "delivered"
+
+
 @dataclass
 class Status:
     project: Path
@@ -99,7 +102,7 @@ class Status:
     lessons: list[str] = field(default_factory=list)    # titles that past videos left for this stage
 
     def __str__(self) -> str:
-        lines = [f"{self.project}", *(f"  [x] {d}" for d in self.done), f"  [ ] {self.stage}"]
+        lines = [f"{self.project}", *(f"  [x] {d}" for d in self.done), *([f"  [ ] {self.stage}"] if self.stage != DELIVERED else [])]
         lines += [f"      - {p}" for p in self.problems]
         if self.waiting:
             lines.append(f"Waiting for the user (keep working): {self.waiting}")
@@ -131,14 +134,47 @@ def mix_is_stale(project: Path) -> bool:
 _WRITTEN = (("research", "research.md", "vf-research"), ("story", "story.md", "vf-storytelling"), ("script", "script.md", "vf-scriptwriting"))
 
 
-def status(project: str | Path) -> Status:
-    from vectorframes import beats, catalog, gates, lessons, skills, story, styles
+def delivery_todo(d: Path, made: dict) -> str:
+    """This version was rendered in another machine, and its MP4 is not in git."""
+    cmd = "python -m vectorframes"
+    return (f"this version was rendered on {made['at'][:10]}, in another machine. If the user has it: {cmd} deliver {d} --where <where>. "
+            f"If not, or you are not sure: {cmd} render {d}, and send it")
+
+
+def overview(found: list[Path]) -> str:
+    """Every project: in full what is owed, and in one line what the user already has. It paints nothing, so it answers at once."""
+    from vectorframes import delivery
+
+    sent = [p for p in found if delivery.last(p)]
+    parts = [str(status(p, quick=True)) for p in found if p not in sent]
+    if sent:
+        rows = [f"  {p.name}: {delivery.line(p)}" + (f". CHANGED SINCE: python -m vectorframes status {p.name}" if delivery.changed(p) else "") for p in sent]
+        parts.append("\n".join(["Delivered: the user has these videos. Do not do them again; open one only if the user asks for a change.", *rows]))
+    if sent and len(sent) == len(found):
+        parts.append('Nothing is owed. For a new video: python -m vectorframes new <name> --request "<what the user asked for>" --language es')
+    return "\n\n".join(parts)
+
+
+def status(project: str | Path, *, quick: bool = False) -> Status:
+    """quick: do not paint a video that was not measured on this machine."""
+    from vectorframes import beats, delivery, gates
+
+    d = Path(project)
+    if delivery.last(d) and not delivery.changed(d):
+        return Status(d, [delivery.line(d)], DELIVERED, f"nothing: the user has it. If they ask for a change: edit it, python -m vectorframes check {d}, and `status` goes on from there")
+    if not gates.mode_error(d) and not (d / "build" / "video.mp4").is_file() and (made := delivery.rendered(d)):
+        return Status(d, [f"rendered on {made['at'][:10]}, with every check and review passed"], "delivery", delivery_todo(d, made))
+    st = beats.status(d, quick=quick) if beats.is_pulse(d) else _status(d)
+    if delivery.last(d):
+        st.notes.insert(0, f"{delivery.line(d)}, and changed since: what follows is about the new version")
+    return st
+
+
+def _status(d: Path) -> Status:
+    from vectorframes import catalog, gates, lessons, skills, story, styles
     from vectorframes.project import animatic, is_fresh, timed_audio, tts_command, voice_files
     from vectorframes.storyboard import StoryboardError, parse
 
-    d = Path(project)
-    if beats.is_pulse(d):
-        return beats.status(d)
     st = Status(d)
     cmd = "python -m vectorframes"
 
@@ -179,7 +215,7 @@ def status(project: str | Path) -> Status:
     if blocked := gate("script"):
         return blocked
     only = gates.deliverable(d)
-    go_on = "If they then want the video, change Deliver to video in brief.md"
+    go_on = f"Then: {cmd} deliver {d}. If they then want the video, change Deliver to video in brief.md"
     if only == "script":
         return stop("delivery", f"send the narration of {d / 'script.md'} to the user, with its sources and any known defect. {go_on}")
 
@@ -272,4 +308,4 @@ def status(project: str | Path) -> Status:
     if not (d / "build" / "video.mp4").is_file():
         return stop("render", f"{cmd} lint {d} && {cmd} render {d}")
     st.done.append("rendered")
-    return stop("delivery", f"send {d / 'build' / 'video.mp4'} to the user with the facts of production.md; never commit the video")
+    return stop("delivery", f"send {d / 'build' / 'video.mp4'} to the user with the facts of production.md; never commit the video. Then: {cmd} deliver {d} --where <where the user has it>")

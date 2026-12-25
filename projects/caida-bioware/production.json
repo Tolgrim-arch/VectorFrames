@@ -240,6 +240,14 @@
   {
    "at": "2026-12-22T02:40:43",
    "what": "rendered, quality standard"
+  },
+  {
+   "at": "2026-12-22T02:40:52",
+   "what": "delivered",
+   "version": "22451d7b99240118",
+   "part": "video",
+   "where": "project files, guion-bioware/caida-bioware.mp4",
+   "note": "with a test voice: the final one is still to be recorded"
   }
  ]
 }

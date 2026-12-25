@@ -832,6 +832,7 @@ The model download needs access to this private repository (`gh auth login` or `
 python -m vectorframes doctor                     # what this machine is missing
 python -m vectorframes new my-video --request "video about <repo>" --language es   # projects/my-video/
 python -m vectorframes status my-video            # finished stages, next command, skill to read (no name: all projects)
+python -m vectorframes deliver my-video --where Drive   # the user has it: no later session does it again
 python -m vectorframes read vf-storytelling --project my-video   # print a skill and record it (`skills` lists them)
 python -m vectorframes check my-video             # what is missing or wrong in the written deliverables
 python -m vectorframes critique my-video script   # next review round: script, look, storyboard or final
@@ -919,7 +920,7 @@ The model is stored as an asset of this repository's `models-v1` release, not in
 ## Repository rules
 - **No video files in git** (`*.mp4`, `*.mov`, `*.webm` are ignored): the repository is not video storage.
 - Skills are compared with the briefs and cases in [`evaluations/`](evaluations/README.md).
-- Tests: `pytest`; lint: `ruff check .`. Development history: [`docs/DEVELOPMENT_LOG.md`](docs/DEVELOPMENT_LOG.md);
+- Tests and lint: `python -m vectorframes test`. Development history: [`docs/DEVELOPMENT_LOG.md`](docs/DEVELOPMENT_LOG.md);
   next steps: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## License

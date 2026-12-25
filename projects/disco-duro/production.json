@@ -45,6 +45,14 @@
   {
    "at": "2026-12-22T22:55:31",
    "what": "rendered, quality standard"
+  },
+  {
+   "at": "2026-12-22T22:55:42",
+   "what": "delivered",
+   "version": "a2a04089026a3a5e",
+   "part": "video",
+   "where": "project files, videos-dithering/disco-duro.mp4",
+   "note": "before its texts moved clear of the interfaces of the apps"
   }
  ]
 }

@@ -747,6 +747,12 @@ def _main(argv: list[str] | None = None) -> int:
     sub.add_parser("doctor", help="check this machine: what is missing, what it is for and how to install it")
     ss = sub.add_parser("status", help="where a project is in the pipeline and the exact next step (no name: all projects)")
     ss.add_argument("project", nargs="?")
+    te = sub.add_parser("test", help="the tests of VectorFrames and ruff, on every core and in the right environment (some files: test tests/test_cli.py)")
+    te.add_argument("what", nargs="*", help="files or test ids; nothing: all")
+    dl = sub.add_parser("deliver", help="note that the user has the video, so that no later session does it again")
+    dl.add_argument("project")
+    dl.add_argument("--where", default="", help="where the user can find it: a folder, a link")
+    dl.add_argument("--note", default="", help='what to know about that version: "with the test voice"')
     a = ap.parse_args(argv)
     if a.cmd == "dither":
         from vectorframes import dither
@@ -801,12 +807,22 @@ def _main(argv: list[str] | None = None) -> int:
         print("\nInstall what is missing and run doctor again." if bad else "\nReady. Next: python -m vectorframes status")
         return int(bad)
     if a.cmd == "status":
-        from vectorframes.guide import status
+        from vectorframes.guide import overview, status
 
-        found = [resolve_project(a.project)] if a.project else projects()
-        print("\n\n".join(str(status(p)) for p in found) or
+        print(str(status(resolve_project(a.project))) if a.project else overview(projects()) or
               "No projects yet.\nNext: python -m vectorframes new <name> --request \"<what the user asked for>\" --language es\n"
               "Read: python -m vectorframes read vf-video-workflow")
+        return 0
+    if a.cmd == "test":
+        from vectorframes.tools import run_tests
+
+        return run_tests(a.what)
+    if a.cmd == "deliver":
+        from vectorframes import delivery
+
+        d = resolve_project(a.project)
+        delivery.deliver(d, a.where, a.note)
+        print(f"{d}: {delivery.line(d)}\nCommit {d / 'production.json'}: it is how the next session knows.")
         return 0
     if a.cmd == "check":
         return _check(a)
@@ -1047,9 +1063,9 @@ def _main(argv: list[str] | None = None) -> int:
         if film:
             print((out / "video.mp4").replace(film))
         if is_project:
-            from vectorframes import gates, skills
+            from vectorframes import delivery, gates
 
-            skills.record_event(proj, f"rendered, quality {a.quality}" + (", checks and reviews skipped" if a.skip_story_check else ""))
+            delivery.record(proj, f"rendered, quality {a.quality}" + (", checks and reviews skipped" if a.skip_story_check else ""))
             (proj / "production.md").write_text(gates.production_report(proj), encoding="utf-8")
             print(proj / "production.md")
     return 0

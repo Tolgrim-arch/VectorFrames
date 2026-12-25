@@ -160,3 +160,14 @@ def setup() -> int:
         how = str(activate) if sys.platform == "win32" else f'. "{activate}"'
         print(f"\n`python -m vectorframes` finds .venv by itself. To run a script directly (python projects/<slug>/video.py), activate it first: {how}")
     return rc
+
+
+def run_tests(what: list[str]) -> int:
+    """pytest and ruff. With a file or two there is nothing to share between cores."""
+    from importlib.util import find_spec
+
+    if not find_spec("pytest"):
+        raise RuntimeError("this environment has no pytest: python3 -m vectorframes setup")
+    cores = ["-n", "auto"] if find_spec("xdist") and not what else []
+    rc = subprocess.call([sys.executable, "-m", "pytest", "-q", *cores, *what], cwd=ROOT)
+    return subprocess.call([sys.executable, "-m", "ruff", "check", "."], cwd=ROOT) or rc

@@ -15,7 +15,7 @@ preview = ["resvg_py>=0.5,<0.6", "Pillow", "fonttools", "numpy"]
 asr = ["faster-whisper"]
 media = ["imageio-ffmpeg"]
 voice = ["edge-tts"]
-dev = ["pytest", "ruff"]
+dev = ["pytest", "pytest-xdist", "ruff"]
 all = ["vectorframes[preview,asr,media,voice,dev]"]
 
 [project.scripts]

@@ -1,17 +1,16 @@
 # AGENTS.md
 
-VectorFrames turns a request ("make a vertical Spanish short about <repo>") into a finished MP4. You do it all
-and you judge it; the user gives the idea.
+VectorFrames turns a request ("make a vertical Spanish short about <repo>") into an MP4. You do it all and judge it.
 
 ## Start here (any agent, any session)
 ```bash
 python3 -m vectorframes setup              # new machine: .venv with every package, ffmpeg, ffprobe and edge-tts (not Node)
 python -m vectorframes doctor              # what this machine is missing and how to install it (works before installing)
-python -m vectorframes status              # every project: stage, what is wrong, what to read, the next command
+python -m vectorframes status              # what is owed and the next command; what the user already has, in one line each
 python -m vectorframes new <slug> --request "<what the user asked for>" --language es   # only a script or a storyboard? add --deliver script
 python -m vectorframes read vf-video-workflow --project <slug>
 ```
-Then repeat: `status <slug>`, do what it says. If `python` does not exist, use `python3`.
+Then repeat: `status <slug>`, do what it says. When the user has the video: `deliver <slug> --where <where>`, and commit. If `python` does not exist, use `python3`.
 
 **Only a GIF or a picture?** No project: `setup`, begin from the file that `python -m vectorframes gif --help` prints, `gif file.py`, and open its `_moments.png` before you deliver.
 
@@ -43,9 +42,9 @@ review of a stage does not open until its skills have been read.
 | To draw anything: an SVG or illustration on its own (`python -m vectorframes draw`), or the figures, places and diagrams of a video | `vf-illustration` | .svg and .png, or pieces for look.py |
 | The user names the Mano, Lápiz, Goma, Imán or Lupa Gigante, or something is grabbed, written by hand, underlined, rubbed out, attracted or enlarged | `vf-giant-props` | a scene, or a .gif or .svg |
 | The user names the Globo Terráqueo, the Mapa Animado or one of their animations (Vuelo por el Globo, Giro al Lugar, Zoom al País, Ruta con Paradas, Travesía en Barco, Mapa de Datos), or a country, a city, a journey or data by country is shown | `vf-maps` | a scene, or a .gif or .svg |
-| A place, a background, a street, a shop or a room is seen, a character stands in a world with light and shadow, or the user names the Escenarios 3D, the tienda de consolas, the puesto de fideos or a moment of the day (amanecer, mañana, mediodía, tarde, noche) | `vf-places` | a scene, or a file with `place(light)` and the sheet of its five moments |
+| A place, a street, a shop or a room is seen, a character stands in a world with light and shadow, or the user names the Escenarios 3D or a moment of the day (amanecer, tarde, noche...) | `vf-places` | a scene, or a file with `place(light)` and the sheet of its five moments |
 | The user names the Efectos Espectaculares, a meteorite, a tsunami, a volcano, an eclipse or zero gravity, or a hook needs something enormous | `vf-spectacle` | a scene, and its sound |
-| The user names the Efectos Climáticos, or there is rain, a storm, thunder, a tornado, heat, a desert, a sandstorm, snow, fog, petals, autumn, an aurora, a rainbow or a flood in a scene, or a story of terror | `vf-weather` | a scene, and its sound |
+| The user names the Efectos Climáticos, or there is any weather in a scene (rain, storm, tornado, heat, sand, snow, fog, petals, aurora, rainbow, flood), or a story of terror | `vf-weather` | a scene, and its sound |
 | The user names Energía y Magia, or there is a portal, an aura, glowing particles, speed lines, or a change of place that has to be an event | `vf-magic` | a scene, its sound, or the passage between two |
 | The user names the Efectos de Destrucción, or something explodes, burns, smokes, collapses, cracks or trembles in a scene | `vf-destruction` | a scene, and its sound |
 | The user names the Fallos Digitales, or there is a glitch, a bug, a blue screen, a crash, a blackout, sparks or a world in pixels | `vf-faults` | a scene, and its sound |
@@ -106,7 +105,7 @@ Before delivering, `python -m vectorframes safe <project | mp4 | picture>` and o
 - ffmpeg and ffprobe are found with `vectorframes.tools`, never called by bare name; no binaries in git.
 - No network at render or transcription time. Whisper only loads local models (`models install`).
 - **Never commit video or audio of a project** (recordings, music, mixes): `projects/*/audio/` and `build/` are ignored. Keep a copy of the voice outside the VM and say where it is.
-- Before committing: `pytest` and `ruff check .`.
+- Before committing: `python -m vectorframes test` (pytest and ruff, on every core; one file: `test tests/test_x.py`).
 - Errors a user can fix end in one `error:` line that says what to do next; `VECTORFRAMES_DEBUG=1` shows the traceback.
 - Skills have one copy, in `.claude/skills/`. After changing a skill's `name`, `description` or references, update `registry.json` and run
   `python -m vectorframes skills sync`, then `skills check` (tested). Keep every document under 12000 bytes, or agents receive it cut.

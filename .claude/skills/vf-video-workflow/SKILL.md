@@ -88,6 +88,7 @@ One instruction that changes what someone does, with what happened. Not a diary,
 
 ## Delivery
 Send the MP4 with what you measured (duration, loudness, warnings) and any defect that shipped, in a few lines. Do not grade
-your own video, and do not predict views. Never commit video or audio files. If the user later shares numbers, note in
+your own video, and do not predict views. Never commit video or audio files.
+Then `python -m vectorframes deliver <slug> --where <folder or link>` (`--note` for what is particular of that version), and commit production.json: without it the next session believes that the video is owed. If the user later shares numbers, note in
 `projects/CHANNEL.md` what the video did and what you would change: a low "stayed to watch" points at the opening, a drop in
 the middle at the scene where it happens.

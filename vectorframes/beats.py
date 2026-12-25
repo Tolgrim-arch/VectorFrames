@@ -208,7 +208,20 @@ def plan_problems(md: str) -> list[str]:
 
 
 # ----------------------------------------------------------------------------- where it is
-def status(project: Path):
+def measured(script: Path, v=None, *, known_only: bool = False) -> dict | None:
+    """{"facts", "events", "problems"} of a video. Painting it to know them takes up to a minute, so they are kept while nothing changes."""
+    from vectorframes import delivery
+
+    def measure() -> dict:
+        film = v or load(script)
+        return {"facts": film.facts(), "events": bool(film.events), "problems": film.check() if film.events else []}
+
+    if not (script.parent / "brief.md").is_file():                               # a loose script may read anything: nothing is kept
+        return None if known_only else measure()
+    return delivery.measured(script.parent, None if known_only else measure)
+
+
+def status(project: Path, *, quick: bool = False):
     """The same answer as for a project with a voice: stage, what is wrong, what to read, the next command."""
     from vectorframes import catalog, gates, lessons, skills, story, styles
     from vectorframes.guide import Status
@@ -244,15 +257,17 @@ def status(project: Path):
         return stop("video", f"tell the story of beats.md in {d / 'video.py'}, part by part, looking at each one: {cmd} preview {d} --beats 0 2 5. When nothing of the starter is left, delete its line '# STARTER:'", how,
                     ["video.py still tells the story of the starter (a scraped knee)"])
     try:
-        v = load(d / "video.py")
+        now = measured(d / "video.py", known_only=quick)
     except RuntimeError as exc:
         return stop("video", f"correct {d / 'video.py'}", how, [str(exc)])
-    if not v.events:
+    if now is None:
+        return stop("video", f"{cmd} status {d}", (), ["not measured on this machine yet: ask for this project alone (it takes up to a minute the first time)"])
+    if not now["events"]:
         return stop("video", f"declare the events of beats.md in {d / 'video.py'} and draw them, part by part, looking at each one: {cmd} preview {d} --beats 0 0.5 1", how,
                     ["nothing happens in video.py yet"])
-    if errs := v.check():
+    if errs := now["problems"]:
         return stop("video", f"correct {d / 'video.py'}, then: {cmd} check {d}", how, errs)
-    st.done.append("video drawn: " + v.facts())
+    st.done.append("video drawn: " + now["facts"])
     if not is_fresh(d, "beats"):
         return stop("images", f"{cmd} boards {d}, then open {d / 'review'}/beats_*.png", how)
     g = gates.gate(d, "pulse")
@@ -266,7 +281,7 @@ def status(project: Path):
     if not out.is_file() or any(s.is_file() and s.stat().st_mtime > out.stat().st_mtime for s in sources):
         return stop("render", f"{cmd} render {d}")
     st.done.append(f"rendered: {out}")
-    return stop("delivery", f"send {out} with the facts of `{cmd} rhythm {out}`. Say that the sound was measured and not listened to")
+    return stop("delivery", f"send {out} with the facts of `{cmd} rhythm {out}`. Say that the sound was measured and not listened to. Then: {cmd} deliver {d} --where <where the user has it>")
 
 
 # ----------------------------------------------------------------------------- commands
@@ -285,9 +300,9 @@ def run(a: argparse.Namespace, script: Path) -> int:
             from vectorframes import story
 
             errs = [str(f) for f in story.check_stage(d, "research") if f.level == "error"] + errs
-        v = load(script)
-        errs += v.check() if v.events else ["video.py: nothing happens yet"]
-        print(v.facts())
+        now = measured(script)
+        errs += now["problems"] if now["events"] else ["video.py: nothing happens yet"]
+        print(now["facts"])
         print("\n".join(errs) or "no measured problems. That is not the same as good: look at every beat with `boards`")
         return int(bool(errs))
     v = load(script)
@@ -305,7 +320,7 @@ def run(a: argparse.Namespace, script: Path) -> int:
             print(p)
         if is_project:
             pj.stamp(d, "beats")
-        print("\n".join(v.check()) or "no measured problems")
+        print("\n".join(measured(script, v)["problems"]) or "no measured problems")
         print("Now open the image(s) above and look at them before going on.")
         return 0
     if cmd == "preview":
@@ -349,7 +364,7 @@ def _critique(a, d: Path, v) -> int:
     if a.gate is None:
         print(f"pulse: {gates.gate(d, 'pulse').state}")
         return 0
-    if errs := plan_problems((d / "beats.md").read_text(encoding="utf-8")) + v.check():
+    if errs := plan_problems((d / "beats.md").read_text(encoding="utf-8")) + measured(d / "video.py", v)["problems"]:
         raise RuntimeError("correct the measured problems before reviewing:\n- " + "\n- ".join(errs))
     if not is_fresh(d, "beats"):
         raise RuntimeError(f"the images are not of the current version: python -m vectorframes boards {d}")
@@ -360,9 +375,9 @@ def _critique(a, d: Path, v) -> int:
 
 
 def _render(a, d: Path, script: Path, v, is_project: bool) -> int:
-    from vectorframes import gates, rhythm, skills
+    from vectorframes import delivery, gates, rhythm
 
-    errs = v.check()
+    errs = measured(script, v)["problems"]
     if is_project and a.quality != "draft" and not a.skip_story_check:
         g = gates.gate(d, "pulse")
         if errs or not g.passed:
@@ -380,7 +395,7 @@ def _render(a, d: Path, script: Path, v, is_project: bool) -> int:
     print(musiclab.report(out, out.with_name("music.png")))
     print(v.balance())
     if is_project:
-        skills.record_event(d, f"rendered, quality {a.quality}" + (", checks and reviews skipped" if a.skip_story_check else ""))
+        delivery.record(d, f"rendered, quality {a.quality}" + (", checks and reviews skipped" if a.skip_story_check else ""))
     return 0
 
 
