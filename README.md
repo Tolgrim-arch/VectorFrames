@@ -34,6 +34,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters)<br>Saved, by their name: [Makima](#saved-characters) |
 | Places with light | [Escenarios 3D](#escenarios-3d): [every ready place](docs/PLACES.md), at five hours of the day |
 | Weather | [Efectos Climáticos](#efectos-climáticos): rain, storm and thunder, tornado, heat, sandstorm |
+| Failures | [Fallos Digitales](#fallos-digitales): glitch, blue screen, blackout with sparks, a world that comes apart in pixels |
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
 | To tell what happened | [Línea de Tiempo en Camino · en Cinta · en Sendero · en Horizonte · en Épocas](#línea-de-tiempo) |
 | To explain | [Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
@@ -154,6 +155,20 @@ They work at the five moments of the day; in a room or a train they stay behind 
 <img src="docs/images/tools/efectos-climaticos.gif" width="260" alt="A storm over a small house and a tree, with two bolts">
 
 `python -m vectorframes place noodle-stall --weather storm` paints a place under a weather. Source: [`examples/weather.py`](examples/weather.py). The agent finds them in the skill [`vf-weather`](.claude/skills/vf-weather/SKILL.md).
+
+### Fallos Digitales
+*(digital failures)* The world itself fails: a glitch, a blue screen, a blackout with sparks and a world that comes apart in pixels, over any Escenario 3D or flat scene, each one with its sound.
+
+| Glitch | Pantalla azul | Apagón con chispas | Mundo en píxeles | Cambio de escena |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/images/tools/fallos-digitales-glitch.gif" width="170" alt="A street of Tokyo tears, and a building loses its texture"> | <img src="docs/images/tools/fallos-digitales-azul.gif" width="170" alt="The sky and the signs of a crossing turn into a blue screen with a sad face"> | <img src="docs/images/tools/fallos-digitales-apagon.gif" width="170" alt="The lamps of a street go off and sparks bounce on the floor"> | <img src="docs/images/tools/fallos-digitales-pixeles.gif" width="170" alt="A noodle stall comes apart in cubes and the girl is left alone"> | <img src="docs/images/tools/fallos-digitales-cambio.gif" width="170" alt="A forest comes apart in cubes and a room of servers appears"> |
+| *"Usa los Fallos Digitales: un glitch que rompe la calle cuando digo bug"* | *"Que salga una pantalla azul cuando se cae el juego"* | *"Haz un apagón con chispas en la calle de Tokio"* | *"Que el puesto de fideos se deshaga en píxeles"* | *"Pasa del bosque a los servidores deshaciéndolo en píxeles"* |
+
+Over any drawing, too, and together with the weather (a storm whose bolt takes the light away):
+
+<img src="docs/images/tools/fallos-digitales.gif" width="260" alt="A flat scene with a house comes apart in pixels">
+
+`python -m vectorframes place tokyo-street --fault blackout --at 1.9` paints a place while it fails. Source: [`examples/faults.py`](examples/faults.py). The agent finds them in the skill [`vf-faults`](.claude/skills/vf-faults/SKILL.md).
 
 ### Movement
 Everything that an expert in After Effects or Alight Motion would do, ready to use on a word, a character, a logo or a picture. **The name to say is over each GIF.** Put it in this sentence:

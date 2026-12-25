@@ -48,26 +48,35 @@ class Colours:
         return ["#{:02x}{:02x}{:02x}".format(*im.getpixel((x, y))) for y in range(self.grid[1]) for x in range(self.grid[0])]
 
 
-class _Cube(Element):
-    """A square of the picture that turns into a cube when it lets go."""
+class _Square(Element):
+    """A square of the picture, still in its place."""
 
-    def __init__(self, id: str, side: float, colour: Callable[[], str], loose: Anim, right: bool, **kw: Any) -> None:
+    def __init__(self, id: str, side: float, colour: Callable[[], str], **kw: Any) -> None:
         super().__init__(id, **kw)
-        self.side, self.colour, self.loose, self.right = side, colour, loose, right
-
-    def vary(self, t: float) -> dict[str, str]:
-        return {"_s|display": "inline" if self.loose.value(t) > 0.5 else "none"}
+        self.side, self.colour = side, colour
 
     def _local_box(self) -> tuple[float, float, float, float]:
         s = self.side
         return -s, -s, s, s
 
     def _shape(self, t: float = 0.0, prefix: str = "") -> str:
-        s, c, k = self.side / 2, self.colour(), self.side * 0.34 * (1 if self.right else -1)
-        e, up = (s if self.right else -s), -abs(k) * 0.8
+        s = self.side / 2 + 0.3
+        return f'<path d="M{-s:.1f} {-s:.1f}H{s:.1f}V{s:.1f}H{-s:.1f}Z" fill="{self.colour()}"/>'
+
+
+class _Cube(_Square):
+    """The same when it lets go: it has a top and a side."""
+
+    def __init__(self, id: str, side: float, colour: Callable[[], str], left: bool, **kw: Any) -> None:
+        super().__init__(id, side, colour, **kw)
+        self.left = left
+
+    def _shape(self, t: float = 0.0, prefix: str = "") -> str:
+        s, c, k = self.side / 2, self.colour(), self.side * 0.34 * (1 if self.left else -1)
+        e, up = (s if self.left else -s), -abs(k) * 0.8
         q = lambda v: f"{v:.1f}"
-        return (f'<g id="{prefix}{self.id}_s" display="{self.vary(t)["_s|display"]}"><path d="M{q(-s)} {q(-s)}L{q(-s + k)} {q(-s + up)}L{q(s + k)} {q(-s + up)}L{q(s)} {q(-s)}Z" fill="{mix(c, "#ffffff", 0.34)}"/>'
-                f'<path d="M{q(e)} {q(-s)}L{q(e + k)} {q(-s + up)}L{q(e + k)} {q(s + up)}L{q(e)} {q(s)}Z" fill="{mix(c, "#1b1440", 0.38)}"/></g><path d="M{q(-s - .3)} {q(-s - .3)}H{q(s + .3)}V{q(s + .3)}H{q(-s - .3)}Z" fill="{c}"/>')
+        return (f'<path d="M{q(-s)} {q(-s)}L{q(-s + k)} {q(-s + up)}L{q(s + k)} {q(-s + up)}L{q(s)} {q(-s)}Z" fill="{mix(c, "#ffffff", 0.34)}"/>'
+                f'<path d="M{q(e)} {q(-s)}L{q(e + k)} {q(-s + up)}L{q(e + k)} {q(s + up)}L{q(e)} {q(s)}Z" fill="{mix(c, "#1b1440", 0.38)}"/>{super()._shape(t, prefix)}')
 
 
 class Pixels(Fault):
@@ -97,7 +106,7 @@ class Pixels(Fault):
     def _clock(self, t: float) -> float:
         """Built is the same film backwards: whole at at + dur."""
         a = self.at[0]
-        return t if self.way == "out" else a + self.life * 0 + (a + self.dur - t)
+        return t if self.way == "out" else 2 * a + self.dur - t
 
     def _scene(self, world: World) -> list[Element]:
         id, w, h, r = world.id, world.w, world.h, random.Random(self.seed)
@@ -135,31 +144,34 @@ class Pixels(Fault):
                     i += 1
             return "".join(out) or "M0 0"
 
-        bare = world.again("look", lambda q: None) if world.place is None or not self.keep else None
-        if bare is None:                                                       # the characters stay: the cubes have the colours of what is behind them
-            def alone(q: Any) -> None:
-                q.figures = []
-            bare = world.again("look", alone)
+        def alone(q: Any) -> None:
+            q.figures = [] if self.keep and not self.into else q.figures            # the characters stay: the squares have the colours of what is behind them
+
+        bare = world.again("look", alone)
         seen = Colours(lambda: [bare], min(a + 0.3 * self.dur, world.dur), world.dur, w, h, cols, rows, world.place is not None)
 
         cubes: list[Element] = []
+        flat: list[Element] = []
         for k in sorted(range(cols * rows), key=lambda k: -goes[k]):               # those that left before are nearer
             i, j, g = k % cols, k // cols, goes[k]
             x0, y0, first = (i + 0.5) * s, (j + 0.5) * s, g - still * (0.6 + 0.4 * raw[k])
+            flat.append(_Square(f"{id}_m{k}", s, lambda i=i, j=j: seen.at(i, j), x=x0, y=y0, opacity=shown(lambda t, first=first, g=g: first <= t + 1e-6 < g)))
             v, q, turn, wave, life = r.uniform(0.55, 1.35), r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(0, math.tau), self.life * r.uniform(0.65, 1.0)
             go = lambda t, g=g, life=life: max(0.0, min(1.0, (t - g) / life))
-            push = lambda u: u ** 1.7
             reach = 0.62 * w * v
-            cubes.append(_Cube(f"{id}_q{k}", s, lambda i=i, j=j: seen.at(i, j), _Of(lambda t, g=g: 1.0 if t > g else 0.0), wx < 0,
-                               x=_Of(lambda t, x0=x0, go=go, reach=reach, q=q, wave=wave: x0 + reach * wx * push(go(t)) + s * 1.6 * q * math.sin(4 * go(t) + wave) * go(t)),
-                               y=_Of(lambda t, y0=y0, go=go, reach=reach, q=q, wave=wave: y0 + reach * wy * push(go(t)) + s * 1.6 * q * math.cos(3 * go(t) + wave) * go(t)),
+            cubes.append(_Cube(f"{id}_q{k}", s, lambda i=i, j=j: seen.at(i, j), wx < 0,
+                               x=_Of(lambda t, x0=x0, go=go, reach=reach, q=q, wave=wave: x0 + reach * wx * go(t) ** 1.7 + s * 1.6 * q * math.sin(4 * go(t) + wave) * go(t)),
+                               y=_Of(lambda t, y0=y0, go=go, reach=reach, q=q, wave=wave: y0 + reach * wy * go(t) ** 1.7 + s * 1.6 * q * math.cos(3 * go(t) + wave) * go(t)),
                                rotation=_Of(lambda t, go=go, turn=turn: 110 * turn * go(t) ** 1.3),
-                               opacity=shown(lambda t, first=first, g=g, life=life: first <= t + 1e-6 < g + life)).scale(_Of(lambda t, go=go: round((1 + 0.16 * math.sin(math.pi * min(1.0, go(t) * 4))) * (1 - max(0.0, (go(t) - 0.25) / 0.75) ** 1.4), 3))))
-        flying: Element = Group(f"{id}_cubes", children=cubes)
+                               opacity=shown(lambda t, g=g, life=life: g <= t + 1e-6 < g + life)).scale(_Of(lambda t, go=go: round((1 + 0.16 * math.sin(math.pi * min(1.0, go(t) * 4))) * (1 - max(0.0, (go(t) - 0.25) / 0.75) ** 1.4), 3))))
+        flying: list[Element] = [Group(f"{id}_mosaic", children=flat), Group(f"{id}_cubes", children=cubes)]
         if self.way == "in":
-            flying = retimed(flying, self._clock, "")
+            flying = [retimed(g, self._clock, "") for g in flying]
+        left = world.people() if self.keep and not self.into else []
+        if left:                                                               # over the squares of what was behind them, and only where the world is gone: what stood before them still does
+            flying.insert(1, Group(f"{id}_left", children=[retimed(e, same, "_left") for e in left], mask=Path(f"{id}_leftm", d=Outline(gone), fill="#ffffff")))
         alive = shown(lambda t: clock(t) < a + self.dur + 0.05)
-        return [*self._empty(world), Group(f"{id}_world", children=[world.normal], hole=Path(f"{id}_hole", d=Outline(gone)), opacity=alive), flying]
+        return [*self._empty(world), Group(f"{id}_world", children=[world.normal], hole=Path(f"{id}_hole", d=Outline(gone)), opacity=alive), *flying]
 
     def _empty(self, world: World) -> list[Element]:
         """What is left: another scene, or a level where nothing has been loaded, with whoever stands in it."""
@@ -176,8 +188,6 @@ class Pixels(Fault):
         level = p.space.horizon / h
         out[0].fill = Gradient(((0, "#0c0a24"), (max(0.05, level - 0.02), "#2b1f72"), (level, "#5a3fc4"), (min(0.98, level + 0.02), "#1b1550"), (1, "#0d0b26")))
         out.append(Path(f"{id}_grid", d=d, fill="#7f6bff", opacity=0.75))
-        if self.keep:
-            out += [retimed(e, same, "_left") for e in world.people()]
         return out
 
 

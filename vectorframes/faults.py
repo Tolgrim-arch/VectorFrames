@@ -198,7 +198,7 @@ def corrupt(id: str, on: Callable[[float], float], *, w: float = W, h: float = H
             groups.append((random.Random(seed * 131), stuck))
         for q, many in groups:
             for _ in range(many):
-                x, y = q.randrange(int(w / cell)), q.randrange(int(h * 0.06 / cell), int(h * 0.94 / cell))
+                x, y = q.randrange(int(w / cell)), q.randrange(int(h * 0.06 / cell), int(h * (0.94 if q is r else 0.3) / cell))      # those that stay, away from faces
                 for row in range(q.choice((1, 1, 2, 3))):
                     a = x + q.randrange(-2, 3)
                     for _ in range(q.randint(2, 6)):
@@ -381,8 +381,49 @@ def open_sky(p: Place) -> tuple[float, float, float]:
     return p.w * a / k, p.w * b / k, min(tops[a:b])
 
 
+def screened(p: Place, s: Sheet, blue: str) -> Sheet | None:
+    """A sheet that shines (a television, a sign, the glass of a monitor) as a small blue screen with its sad face; None if it is not one, or too small to be read."""
+    if not s.seen or s.move:
+        return None
+    whole = len(s.body) == 1 and isinstance(s.body[0][1], Glow)
+    lights = [s.body[0][0]] if whole else [f for f, c in s.marks if isinstance(c, Glow)]
+    n = normal(s.body[0][0])
+    if not lights or abs(n[1]) > 0.12:                                         # neither ceilings nor the shade of a lamp
+        return None
+    f = max(lights, key=lambda q: _extent(q))
+    if not whole and _extent(f) < 0.35 * max(_extent(q) for q, _ in s.body) or not (d := p.space.outline(f)):
+        return None
+    x0, y0, x1, y1 = bounds(d)
+    if min(x1 - x0, y1 - y0) < 0.04 * p.w:
+        return None
+    L, off, mid = math.hypot(n[0], n[2]), dot(n, f[0]), tuple(sum(q[c] for q in f) / len(f) for c in range(3))
+    u = (n[2] / L, 0.0, -n[0] / L)
+    if p.space._view(mid)[2] < 0.6:
+        return None
+    if p.space.point(*(m + 0.02 * a for m, a in zip(mid, u, strict=True)))[0] < p.space.point(*mid)[0]:       # to the right, as it is seen from here
+        u = (-u[0], 0.0, -u[2])
+    a, b = [dot(q, u) for q in f], [q[1] for q in f]
+    k = 0.62 * min(max(b) - min(b), (max(a) - min(a)) / 0.8)
+    cx, cy = (max(a) + min(a)) / 2 - 0.4 * k, (max(b) + min(b)) / 2
+
+    def at(x: float, y: float) -> tuple[float, float, float]:
+        h, far = cx + x * k, (off - n[1] * (cy + y * k)) / L ** 2
+        return u[0] * h + n[0] * far, cy + y * k, u[2] * h + n[2] * far
+
+    eye = lambda y: [at(0.12 + 0.1 * math.cos(math.tau * i / 12), y + 0.1 * math.sin(math.tau * i / 12)) for i in range(12)]
+    bow = [(0.78 - 0.34 * math.cos(q), 0.5 * math.sin(q) / math.sin(1.25)) for q in (1.25 * (i / 5 - 1) for i in range(11))]
+    face = [(z, Glow("#ffffff")) for z in (eye(-0.24), eye(0.24), [at(x - 0.07, y) for x, y in bow] + [at(x + 0.07, y) for x, y in reversed(bow)])]
+    return replace(s, body=[(f, Glow(blue))], marks=face) if whole else replace(s, marks=[*s.marks, (f, Glow(blue)), *face])
+
+
+def _extent(f: Sequence[Any]) -> float:
+    """The surface of a flat polygon."""
+    x = [sum(a[(c + 1) % 3] * b[(c + 2) % 3] - a[(c + 2) % 3] * b[(c + 1) % 3] for a, b in zip(f, [*f[1:], f[0]], strict=True)) for c in range(3)]
+    return math.sqrt(dot(x, x)) / 2
+
+
 class BlueScreen(Fault):
-    """at: the freeze. full: seconds after it at which the screen covers everything; None: the world stays there, blue. text: what it says, in the language of the video; code: its last line; percent: where the count gets stuck."""
+    """at: the freeze; every screen, sign and lit window of the place shows the face too. full: seconds after it at which the screen covers everything; None: the world stays there, blue. text: what it says, in the language of the video; code: its last line; percent: where the count gets stuck."""
 
     kind = "bluescreen"
 
@@ -424,23 +465,21 @@ class BlueScreen(Fault):
         x0, x1, low = open_sky(p)
         top, wide = 0.075 * p.h, x1 - x0
         room = max(150.0, min(low - top, 0.42 * p.h))
-        size = min(0.62 * room, 0.42 * wide, 330)
-        left = x0 + max(40.0, 0.09 * wide)
-        out: list[Element] = [sad_face(f"{id}_face", size, x=left, y=top + 0.56 * size)]
-        letter = min(54.0, 0.9 * wide / 13)
-        lines = textwrap.wrap(self.text, max(10, int(0.86 * wide / (0.56 * letter))))
-        y = top + 1.12 * size + 0.95 * letter
-        for i, line in enumerate(lines):
-            if y + letter * 0.6 < low or p.inside:
-                out.append(Text(f"{id}_l{i}", text=line, x=left, y=y, size=letter, weight=700, fill="#ffffff", align="start"))
-            y += 1.28 * letter
-        return out
+        full = min(0.62 * room, 0.42 * wide, 330)
+        left, size, lines, letter = x0 + max(40.0, 0.09 * wide), full, [], 0.0
+        for k in (1.0, 0.85, 0.7, 0.58):                                       # the whole sentence or nothing: the face makes room for it
+            for big in (54.0, 46.0, 38.0):
+                rows = textwrap.wrap(self.text, max(8, int(0.86 * wide / (0.56 * big))))
+                if not lines and (1.12 * k * full + 0.95 * big + 1.28 * big * (len(rows) - 1) + 0.6 * big < room):
+                    size, lines, letter = k * full, rows, big
+        return [sad_face(f"{id}_face", size, x=left, y=top + 0.56 * size),
+                *(Text(f"{id}_l{i}", text=line, x=left, y=top + 1.12 * size + 0.95 * letter + 1.28 * letter * i, size=letter, weight=700, fill="#ffffff", align="start") for i, line in enumerate(lines))]
 
     def _blue(self, p: Place) -> None:
         c, li = self.color, p.light
         p.light = li.but(key=mix(li.key, "#6fb0ff", 0.75), blue=mix(li.blue, "#2458c8", 0.7), ember="#3f86ee", peach="#a8d0ff", veil="#1546b8", veiled=0.3, air=c, aired=0.26, sky=(c, c), dabs=(c, c, c), haze=mix(c, "#ffffff", 0.12), stars=0)
         cold = lambda faces: [(f, Glow(mix(q, "#8cc4ff", 0.62)) if isinstance(q, Glow) else q) for f, q in faces]
-        p.sheets = [replace(s, body=cold(s.body), marks=cold(s.marks)) for s in p.sheets]
+        p.sheets = [screened(p, s, mix(c, "#3f9bff", 0.45)) or replace(s, body=cold(s.body), marks=cold(s.marks)) for s in p.sheets]
         p.lamps = [replace(k, color=mix(k.color, "#7fc0ff", 0.7)) for k in p.lamps]
         p.clouds = []
 

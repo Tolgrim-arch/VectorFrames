@@ -15,7 +15,7 @@ from vectorframes.animation import Anim, Key
 from vectorframes.colour import mix, rgb
 from vectorframes.elements import Element, Ellipse, Gradient, Group, Outline, Path, Rect
 from vectorframes.faults import Fault, World, apart, shown
-from vectorframes.places import MOMENTS, Glow, Lamp, Light, Place, Sheet, _over
+from vectorframes.places import MOMENTS, Glow, Lamp, Light, Place, Sheet, _at, _over
 from vectorframes.shaders import Blend
 from vectorframes.weather import _bolt, _Of, _ribbon
 
@@ -67,7 +67,7 @@ def _shower(id: str, times: Sequence[tuple[float, float]], source: P3, project: 
             line = [project(source[0] + x, y, source[2] + z, t) for x, y, z in (g.where(old, source[1]), g.where((u + old) / 2, source[1]), g.where(u, source[1]))]
             if any(p is None for p in line):
                 continue
-            wide = max(2.6, min(12.0, 0.021 * line[2][2] * g.size)) * (1 - 0.7 * u / g.life) * more
+            wide = max(2.6, min(14.0, 0.026 * line[2][2] * g.size)) * (1 - 0.7 * u / g.life) * more
             if math.dist(line[0][:2], line[2][:2]) < 1.5:
                 line[0] = (line[2][0] - 2, line[2][1], 1)
             out.append(_ribbon([p[:2] for p in line], wide * 0.35, wide))
@@ -164,14 +164,20 @@ class Blackout(Fault):
             if any(len(s) != 3 for s in self.where):
                 raise ValueError("sparks= in a place are (x, y, z) in its metres: x to the right, y up, z away")
             return [tuple(map(float, s)) for s in self.where]
+        from vectorframes.weather import _between
+
         good: list[tuple[float, P3]] = []
-        for q in [k.at for k in p.lamps] or [f[0] for s in p.sheets if s.seen for f, c in s.body if isinstance(c, Glow)]:
+        for f in (f for s in p.sheets if s.seen and not s.move for f, c in s.body if isinstance(c, Glow)):
+            q = tuple(sum(v[c] for v in f) / len(f) for c in range(3))
             v = p.space._view(q)
-            if v[2] < 1.5:
+            if v[2] < 1.5 or q[1] < 0.8:
                 continue
             x, y = p.space._screen(v)
-            if 0.06 * p.w < x < 0.94 * p.w and 0.1 * p.h < y < 0.7 * p.h:
-                good.append((abs(v[2] - 5) + 3 * abs(y / p.h - 0.36), q))
+            if 0.06 * p.w < x < 0.94 * p.w and 0.14 * p.h < y < 0.66 * p.h:
+                crowd = sum(abs(x - p.space.point(_at(g.x, 0), 0, _at(g.z, 0))[0]) < 0.17 * p.w for g in p.figures)      # not on somebody's face
+                good.append((abs(v[2] - 5) + 5 * abs(y / p.h - 0.34) + 6 * crowd, q))
+        clear = lambda q: not _between(p, p.eye, tuple(p.eye[c] + (q[c] - p.eye[c]) * 0.985 for c in range(3)))
+        good = [g for g in sorted(good)[:24] if clear(g[1])]
         if not good:
             d = 5.0
             good = [(0.0, (d * p.space.s + 0.9 * p.space.c, 2.4, d * p.space.c - 0.9 * p.space.s))]

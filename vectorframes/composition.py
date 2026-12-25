@@ -258,6 +258,18 @@ def compile_hyperframes(comp: Composition, out_dir: str | Path, *, composition_i
         PAGE.reset(token)
 
 
+HEAVY = 100_000                                                                # characters: HyperFrames refuses a page of more than 16 MB, and a lit place has 2 MB of drawings
+
+
+def _script(text: str, name: str, out: Path) -> str:
+    """A script of the page; a heavy one goes to its own file next to it."""
+    if len(text) < HEAVY:
+        return f"  <script>{text}</script>\n"
+    (out / "js").mkdir(exist_ok=True)
+    (out / "js" / f"{name}.js").write_text(text, encoding="utf-8")
+    return f'  <script src="js/{name}.js"></script>\n'
+
+
 def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: Page) -> Path:
     if not comp.scenes:
         raise ValueError("composition has no scenes")
@@ -294,6 +306,8 @@ def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: 
             f'    <audio id="vf_audio" src="audio/{src.name}" data-start="{comp.audio.start}" '
             f'data-duration="{adur}" data-track-index="2" data-volume="{comp.audio.volume}"></audio>\n'
         )
+    shutil.rmtree(out / "js", ignore_errors=True)                              # those of the last time
+    scripts = [f"window.__VF = {json.dumps(data, separators=(',', ':'))};", *page.scripts.values(), _RUNTIME]
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -312,9 +326,7 @@ def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: 
   <div id="root" data-composition-id="{composition_id}" data-start="0" data-duration="{comp.duration}" data-width="{w}" data-height="{h}">
 {chr(10).join(divs)}
 {audio_tag}  </div>
-  <script>window.__VF = {json.dumps(data, separators=(",", ":"))};</script>
-{"".join(f"  <script>{text}</script>{chr(10)}" for text in page.scripts.values())}  <script>{_RUNTIME}</script>
-</body>
+{"".join(_script(text, f"part{i}", out) for i, text in enumerate(scripts))}</body>
 </html>
 """
     path = out / "index.html"
