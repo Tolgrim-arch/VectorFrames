@@ -10,7 +10,7 @@ It follows the visual language of Irasutoya, the free drawings by Takashi Mifune
 
 ## What never changes
 - **People, and animals who behave like people.** `person()` in look.py: a wide head about a third of the height, a dome on top and a broad chin, a small straight body, chubby hands, a kind face.
-- **One face for all.** (The rule of other styles, that no two share a face, does not apply here.) Two black dots set wide, a tiny nose, thin brown brows, a thin crimson mouth. An open mouth is one flat crimson shape. Strong feelings have thick black brows. One lash for women. Large diffuse coral cheeks, always. People differ in hair, clothes, extras, age and skin, never in the features.
+- **One face for all.** Two black dots set wide, a tiny nose, thin brown brows, a thin crimson mouth. An open mouth is one flat crimson shape. Strong feelings have thick black brows. One lash for women. Large diffuse coral cheeks, always. People differ in hair, clothes, extras, age and skin, never in the features.
 - **No black outlines.** Shapes are told by colour. Inside, only a few lines in a darker tone of the same colour, where an arm crosses the body or cloth folds. White things have a grey contour.
 - **Hair is one colour with soft vertical stripes**, cut in a few sharp locks. It falls over the ears.
 - **Hands are flat silhouettes**, without lines for the fingers inside. The contour stays where a hand crosses the body, the face or a thing.
@@ -40,7 +40,7 @@ It follows the visual language of Irasutoya, the free drawings by Takashi Mifune
 - Snakes: `look.snake`, skill `vf-body`. A thing that lives: `vf-shapeguys`.
 
 ## The humour of it
-The drawing is sincere. It shows a very specific, even absurd or sad situation with the same calm sweetness as a birthday. That contrast is what makes it funny, like a deploy on a Friday drawn for a school leaflet:
+The drawing is sincere. It shows a very specific, even absurd or sad situation with the same calm sweetness as a birthday. That contrast is the joke, like a deploy on a Friday in a school leaflet:
 - Draw the exact situation, not a symbol of it. One situation per drawing, which is understood in a second without text.
 - No irony or winks in the drawing. The voice may be ironic.
 - Expressions stay ordinary and mild. Keep `scared`, `crying`, `enraged` and `sinister` for the one moment that earns them.
@@ -54,7 +54,7 @@ The drawing is sincere. It shows a very specific, even absurd or sad situation w
 
 ## Staging in 1080 x 1920
 - Two people standing: size 1.4 to 1.5, feet at `FLOOR`, x near 330 and 760. One alone: size 1.8 to 2. Someone who tells or suffers: 2.6, behind a `desk()`. An arm that points or presents to a side needs 220 px of air at size 1.
-- Title above y 420, captions at y 1590. Leave white around things.
+- Title from y 300 to 420; captions where the tool puts them (lower, the apps cover them); what matters above y 1250. Leave white around things.
 - Draw behind a desk: the person first, then `desk()`, then `laptop(back=True)`.
 
 ## How it moves

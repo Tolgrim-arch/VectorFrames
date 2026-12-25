@@ -21,7 +21,6 @@ object looks bigger and closer than a complete one.
 
 **Depth.** Overlap, size change, lighter and less contrasted with distance, blur on the near or far plane, one consistent light. Three planes (near and cropped, subject, background) are enough.
 
-**Safe area.** Platform interface covers roughly the top 150 px, the bottom 350 px and the right 120 px of the lower half. Pictures fill the whole frame; text and anything essential stay inside. Captions, if any, need a quiet zone: plan it (y around 1450–1530), don't
-discover it.
+**Safe area.** TikTok, Reels and Shorts draw over the video. What all three leave free, in px of 1080x1920: **x 120 to 960, y 288 to 1248, and under y 840 only up to x 780** (the like and comment buttons). Text, faces, numbers and whatever has to be understood live there; below 1248 comes the description, so give it floor, legs, scenery. The picture still fills the whole frame. Beside the buttons the free part is centred on x 450, not on 540: captions and on-screen text already go there when you do not give them `y` or `x`. Look at it inside each app: `python -m vectorframes safe <slug>`. Sources and doubts: `docs/research/SAFE_AREAS.md`.
 
 **Variation along the video.** Look at the frames side by side: changes of scale (very near, very far), of density and of where the weight sits. Four frames with the same skeleton are a slide deck even if the drawings differ.

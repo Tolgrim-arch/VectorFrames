@@ -56,8 +56,8 @@ side = lambda t: Camera((0, 5.2, 0), 1.02 + 0.03 * (ck.to_beat(t) - 16), 0.16, 1
 v.on("fire", engine.fires(crank, 16, 24), "bang", seconds=True, gain=0.8)
 fixed = engine.parts(0)
 opened = Layers(v, [Layer("CULATA", fixed["head"], cut="x>0"), Layer("BLOQUE", fixed["block"], cut="x>0"), Layer("CÁRTER", fixed["case"], cut="x>0")], beats=[17, 18, 19], name="open")
-v.tag(20, 23.5, "PISTÓN", lambda t: side(t).point(2, engine.height(0, crank.turns(t)), engine.z[0]), (52, 432))
-v.tag(21, 23.5, "CIGÜEÑAL", lambda t: side(t).point(1, 0, engine.z[3] - 2), (250, 470), side="right")
+v.tag(20, 23.5, "PISTÓN", lambda t: side(t).point(2, engine.height(0, crank.turns(t)), engine.z[0]), (84, 404))
+v.tag(21, 23.5, "CIGÜEÑAL", lambda t: side(t).point(1, 0, engine.z[3] - 2), (196, 408), side="right")
 
 
 def part_engine(c, t):
@@ -76,9 +76,9 @@ volts = Spin(ck, 20, [(0, 1)])
 view = lambda t: Camera((0, 0, 1.5), 0.55, -0.32, track(ck.to_beat(t), [(25, 25.0), (31, 27.0)], over=6), lens=760, centre=(196, 262))
 v.on("step", [t for t in volts.hits(motor.steps) if ck.at(29) - 0.01 < t < ck.at(33) - 0.01], "zap", seconds=True, gain=0.35)
 bare = motor.parts(0)
-apart = Layers(v, [Layer("TAPA", bare["cover"], "lift", by=(-3.2, -7.4, 4), at=(3, -1.4, 2.2), to=(236, 482)), Layer("CARCASA", bare["case"], cut="x>1.2", at=(-4.2, 1, 1), to=(24, 176)),
+apart = Layers(v, [Layer("TAPA", bare["cover"], "lift", by=(-3.2, -7.4, 4), at=(3, -1.4, 2.2), to=(196, 408)), Layer("CARCASA", bare["case"], cut="x>1.2", at=(-4.2, 1, 1), to=(90, 176)),
                    Layer("BOBINAS", lambda t: join([bare["stator"], motor.windings(volts.turns(t), 0.75 if ck.to_beat(t) >= 29 else 0.0)]), "stay", at=(1.6, 2.6, 2), to=(262, 160)),
-                   Layer("IMANES", lambda t: motor.rotor(volts.turns(t)), "stay", at=(1.0, -1.2, 1.6), to=(262, 398))], beats=[25, 27, 29, 31], camera=view, over=0.9, until=32.8)
+                   Layer("IMANES", lambda t: motor.rotor(volts.turns(t)), "stay", at=(1.0, -1.2, 1.6), to=(262, 268))], beats=[25, 27, 29, 31], camera=view, over=0.9, until=32.8)
 
 
 def part_motor(c, t):
@@ -112,8 +112,8 @@ v.on("seen", 38, "boom", gain=0.8)
 v.on("halves", 42, "snip")
 v.on("knock", [*ck.every(0.5, 39, 41.5), *ck.every(0.5, 42.5, 47)], "tick", step=[0, 4, 7, 9], octave=3, gain=0.45)
 spot = lambda *p: (lambda t: through(t).point(*p))
-v.tag(39, 43, "BATERÍA", spot(-3.4, -11, 0), (232, 476), side="right")
-v.tag(40, 46.5, "MOTOR", spot(-1.6, 0.6, 0), (60, 182))
+v.tag(39, 43, "BATERÍA", spot(-3.4, -11, 0), (196, 408), side="right")
+v.tag(40, 46.5, "MOTOR", spot(-1.6, 0.6, 0), (84, 182))
 v.tag(41, 46.5, "ENGRANAJES", spot(3.2, 0.4, 0), (196, 160), side="right")
 
 

@@ -159,7 +159,7 @@ def test_misplaced_captions_are_one_problem_and_the_styles_place_them_well():
     for look in (Path(__file__).parent.parent / "styles").glob("*/look.py"):
         options = runpy.run_path(str(look))
         if "MATERIALS" not in options:                                            # a style without a voice has no captions
-            assert problems(options["CAPTION_OPTIONS"]["y"]) == [], look
+            assert problems(options["CAPTION_OPTIONS"].get("y", 1150)) == [], look
 
 
 def test_layout_accepts_text_that_waits_outside_the_frame():
@@ -184,8 +184,8 @@ def test_layout_ignores_the_contrast_of_hidden_or_flickering_text():
     comp = Composition(scenes=[Scene("s", 1.0, background="#202020", elements=[
         Text("pale", text="pale", y=400, **dark),
         Text("hidden", text="hidden", y=900, **dark), Rect("shutter", x=540, y=900, w=900, h=300, fill="#101010"),
-        Rect("lamp", x=540, y=1300, w=900, h=200, fill="#ffffff", opacity=keys((0, 1), (0.8, 1), (0.81, 0))),
-        Text("lit", text="lit", y=1300, **dark)])])
+        Rect("lamp", x=540, y=1150, w=900, h=200, fill="#ffffff", opacity=keys((0, 1), (0.8, 1), (0.81, 0))),
+        Text("lit", text="lit", y=1150, **dark)])])
     found = "\n".join(check_layout(comp))
     assert "'pale'" in found and "'hidden'" not in found and "'lit'" not in found
 

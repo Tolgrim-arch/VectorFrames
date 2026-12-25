@@ -59,7 +59,7 @@ def muestrario(s):
     fan = [L.strip(f"st{i}", c, keys((t - 0.25, -32), (t + 0.75, -32 + 5.4 * i, (0.3, 0, 0.1, 1)))) for i, c in enumerate(tones)]
     doc = L.doctor(905, 1500, 1.2, turn=-0.5).feel("neutral").gaze(-0.8, -0.5).feel("sceptic", at=almost - 0.1).gaze(-0.9, -0.4, at=almost)
     doc.pose("rest").pose("think", at=almost - 0.05)
-    s.text_style.update(y=430, size=72, width=1000)
+    s.text_style.update(y=400, size=62)
     return [L.clinic(False), Group("fan", x=480, y=1420, children=[*fan, Ellipse("pin", y=-40, rx=20, fill=L.GREY)]), doc.element(s.duration)]
 
 
@@ -82,7 +82,7 @@ def cuadrito(s):
     world.scale(keys(*[(t, z, "linear") for t, z, _ in zs]))
     t0 = s.T("cuadrito")
     ring = Rect("ring", x=sx, y=sy, w=58, h=58, r=8, fill=None, stroke=L.YELLOW, stroke_width=12, opacity=shown(t0, a + 0.12)).scale(keys((t0, 3.2), (t0 + 0.35, 1, OUT)))
-    s.text_style.update(y=330, plate="#ffffff", radius=26, size=72, width=1000)
+    s.text_style.update(plate="#ffffff", radius=26, size=60, width=800)
     return [Rect("bg", x=540, y=960, w=1200, h=2000, fill=L.PALETTE["wall"]), world, ring]
 
 
@@ -92,8 +92,8 @@ def retrato(s):
     who = L.leo(185, 1520, 0.95, turn=0.4).feel("proud").pose("hips").gaze(0.6, -0.9).feel("surprised", at=turn + 0.3).gaze(0.6, -0.9, at=turn + 0.3)
     fr = L.frame("fr", [Picture("pic", src=L.ASSETS / "slime.png", w=600)], x=560, y=580)
     fr.scale_x = keys((turn, 1), (turn + 0.5, 0.022, (0.5, 0, 0.6, 1)))
-    plate = Group("plate", x=660, y=960, children=[Rect("pl", w=520, h=74, r=10, fill="#f5cf72"), Text("pt", text="Slime, 256.266 píxeles", size=40, weight=800, family=L.FONT, fill="#7a5420")])
-    return [Rect("wall", x=540, y=705, w=1200, h=1500, fill="#fdf3dd"), Rect("floor", x=540, y=1690, w=1200, h=520, fill="#e9d6b4"), Rect("sk", x=540, y=1432, w=1200, h=22, fill="#dcc496"),
+    plate = Group("plate", x=590, y=960, children=[Rect("pl", w=520, h=74, r=10, fill="#f5cf72"), Text("pt", text="Slime, 256.266 píxeles", size=40, weight=800, family=L.FONT, fill="#7a5420")])
+    return [Rect("wall", x=540, y=605, w=3240, h=1700, fill="#fdf3dd"), Rect("floor", x=540, y=1930, w=3240, h=1000, fill="#e9d6b4"), Rect("sk", x=540, y=1432, w=3240, h=22, fill="#dcc496"),
             Path("wire", d="M560 200L400 285M560 200L720 285", fill=None, stroke="#b98252", stroke_width=5, opacity=shown(0, turn)), Ellipse("nail", x=560, y=200, rx=11, fill="#8a6238"), fr, plate, who.element(s.duration)]
 
 
@@ -114,7 +114,7 @@ def pulso(s):
     ruler = Rect("ruler", x=keys((0, L.grid_x(0) + L.PX / 2), *[(at(i), L.grid_x(i) + L.PX / 2, "hold") for i in range(L.COLS)]), y=-L.SH / 2, w=L.PX, h=L.SH, fill=L.YELLOW, opacity=keys((0, 0), (m0, 0.8, "hold"), (m1, 0, "hold")))
     num = Group("num", opacity=shown(thirty - 0.05), children=[L.big("n", "30 × 20", color="#ffe08a"), L.small("c", "cuadros")])
     old = Group("old", opacity=shown(0, thirty - 0.05), children=[L.big("n0", "12.218"), L.small("c0")])
-    s.text_style.update(y=1450, size=66)
+    s.text_style.update(y=536, size=52)
     return [L.clinic(), L.panel("scr", [num.scale(nudge(thirty)), old]), L.bed(), L.patient("p", L.slime(), ruler, *vs, *hs, alive=False), line, dot]
 
 
@@ -160,7 +160,7 @@ def ordenador(s):
                                                       tag("t1", "13 × 17", -62, shown(0, t)), tag("t2", "38 × 52", 62, shown(t)).scale(keys((t - 0.1, 1), (t, 0.92), (t + 0.2, 1, OUT)))])
     cursor = Path("cur", d="M0 0V62L16 48L28 74L40 68L28 43H50Z", fill="#ffffff", stroke=L.INK, stroke_width=5, x=keys((fail, 1000), (fail + 0.3, 1000), (t - 0.12, 818, "smooth")), y=keys((fail, 1000), (fail + 0.3, 1000), (t - 0.12, 722, "smooth")), opacity=shown(fail))
     who = L.leo(190, 1560, 1.0, turn=0.5).feel("happy").gaze(0.7, -0.8).feel("confused", at=fail + 0.15).gaze(0.7, -0.7, at=fail + 0.15).feel("joyful", at=t + 0.15).pose("thumb", at=t + 0.15)
-    s.text_style.update(y=250, size=66, width=1000, until=fail - 0.05)
+    s.text_style.update(y=318, size=58, until=fail - 0.05)
     screen = L.monitor("mon", w, screen=[one, two], x=560, y=1100)
     return [L.clinic(False), Rect("table", x=600, y=1118, w=1100, h=36, r=8, fill="#c89058"), Rect("leg", x=930, y=1330, w=44, h=390, fill="#a9713c"), screen, cursor, who.element(s.duration)]
 
@@ -174,16 +174,19 @@ def siguiente(s):
     berry = L.patient("b", L.cured("red", L.BERRY), L.crown(), x=keys(*xs), y=1540, w=260, alive=False)
     berry.y = keys((go - 0.3, 1540), *ys)
     t = go + 0.1
-    pot = Group("pot", x=keys((t, 890), (t + 0.62, 440, "linear")), y=keys((t, 1540), (t + 0.34, 960, OUT), (t + 0.62, L.BED, INTO)), children=[
+    pot = Group("pot", x=keys((t, 800), (t + 0.62, 440, "linear")), y=keys((t, 1480), (t + 0.34, 960, OUT), (t + 0.62, L.BED, INTO)), children=[
         L.potion("pp", "potion", 560, y=-280),
         Group("turn", x=0, y=-190, rotation=-6, scale_x=1.4, scale_y=1.4, opacity=shown(0, t + 0.62), children=[Rect("tk", w=210, h=120, r=12, fill=L.YELLOW), Text("tt", text="turno 2", size=52, weight=800, family=L.FONT, fill=L.INK)])])
     pot.scale(keys((t, 0.44), (t + 0.62, 1, "linear")))
     zero = Group("zero", opacity=shown(0, count), children=[L.big("z", "0")])
     roll = Group("roll", opacity=shown(count), children=[counter("n", 0, 29546, count, end - count, form=L.es, y=-22, size=150, weight=800, family=L.FONT, fill="#ffffff", ease=INTO)])
     doc = L.doctor(858, 1510, 1.15, turn=-0.4).feel("neutral").gaze(-0.6, 0.3).pose("clasp", at=go).feel("surprised", at=end).pose("cheeks", at=end).gaze(-0.6, -0.5, at=end)
-    s.text_style.update(y=1262, size=47, width=1000)
+    s.text_style.update(y=552, size=44)
     return [L.clinic(), L.panel("scr", [zero, roll, L.small("c")]), Group("behind", children=[doc.element(s.duration)]), L.bed(), berry, pot]
 
+
+for name in ("paciente", "sarpullido", "muestrario", "retrato", "pulso", "fresa", "ordenador", "siguiente"):       # all but the square that is magnified, which is not a place
+    board.draw[name] = lambda s, f=board.draw[name]: L.framed(f(s))
 
 composition = board.build(captions=look.CAPTIONS, caption_options=look.CAPTION_OPTIONS, text_style=look.TEXT_STYLE)
 composition.audio = project_audio(HERE)

@@ -230,7 +230,7 @@ def flight(c, t):
 
 
 v.tag(29.5, 35.5, "CABEZAL", lambda t: (120, 318), (100, 262))
-v.tag(30.5, 35.5, "AIRE", lambda t: (190, 364), (222, 420), colour="#2b7fc4")
+v.tag(30.5, 35.5, "AIRE", lambda t: (190, 364), (222, 406), colour="#2b7fc4")
 v.tag(32, 35.6, "UN PELO: MILES DE VECES MÁS", (262, 212), (232, 172), colour="#7a3b22", side="left", sound="blip")
 
 # ----------------------------------------------------------------------------- 4: the data. "HOLA" in ASCII, one bit each sixteenth
@@ -257,7 +257,7 @@ def bits(c, t):
     c.sky(("#0b1230", "#101c42", "#162a58", "#1c3a6c"))
     read = (b - START) * 4
     enter = smooth((b - 36) / 0.8)
-    cam = Camera((0, 0, 0), -0.32, 0.42, 43 + 16 * (1 - enter), 0.0, lens=700, centre=(180, 316))
+    cam = Camera((0, 0, 0), -0.32, 0.42, 43 + 16 * (1 - enter), 0.0, lens=700, centre=(180, 272))
     cells = []
     for k in range(int(read) - 6, int(read) + 7):
         # cell k passes under the eye between sixteenths k and k+1; its edge arrives exactly on the beat of bit k
@@ -292,30 +292,30 @@ def bits(c, t):
             x0, on = 100 + i * 20, k < done
             fresh = v.since("one" if BITS[k] else "zero", t) if on and k == done - 1 else 9
             up = 4 * math.exp(-fresh / 0.05)
-            c.rect(x0 - 1, 403 - up, 18, 20, theme.dark).rect(x0, 404 - up, 16, 18, ("#ffd166" if BITS[k] else "#4f8fd0") if on else "#24406e")
+            c.rect(x0 - 1, 347 - up, 18, 20, theme.dark).rect(x0, 348 - up, 16, 18, ("#ffd166" if BITS[k] else "#4f8fd0") if on else "#24406e")
             if on:
-                hud.write(c, str(BITS[k]), x0 + 8, 409 - up, theme.ink if BITS[k] else theme.light, size="bold", align="center")
+                hud.write(c, str(BITS[k]), x0 + 8, 353 - up, theme.ink if BITS[k] else theme.light, size="bold", align="center")
         for i, ch in enumerate(WORD):                                          # and the word that appears
-            x0, on = 110 + i * 38, done >= (i + 1) * 8
+            x0, on = 102 + i * 38, done >= (i + 1) * 8
             s = t - ck.at(START + 2 * (i + 1))
             jump = 6 * math.exp(-max(s, 0) / 0.06) if on else 0
             if b >= 46.5:
                 jump += 7 * max(0.0, math.sin((b - 46.5) * math.tau - i * 0.6)) * (b < 47.5)
-            c.rect(x0 - 1, 435 - jump, 34, 38, theme.dark).rect(x0, 436 - jump, 32, 36, theme.paper if on else "#1c3464")
+            c.rect(x0 - 1, 377 - jump, 34, 38, theme.dark).rect(x0, 378 - jump, 32, 36, theme.paper if on else "#1c3464")
             if on:
-                hud.write(c, ch, x0 + 17, 440 - jump, "#ffffff" if s < 0.05 else theme.accent, size="huge", align="center")
-                hud.wave(c, x0 + 16, 454, s, reach=40, colour="#ffd166", life=0.35)
+                hud.write(c, ch, x0 + 17, 382 - jump, "#ffffff" if s < 0.05 else theme.accent, size="huge", align="center")
+                hud.wave(c, x0 + 16, 396, s, reach=40, colour="#ffd166", life=0.35)
             else:
-                hud.write(c, "?", x0 + 17, 447, "#4f8fd0", size="big", align="center")
+                hud.write(c, "?", x0 + 17, 389, "#4f8fd0", size="big", align="center")
 
 
 # ----------------------------------------------------------------------------- names of the parts
 v.tag(13, 19.5, "DISCO", lambda t: camera(t).point(-2.6, 3.6, 0.1), lambda t: (98, 232))
-v.tag(14, 19.5, "MOTOR", lambda t: camera(t).point(*AXIS, 0.4), (210, 440), colour="#2b7fc4")
+v.tag(14, 19.5, "MOTOR", lambda t: camera(t).point(*AXIS, 0.4), (210, 404), colour="#2b7fc4")
 v.tag(21, 27.5, "BRAZO", lambda t: camera(t).point(PIVOT[0] + 2.6 * math.cos(arm_angle(radius(t))), PIVOT[1] + 2.6 * math.sin(arm_angle(radius(t))), 0.4), (90, 232), colour="#c98a2d")
-v.tag(22, 27.5, "BOBINA", lambda t: camera(t).point(PIVOT[0] - 1.8 * math.cos(arm_angle(radius(t))), PIVOT[1] - 1.8 * math.sin(arm_angle(radius(t))), 0.4), (120, 452), colour="#dc6f2e")
+v.tag(22, 27.5, "BOBINA", lambda t: camera(t).point(PIVOT[0] - 1.8 * math.cos(arm_angle(radius(t))), PIVOT[1] - 1.8 * math.sin(arm_angle(radius(t))), 0.4), (120, 404), colour="#dc6f2e")
 v.tag(24, 27.5, "IMANES", lambda t: camera(t).point(PIVOT[0] + 2.2 * math.cos(BACK + math.pi + 1.3), PIVOT[1] + 2.2 * math.sin(BACK + math.pi + 1.3), -0.2), (228, 232), side="right")
-v.tag(36.5, 47.4, "UN IMÁN DIMINUTO", (118, 338), (104, 380), colour="#2b7fc4")
+v.tag(36.5, 47.4, "UN IMÁN DIMINUTO", (118, 294), (132, 338), colour="#2b7fc4")
 
 
 @v.draw

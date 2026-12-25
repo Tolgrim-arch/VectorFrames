@@ -450,6 +450,70 @@ def _mix(a: argparse.Namespace) -> int:
     return 0
 
 
+def _safe(a: argparse.Namespace) -> int:
+    """What the apps cover: the frames of a project, an MP4 or a picture with each interface over them."""
+    import io
+    import tempfile
+
+    from PIL import Image
+
+    from vectorframes import platforms
+    from vectorframes.layout import check_layout
+    from vectorframes.preview import frame_png
+    from vectorframes.tools import require
+
+    need("resvg_py", "PIL")
+    src, apps = Path(a.source), tuple(a.app or platforms.APPS)
+    movie = src if src.suffix.lower() in (".mp4", ".mov", ".webm", ".mkv") else None
+    if not movie and src.is_file() and src.suffix != ".py":
+        out = Path(a.out) if a.out else src.with_name(f"{src.stem}_apps.png")
+        platforms.sheet([(src.name, Image.open(src).convert("RGB"))], out, apps=apps, width=540)
+        print(f"{out}: open it. Red: what that app covers. Green: free in the three")
+        return 0
+    found: list[str] = []
+    if movie:
+        need("ffmpeg", "ffprobe")
+        if not src.is_file():
+            raise FileNotFoundError(f"there is no {src}")
+        length = float(subprocess.run([require("ffprobe"), "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(src)], check=True, capture_output=True, text=True).stdout)
+        out = Path(a.out) if a.out else src.with_name(f"{src.stem}_apps.png")
+    else:
+        from vectorframes import beats
+
+        script = beats.find(a.source)                                               # a video on the beat has no `composition`
+        comp = beats.load(script) if script else load(str(script := resolve_script(a.source)))
+        length = comp.clock.duration if hasattr(comp, "clock") else comp.duration
+        folder = script.parent / "review"
+        folder.mkdir(exist_ok=True)
+        out = Path(a.out) if a.out else folder / "apps.png"
+        movie = next((m for m in (script.parent / "build" / "video.mp4", script.parent / "build" / f"{script.parent.name}.mp4") if m.is_file()), None)
+    times = a.at or [length * (k + 0.5) / a.count for k in range(a.count)]
+    if beyond := [t for t in times if not 0 <= t < length]:
+        raise ValueError(f"{beyond[0]:g} s is outside the video, which lasts {length:.2f} s")
+    if src != movie:
+        found = comp.covered() if hasattr(comp, "clock") else [m for m in check_layout(comp, pixels=False) if m.startswith("text-under-ui")]
+    pictures = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for k, t in enumerate(times):
+            if src == movie:
+                shot = Path(tmp) / f"{k}.png"
+                subprocess.run([require("ffmpeg"), "-v", "error", "-y", "-ss", f"{t:.3f}", "-i", str(src), "-frames:v", "1", str(shot)], check=True)
+                im = Image.open(shot).convert("RGB")
+            else:
+                im = comp.image(t) if hasattr(comp, "clock") else Image.open(io.BytesIO(frame_png(comp, t, scale=0.5))).convert("RGB")
+            pictures.append((f"{t:.1f} s", im))
+    platforms.sheet(pictures, out, apps=apps)
+    print(f"{out}: open it. Red: what that app covers. Green: free in the three (docs/research/SAFE_AREAS.md)")
+    if a.video:
+        if not movie:
+            raise RuntimeError("--video needs the MP4: render the project first, or give the path of the file")
+        for app in apps:
+            print(platforms.dress_video(movie, out.with_name(f"{movie.stem}_{app}.mp4"), app), "(to look at, never to publish)")
+    if src != movie:
+        print("\n".join(found) if found else "no text is under the interface of TikTok, Reels or Shorts")
+    return 1 if found else 0
+
+
 def _critique(a: argparse.Namespace) -> int:
     from vectorframes import gates, skills, story
 
@@ -642,6 +706,13 @@ def _main(argv: list[str] | None = None) -> int:
     an.add_argument("--video", action="store_true", help="also write a small MP4 (build/, ignored by git)")
     lk = sub.add_parser("look", help="render the styleframes of look.py to review/look.png")
     lk.add_argument("project")
+    sa = sub.add_parser("safe", help="what TikTok, Reels and Shorts cover: a project, an MP4 or a picture with their interfaces drawn over it, and which texts are hidden")
+    sa.add_argument("source", help="project, video.mp4 or picture")
+    sa.add_argument("--app", nargs="+", choices=("tiktok", "reels", "shorts"), help="only these (default: the three)")
+    sa.add_argument("--at", type=float, nargs="+", metavar="S", help="these seconds")
+    sa.add_argument("--count", type=int, default=5, help="moments, when --at is not given")
+    sa.add_argument("--video", action="store_true", help="also a copy of the MP4 inside each app, to watch it")
+    sa.add_argument("-o", "--out", help="the PNG")
     bd = sub.add_parser("boards", help="visual storyboard: several moments of every scene next to its narration")
     bd.add_argument("project")
     cr = sub.add_parser("critique", help="open the next review round of a gate: script, plan (written storyboard), look, storyboard or final")
@@ -748,6 +819,8 @@ def _main(argv: list[str] | None = None) -> int:
         return _lessons(a)
     if a.cmd in ("look", "boards", "animatic"):
         return _images(a)
+    if a.cmd == "safe":
+        return _safe(a)
     if a.cmd == "critique":
         return _critique(a)
     if a.cmd == "approve":

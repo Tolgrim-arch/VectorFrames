@@ -13,11 +13,13 @@ import functools
 import re
 import shutil
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
 from vectorframes.align import Word
 from vectorframes.animation import Anim, Key, keys, wiggle
 from vectorframes.elements import Element, Group, Rect, Text
+from vectorframes.platforms import SAFE, row
 from vectorframes.text import normalize
 
 STOPWORDS = frozenset({"a", "al", "ante", "bajo", "con", "contra", "de", "del", "desde", "el", "en", "entre", "hacia", "hasta", "la", "las", "le", "lo", "los", "mas", "me", "mi", "mis", "no", "nos", "o", "para", "pero", "por", "que", "se", "si", "sin", "sobre", "su", "sus", "te", "tu", "tus", "un", "una", "uno", "unos", "unas", "y", "ya", "es", "son", "eso", "esto", "este", "esta", "the", "of", "and", "to", "in", "on", "for", "with", "your", "you", "is", "it", "as", "at", "by", "an", "or", "be"})
@@ -84,8 +86,8 @@ def emphasis(words: list[Word], keywords: list[str] | None = None) -> list[bool]
     return out
 
 
-def pages(words: list[Word], emph: list[bool], *, max_words: int = 3, max_chars: int = 18) -> list[list[int]]:
-    """Group word indices into on-screen pages."""
+def pages(words: list[Word], emph: list[bool], *, max_words: int = 3, max_chars: int = 18, fits: Callable[[list[int]], bool] | None = None) -> list[list[int]]:
+    """Group word indices into on-screen pages. fits: says whether these words enter in one line; a page is cut before it would be shrunk."""
     out: list[list[int]] = []
     cur: list[int] = []
 
@@ -98,7 +100,7 @@ def pages(words: list[Word], emph: list[bool], *, max_words: int = 3, max_chars:
     for i, w in enumerate(words):
         chars = sum(len(words[j].text) + 1 for j in cur) + len(w.text)
         gap = i > 0 and w.start - words[i - 1].end > 0.35
-        if cur and (len(cur) >= max_words or chars > max_chars or gap or (emph[i] and len(w.text) >= 7)):
+        if cur and (len(cur) >= max_words or chars > max_chars or gap or (fits and not fits([*cur, i])) or (emph[i] and len(w.text) >= 7)):
             flush()
         cur.append(i)
         if w.pause_after > 0 or (emph[i] and len(w.text) >= 7):
@@ -121,8 +123,9 @@ class CaptionStyle:
     plate: str | None = "#000000"     # pill behind normal pages (None = no plate)
     plate_opacity: float = 0.55
     uppercase: bool = True
-    y: float = 1330                   # page center (inside TikTok/Reels safe area)
-    max_width: float = 900
+    y: float = 1150                   # page center: over the description of the apps (platforms.py)
+    x: float | None = None            # None: the middle of what the apps leave free at that height, a little to the left beside the buttons
+    max_width: float | None = None    # with its plate; None: all that is free at that height
     lead: float = 0.06                # seconds a word appears before it is spoken
     pop: str = "punch"
     tilt: float = 3.0                 # hero rotation (deg)
@@ -148,15 +151,27 @@ class Captions:
     id_prefix: str = "cap"
     max_words: int = 3
 
+    def place(self) -> tuple[float, float]:
+        """(centre, width) of the pages. In the lower half the buttons of the apps take the right side, so what is free is not centred."""
+        st = self.style
+        x, wide = row(st.y + max(st.size * 1.35, st.hero_size * 1.3 if st.hero_colors else 0) / 2)
+        if st.x is not None:                                              # a centre of your own: as wide as it can be around it
+            wide = max(2 * min(st.x - SAFE[0], SAFE[0] + wide - st.x), 240)
+        return x if st.x is None else st.x, st.max_width or wide
+
+    def _fits(self, idx: list[int]) -> bool:
+        st = self.style
+        return measure(" ".join(self._txt(self.words[i]) for i in idx), st.size, st.weight, st.family) + (st.size * 0.64 if st.plate else 0) <= self.place()[1] / 0.85
+
     def plan(self) -> tuple[list[bool], list[list[int]]]:
         emph = emphasis(self.words, self.keywords)
-        return emph, pages(self.words, emph, max_words=self.max_words)
+        return emph, pages(self.words, emph, max_words=self.max_words, fits=self._fits)
 
     def elements(self, *, until: float | None = None) -> list[Element]:
         st, words = self.style, self.words
         emph, pgs = self.plan()
         out: list[Element] = []
-        hero_n = 0
+        hero_n, cx = 0, self.place()[0]
         for pi, idx in enumerate(pgs):
             t_in = max(0.0, words[idx[0]].start - st.lead)
             nxt = words[pgs[pi + 1][0]].start - st.lead if pi + 1 < len(pgs) else (until or words[idx[-1]].end + 0.6)
@@ -164,7 +179,7 @@ class Captions:
             hero = bool(st.hero_colors) and len(idx) == 1 and emph[idx[0]]
             pid = f"{self.id_prefix}{pi}"
             vis = Anim([Key(0, 0), Key(t_in, 0, "hold"), Key(t_in + 0.001, 1, "hold"), Key(t_out, 1, "hold"), Key(t_out + 0.001, 0, "hold")])
-            g = Group(pid, x=540, y=st.y, opacity=vis)
+            g = Group(pid, x=cx, y=st.y, opacity=vis)
             if hero:
                 out.append(self._hero(g, words[idx[0]], t_in, hero_n))
                 hero_n += 1
@@ -183,9 +198,9 @@ class Captions:
         space = max(measure(" ", size, st.weight, st.family), size * 0.28)
         widths = [measure(t, size, st.weight, st.family) for t in texts]
         total = sum(widths) + space * (len(texts) - 1)
-        if total > st.max_width:  # auto-fit
-            k = st.max_width / total
-            size, space, widths, total = size * k, space * k, [w * k for w in widths], st.max_width
+        k = self.place()[1] / (total + (size * 0.64 if st.plate else 0))
+        if k < 1:  # auto-fit, plate included
+            size, space, widths, total = size * k, space * k, [w * k for w in widths], total * k
         if st.plate:
             pad = size * 0.32
             g.add(Rect(f"{g.id}p", w=total + 2 * pad, h=size * 1.35, r=size * 0.3, fill=st.plate,
@@ -215,9 +230,9 @@ class Captions:
         t = self._txt(w)
         size = st.hero_size
         wd = measure(t, size, st.weight, st.family)
-        if wd > st.max_width:
-            size *= st.max_width / wd
-            wd = st.max_width
+        k = self.place()[1] * 0.97 / (wd + size * 0.6)                      # its block is turned a little
+        if k < 1:
+            size, wd = size * k, wd * k
         color = st.hero_colors[n % len(st.hero_colors)]
         tilt = st.tilt * (1 if n % 2 == 0 else -1)
         block = Rect(f"{g.id}blk", w=wd + size * 0.6, h=size * 1.3, r=size * 0.12, fill=color, rotation=tilt * 0.6,

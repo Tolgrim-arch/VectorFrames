@@ -13,6 +13,8 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING, Any
 
+from vectorframes import platforms
+
 if TYPE_CHECKING:
     from vectorframes.pulse.video import Pulse
 
@@ -32,8 +34,8 @@ KNOWN: dict[str, dict[str, tuple[str, str]]] = {
            "vessel": ("BLOOD VESSEL", "blood runs here"), "thread": ("COLLAGEN", "holds the vessel"), "toxin": ("TOXIN", "breaks what it touches"), "drop": ("VENOM", ""),
            "antibody": ("ANTIBODY", "grabs the toxin"), "fang": ("FANG", "it is hollow"), "tube": ("BLOOD", "in a tube")},
 }
-SAFE = (8, 52, 352, 500)                                                         # as in video.py: what the apps do not cover
-RIGHT = (306, 330)
+SAFE = tuple(round(q / 3) for q in platforms.SAFE)                               # as in video.py: what the apps do not cover
+RIGHT = tuple(round(q / 3) for q in platforms.RAIL)
 LONG = 2.0                                                                       # beats: what is seen for longer has to have a name
 LATE = 5.0                                                                       # beats from when a thing is seen until its name
 
@@ -85,7 +87,7 @@ def marks(v: Pulse, t: float) -> list[Mark]:
 
 def _inside(m: Mark) -> bool:
     """In sight. It may be lower than a text can go: the balls of fat are seen under the buttons of the app, and somebody asks what they are."""
-    return SAFE[0] < m[2] < SAFE[2] and SAFE[1] < m[3] < 625
+    return 8 < m[2] < 352 and 52 < m[3] < 625
 
 
 def _moments(v: Pulse, a: float, b: float) -> list[float]:
@@ -167,7 +169,7 @@ def taken(v: Pulse, s: Any) -> list[tuple]:
             continue
         if o.kind == "sign":
             n = len(o.data["lines"])
-            out.append((0.0, 40.0, 360.0, o.data["y"] + 36 * n + (24 if o.data["note"] else 0)))
+            out.append((0.0, 40.0, 360.0, v.sign_y(o) + 36 * n + (24 if o.data["note"] else 0)))
         elif o.kind == "tag" and (o.data["to"] is not None or id(o) in v._places):
             x, y = place(v, o, v.clock.at(o.a))
             out.append(_box(x, y, *size(v, o.data["text"], o.data["note"])))
@@ -220,6 +222,18 @@ def settle(v: Pulse) -> None:
 
 
 # ----------------------------------------------------------------------------- what is missing
+def outside(v: Pulse) -> list[str]:
+    """The cards of a video with scenes that an app would cover: one that was put by hand, or one for which there was no room."""
+    out = []
+    for s in v.signs:
+        if s.kind == "tag":
+            x, y = place(v, s, v.clock.at(s.a))
+            b = _box(x, y, *size(v, s.data["text"], s.data["note"]))
+            if b[0] < SAFE[0] - 1 or b[1] < SAFE[1] or b[3] > SAFE[3] or b[2] > (RIGHT[0] if b[3] > RIGHT[1] else SAFE[2]) + 1:
+                out.append(f"the name {s.data['text']!r} leaves the safe area at beat {s.a:g} (box {', '.join(f'{q:.0f}' for q in b)}; safe {SAFE}, and under y {RIGHT[1]} left of {RIGHT[0]})")
+    return out
+
+
 def problems(v: Pulse) -> list[str]:
     ck, out = v.clock, []
     table = KNOWN.get(v.language, KNOWN["en"])
@@ -237,11 +251,6 @@ def problems(v: Pulse) -> list[str]:
             gone = [t for t in _moments(v, s.a, s.b) if where(v, s, s.data["at"], t) is None]
             if gone:
                 out.append(f"the name {s.data['text']!r} points at nothing at beat {ck.to_beat(gone[0]):.1f}: {s.data['at']!r} is not in the picture then. Move it, or say which one with v.name(..., \"{kind}:3\")")
-        if v.film:
-            x, y = place(v, s, ck.at(s.a))
-            b = _box(x, y, *size(v, s.data["text"], s.data["note"]))
-            if b[0] < SAFE[0] - 1 or b[1] < SAFE[1] or b[3] > SAFE[3] or b[2] > (RIGHT[0] if b[3] > RIGHT[1] else SAFE[2]) + 1:
-                out.append(f"the name {s.data['text']!r} leaves the safe area at beat {s.a:g} (box {', '.join(f'{q:.0f}' for q in b)}; safe {SAFE}, and under y {RIGHT[1]} left of {RIGHT[0]})")
     for kind, bs in sorted(seen.items(), key=lambda q: q[1][0]):
         if len(bs) / 2 <= LONG or kind in v.plain or kind == "dermis":
             continue
@@ -253,4 +262,4 @@ def problems(v: Pulse) -> list[str]:
     return out
 
 
-__all__ = ["KNOWN", "chosen", "default", "marks", "place", "problems", "rim", "settle", "size", "target", "where"]
+__all__ = ["KNOWN", "chosen", "default", "marks", "outside", "place", "problems", "rim", "settle", "size", "target", "where"]

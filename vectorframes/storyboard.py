@@ -57,6 +57,7 @@ from vectorframes.captions import caption_elements, find_phrase, measure
 from vectorframes.composition import Composition, Scene
 from vectorframes.elements import Element, Group, Rect, Text, drawn
 from vectorframes.elements import Path as Shape
+from vectorframes.platforms import RAIL, SAFE, H, row
 from vectorframes.shapes import flash
 
 SHOTS = {"wide": 1.0, "medium": 1.15, "close": 1.5, "extreme": 2.2}
@@ -400,7 +401,7 @@ class Storyboard:
     def _texts(self, b: Beat, style: dict[str, Any], own_y: Any = None) -> list[Element]:
         """On-screen text. `style` (look.TEXT_STYLE, and `s.text_style` for one scene): size, weight, family, color, y (centre of the
         first line), x, align, tilt, plate (None = no plate), enter ("fade" | "cut" | "pop"), width (longer text is set in several
-        lines, never shrunk), leading, note (the words where a second, smaller level begins: a signature, a source), note_size,
+        lines, never shrunk; without it, all that the apps leave free at that height), leading, note (the words where a second, smaller level begins: a signature, a source), note_size,
         note_weight, delay (seconds after its word), until (local time at which it is removed). x and y may be an `Anim`: a text on a thing that moves.
         `own_y` is the y that this scene asked for: it wins over the place of "(bottom)" and "(center)"."""
         out: list[Element] = []
@@ -410,20 +411,26 @@ class Storyboard:
             t0 = max(0.0, c.t - b.start - 0.04 + style.get("delay", 0.0))
             t1 = b.text[i + 1].t - b.start - 0.04 if i + 1 < len(b.text) else style.get("until")
             size, weight, family = style.get("size", 78), style.get("weight", 700), style.get("family", Text.family)
-            width, note = style.get("width", 860), style.get("note", "")
+            note = style.get("note", "")
             if note and note not in label:
                 raise StoryboardError(f"scene {b.n} ({b.id}): the note {note!r} is not in its text {label!r}")
             head, tail = (label.split(note, 1)[0], note + label.split(note, 1)[1]) if note else (label, "")
-            rows = _lines(head, width, size, weight, family)
             small, light = style.get("note_size", round(size * 0.6)), style.get("note_weight", weight)
-            rows += _lines(tail, width, small, light, family) if tail else []
+            y0 = own_y if own_y is not None else {"bottom": 1000, "center": 700}.get(c.note, style.get("y", 340))
+            for low in (0, H):                                                 # beside the buttons of the apps the free part is narrower and not centred
+                middle, free = row(low)
+                width = style.get("width", free if style.get("align", "middle") == "middle" and "x" not in style else SAFE[2] - SAFE[0])
+                rows = _lines(head, width, size, weight, family) + (_lines(tail, width, small, light, family) if tail else [])
+                high = sum(r[1] for r in rows) * style.get("leading", 1.12) - size / 2
+                if not isinstance(y0, (int, float)) or y0 + high <= RAIL[1]:
+                    break
             soft = enter == "fade" and t0 > 0
             on = [Key(0, 1 if t0 <= 0 else 0)] + ([Key(t0, 0, "hold"), Key(t0 + 0.25, 1, "out")] if soft else [Key(t0, 1, "hold")] if t0 > 0 else [])
             if t1:
                 on.append(Key(max(t1, on[-1].t + 0.01), 0, "hold"))
-            x = style.get("x", 540)
+            x = style.get("x", middle)
             align = style.get("align", "middle")
-            g = Group(f"vf_text{i}", x=x, y=own_y if own_y is not None else {"bottom": 1290, "center": 860}.get(c.note, style.get("y", 340)), opacity=Anim(on) if len(on) > 1 else 1.0,
+            g = Group(f"vf_text{i}", x=x, y=y0, opacity=Anim(on) if len(on) > 1 else 1.0,
                       rotation=style.get("tilt", 0))
             y, before = 0.0, 0.0
             for k, (line, px, wt, wd) in enumerate(rows):
@@ -467,7 +474,7 @@ class Storyboard:
             sc.add(*self._curtains(k, width, height))
             comp.add(sc)
         if captions and self.words:
-            comp.overlay(*caption_elements(self.words, captions, until=comp.duration, **{"y": 1530, **(caption_options or {})}))
+            comp.overlay(*caption_elements(self.words, captions, until=comp.duration, **(caption_options or {})))
         return comp
 
     def score(self):

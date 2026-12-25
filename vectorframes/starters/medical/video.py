@@ -71,12 +71,12 @@ v.on("yes_high", [56, 57, 58], "bell", step=[0, 4, 7], gain=0.7)
 v.on("steps", [60.5, 61.5, 62.5, 63.5], "tick", gain=0.35, pan=-0.3)
 
 # ----------------------------------------------------------------------------- 3. THE SIGNS: one verb each. The question crosses the end of the video
-v.sign(62, 64 + 4.75, ["¿QUÉ PASA", "*BAJO LA PIEL*", "SI TE RASPAS?"], y=78, bare=True)
+v.sign(62, 64 + 4, ["¿QUÉ PASA", "*BAJO LA PIEL*", "SI TE RASPAS?"], bare=True)
 for a_, b_, lines, note in [
     (8.5, 15.9, ["SE ROMPE", "*LA BARRERA*"], "y la sangre sale"), (16, 23.9, ["LAS PLAQUETAS", "*TAPAN EL HUECO*"], ""), (24, 30.4, ["UNA RED", "*LAS SUJETA*"], ""), (32, 37.5, ["AYÚDALAS:", "*AGUA LIMPIA*"], ""),
     (38.5, 45.9, ["LAS DEFENSAS", "*COMEN GÉRMENES*"], ""), (46, 53.9, ["Y LA PIEL", "*VUELVE A CRECER*"], ""), (54.5, 59.95, ["TU PARTE:", "*TRES PASOS*"], ""),
 ]:
-    v.sign(a_, b_, lines, y=78, bare=True, note=note, note_at=a_ + 1 if note else None)
+    v.sign(a_, b_, lines, bare=True, note=note, note_at=a_ + 1 if note else None)
 
 # ----------------------------------------------------------------------------- 3b. WHAT IS THAT? A name for each thing when it appears, and what it does. Whoever watches only sees little balls until somebody tells them
 v.name(8.75, 11.5, "skin")
@@ -91,7 +91,7 @@ v.name(50.25, 53.9, "skin:new", "PIEL NUEVA", note="cerró la herida")
 v.say(4, 5.75, "¡Ay!", lambda t: tuple(k / 3 + (p - k / 3) * closer(t, ck.at) for p, k in zip((146, 297), KNEE)), to=(285, 215))            # and what they say gives the context
 v.say(21, 23.8, "¡De aquí no pasas!", "platelet:4")
 v.say(42.75, 44.45, "¡Oh, no!", "germ:7")
-v.say(55, 59.95, "Si se hincha o duele\nmás, ve al médico", (238, 392), to=(128, 303))
+v.say(55, 59.95, "Si se hincha o duele\nmás, ve al médico", (238, 392), to=(140, 335))
 
 # ----------------------------------------------------------------------------- 4. INSIDE THE BODY. Canvas of 360 x 640; the surface of the skin is at y = TOP of the body
 TOP, WIDE, DEEP = -120, 92, 150
@@ -259,7 +259,7 @@ def advice(s):
     a = s.at
     doc = look.who("doctor", "doc", 800, 1800, 1.0, turn=-0.4).feel("happy").pose("explain").pose("thumb", at=a(59))
     well = look.who("victim", "well", 330, 1800, 1.0).feel("happy").pose("rest").feel("joyful", at=a(59)).pose("banzai", at=a(59))
-    cards = [look.card(f"c{k}", icon, name, a(56 + k), ok=True, x=215 + 325 * k, y=640) for k, (icon, name) in enumerate((("wash", "LAVA"), ("dry", "SECA"), ("cover", "CUBRE")))]
+    cards = [look.card(f"c{k}", icon, name, a(56 + k), ok=True, x=230 + 310 * k, y=690) for k, (icon, name) in enumerate((("wash", "LAVA"), ("dry", "SECA"), ("cover", "CUBRE")))]
     world = [room("ro"), well.element(s.duration), doc.element(s.duration)]
     return [dive("dv", world, [s.pixels("in", inside)], a(54.5), dur=0.45, x=345, y=1710, zoom=7, back=True, ring="#a4ecff"), Group("cs", y=jolt([a(56), a(57), a(58)], 14), children=cards)]
 

@@ -288,7 +288,7 @@ v.on("rise", 55.99, "swell", length=3.0, gain=0.8)
 for beat in range(50, 55):
     v.shout(beat, "×2", (64, 236))
 v.shout(55, "×4", (64, 236))
-v.shout(57, "¡PUM!", (84, 452), size="huge", life=0.6)
+v.shout(57, "¡PUM!", (100, 392), size="huge", life=0.6)
 v.on("turn", [t for t in spin.hits() if ck.at(48) - 0.01 <= t < ck.at(53) - 0.01], "bang", seconds=True, gain=0.5)
 
 # ============================================================================= 1: the engine, cut open. cm; the crankshaft at the origin, its axis towards us
@@ -367,7 +367,7 @@ def motor(c, t):
 
 v.tag(12.75, 19.6, "BUJÍA", lambda t: motor_camera(ck.to_beat(t)).point(0, HEAD + 3.2, 0.5), (106, 168), colour="#cf9630")
 v.tag(14.75, 19.6, "PISTÓN", lambda t: motor_camera(ck.to_beat(t)).point(-1.5, crown_at(spin.angle(t))[1] - 1.3, 2), (76, 282))
-v.tag(17, 19.6, "CIGÜEÑAL", lambda t: motor_camera(ck.to_beat(t)).point(-1.6, -1.6, 0), (84, 480), colour="#1c8c95")
+v.tag(17, 19.6, "CIGÜEÑAL", lambda t: motor_camera(ck.to_beat(t)).point(-1.6, -1.6, 0), (92, 404), colour="#1c8c95")
 
 # ============================================================================= 2: the clutch. cm; its shaft at the origin. It is on the right side of the saw: seen from there, the bar leaves to the right
 IDLE = 3000
@@ -452,9 +452,9 @@ def clutch(c, t):
         c.shift(*v.shake("grab", t, 5))
 
 
-v.tag(21, 25.6, "MOTOR: GIRA", lambda t: clutch_camera(ck.to_beat(t)).point(0, 0, 0.9), (150, 470), sound="pop")
+v.tag(21, 25.6, "MOTOR: GIRA", lambda t: clutch_camera(ck.to_beat(t)).point(0, 0, 0.9), (150, 406), sound="pop")
 v.tag(22, 25.6, "CADENA: QUIETA", lambda t: clutch_camera(ck.to_beat(t)).point(7.0, 2.9, -1.6), (232, 172), colour="#1c8c95", side="right")
-v.tag(26.25, 27.7, "¡AVANZA!", lambda t: clutch_camera(ck.to_beat(t)).point(7.4, -2.9, -1.6), (232, 452), colour="#1c8c95", sound="pop", side="right")
+v.tag(26.25, 27.7, "¡AVANZA!", lambda t: clutch_camera(ck.to_beat(t)).point(7.4, -2.9, -1.6), (202, 406), colour="#1c8c95", sound="pop", side="right")
 
 # ============================================================================= 3: one tooth. Millimetres, true sizes; the chain is still and the wood passes to the left
 v.sign(28, 39.75, ["¿CÓMO *MUERDE*?"], number=3, note="EL TOPE DEJA PASAR *0,6 MM*", note_at=30)
@@ -632,7 +632,7 @@ def bite(c, t):
             a, z = cam.point(-10.2, y1, 3.6), cam.point(-10.2, y2, 3.6)
             c.stroke([(a[0], a[1] - 12), (a[0], a[1] - 2)], "#ffffff").stroke([(z[0], z[1] + 2), (z[0], z[1] + 12)], "#ffffff")
             c.stroke([(a[0] - 2, a[1] - 5), (a[0], a[1] - 2), (a[0] + 2, a[1] - 5)], "#ffffff").stroke([(z[0] - 2, z[1] + 5), (z[0], z[1] + 2), (z[0] + 2, z[1] + 5)], "#ffffff")
-            hud.write(c, "0,6 MM", 12, z[1] + 16, "#ffffff", size="bold", outline=look.LINE)
+            hud.write(c, "0,6 MM", 42, z[1] + 16, "#ffffff", size="bold", outline=look.LINE)
     if b >= 35.75:
         sea(c, t, b)
 
@@ -641,8 +641,8 @@ def on_tooth(x: float, y: float, z: float = 3.0):
     return lambda t: tooth_camera(ck.to_beat(t)).point(x, y + swim(ck.to_beat(t))[0], z)
 
 
-v.tag(28.75, 35.6, "TOPE", on_tooth(6.3, -5.0), (258, 404), colour="#e2511a", side="right")
-v.tag(29.25, 35.6, "FILO", on_tooth(0.9, -6.4), (96, 432), colour="#1c8c95", side="left")
+v.tag(28.75, 35.6, "TOPE", on_tooth(6.3, -5.0), (222, 404), colour="#e2511a", side="right")
+v.tag(29.25, 35.6, "FILO", on_tooth(0.9, -6.4), (96, 406), colour="#1c8c95", side="left")
 v.tag(33.5, 35.6, "VIRUTA", lambda t: (192, 322), (262, 232), colour="#b9781f", side="right")
 v.sign(36, 39.75, ["COMO *UN DELFÍN*"], y=379, size="bold", sound="coin")
 
@@ -724,8 +724,8 @@ def groove(c, t):
 
 
 at_groove = lambda x, y: (lambda t: groove_camera(ck.to_beat(t)).point(x, y, 0.3))
-v.tag(41.25, 47.6, "IZQUIERDO", at_groove(-3.0, -6.0), (92, 452), colour="#1c8c95", side="left")
-v.tag(42.25, 47.6, "DERECHO", at_groove(3.0, -6.0), (232, 452), colour="#e2511a", side="right")
+v.tag(41.25, 47.6, "IZQUIERDO", at_groove(-3.0, -6.0), (98, 406), colour="#1c8c95", side="left")
+v.tag(42.25, 47.6, "DERECHO", at_groove(3.0, -6.0), (202, 406), colour="#e2511a", side="right")
 v.tag(43.75, 47.6, "AIRE", at_groove(3.3, 8.5), (266, 226), colour="#b9781f", side="right")
 
 

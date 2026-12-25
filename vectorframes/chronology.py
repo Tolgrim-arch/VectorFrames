@@ -22,6 +22,7 @@ from typing import Any
 from vectorframes.animation import Anim
 from vectorframes.easing import resolve
 from vectorframes.elements import Element, Group, Rect, Text
+from vectorframes.platforms import scaled, vertical
 
 __all__ = ["FORMS", "Chronology", "Event", "elapsed", "odometer", "read_date"]
 FORMS = {
@@ -218,7 +219,8 @@ class Chronology:
             raise ValueError("a line of time needs at least two dates")
         w, h = frame
         self.id, self.events, self.form, self.frame = id, list(events), form, frame
-        self.area = area or ((0.065 * w, 0.1 * h, 0.93 * w, 0.75 * h) if h > 1.4 * w else (0.065 * w, 0.065 * h, 0.935 * w, 0.935 * h))
+        (x0, y0, x1, _), (beside, _) = scaled(w, h)                               # captions begin at 0.57 of the height; the buttons of the apps are at the right
+        self.area = area or ((x0, y0, x1 if form in ("road", "path") else beside, 0.568 * h) if vertical(w, h) else (0.065 * w, 0.065 * h, 0.935 * w, 0.935 * h))
         self.color, self.muted, self.ink, self.card, self.family, self.title, self.body, self.thick = color, muted, ink, card, family, title, body, thick
         self.ahead, self.gaps, self.runner, self.lanes, self.lang, self.finish = ahead, gaps, runner, lanes or {}, lang, finish
         self.note = UNITS[lang]["unsure"] if note is None else note

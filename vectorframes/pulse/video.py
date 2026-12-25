@@ -17,6 +17,7 @@ import itertools
 import math
 import multiprocessing as mp
 import os
+import re
 import subprocess
 import time
 from collections.abc import Callable, Iterator
@@ -26,14 +27,15 @@ from typing import Any
 
 import numpy as np
 
+from vectorframes import platforms
 from vectorframes.pulse import hud, letters, synth
 from vectorframes.pulse.canvas import MIX, PIXEL, SCALE, Canvas, Coarse
 from vectorframes.pulse.clock import Clock, Spin
 from vectorframes.pulse.song import Song
 
 # The part of the canvas that the buttons and texts of TikTok, Reels and Shorts leave free, in its pixels.
-SAFE = (8, 52, 352, 500)
-RIGHT = (306, 330)                                            # from this x and below this y are the buttons of the app
+SAFE = tuple(round(q / SCALE) for q in platforms.SAFE)        # (40, 96, 320, 416)
+RIGHT = tuple(round(q / SCALE) for q in platforms.RAIL)       # (260, 280): from this x and below this y are the buttons of the app
 FPS = 30
 
 
@@ -167,15 +169,21 @@ class Pulse:
         if sound:
             self.on(f"{kind}s", a, sound, step=7, gain=gain)
 
-    def sign(self, a: float, b: float, lines: list[str], *, number: int | None = None, note: str = "", note_at: float | None = None, y: float = 88, size: str = "big", sound: str = "pop", bare: bool = False) -> None:
+    def sign(self, a: float, b: float, lines: list[str], *, number: int | None = None, note: str = "", note_at: float | None = None, y: float | None = None, size: str = "big", sound: str = "pop", bare: bool = False) -> None:
         """The plate with what this part is about, from beat a to beat b. note: a second line that opens at beat note_at.
         With b after the last beat it stays through the loop: sign(63, 64 + 7.75, ...) opens at 63 and is already there in the first frame.
+        y: its first line; without it, just under the tabs of the apps, which is the best place.
         bare: letters alone with a dark edge, no card: for a picture that must be seen whole. A line that is all in asterisks is then larger."""
         if note_at is not None and note_at < a:
             note_at += self.clock.beats
         self._sign("sign", a, b, sound, 0.5, lines=lines, number=number, note=note, note_at=note_at, y=y, size=size, bare=bare)
         if note and note_at is not None and note_at != a:
             self.on("notes", note_at % self.clock.beats, "blip", step=4, gain=0.3)
+
+    def sign_y(self, s) -> float:
+        """Where a sign begins, on the canvas: its top in a dithered video, the middle of its first line in one with scenes."""
+        y = s.data["y"]
+        return y if y is not None else SAFE[1] + (20 if self.parts else 2)
 
     def tag(self, a: float, b: float, text: str, at, to, *, note: str = "", colour: str = "", side: str = "", sound: str = "tick") -> None:
         """The name of a thing. at and to: a point of 360x640, or a function of the seconds that gives it (`lambda t: camera(t).point(1, 2, 0)`). note: what it does, in four words.
@@ -263,7 +271,7 @@ class Pulse:
         marks = c.marks
         if isinstance(c, Coarse) and c.late:                                      # letters stay fine, over pixels that are not
             c = c.fine()
-        marks = [*marks, *[("_text", k, (x0 + x1) / 2, (y0 + y1) / 2, max(x1 - x0, y1 - y0) / 2 + 4) for k, (_, (x0, y0, x1, y1)) in enumerate(c.texts)]]      # a name does not cover what is written
+        marks = [*marks, *[("_text", (k, text), (x0 + x1) / 2, (y0 + y1) / 2, max(x1 - x0, y1 - y0) / 2 + 4) for k, (text, (x0, y0, x1, y1)) in enumerate(c.texts)]]      # a name does not cover what is written
         self._painted = [*self._painted[-3:], (draw, t, sharp, c.image(), marks)]
         return self._painted[-1][3], marks
 
@@ -283,7 +291,7 @@ class Pulse:
             d, t = s.data, now + self.clock.duration if now < self.clock.at(s.a) - 1e-6 else now
             if s.kind == "sign":
                 n = None if d["note_at"] is None else t - self.clock.at(d["note_at"])
-                hud.plate(c, d["lines"], d["y"], since, self.theme, number=d["number"], note=d["note"], note_since=n, until=left, size=d["size"], bare=d["bare"])
+                hud.plate(c, d["lines"], self.sign_y(s), since, self.theme, number=d["number"], note=d["note"], note_since=n, until=left, size=d["size"], bare=d["bare"])
             elif s.kind == "tag":
                 p, to = names.target(self, s, d["at"], now), names.place(self, s, now)
                 if p is None:
@@ -322,7 +330,7 @@ class Pulse:
             self._over(c, t)
         self._signs(c, t)
         if self.handle:
-            hud.write(c, self.handle, SAFE[0] + 4, 470, self.theme.light, outline=self.theme.dark, alpha=0.8)
+            hud.write(c, self.handle, SAFE[0] + 4, SAFE[3] - 12, self.theme.light, outline=self.theme.dark, alpha=0.8)
         return c
 
     def image(self, t: float, scale: int = SCALE):
@@ -537,23 +545,7 @@ class Pulse:
             need, have = 0.35 + 0.055 * len(text), ck.at(s.b - s.a)
             if s.kind != "shout" and have < need:
                 out.append(f"{text!r} is on screen {have:.1f} s and needs about {need:.1f} s to be read")
-        for s in self.signs:
-            if self.film and s.kind == "sign" and (low := s.data["y"] + 40 * len(s.data["lines"]) + (24 if s.data["note"] else 0)) > SAFE[3]:
-                out.append(f"the sign of beat {s.a:g} reaches y {low:g} of 640, under the texts of the app: the limit is {SAFE[3]}")
-            if self.film:                                                         # a sharp plate is made to fit in width, and names are checked with what they name
-                continue
-            t = min(ck.at(s.a) + 0.4, ck.at(s.b) - 0.08) % ck.duration
-            c = Canvas(line=self.line)
-            keep, self.signs = self.signs, [s]
-            try:
-                self._signs(c, t)
-            finally:
-                self.signs = keep
-            for text, (x0, y0, x1, y1) in c.texts:
-                if x0 < SAFE[0] - 2 or x1 > SAFE[2] + 2 or y0 < SAFE[1] or y1 > SAFE[3]:
-                    out.append(f"{text!r} leaves the safe area at beat {s.a:g} (box {x0},{y0} to {x1},{y1}; safe {SAFE})")
-                elif x1 > RIGHT[0] and y1 > RIGHT[1]:
-                    out.append(f"{text!r} is under the buttons of the app at beat {s.a:g} (ends in x {x1}; under y {RIGHT[1]} stay left of {RIGHT[0]})")
+        out += self.covered()
         from vectorframes.pulse import names
 
         out += names.problems(self)
@@ -569,6 +561,65 @@ class Pulse:
             why = f"The signs are what changes: open the first one before the end, as in sign({ck.beats - 1}, {ck.beats} + 7.75, ...)" if rest < seam / 2 else "End as it begins, and do not move the whole picture on beat 0"
             out.append(f"the loop jumps: last and first frame differ {seam:.1f} (two frames in a row around it: {usual:.1f}). {why}")
         return out
+
+    def covered(self) -> list[str]:
+        """The words that TikTok, Reels or Shorts would hide under their interface (platforms.py)."""
+        from vectorframes.pulse import names
+
+        ck, out = self.clock, names.outside(self) if self.film else []
+        for s in list(self.signs):
+            if s.kind == "shout":                                                 # a blow of half a second, on the thing that is hit
+                continue
+            if self.film:                                                         # names are checked with what they name
+                out += self._covered(s) if s.kind != "tag" else []
+                continue
+            t = min(ck.at(s.a) + 0.4, ck.at(s.b) - 0.08) % ck.duration
+            c = Canvas(line=self.line)
+            keep, self.signs = self.signs, [s]
+            try:
+                self._signs(c, t)
+            finally:
+                self.signs = keep
+            for text, (x0, y0, x1, y1) in c.texts:
+                if why := platforms.hidden((x0, y0, x1, y1), 360, 640):
+                    out.append(f"{text!r} leaves the safe area at beat {s.a:g} (box {x0},{y0} to {x1},{y1} of 360x640; safe {SAFE}, and under y {RIGHT[1]} left of {RIGHT[0]}): {why} of the app")
+        if self.film:
+            from vectorframes.layout import text_boxes
+
+            for sc, (a, b) in zip(self.film.scenes, self.film.windows(), strict=True):       # and what the scenes themselves write: a card, a board
+                times, seen = [(b - a) * (k + 0.5) / 6 for k in range(6)], {}
+                for t in times:
+                    for q in text_boxes(sc.elements, t):
+                        if 0 < q.x1 and q.x0 < 1080 and 0 < q.y1 and q.y0 < 1920 and q.px > 20:
+                            seen.setdefault(q.id, []).append((platforms.hidden((q.x0, q.y0, q.x1, q.y1), slack=12), q, t))
+                for found in seen.values():
+                    bad = [f for f in found if f[0]]
+                    if len(bad) * 2 > len(found):                                 # a word that passes by is not one that has to be read there
+                        why, q, t = bad[0]
+                        out.append(f"{q.text!r} leaves the safe area at beat {ck.to_beat(a + t):.1f}: {platforms.WHERE[why]} (it is at x {q.x0:.0f}-{q.x1:.0f}, y {q.y0:.0f}-{q.y1:.0f} of 1080x1920)")
+        written: dict[str, str] = {}
+        for beat in range(1, ck.beats, 2) if self.film or self._draw else ():       # and what is written among the pixels: a number, a unit
+            for kind, who, x, y, r in names.marks(self, ck.at(beat)):
+                if kind == "_text" and r > 4 and (why := platforms.hidden((x - r + 4, y - 4, x + r - 4, y + 4), 360, 640)):
+                    written.setdefault(re.sub(r"[\d.,]+", "0", who[1]), f"{who[1]!r}, written by the drawing, leaves the safe area at beat {beat}: {platforms.WHERE[why]} (its middle is at {x * 3:.0f}, {y * 3:.0f} of 1080x1920)")
+        return [*out, *written.values()]
+
+    def _covered(self, s: Any) -> list[str]:
+        """The words of a sign of a video with scenes that an app would cover, measured where they are drawn."""
+        from vectorframes.layout import text_boxes
+        from vectorframes.pulse import film
+
+        ck, bad = self.clock, {}
+        keep, self.signs = self.signs, [s]
+        try:
+            for u in (0.3, 0.6, 0.9):                                            # what points at a thing moves with it; the last one has the note too
+                now = (ck.at(s.a) + u * ck.at(s.b - s.a)) % ck.duration
+                for b in text_boxes(film.signs(self, now), 0.0):
+                    if why := platforms.hidden((b.x0, b.y0, b.x1, b.y1), slack=12):
+                        bad.setdefault(b.text, f"{b.text!r} leaves the safe area at beat {s.a:g}: {platforms.WHERE[why]} (it is at x {b.x0:.0f}-{b.x1:.0f}, y {b.y0:.0f}-{b.y1:.0f} of 1080x1920)")
+        finally:
+            self.signs = keep
+        return [*bad.values()]
 
     def facts(self) -> str:
         heard = [e for e in self.events if e.sound]

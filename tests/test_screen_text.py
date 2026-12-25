@@ -53,5 +53,5 @@ def test_the_y_of_a_scene_wins_over_the_place_in_the_storyboard():
 
         return next(e.y for e in board.build(captions=None, text_style={"y": 300}).scenes[0].elements if e.id == "vf_text0")
 
-    assert (y("top"), y("center"), y("bottom")) == (300, 860, 1290)
+    assert (y("top"), y("center"), y("bottom")) == (300, 700, 1000)
     assert [y(p, y=1450) for p in ("top", "center", "bottom")] == [1450] * 3

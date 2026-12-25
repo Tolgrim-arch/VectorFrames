@@ -26,7 +26,7 @@ D = 4.4
 ana = Irasuto("ana", hair="ponytail", top="hoodie", top_color="#f2b84f", finish="soft_chalk").feel("surprised")
 rock = spectacle("meteor", "morning", at=1.5)                                   # 1. the event, with the hour and the second of the blow
 town = scenery("quiet-street", rock.light).stand(ana, "street", tall=1.5)       # 2. the place, built with THE LIGHT OF THE EVENT
-composition = Composition(scenes=[Scene("s", D, background="#000000", elements=[*rock.over(town, D), Text("t", text="Se acabó", x=540, y=1640, size=120)])])   # 3. over()
+composition = Composition(scenes=[Scene("s", D, background="#000000", elements=[*rock.over(town, D), Text("t", text="Se acabó", x=540, y=1140, size=120)])])   # 3. over()
 ```
 - **A lit place**: `*e.over(place, dur, camera)`: all the elements, the place too. In a room, what happens in the sky is seen through its windows.
 - **A flat scene**: `*e.around(dur, hills, house, hero, floor=1500)`. The event goes behind your things, its light over them. In zero gravity you say what floats: `*e.around(dur, ground, e.lift(hero), floor=1500)`.
@@ -57,7 +57,7 @@ composition = Composition(scenes=[Scene("s", D, background="#000000", elements=[
 ## Traps
 - `scenery(name, "night")` and then `e.over(...)`: refused. Give it `e.light`.
 - The sky needs room: choose a place with sky in the picture (`quiet-street`, `desert`, `coast`, `tokyo-street`). In a room without a window in front, only the light, the shake and the sound are left. Zero gravity is the opposite: it needs things, `gamer-room`, `classroom`, `tokyo-street`.
-- The upper half belongs to the event: titles go under y 1500 or on a plate. The flash of the meteor hides white letters for 0.3 s.
+- The upper half belongs to the event: titles go near y 1100 (lower, the apps cover them) or on a plate. The flash of the meteor hides white letters for 0.3 s.
 - The camera moves little: it already shakes. No strong zoom on the blow.
 - Do not put a weather and an event in one scene; a storm before the wave is another scene of the same place.
 - Judge three frames: before (`at - 0.3`), the blow (`at + 0.1`) and after (`at + 1.5`).

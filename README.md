@@ -840,6 +840,7 @@ python -m vectorframes voice my-video --test      # temporary edge-tts voice, fo
 python -m vectorframes intake my-video            # check the delivered voice-over, write words.json
 python -m vectorframes look my-video              # styleframes of look.py -> review/look.png
 python -m vectorframes boards my-video            # visual storyboard -> review/boards_*.png
+python -m vectorframes safe my-video              # your frames inside TikTok, Reels and Shorts, and which texts they hide (also an MP4 or a picture; --video)
 python -m vectorframes styles                     # named looks; `styles vecinos` prints one, `new --style vecinos` starts with it
 python -m vectorframes tools                      # named tools; `tools mano-gigante` explains one, `--project my-video` adds it to the brief
 python -m vectorframes moves                      # every ready movement, shader, deformation, 3D camera, stroke and trick; `moves zipper` tells how to use one

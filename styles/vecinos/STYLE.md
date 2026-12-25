@@ -39,7 +39,7 @@ The pieces do this by themselves. Do the same if you draw one by hand.
 - Real logos and interfaces stay exact, on a painted object: a sign, a screen, a parcel (`load_svg`).
 
 ## Staging in 1080 x 1920
-- Two people standing: size 1.2 to 1.3, feet at `FLOOR`, about 440 px between them, title above y 450. One who tells or suffers: size 2 or more, cut at the waist, face in the upper half. A close-up of a face: size 4.
+- Two people standing: size 1.2 to 1.3, feet at `FLOOR`, about 440 px between them, title from y 300 to 450. Captions stay where the tool puts them, over the legs: lower, the apps cover them (`python -m vectorframes safe <slug>`). One who tells or suffers: size 2 or more, cut at the waist, face in the upper half. A close-up of a face: size 4.
 - Let one face lead. The others look at it, or at the thing.
 - Change the feeling exactly on the word that causes it: `.feel("neutral").feel("furious", at=s.T("word"))`. A still face before it makes it stronger.
 - Movement is small and has a cause: a glance, then the head, then the hand. The brush does not tremble unless you want it to (`Finish("gouache", boil=3)`).

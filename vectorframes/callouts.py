@@ -13,6 +13,7 @@ from collections.abc import Callable
 
 from vectorframes.animation import Anim
 from vectorframes.elements import Element, Ellipse, Group, Path, Rect, Text
+from vectorframes.platforms import Box, right_of
 
 Point = tuple[float, float]
 FONT = "'Rounded Mplus 1c', 'M PLUS Rounded 1c', Nunito, Inter, sans-serif"
@@ -70,9 +71,9 @@ def callout(id: str, text: str, at: Point | Callable[[float], Point], to: Point,
 
 
 def balloon(id: str, text: str, at: Point | Callable[[float], Point], to: Point | None = None, *, start: float = 0.0, end: float = 1e9, size: float = 50, family: str = FONT, fill: str = CREAM,
-            ink: str = "#1d1330", lift: float = 34, frame: float = 1080) -> Group:
+            ink: str = "#1d1330", lift: float = 34, frame: float = 1080, inside: Box | None = None) -> Group:
     """What a character says. at: where its tail goes, the top of the head or the mouth of whoever speaks, or a function of the seconds. Two lines with a line break.
-    to: the middle of the balloon, for one beside the head; without it, it is over `at` and stays inside the frame."""
+    to: the middle of the balloon, for one beside the head; without it, it is over `at` and stays inside the frame, or inside the box `inside` (platforms.SAFE: what the apps leave free)."""
     where = at if callable(at) else lambda t: at
     lines = text.split("\n")
     w, h = max(_wide(x, size, family) for x in lines) + size * 1.1, size * 1.2 * len(lines) + size * 0.55
@@ -82,6 +83,9 @@ def balloon(id: str, text: str, at: Point | Callable[[float], Point], to: Point 
 
     def middle(t: float) -> Point:                                                  # of the box, from the point of the tail
         x, y = where(t)
+        if inside and not to:
+            cy = min(inside[3] - h / 2, max(inside[1] + h / 2, y - lift - h / 2))
+            return min(min(inside[2], right_of(cy + h / 2)) - w / 2, max(inside[0] + w / 2, x)) - x, cy - y
         return (to[0] - x, to[1] - y) if to else (min(frame - 28 - w / 2, max(28 + w / 2, x)) - x, -lift - h / 2)
 
     def root(t: float) -> Point:                                                    # where the tail leaves the box: as near as it can

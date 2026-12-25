@@ -18,8 +18,14 @@ INK, NAVY, RED, YELLOW = PALETTE["ink"], PALETTE["navy"], PALETTE["rash"], PALET
 GREY = "#a9b8b4"
 
 CAPTIONS = "clean"
-CAPTION_OPTIONS = {"y": 1590, "size": 66, "weight": 800, "family": FONT, "color": INK, "active": "#d9405a", "plate": "#ffffff", "plate_opacity": 0.94}
-TEXT_STYLE = {"size": 72, "weight": 800, "color": INK, "y": 330, "family": FONT}
+CAPTION_OPTIONS = {"size": 66, "weight": 800, "family": FONT, "color": INK, "active": "#d9405a", "plate": "#ffffff", "plate_opacity": 0.94}
+TEXT_STYLE = {"size": 66, "weight": 800, "color": INK, "y": 335, "family": FONT}
+NEAR = 0.8                                                    # the camera stands back: the panel, the patient and its bed fit in what the apps leave free
+
+
+def framed(els):
+    """A scene drawn for the whole frame, smaller and higher. Its walls and floor are three frames wide, so no edge is seen."""
+    return [Group("framed", x=W / 2, y=94, children=[Group("framed_in", x=-W / 2, children=list(els))]).scale(NEAR)]
 
 SRC_W, SRC_H, COLS, ROWS = 619, 414, 30, 20
 CELL, CELL_Y, OFF = SRC_W / COLS, SRC_H / ROWS, 1.71          # measured by the analyser of PixelRestore

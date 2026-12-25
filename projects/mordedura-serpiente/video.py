@@ -80,12 +80,12 @@ v.on("no_low", [56, 57, 58], "wrong", gain=0.35)
 v.on("ok", 59, "bell", step=[7], gain=0.8)
 v.on("steps", [60.5, 61.5, 62.5, 63.5], "tick", gain=0.35, pan=-0.3)
 
-v.sign(62, 64 + 4.75, ["¿QUÉ HACE", "*ESTE VENENO*", "EN TU CUERPO?"], y=78, bare=True)
+v.sign(62, 64 + 4, ["¿QUÉ HACE", "*ESTE VENENO*", "EN TU CUERPO?"], bare=True)
 SIGNS = [(8.5, 11.9, ["ENTRA", "*EL VENENO*"], ""), (12, 15.9, ["UNA RED SUJETA", "*TUS CAPILARES*"], ""), (16, 19.9, ["EL VENENO", "*LA CORTA*"], ""), (20, 25.9, ["*HEMORRAGIA*"], "la sangre se escapa"),
          (26, 30.4, ["Y GASTA LO QUE", "*LA COAGULA*"], ""), (31, 34.9, ["TU SANGRE", "*YA NO COAGULA*"], ""), (35, 38.2, ["EL REMEDIO:", "*ANTIVENENO*"], ""), (38.5, 45.9, ["ANTICUERPOS QUE", "*LO ATRAPAN*"], ""),
          (46, 53.4, ["EL DAÑO LO REPARA", "*TU CUERPO*"], "y eso lleva tiempo"), (54.5, 59.95, ["¿TE MUERDE?", "*QUIETO*", "Y AL HOSPITAL"], "")]
 for a_, b_, lines, note in SIGNS:
-    v.sign(a_, b_, lines, y=78, bare=True, note=note, note_at=a_ + 1 if note else None)
+    v.sign(a_, b_, lines, bare=True, note=note, note_at=a_ + 1 if note else None)
 
 # what each thing is, when it appears, for whoever only sees little balls; and what they say
 v.name(8, 10.75, "fang")
@@ -260,14 +260,14 @@ def vessel(c, t):
         hud.wave(c, *view.point(MX, MY), t - ck.at(20), reach=150, colour="#ffb09a")
     if 26 <= b < 30.4:                                                                # what is left of it
         left = track(b, [(26, 1.0), (27, 0.68), (28, 0.36), (29, 0.08)], over=0.2)
-        x0, y0, w = 60, 180, 240
+        x0, y0, w = 60, 217, 240
         hud.write(c, "FIBRINÓGENO", 180, y0 - 30, "#fff4d2", size="big", align="center", outline="#1a0b26")
         c.rect(x0 - 4, y0 - 4, w + 8, 24, "#1a0b26")
         c.rect(x0, y0, w, 16, "#4a2a4c")
         c.rect(x0, y0, max(4, w * left), 16, "#ffd25e" if left > 0.4 else "#f7685c")
     if 38.6 < b < 46:
         done = sum(b >= q for q in CATCH)
-        hud.write(c, f"{done}/8", 180, 214, "#a4ecff", size="big", align="center", outline="#1a0b26")
+        hud.write(c, f"{done}/8", 180, 226, "#a4ecff", size="big", align="center", outline="#1a0b26")
 
 
 def inside(c, t):
@@ -337,7 +337,7 @@ def tested(s):
     a = s.at
     doc = look.who("doctor", "doc", 300, 1640, 1.5, turn=0.4).feel("serious").feel("worried", at=a(33.6)).pose("offer")
     grow = Beat(lambda t: min(1.0, 0.5 + t / 0.12) * (1 + 0.06 * math.exp(-t / 0.1) * math.cos(30 * t)))
-    X, Y, R = 725, 1010, 300
+    X, Y, R = 680, 1010, 300
     lens = Group("lens", x=X, y=Y, scale_x=grow, scale_y=grow, children=[Ellipse("le", rx=R + 16, fill="#ffffff"), Group("lc", clip=Ellipse("lh", rx=R), children=[Group("lp", x=-540, y=-960, children=[s.pixels("tube", test_tube)])])])
     return [room("ro", 1.12, dx=0), doc.element(s.duration), lens]
 
@@ -380,9 +380,9 @@ def advice(s):
     a = s.at
     doc = look.who("doctor", "doc", 830, 1800, 1.15, turn=-0.4).feel("happy").pose("explain").pose("no", at=a(56) - 0.15).feel("stern", at=a(56) - 0.1).feel("happy", at=a(59)).pose("thumb", at=a(59))
     pat = look.who("patient", "well", 330, 1800, 1.15).feel("relieved").pose("rest").feel("joyful", at=a(59)).pose("banzai", at=a(59))
-    cards = [look.card(f"c{k}", 215 + 325 * k, 765, a(56 + k), kind) for k, kind in enumerate(("tie", "cut", "suck"))]
+    cards = [look.card(f"c{k}", 215 + 325 * k, 700, a(56 + k), kind) for k, kind in enumerate(("tie", "cut", "suck"))]
     world = [room("ro"), pat.element(s.duration), doc.element(s.duration)]
-    return [dive("dv", world, [s.pixels("in", inside)], a(54.5), dur=0.45, x=330, y=1450, zoom=7, back=True, ring="#a4ecff"), Group("cs", y=shiver([a(56), a(57), a(58)], 14), children=cards)]
+    return [dive("dv", world, [s.pixels("in", inside)], a(54.5), dur=0.45, x=330, y=1450, zoom=7, back=True, ring="#a4ecff"), Group("cs", x=540, y=745, scale_x=0.76, scale_y=0.76, children=[Group("cs_o", x=-540, y=-700, children=[Group("cs_s", y=shiver([a(56), a(57), a(58)], 14), children=cards)])])]
 
 
 @v.scene(60, 64, "#8fc3e0")

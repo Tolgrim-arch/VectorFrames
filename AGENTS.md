@@ -1,6 +1,6 @@
 # AGENTS.md
 
-VectorFrames turns a request ("make a vertical Spanish short about <repo>") into a finished MP4. You do the whole production
+VectorFrames turns a request ("make a vertical Spanish short about <repo>") into a finished MP4. You do it all
 and you judge it; the user gives the idea.
 
 ## Start here (any agent, any session)
@@ -11,26 +11,26 @@ python -m vectorframes status              # every project: stage, what is wrong
 python -m vectorframes new <slug> --request "<what the user asked for>" --language es   # only a script or a storyboard? add --deliver script
 python -m vectorframes read vf-video-workflow --project <slug>
 ```
-Then repeat: `status <slug>`, do what it says, `status <slug>`. If `python` does not exist, use `python3`.
+Then repeat: `status <slug>`, do what it says. If `python` does not exist, use `python3`.
 
 **Only a GIF or a picture?** No project: `setup`, begin from the file that `python -m vectorframes gif --help` prints, `gif file.py`, and open its `_moments.png` before you deliver.
 
 ## Styles (named or chosen by you)
-"Usa el estilo Vecinos para crear un video de..." (or vector-irasutoya) asks for a look that is already decided, in `styles/`. `new --request "<their words>"` recognises it, writes it in brief.md and
+"Usa el estilo Vecinos para crear un video de..." asks for a look already decided, in `styles/`. `new --request "<their words>"` recognises it, writes it in brief.md and
 puts its pieces in look.py; `status` then tells you when to read it. For a project that exists: `python -m vectorframes styles vecinos --project <slug>`. For a picture without a video:
-`python -m vectorframes styles vecinos`, then draw with its rules. `python -m vectorframes styles` lists them all. Two can be mixed ("mezcla pixelbeat y vector-irasutoya", `--style a,b`). A name that is not there: say so and show the list.
-**When the user does not name a style**, run `python -m vectorframes styles` and `python -m vectorframes tools` before writing `art.md`. Prefer adopting a built-in style that fits, or combining strengths and pieces from more than one style (`--style a,b`) with ready-made tools, rather than drawing everything from scratch with plain primitives.
+`python -m vectorframes styles vecinos`, then draw with its rules. `python -m vectorframes styles` lists them all. Two can be mixed ("mezcla pixelbeat y vector-irasutoya", `--style a,b`). If it is not there, say so and show the list.
+**When the user does not name a style**, run `python -m vectorframes styles` and `python -m vectorframes tools` before writing `art.md`. Prefer a built-in style that fits, or pieces of more than one (`--style a,b`) with ready-made tools, to drawing everything from scratch.
 
-**The user gives pictures as a reference** (`.jfif`, `.webp`, a folder): `python -m vectorframes reference <files>` before opening them; many readers return those formats as bytes. It writes PNGs, one sheet and the colours. Never trace or commit them.
+**The user gives pictures as a reference** (`.jfif`, `.webp`, a folder): `python -m vectorframes reference <files>` before opening them; it writes PNGs, one sheet and the colours. Never trace or commit them.
 
 ## Tools (named or chosen by you)
 "Usa la Mano Gigante para llevarse la palabra" asks for one piece, by the name it has in README.md; several can be combined, with or without a style. `new --request "<their words>"` writes them in brief.md (`- Tools:`) and `status` tells you when to read each one. An effect asked for without its name ("un bosque con niebla") is recognised too; `Maybe:` is a hint, you decide. `[approved by the user]`: do not change its look.
-For a project that exists, or a picture without a video: `python -m vectorframes tools mano-gigante [--project <slug>]`. `python -m vectorframes tools` lists them all. What the user named has to be seen or heard in the video; even when the user did not name any, use the built-in tools and `vf-motion-fx` (`python -m vectorframes moves`) whenever they make the video stronger.
+For a project that exists, or a picture without a video: `python -m vectorframes tools mano-gigante [--project <slug>]`. `python -m vectorframes tools` lists them all. What the user named has to be seen or heard in the video; without a name too, use them and `vf-motion-fx` (`python -m vectorframes moves`) whenever they make the video stronger.
 
 ## Skills: read before each stage (mandatory)
 At the start of each stage run
 `python -m vectorframes read <skill> --project <slug>`, read it whole, and then the references it lists whose condition is true.
-The command works in every agent, whatever its own skill loader does, and records what this production has consulted. The
+It works in every agent and records what this production has consulted. The
 review of a stage does not open until its skills have been read.
 
 | When | Skill | Delivers |
@@ -72,7 +72,7 @@ rounds, save it: `python -m vectorframes lessons add "<instruction>" --stage <st
 
 ## Autonomy
 The default mode is `autonomous`: nobody approves scripts, storyboards or scenes. You review them with
-`critique <slug> <gate>`, correct the defects and go on. Do not ask the user for creative decisions. The only routine thing they provide is
+`critique <slug> <gate>`, correct the defects and go on. Do not ask the user for creative decisions. They only provide
 the voice, and work continues while it arrives. brief.md changes to `assisted` or `supervised` only if the user asks.
 Never use a paid or online voice service for a final video; a local engine is used only if the user configured it.
 `voice <slug> --test` (edge-tts, online) exists for tests and benchmarks: timing a script, trying boards or animation, draft renders.
@@ -87,6 +87,10 @@ python -m vectorframes music analyze <slug>              # you cannot hear: figu
 python -m vectorframes music new <slug> --like <mood>    # no mood fits: write chords, melody and drums in song.md
 ```
 Then `python -m vectorframes mix <slug>` joins voice, music and effects; without a recording, `music preview <slug>` gives an MP3.
+
+## What the apps cover
+Free in TikTok, Reels and Shorts: x 120-960, y 288-1248, and under y 840 only up to x 780 (`vectorframes/platforms.py`). Captions and titles go there alone: give them no `y`.
+Before delivering, `python -m vectorframes safe <project | mp4 | picture>` and open its image.
 
 ## Engineering rules
 - **A friction is a bug.** If a command, check or skill misleads you or limits a video, fix it here with a test before going on.
@@ -105,7 +109,7 @@ Then `python -m vectorframes mix <slug>` joins voice, music and effects; without
 - Before committing: `pytest` and `ruff check .`.
 - Errors a user can fix end in one `error:` line that says what to do next; `VECTORFRAMES_DEBUG=1` shows the traceback.
 - Skills have one copy, in `.claude/skills/`. After changing a skill's `name`, `description` or references, update `registry.json` and run
-  `python -m vectorframes skills sync`, then `skills check` (tested). Keep every document under 12 KB so that no agent receives it cut.
+  `python -m vectorframes skills sync`, then `skills check` (tested). Keep every document under 12000 bytes, or agents receive it cut.
 - A check may block only what is objectively missing, false or against policy. Never make a creative recipe an error: agents then fill it in.
   Why, and what code cannot verify: `docs/SKILLS.md`.
 - External skills and repositories are read, never run or installed. What is taken is rewritten in our own words and credited in `docs/CREDITS.md`.

@@ -146,9 +146,9 @@ def test_check_says_what_a_viewer_would_notice():
     v.on("hit", [0, 1.07], "tick")
     v.on("quiet", 2)
     v.sign(4, 4.5, ["UNA FRASE LARGA", "QUE NO DA TIEMPO"])
-    v.tag(8, 12, "BOTONES DE LA APP", (200, 400), (300, 450))
+    v.tag(8, 12, "BOTONES DE LA APP", (200, 300), (300, 360))
     said = "\n".join(v.check())
-    for part in ("off the beat: 1", "nothing happens for", "seen but silent: quiet", "needs about", "under the buttons"):
+    for part in ("off the beat: 1", "nothing happens for", "seen but silent: quiet", "needs about", "buttons of the app"):
         assert part in said, part
 
 

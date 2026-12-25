@@ -12,6 +12,7 @@ There is no narration. The music is the clock, the action is the text and the so
 python -m vectorframes new <slug> --request "<what they asked, with the words: estilo pixelbeat>" --language es
 python -m vectorframes status <slug>                    # after every step: it says what is next
 python -m vectorframes check <slug>                     # research, beats.md, grid, reading time, safe area, loop
+python -m vectorframes safe <slug>                      # the frames inside TikTok, Reels and Shorts: open the image. Give no `y` to v.sign: its place is just under their tabs
 python -m vectorframes preview <slug> --beats 8 8.25 8.5 12    # those moments, while you draw
 python -m vectorframes boards <slug>                    # every beat, in review/beats_*.png: open them all
 python -m vectorframes critique <slug> pulse            # the review

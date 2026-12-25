@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING, Any
 from vectorframes.animation import Anim
 from vectorframes.composition import Composition, Scene
 from vectorframes.elements import Element, Extent, Group, Rect, Text, _n
+from vectorframes.platforms import SAFE
 from vectorframes.pulse.canvas import SCALE, Coarse
 
 if TYPE_CHECKING:
@@ -261,7 +262,7 @@ def plate(id: str, lines: list[str], y: float, since: float, v: Pulse, *, number
     grow = 1 - 0.45 * math.exp(-since / 0.045) * math.cos(since * 26) if since < 0.5 else 1.0     # its first drawing is already a card, not a dot
     leave = min(1.0, max(0.0, until) / 0.1)
     wide = max(measure(x.replace("*", ""), 100, 800, fam) for x in lines)
-    size = min(104.0, 84000 / wide)
+    size = min(104.0, 82000 / wide)
     rows, w = [], 0.0
     for k, x in enumerate(lines):
         r, n = _row(f"{id}_l{k}_", x, k * size * 1.14, size, th.ink, th.accent, fam)
@@ -293,7 +294,7 @@ def bare(id: str, lines: list[str], y: float, since: float, v: Pulse, *, note: s
         return []
     rise, leave = 34 * math.exp(-since / 0.05), min(1.0, max(0.0, until) / 0.08)
     grow = 1 + 0.16 * math.exp(-since / 0.07) * math.cos(since * 24) if since < 0.6 else 1.0
-    common = min(80.0, 88000 / max(measure(x.replace("*", ""), 100, 800, fam) for x in lines))
+    common = min(80.0, 82000 / max(measure(x.replace("*", ""), 100, 800, fam) for x in lines))
 
     def row(k: str, line: str, at: float, size: float) -> list[Element]:
         letters, _ = _row(k, line, at, size, th.light, th.frame_light, fam)
@@ -303,7 +304,7 @@ def bare(id: str, lines: list[str], y: float, since: float, v: Pulse, *, note: s
     kids, at = [], 0.0
     for k, x in enumerate(lines):
         alone = x.startswith("*") and x.endswith("*") and x.count("*") == 2
-        size = min(common * 1.5, 88000 / measure(x.replace("*", ""), 100, 800, fam)) if alone else common
+        size = min(common * 1.5, 82000 / measure(x.replace("*", ""), 100, 800, fam)) if alone else common
         at += size * 0.62 if k else 0.0
         kids += row(f"{id}_l{k}_", x, at, size)
         at += size * 0.62
@@ -384,9 +385,9 @@ def signs(v: Pulse, now: float) -> list[Element]:
         if s.kind == "sign":
             n = None if d["note_at"] is None else since if d["note_at"] == s.a else v.clock.at(s.a) + since - v.clock.at(d["note_at"])
             if d["bare"]:
-                out += bare(f"p{k}", d["lines"], d["y"] * SCALE, since, v, note=d["note"], note_since=n, until=left)
+                out += bare(f"p{k}", d["lines"], v.sign_y(s) * SCALE, since, v, note=d["note"], note_since=n, until=left)
                 continue
-            out += plate(f"p{k}", d["lines"], d["y"] * SCALE, since, v, number=d["number"], note=d["note"], note_since=n, until=left)
+            out += plate(f"p{k}", d["lines"], v.sign_y(s) * SCALE, since, v, number=d["number"], note=d["note"], note_since=n, until=left)
         elif s.kind == "shout":
             x, y = d["at"](now) if callable(d["at"]) else d["at"]
             u = since / d["life"]
@@ -401,7 +402,7 @@ def signs(v: Pulse, now: float) -> list[Element]:
                 out.append(callouts.callout(f"p{k}", d["text"], (x * SCALE, y * SCALE), (to[0] * SCALE, to[1] * SCALE), start=-since, end=left, note=d["note"], family=v.letters, fill=v.theme.dark,
                                             accent=d["colour"] or v.theme.frame_light))
             else:
-                out.append(callouts.balloon(f"p{k}", d["text"], (p[0] * SCALE, (p[1] - p[2]) * SCALE), d["to"] and (d["to"][0] * SCALE, d["to"][1] * SCALE), start=-since, end=left, family=v.letters))
+                out.append(callouts.balloon(f"p{k}", d["text"], (p[0] * SCALE, (p[1] - p[2]) * SCALE), d["to"] and (d["to"][0] * SCALE, d["to"][1] * SCALE), start=-since, end=left, family=v.letters, inside=SAFE))
     return out
 
 
