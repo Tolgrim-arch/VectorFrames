@@ -238,6 +238,13 @@ HyperFrames. The lessons carried over from VectorAI-Tools shaped the design:
     Found by looking: the outline of `Canvas.shape` came out by the opposite edge of the picture (`np.roll`), in every video that had a body cut by the frame. A clip has to be still, so the hole of `dive` is a fixed circle in a group that grows, and what is inside shrinks by the same amount.
     A lit 3D place that did not move was painted again in each frame, 9 s of a machine every time: the film was going to take an hour. `still(id, element, zoom=1.6)` paints it once per machine and every process of the render reads that picture.
 
+61. **More nature** (the user, about the weather: "extremely good, they are part of the world"; asked for more, each group in its own thread). Eight more kinds for `weather`: snow, blizzard, fog, petals, autumn, aurora, rainbow and flood, in `weather_nature.py` with `seasons.py`, `place_water.py` and four files of pieces. Example: `examples/nature.py`.
+    What makes them belong to the place is that they change it: snow lies on what sees the sky and has a thick edge, trees change their leaves by a tag (`Sheet.of`), fog stands between the houses, and water is a mirror of the place, with the figures in it.
+    Water is painted from a copy of the depth: foam where something touches it, colour by how deep it is. `flood` and `afloat` belong to every place, so other effects use the same water.
+    Lessons: warm lamps turn snow into sand, so its night has fewer; a `Path` that is only a line needs `fill=None` or it is filled black; a word that floats has to be sent away from the face with `x=`.
+    Ten lit places in one video weighed 27 MB and HyperFrames refuses a page over 16: from 12 MB the large data goes to `data/vf_*.js`. Moving water painted the whole place again in each frame; now what is dry is painted once and kept (`dry` in `places_gl.js`), so a frame of still-level water went from 6 s to 1.2 s without a GPU.
+    A shadow asks 12 of its 40 samples first, and 8 of the 24 of a lamp; if they agree it stops. Every place is a third faster and no pixel changes by more than one can see (mean difference 0.01 of 255).
+
 ## User feedback
 - The PixelAI spot with sound was "very dopaminergic", mainly thanks to the sound effects.
 - Animations should improve with a more polished storyboard system.

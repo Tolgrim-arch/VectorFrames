@@ -22,7 +22,7 @@ window.VFPlaces = (() => {
       float lamp(int i){ vec3 v=W-lat[i]; float R=lpar[i].x, d=length(v); if(d>=R) return 0.; float side=-dot(v,N)/d; if(side<=0.) return 0.;
         float a=lpar[i].y*pow(1.-d*d/(R*R),1.6)*(.3+.7*side)*smoothstep(.10,.45,dot(v,lC[i])/d)*1.15;
         if(a>.002 && lpar[i].z>.5){ vec3 w=v+N*(.012+.012*d*(1.-side)); float z=dot(w,lC[i]), s=0.; vec2 u=vec2(dot(w,lA[i]),dot(w,lB[i]))/(z*T)*.5+.5; float me=deep(z-.012-.01*d,R)*.5+.5;
-          for(int k=0;k<24;k++){ float g=float(k)*2.39996, r=sqrt((float(k)+.5)/24.)*.0032; s+=far(i,u+vec2(cos(g),sin(g))*r)<me?0.:1.; } a*=s/24.; }
+          int k=0; for(;k<24;k++){ if(k==8 && (s==0. || s==8.)) break; float j=float((k*7)%24), g=j*2.39996, r=sqrt((j+.5)/24.)*.0032; s+=far(i,u+vec2(cos(g),sin(g))*r)<me?0.:1.; } a*=s/float(k); }      // the first eight are spread over all of it: if they agree, the rest would say the same
         return min(a,1.); }
       void main(){
         A=1.; if((nearer!=0. && 1./gl_FragCoord.w>=abs(nearer)) || (nearer<0. && W.y<.2 && (N.y>.9 || N==vec3(0.)))){ if(whole==0) discard; A=0.; }     // negative: the floor does not count. whole: under water everything is painted, and only its alpha says what is nearer
@@ -31,7 +31,7 @@ window.VFPlaces = (() => {
         float k=-dot(N,L), hard=1., soft=1.;
         if(k>.02){ vec3 s=sun(W+N*.006)*.5+.5; hard=0.; soft=0.; vec2 tilt=vec2(dot(N,U)*wide.x,dot(N,V)*wide.y)/k/wide.z;
           for(int i=0;i<4;i++) hard+=hit(s,(vec2(i&1,i>>1)-.5)/${SM}.,tilt)*.25;
-          for(int i=0;i<40;i++){ float a=float(i)*2.39996, r=sqrt((float(i)+.5)/40.)*(N.y>.7?.57:1.)*soften; soft+=hit(s,vec2(cos(a),sin(a))*r/wide.xy,tilt)/40.; } }
+          int i=0; for(;i<40;i++){ if(i==12 && (soft==0. || soft==12.)) break; float j=float((i*17)%40), a=j*2.39996, r=sqrt((j+.5)/40.)*(N.y>.7?.57:1.)*soften; soft+=hit(s,vec2(cos(a),sin(a))*r/wide.xy,tilt); } soft/=float(i); }
         vec3 edge=mix(ember,mix(ember,blue,.62),smoothstep(.5,.68,soft)); edge=mix(edge,blue,smoothstep(.66,.86,soft));
         vec3 on=mix(C*key*mix(vec3(1.),peach,smoothstep(0.,.5,soft)),air,aired), c=mix(on,mix(C*edge,veil,veiled),hard);
         for(int i=0;i<lamps;i++) c=mix(c,C*lcol[i],lamp(i));
@@ -45,7 +45,9 @@ window.VFPlaces = (() => {
       float line(vec2 p,float w){ float v=n(p)*.65+n(p*2.1+17.)*.35; return smoothstep(w,w*.45,abs(v-.5)); }
       float ring(float r,float at,float w){ return smoothstep(w,w*.4,abs(r-at)); }
       void main(){
-        vec2 u=gl_FragCoord.xy/size; float zw=1./gl_FragCoord.w, a=.2, b=4000.; vec2 q=W.xz-flow*time; float t=time;
+        vec2 u=gl_FragCoord.xy/size; float zw=1./gl_FragCoord.w, a=.2, b=4000., cov=0.;      // cov: how much of this point is not behind something, with a soft edge
+        for(int i=0;i<4;i++){ float d=texture(deep,u+(vec2(i&1,i>>1)-.5)*1.3/size).r*2.-1.; cov+=step(zw,2.*a*b/((b+a)-d*(b-a)))*.25; } if(cov==0.) discard;
+        vec2 q=W.xz-flow*time; float t=time;
         vec2 wave=vec2(n(q*vec2(2.1,3.3)+t*.55)-n(q*vec2(2.4,2.9)-t*.5+40.), n(q*vec2(1.7,4.1)+t*.6+80.)-n(q*vec2(1.9,3.7)-t*.45+120.));
         float drops=0.; if(rain>0.) for(int k=0;k<3;k++){ vec2 g=W.xz*2.3+float(k)*7.7, c=floor(g); float s=t*1.25+h(c+float(k)*31.).x*9., f=fract(s); vec2 e=h(c+floor(s)*13.+float(k)*5.); if(e.x<rain) drops+=ring(length(g-c-.32-.36*vec2(e.y,fract(e.x*7.))),f*.3,.035)*(1.-f)*(1.-f); }
         float rings=0., foamy=0.; for(int i=0;i<people;i++){ float r=length((W.xz-feet[i].xy)*vec2(1.,1.25)), R=feet[i].z; foamy=max(foamy,ring(r+wave.x*.05,R,.022)); for(int k=0;k<3;k++){ float f=fract(t*.42+float(k)/3.); rings+=ring(r+wave.y*.05,R+f*1.1,.02+.02*f)*(1.-f)*.8; } }
@@ -63,7 +65,7 @@ window.VFPlaces = (() => {
         c=mix(c,shine,clamp(foamy*.85+second+rings*.55+drops*.7,0.,.92)*mix(1.,far,.6));
         c=mix(c,haze,smoothstep(18.,90.,zw)*.55);
         float al=1.; if(nearer!=0.){ float N=abs(nearer); al=zw<N?1.-(1.-fres)*exp(-max(0.,(N/zw-1.)*(eye.y-W.y))*5.5*murky):0.; if(foamy>.3&&zw<N) al=max(al,.9); }
-        o=vec4(c,al); }`],
+        o=mix(texture(img,u),vec4(c,al),cov); }`],
     folk: [`in vec3 pos; in vec2 uv; out vec2 q; out float y; uniform vec3 move; uniform vec2 mirror; ${EYE} void main(){ q=uv; vec3 p=pos+move; y=p.y; p.y=2.*mirror.y-p.y; gl_Position=seen(p); }`, `in vec2 q; in float y; out vec4 o; uniform sampler2D pose; uniform vec2 mirror; uniform vec3 key; void main(){ vec4 c=texture(pose,q); if(c.a<.5||y<mirror.y) discard; o=vec4(c.rgb/c.a*key,1.); }`],
     halo: [`in vec3 pos; out vec2 q; uniform vec3 at; uniform float size; ${EYE} void main(){ q=pos.xy; vec4 p=seen(at), d=seen(at+(eye-at)*.07); gl_Position=vec4((p.xy+pos.xy*size*cam.xy)*d.w/p.w,d.zw); }`, `in vec2 q; out vec4 o; uniform vec3 tone; uniform float power; void main(){ float a=max(0.,1.-length(q)); o=vec4(tone*a*a*.55*power,0.); }`],
     // the same small crayon as Finish("crayon") of the vector painter: smooth noise in two octaves, no marks in any direction
@@ -110,12 +112,12 @@ window.VFPlaces = (() => {
     P.white = texture(gl.R8, 1, 1, gl.NEAREST); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1, 1, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([255]));
   }
 
-  function pool() {                                                              // what only a place with water needs: the depth of the picture, a mirror of half its size, and the grid
+  const layer = (w, h) => { const c = texture(gl.RGBA8, w, h, gl.LINEAR), d = texture(gl.DEPTH24_STENCIL8, w, h, gl.NEAREST), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, c, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.TEXTURE_2D, d, 0); return { c, d, f, w, h, key: "" }; };
+  const pour = (from, to, w, h, bits) => { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, to); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, bits, gl.NEAREST); };
+  function pool() {                                                              // what only a place with water needs: a picture of what is dry for each canvas (dry), a mirror of half its size with and without the figures, and the grid
     if (P.mirror) return;
-    const [W, H] = P.size, w = W >> 1, h = H >> 1;
-    P.deep = texture(gl.DEPTH24_STENCIL8, W, H, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, P.ff); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.TEXTURE_2D, P.deep, 0);
-    P.glass = texture(gl.RGBA8, w, h, gl.LINEAR); P.mirror = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, P.mirror); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, P.glass, 0);
-    const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH24_STENCIL8, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, r);
+    const [W, H] = P.size; P.dry = []; P.still = layer(W >> 1, H >> 1); P.mirror = layer(W >> 1, H >> 1);
+    const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH24_STENCIL8, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, P.ff); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, r);
     const v = [], n = 40, m = 120, at = (i, j) => [i / n * 2 - 1, j / m, 0]; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) v.push(...at(i, j), ...at(i + 1, j), ...at(i + 1, j + 1), ...at(i, j), ...at(i + 1, j + 1), ...at(i, j + 1));
     P.grid = buffer(v); P.cells = n * m * 6;
   }
@@ -155,25 +157,30 @@ window.VFPlaces = (() => {
 
   // ------------------------------------------------------------------ painting
   function project(S, c, p) { const a = S.yaw + c[3] * Math.PI / 180, x = p[0] - c[0], y = p[1] - S.eye[1] - c[1], z = p[2] - c[2], d = x * Math.sin(a) + z * Math.cos(a), m = S.f * c[4] / d; return [S.cx + m * (x * Math.cos(a) - z * Math.sin(a)), S.horizon - m * y]; }
-  function draw(R, now, over, bare) {
+  function draw(R, now, over, bare, nth = 0) {
     const live = R.S.live ? now.slice(-R.S.live) : [0], level = i => live.length > 1 ? live[1 + i] : 1; if (R.S.live) now = now.slice(0, -R.S.live);      // how much everything leans, and the level of each lamp
     const { S, runs, casts, figures } = R, W = S.w, H = S.h, c = now.slice(0, 5), poses = figures.map((_, i) => now.slice(5 + 4 * i, 9 + 4 * i)), rest = now.slice(5 + 4 * figures.length), time = now[now.length - 1], wet = S.water && live[live.length - 2] > .003 ? live[live.length - 2] : 0;
+    const shade = poses.map(p => wet ? [p[0], Math.round(p[1] * 30) / 30, p[2], p[3]] : p), thrown = shade.filter((_, i) => figures[i].casts).join(" ");      // what floats goes up and down in every frame: its shadow follows it in steps of 3 cm
     const attrs = () => { gl.bindBuffer(gl.ARRAY_BUFFER, R.b); [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 2, 36]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, o); }); };
     const plain = b => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); [1, 2, 3].forEach(i => gl.disableVertexAttribArray(i)); };
     const light = { U: S.u, V: S.v, L: S.sun, mid: S.mid, wide: S.half };
     gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL);
-    if (R.shades !== `at ${poses}`) {                                            // the maps of shadows, only when somebody moved
+    if (R.shades !== `at ${thrown}`) {                                            // the maps of shadows, only when somebody moved
       const throwers = (prog, values) => { bind(1, P.white); use(prog, { ...values, pose: 1, move: [0, 0, 0] }); for (const [a, n] of casts) gl.drawArrays(gl.TRIANGLES, a, n);
-        figures.forEach((f, i) => { if (!f.casts) return; bind(1, f.poses[poses[i][3]]); use(prog, { move: poses[i].slice(0, 3) }); gl.drawArrays(gl.TRIANGLES, ...f.run); }); };
+        figures.forEach((f, i) => { if (!f.casts) return; bind(1, f.poses[poses[i][3]]); use(prog, { move: shade[i].slice(0, 3) }); gl.drawArrays(gl.TRIANGLES, ...f.run); }); };
       attrs(); const into = m => { gl.bindFramebuffer(gl.FRAMEBUFFER, m.f); gl.viewport(0, 0, m.n, m.n); gl.clear(gl.DEPTH_BUFFER_BIT); };
       into(R.sun); throwers(P.sun, light);
       for (const l of S.lamps) if (l.map) { into(l.map); throwers(P.lamp, { at: l.at, A: l.A, B: l.B, C: l.aim, reach: l.reach }); }
-      R.shades = `at ${poses}`;
+      R.shades = `at ${thrown}`;
     }
     const eye = { eye: [S.eye[0] + c[0], S.eye[1] + c[1], S.eye[2] + c[2]], yaw: S.yaw + c[3] * Math.PI / 180, cam: [2 * S.f * c[4] / W, 2 * S.f * c[4] / H, 2 * S.cx / W - 1, 1 - 2 * S.horizon / H] };
-    gl.bindFramebuffer(gl.FRAMEBUFFER, P.ms); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.stencilMask(255); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
     const box = over ? [Math.max(0, rest[1] - 8), Math.max(0, H - rest[4] - 8), Math.max(1, rest[3] - rest[1] + 16), Math.max(1, rest[4] - rest[2] + 16)] : null;
-    if (box) { gl.enable(gl.SCISSOR_TEST); gl.scissor(...box); }
+    const all = gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT, wide = box && wet ? [box[0] & -64, box[1] & -64, (box[2] + 191) & -64, (box[3] + 191) & -64] : box;      // under water it is kept, so a little more is painted: a thing that rocks stays inside
+    // what does not change while only the water moves is painted once: everything dry, and the mirror without figures
+    const same = wet ? `${R.id = R.id || (P.ids = (P.ids || 0) + 1)} ${c} ${live.slice(0, -2)} ${S.sheets.some(s => s.v) ? time : S.sheets.filter(s => s.t !== undefined && s.t <= time).length} ${thrown}` : "", dry = wet ? P.dry[nth] = P.dry[nth] || layer(W, H) : null, key = `${same} ${over ? [rest[0], wide] : ""}`;
+    const fresh = !wet || dry.key !== key;
+    gl.clearColor(0, 0, 0, 0); gl.stencilMask(255); gl.bindFramebuffer(gl.FRAMEBUFFER, P.ms); gl.viewport(0, 0, W, H); if (fresh) gl.clear(all);
+    if (wide) { gl.enable(gl.SCISSOR_TEST); gl.scissor(...wide); }
     bind(0, R.sun.map); S.lamps.forEach((l, i) => { if (l.map) bind(2 + i, l.map.map); }); for (let i = S.lamps.length; i < 6; i++) bind(2 + i, P.white);
     const six = f => { const a = S.lamps.map(f).flat(); while (a.length < 18) a.push(0); return a; };
     attrs(); use(P.main, { ...light, ...eye, map: 0, lm0: 2, lm1: 3, lm2: 4, lm3: 5, lm4: 6, lm5: 7, key: rgb(S.key), blue: rgb(S.blue), ember: rgb(S.ember), peach: rgb(S.peach), veil: rgb(S.veil), veiled: S.veiled, air: rgb(S.air), aired: S.aired, bias: .0048 / S.half[2], soften: .0154, nearer: over ? rest[0] : 0, whole: wet && over ? 1 : 0, mirror: [0, 0], sway: live[0],
@@ -192,23 +199,23 @@ window.VFPlaces = (() => {
     }
     gl.disable(gl.STENCIL_TEST); gl.disable(gl.POLYGON_OFFSET_FILL);
     };
-    sheets();
+    if (fresh) sheets();
     if (wet) {
-      const copy = bits => { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, P.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, P.ff); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, bits, gl.NEAREST); };
-      copy(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      const key = `${R.b_id = R.b_id || Math.random()} ${now.slice(0, 5 + 4 * figures.length)} ${live} ${S.sheets.some(s => s.v || s.t !== undefined) ? time : 0}`;
-      if (P.seen !== key) {                                                      // the mirror: the place upside down under the level of the water. Its layers share it
-        P.seen = key; gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, P.mirror); gl.viewport(0, 0, W >> 1, H >> 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
-        use(P.main, { mirror: [1, wet], nearer: 0, whole: 0 }); sheets();
+      gl.disable(gl.SCISSOR_TEST); if (fresh) { pour(P.ms, dry.f, W, H, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); dry.key = key; }
+      const mirrored = `${same} ${wet}`, whole = `${mirrored} ${now.slice(0, 5 + 4 * figures.length)}`, [w, h] = [W >> 1, H >> 1];
+      if (P.mirror.key !== whole) {                                              // the mirror: the place upside down under the level of the water. Its layers share it
+        if (P.still.key !== mirrored) { gl.bindFramebuffer(gl.FRAMEBUFFER, P.still.f); gl.viewport(0, 0, w, h); gl.clear(all); use(P.main, { mirror: [1, wet], nearer: 0, whole: 0 }); sheets(); P.still.key = mirrored; }
+        pour(P.still.f, P.mirror.f, w, h, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.bindFramebuffer(gl.FRAMEBUFFER, P.mirror.f); gl.viewport(0, 0, w, h);
         figures.forEach((f, i) => { if (!f.painted.length) return; bind(1, f.painted[poses[i][3]]); use(P.folk, { ...eye, pose: 1, move: poses[i].slice(0, 3), mirror: [1, wet], key: rgb(S.key) }); gl.drawArrays(gl.TRIANGLES, ...f.run); });
-        if (box) { gl.enable(gl.SCISSOR_TEST); }
+        P.mirror.key = whole;
       }
-      gl.bindFramebuffer(gl.FRAMEBUFFER, P.ms); gl.viewport(0, 0, W, H); plain(P.grid);
-      bind(8, P.flat); bind(9, R.sky); bind(10, P.deep); bind(11, P.glass); bind(0, R.sun.map);
+      pour(dry.f, P.ff, W, H, gl.COLOR_BUFFER_BIT); gl.bindFramebuffer(gl.FRAMEBUFFER, P.ff); gl.viewport(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT); if (box) { gl.enable(gl.SCISSOR_TEST); gl.scissor(...box); } plain(P.grid);
+      bind(8, dry.c); bind(9, R.sky); bind(10, dry.d); bind(11, P.mirror.c); bind(0, R.sun.map);
       const feet = poses.map((p, i) => [p[0], p[2], figures[i].tall * .15, 0]).filter((p, i) => poses[i][1] < wet && poses[i][1] + figures[i].tall > wet).slice(0, 8).flat(), people = feet.length / 4; while (feet.length < 32) feet.push(0);
       use(P.water, { ...light, ...eye, map: 0, img: 8, sky: 9, deep: 10, glass: 11, wide: S.half, color: rgb(S.water.color), foam: rgb(S.water.foam), key: rgb(S.key), blue: rgb(S.blue), veil: rgb(S.veil), air: rgb(S.air), haze: rgb(S.haze), veiled: S.veiled, aired: S.aired, bias: .0048 / S.half[2],
         size: [W, H], flow: S.water.flow, turn: [S.more + Math.tan(c[3] * Math.PI / 180) * S.f, R.wide, 0, 1 - S.horizon / H], murky: S.water.murky, time: live[live.length - 1], nearer: over ? rest[0] : 0, rain: S.water.rain, level: wet, swell: S.water.swell, fan: 1.3 * W / S.f, people, feet });
       gl.drawArrays(gl.TRIANGLES, 0, P.cells);
+      if (!over) { pour(dry.f, P.ff, W, H, gl.DEPTH_BUFFER_BIT); gl.bindFramebuffer(gl.FRAMEBUFFER, P.ff); }      // for the halos
     }
     if (!over && S.lamps.some(l => l.halo)) {
       plain(P.square); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
@@ -216,7 +223,7 @@ window.VFPlaces = (() => {
       gl.disable(gl.BLEND); gl.depthMask(true);
     }
     gl.disable(gl.SCISSOR_TEST);
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, P.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, P.ff); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    if (!wet) pour(P.ms, P.ff, W, H, gl.COLOR_BUFFER_BIT);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); if (box) { gl.enable(gl.SCISSOR_TEST); gl.scissor(box[0] ? box[0] + 6 : 0, box[1] ? box[1] + 6 : 0, Math.max(1, box[2] - 12), Math.max(1, box[3] - 12)); }      // the crayon moves each point some px: at the edge it would take nothing
     const a = project(S, [0, 0, 0, 0, 1], S.focus), b = project(S, c, S.focus);  // the crayon travels with the place: still on the screen, it would look like a dirty glass
     plain(P.quad); bind(8, P.flat); bind(9, R.sky);
@@ -224,10 +231,11 @@ window.VFPlaces = (() => {
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
   }
   function paint(all) {
+    const nth = new Map();
     for (const el of document.querySelectorAll("canvas.vf-place")) {
-      const R = places[el.dataset.place], scene = el.closest(".vf-scene");
+      const R = places[el.dataset.place], scene = el.closest(".vf-scene"), n = nth.get(scene) || 0; nth.set(scene, n + 1);
       if (!R || !R.S || el.shown === el.dataset.now || (!all && scene && scene.style.display === "none")) continue;
-      draw(R, el.dataset.now.split(" ").map(Number), el.dataset.over === "1", el.dataset.bare === "1");
+      draw(R, el.dataset.now.split(" ").map(Number), el.dataset.over === "1", el.dataset.bare === "1", n);
       const g = el.getContext("2d"); g.clearRect(0, 0, el.width, el.height); g.drawImage(own, 0, own.height - el.height, el.width, el.height, 0, 0, el.width, el.height); el.shown = el.dataset.now;
     }
   }

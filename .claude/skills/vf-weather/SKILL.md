@@ -1,6 +1,6 @@
 ---
 name: vf-weather
-description: Contains the weather (Efectos Climáticos), ready to use over any lit 3D place, room or flat scene of a video - rain (lluvia), a storm with bolts and thunder (tormenta, truenos, rayos), a tornado that tears words and things off their place, a day of heat (día caluroso), a sandstorm in the desert (tormenta de arena), rain on a window - each with its own light at the five moments of the day, wet floor and sound. Use whenever the user names one of them, when a scene happens outdoors with bad weather or in a desert, or when a story needs a mood that weather gives (a crisis as a storm, a scandal as a tornado, a server that burns as heat). Never draw rain, bolts or clouds by hand.
+description: Contains the weather (Efectos Climáticos), ready to use over any lit 3D place, room or flat scene of a video - rain (lluvia), a storm with bolts and thunder (tormenta, rayos), a tornado that tears words off, a day of heat (calor), a sandstorm (tormenta de arena), snow (nieve), a blizzard (ventisca), fog (niebla), cherry petals (pétalos), autumn leaves (otoño), an aurora, a rainbow (arcoíris), a flood where things float (inundación) - each with its own light at every hour, what it does to the floor, and sound. Use whenever the user names one of them, when a scene happens outdoors with weather or in a desert, or when a story needs a mood that weather gives (a crisis as a storm, a leak of data as a flood, a frozen project as snow). Never draw rain, snow, water, bolts or clouds by hand.
 ---
 
 # The weather
@@ -14,6 +14,13 @@ It exists: the light, the sky, what falls, what it does to the floor, and what i
 | **tornado** | `"tornado"` | a funnel that turns and walks, dust, things that fly around it | a deep roar |
 | **día caluroso**, calor | `"heat"` | a great sun, bleached colours, air that boils | cicadas; crickets at night |
 | **tormenta de arena** | `"sandstorm"` | sand along the ground and in the air, a wall of dust behind | wind with sand |
+| **nieve**, **ventisca** | `"snow"`, `"blizzard"` | roofs, trees and floor turn white, footprints; wind that hides the distance | a hush; a howl |
+| **niebla** | `"fog"` | banks of fog between the houses | low wind |
+| **pétalos**, **otoño** | `"petals"`, `"autumn"` | trees change, petals or leaves in the air and on the floor | a breeze; dry leaves |
+| **aurora**, **arcoíris** | `"aurora"`, `"rainbow"` | light in the sky | a shimmer; birds |
+| **inundación** | `"flood"` | water that rises and reflects the place; characters are wet, things float | water, a splash |
+
+The last five rows: read `references/nature.md` for what each one takes and understands (`level=`, `gusts=`, `cover=`...).
 
 The desert is a place: `scenery("desert", ...)` and `scenery("desert-road", ...)`, in any weather, also without one.
 
@@ -62,4 +69,4 @@ In `vectorframes.weather_sound`: `rain_bed(dur)`, `wind_bed(dur, roar=, sand=)`,
 - Do not put two weathers in one scene. For a change, cut or dissolve between two scenes of the same place.
 - You cannot listen: do not say that it sounds good. `design.export` works, and levels are measured (rain about -27 LUFS, thunder -11 at its peak).
 
-Finished, one scene for each: `examples/weather.py`.
+Finished, one scene for each: `examples/weather.py` and `examples/nature.py`.

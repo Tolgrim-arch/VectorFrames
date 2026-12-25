@@ -248,6 +248,24 @@ _RUNTIME = r"""
 """
 
 
+MOST = 12_000_000                                                              # HyperFrames refuses a page over 16 MB
+
+
+def _outside(scripts: list[str], out: Path, size: int) -> str:
+    """The scripts of the page. If it would weigh too much, as with ten lit places in a video, the large ones go to files of `data/`."""
+    for old in (out / "data").glob("vf_*.js"):
+        old.unlink()
+    tags = []
+    for i, text in enumerate(scripts):
+        if size > MOST and len(text) > 100_000:
+            (out / "data").mkdir(exist_ok=True)
+            (out / "data" / f"vf_{i}.js").write_text(text, encoding="utf-8")
+            tags.append(f'  <script src="data/vf_{i}.js"></script>\n')
+        else:
+            tags.append(f"  <script>{text}</script>\n")
+    return "".join(tags)
+
+
 def compile_hyperframes(comp: Composition, out_dir: str | Path, *, composition_id: str = "main") -> Path:
     """Write `out_dir/index.html` (+ copied audio) as a HyperFrames project. Returns the html path."""
     page = Page()
@@ -294,6 +312,7 @@ def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: 
             f'    <audio id="vf_audio" src="audio/{src.name}" data-start="{comp.audio.start}" '
             f'data-duration="{adur}" data-track-index="2" data-volume="{comp.audio.volume}"></audio>\n'
         )
+    scripts = [f'window.__VF = {json.dumps(data, separators=(",", ":"))};', *page.scripts.values(), _RUNTIME]
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -312,9 +331,7 @@ def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: 
   <div id="root" data-composition-id="{composition_id}" data-start="0" data-duration="{comp.duration}" data-width="{w}" data-height="{h}">
 {chr(10).join(divs)}
 {audio_tag}  </div>
-  <script>window.__VF = {json.dumps(data, separators=(",", ":"))};</script>
-{"".join(f"  <script>{text}</script>{chr(10)}" for text in page.scripts.values())}  <script>{_RUNTIME}</script>
-</body>
+{_outside(scripts, out, sum(map(len, scripts)) + sum(map(len, divs)))}</body>
 </html>
 """
     path = out / "index.html"

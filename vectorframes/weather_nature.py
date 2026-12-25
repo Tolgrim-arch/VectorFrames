@@ -38,9 +38,9 @@ def nature_light(kind: str, li: Light) -> Light:
     night, low = li.name == "night", li.name in ("dawn", "afternoon")
     if kind == "snow":
         new = _under(li, 0.5 if low else 0.8, "#e6edfa", "#a8bbe4", ("#93a7c6", "#b7c6dc", "#dde5ef"), ("#e4ebf5", "#b3c1da"), "#c9d5e6", lamps=0.45, edge=0.35 if low else 0.1, cover=0.5)
-        return new.but(key="#a5b2e2", blue="#6673bb", sky=("#262f5c", "#3d4980", "#6270a8"), dabs=("#2a3363", "#3b467c", "#5a689f"), cloud=("#5a68a8", "#434f8c"), haze="#5e6ba4", aired=0.1, lamps=1.0) if night else new
+        return new.but(key="#a5b2e2", blue="#6673bb", sky=("#262f5c", "#3d4980", "#6270a8"), dabs=("#2a3363", "#3b467c", "#5a689f"), cloud=("#5a68a8", "#434f8c"), haze="#5e6ba4", aired=0.1, lamps=0.7) if night else new
     if kind == "blizzard":
-        new = _under(li, 0.88, "#ccd7ea", "#a3b2d2", ("#8b9bb8", "#a9b7cd", "#c6d1e0"), ("#bccadd", "#93a3c0"), "#c0cddf", lamps=0.8, cover=0.8)
+        new = _under(li, 0.88, "#ccd7ea", "#a3b2d2", ("#8b9bb8", "#a9b7cd", "#c6d1e0"), ("#bccadd", "#93a3c0"), "#c0cddf", lamps=0.35, cover=0.8)
         return new.but(key="#98a5d4", haze="#6f7cb0", sky=("#333d6a", "#4c588e", "#6b78ae"), dabs=("#38426f", "#4c588e", "#6572a8"), cloud=("#6673ac", "#4c5892"), lamps=1.0) if night else new
     if kind == "fog":
         new = _under(li, 0.45 if low else 0.7, "#d5dce2", "#a9b5c6", ("#a3b1bf", "#b9c5cf", "#ced7dc"), ("#c5d0d8", "#a9b7c3"), "#c4ced6", lamps=0.9, veiled=0.1, cover=0.6)

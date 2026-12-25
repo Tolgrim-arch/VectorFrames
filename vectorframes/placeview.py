@@ -2,7 +2,7 @@
 
     python -m vectorframes place console-shop                       # build/place/console-shop.png: dawn, morning, noon, afternoon, night
     python -m vectorframes place console-shop --moment night        # one, large
-    python -m vectorframes place console-shop --weather storm --at 1.23        # with rain, storm, tornado, heat or sandstorm, at that second
+    python -m vectorframes place console-shop --weather storm --at 1.23        # with rain, storm, snow, fog, flood... at that second
     python -m vectorframes place my_place.py --vector               # a file with a function `place(light)`; painted as in previews and SVG
 
 The 3D picture is the one of the video, so it is the one to judge. Any Chrome, Chromium or Edge will do, also the one that HyperFrames downloaded.
@@ -91,7 +91,7 @@ def builder(what: str) -> Callable[..., Place]:
 
 
 def look(what: str, moments: Sequence[str] = (), out: str | Path | None = None, *, vector: bool = False, camera: Camera | None = None, someone: bool = True, at: float = 0.0, weather: str | None = None) -> list[Path]:
-    """The pictures of a place, and a sheet if there are several. A person stands in it, to judge sizes and the shadow. weather: rain, storm, tornado, heat or sandstorm over it."""
+    """The pictures of a place, and a sheet if there are several. A person stands in it, to judge sizes and the shadow. weather: any of `weather.KINDS` over it; an aurora is seen only at night, and a rainbow never."""
     from PIL import Image, ImageDraw
 
     from vectorframes.preview import frame_png
@@ -106,6 +106,8 @@ def look(what: str, moments: Sequence[str] = (), out: str | Path | None = None, 
         from vectorframes.weather import weather as sky_of
 
         weather = kind_of(weather)
+        if not moments:                                                        # the hours at which it can be seen
+            names = [n for n in names if (n == "night") == (weather == "aurora") or weather not in ("aurora", "rainbow")]
         stem += f"-{weather}"
 
     def ready(name: str) -> Composition:

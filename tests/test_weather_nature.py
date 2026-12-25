@@ -138,3 +138,16 @@ def test_each_one_sounds_the_same_each_time_and_in_stereo(kind):
     a, b = made
     assert np.array_equal(a, b) and np.isfinite(a).all()
     assert 0.002 < float(np.abs(a).max()) < 1 and not np.array_equal(a[0], a[1])
+
+
+def test_a_page_that_weighs_too_much_keeps_its_data_in_files(tmp_path, monkeypatch):
+    from vectorframes import composition
+
+    w = weather("fog", "noon")
+    comp = Composition(scenes=[Scene("s", 1.0, elements=w.over(scenery("park", w.light), 1.0))])
+    whole = compile_hyperframes(comp, tmp_path).read_text(encoding="utf-8")
+    assert not (tmp_path / "data").exists() and "<script src" not in whole
+    monkeypatch.setattr(composition, "MOST", 1000)
+    light = compile_hyperframes(comp, tmp_path).read_text(encoding="utf-8")
+    kept = sorted((tmp_path / "data").glob("vf_*.js"))
+    assert kept and all(f'src="data/{f.name}"' in light and f.read_text(encoding="utf-8") in whole for f in kept) and len(light) < 0.6 * len(whole)

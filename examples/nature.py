@@ -32,8 +32,8 @@ def show(slug, w, dur, elements):
 
 
 D = 4.0
-w = weather("flood", "noon", level=keys((0, 0.12), (3.2, 0.8, "smooth"))).take(title("t", "Se filtró", 420), at=0.8, x=700)      # an idea: a leak of data
-servers = scenery("server-room", w.light).stand(ana("panicked", "cheeks"), "aisle", tall=1.4).afloat(duck("d"), -0.55, 2.75, 0.3).afloat(paper_boat("b"), 0.45, 4.2, 0.3, seed=2)
+w = weather("flood", "noon", level=keys((0, 0.12), (3.2, 0.5, "smooth"))).take(title("t", "Se filtró", 300), at=0.8, x=640, size=0.8)      # an idea: a leak of data
+servers = scenery("server-room", w.light).stand(ana("panicked", "cheeks"), "rack", tall=1.4).afloat(duck("d"), 0.3, 2.45, 0.27).afloat(paper_boat("b"), 0.5, 4.6, 0.3, seed=2)
 show("filtracion", w, D, w.over(servers, D))
 
 w = weather("snow", "night")
@@ -65,13 +65,13 @@ shrine = scenery("temple", w.light).stand(ana("happy", "cheer"), "path", tall=1.
 show("arcoiris", w, D, [*w.over(shrine, D), title("t", "Arcoíris")])
 
 w = weather("flood", "afternoon").take(title("t", "Inundación"), at=1.2, x=600)
-street = scenery("tokyo-street", w.light).stand(ana("scared", "clasp"), "street", tall=1.5).afloat(crate("c"), -0.9, 5.0, 0.5, seed=3).afloat(duck("d"), 0.85, 3.7, 0.34)
+street = scenery("tokyo-street", w.light).stand(ana("scared", "clasp"), "street", tall=1.5).afloat(crate("c"), -0.9, 5.0, 0.5, seed=3).afloat(duck("d"), 0.36, 2.15, 0.24)
 show("inundacion", w, D, w.over(street, D))
 
 w = weather("autumn", "afternoon", gusts=(1.6,))                               # the same over a flat drawing
 hill, ground = Path("hill", d="M0 1470C260 1290 620 1300 1080 1430V1920H0Z", fill="#d9b072"), Rect("ground", x=540, y=1720, w=1080, h=560, fill="#c79a5b")
 home = Group("home", x=250, y=1450, children=[Rect("hw", y=-120, w=330, h=250, fill="#ead6b8"), Path("hr", d="M-210 -230L0 -400L210 -230Z", fill="#a4554a"), Rect("hd", x=-70, y=-75, w=84, h=160, fill="#6d4a3f"), Rect("hn", x=78, y=-130, w=94, h=94, fill="#ffdf8f")])
-show("plano", w, D, [*w.around(D, hill, ground, home, whirl("back", x=740, y=1610, at=0.9, front=False), ana("surprised", "cheeks", x=740, y=1650, size=1).element(D), whirl("fore", x=740, y=1610, at=0.9, front=True), floor=1480), title("t", "En dibujo plano")])
+show("plano", w, D, [*w.around(D, hill, ground, home, whirl("back", x=740, y=1610, at=0.9, front=False), ana("surprised", "cheeks", x=740, y=1650, size=1).element(D), whirl("fore", x=740, y=1610, at=0.9, front=True), floor=1480), title("t", "En plano")])
 
 composition = Composition(scenes=scenes)
 
