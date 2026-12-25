@@ -490,6 +490,7 @@ def _main(argv: list[str] | None = None) -> int:
             p.add_argument("--at", type=float, nargs="+", metavar="S", help="these seconds and no others: --at 0.8 27.5 39")
             p.add_argument("--beats", type=float, nargs="+", metavar="B", help="in a pulse project: these beats, as in --beats 0 8 8.5")
             p.add_argument("--width", type=int, help="width of each frame in px (default 240; with --at, as large as fits)")
+            p.add_argument("--3d", dest="real", action="store_true", help="painted by the browser of this machine, as in the video: use it to judge scenes with lit 3D places")
         if name == "render":
             p.add_argument("--quality", default="standard")
             p.add_argument("--skip-story-check", action="store_true", help="render even if checks or reviews are not passed (recorded in production.md)")
@@ -916,7 +917,7 @@ def _main(argv: list[str] | None = None) -> int:
             sc.check_ids()                                                     # the video would stop there: better to know it in the first look
         picture = out if out.suffix.lower() == ".png" else out / "sheet.png"
         picture.parent.mkdir(parents=True, exist_ok=True)
-        print(contact_sheet(comp, picture, count=a.count, start=a.t0, end=a.t1, at=a.at,
+        print(contact_sheet(comp, picture, count=a.count, start=a.t0, end=a.t1, at=a.at, real=a.real,
                             width=a.width or (min(800, max(240, 1900 // min(8, len(a.at)))) if a.at else 240)))
         return 0
     html = compile_hyperframes(comp, out)

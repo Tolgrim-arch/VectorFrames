@@ -50,8 +50,9 @@ def svg_png(svg: str, zoom: float = 1.0) -> bytes:
     return bytes(_need("resvg_py").svg_to_bytes(svg_string=svg, zoom=zoom))
 
 
-def contact_sheet(comp: Composition, out: str | Path, *, count: int = 8, width: int = 240, columns: int = 8, start: float | None = None, end: float | None = None, at: list[float] | None = None) -> Path:
-    """Frames at the seconds `at`, or sampled at the middle of `count` equal slices of the video (or of start-end), in rows of `columns`: one long row reaches an agent shrunk until nothing can be seen."""
+def contact_sheet(comp: Composition, out: str | Path, *, count: int = 8, width: int = 240, columns: int = 8, start: float | None = None, end: float | None = None, at: list[float] | None = None, real: bool = False) -> Path:
+    """Frames at the seconds `at`, or sampled at the middle of `count` equal slices of the video (or of start-end), in rows of `columns`: one long row reaches an agent shrunk until nothing can be seen.
+    real: painted by the browser of this machine, as in the video: with 3D places, their light and their crayon."""
     _need("PIL")
     from PIL import Image, ImageDraw
 
@@ -66,8 +67,12 @@ def contact_sheet(comp: Composition, out: str | Path, *, count: int = 8, width: 
     columns = max(1, min(columns, count, 1984 // (width + 8)))
     sheet = Image.new("RGB", (columns * (width + 8) + 8, -(-count // columns) * (h + 36)), "#111111")
     d = ImageDraw.Draw(sheet)
+    if real:
+        from vectorframes.placeview import shots
+
+        painted = shots(comp, times)
     for i, t in enumerate(times):
-        im = Image.open(io.BytesIO(frame_png(comp, t, scale=width / comp.width))).convert("RGB").resize((width, h))
+        im = Image.open(io.BytesIO(painted[i] if real else frame_png(comp, t, scale=width / comp.width))).convert("RGB").resize((width, h))
         x, y = 8 + i % columns * (width + 8), i // columns * (h + 36)
         sheet.paste(im, (x, y + 28))
         d.text((x + 2, y + 8), f"t={t:.2f}s", fill="#dddddd")
