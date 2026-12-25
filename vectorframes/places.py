@@ -805,6 +805,7 @@ class _Layer(Element):
     over: Any = None
     cut: float | None = None
     bare: bool = False
+    clock: Callable[[float], float] | None = None                              # the second of the place that is seen at t: `shaders.retimed` freezes it with this
 
     def __post_init__(self) -> None:
         super().__post_init__()
@@ -819,6 +820,7 @@ class _Layer(Element):
 
     def _state(self, t: float) -> str:
         """Everything that decides the picture at t, for the painter of the page."""
+        t = self.clock(t) if self.clock else t
         p, ts = self.place, self._poses()
         out = list(self.camera.at(t))
         for f in p.figures:
@@ -852,6 +854,7 @@ class _Layer(Element):
     def _shape(self, t: float = 0.0, prefix: str = "") -> str:
         p, page = self.place, PAGE.get()
         if page is None:
+            t = self.clock(t) if self.clock else t
             far = self.cut if self.over is None else _Eye(p.space, self.camera.at(t))._view((_at(self.over.x, t), 0, _at(self.over.z, t)))[2]
             moving = [(_at(f.x, t), _at(f.y, t), _at(f.z, t), f.el.to_svg(t) if f.casts else "") for f in p.figures]
             key = (self.camera.at(t), str(moving), prefix, t if any(s.move for s in p.sheets) else 0)

@@ -163,7 +163,7 @@ window.VFPlaces = (() => {
   function paint(all) {
     for (const el of document.querySelectorAll("canvas.vf-place")) {
       const R = places[el.dataset.place], scene = el.closest(".vf-scene");
-      if (!R || !R.S || el.shown === el.dataset.now || (!all && scene && scene.style.display === "none")) continue;
+      if (!R || !R.S || el.shown === el.dataset.now || (!all && (scene && scene.style.display === "none" || el.closest('g[opacity="0"]')))) continue;      // what nobody sees is painted when it is seen
       draw(R, el.dataset.now.split(" ").map(Number), el.dataset.over === "1", el.dataset.bare === "1");
       const g = el.getContext("2d"); g.clearRect(0, 0, el.width, el.height); g.drawImage(own, 0, own.height - el.height, el.width, el.height, 0, 0, el.width, el.height); el.shown = el.dataset.now;
     }
