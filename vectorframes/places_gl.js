@@ -230,15 +230,15 @@ window.VFPlaces = (() => {
     use(P.post, { img: 8, sky: 9, size: [W, H], slide: [b[0] - a[0], a[1] - b[1]], turn: [S.more + Math.tan(c[3] * Math.PI / 180) * S.f, R.wide, over || bare ? 0 : 1], whole: wet && over ? 1 : 0 });
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
   }
-  function paint(all) {
+  function paint() {
     const nth = new Map();
     for (const el of document.querySelectorAll("canvas.vf-place")) {
       const R = places[el.dataset.place], scene = el.closest(".vf-scene"), n = nth.get(scene) || 0; nth.set(scene, n + 1);
-      if (!R || !R.S || el.shown === el.dataset.now || (!all && scene && scene.style.display === "none")) continue;
+      if (!R || !R.S || el.shown === el.dataset.now || scene && scene.style.display === "none" || el.closest('g[opacity="0"]')) continue;      // what nobody sees is painted when it is seen: all of a long video at once is half a minute, and HyperFrames waits 45 s for a page
       draw(R, el.dataset.now.split(" ").map(Number), el.dataset.over === "1", el.dataset.bare === "1", n);
       const g = el.getContext("2d"); g.clearRect(0, 0, el.width, el.height); g.drawImage(own, 0, own.height - el.height, el.width, el.height, 0, 0, el.width, el.height); el.shown = el.dataset.now;
     }
   }
-  const api = { paint, add(key, S) { places[key] = {}; waiting.push(load(S).then(R => { places[key] = R; })); api.ready = Promise.all(waiting).then(() => { paint(true); document.documentElement.dataset.places = "ready"; }); (window.__hf = window.__hf || {}).buildReady = { ...(window.__hf.buildReady || {}), vfPlaces: api.ready }; } };
+  const api = { paint, add(key, S) { places[key] = {}; waiting.push(load(S).then(R => { places[key] = R; })); api.ready = Promise.all(waiting).then(() => { paint(); document.documentElement.dataset.places = "ready"; }); (window.__hf = window.__hf || {}).buildReady = { ...(window.__hf.buildReady || {}), vfPlaces: api.ready }; } };
   return api;
 })();

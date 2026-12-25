@@ -42,6 +42,7 @@ from vectorframes.character import Character
 from vectorframes.charts import bars
 from vectorframes.deform import squash, wave
 from vectorframes.drawing import contact
+from vectorframes.faults import fault
 from vectorframes.irasuto_cast import saved
 from vectorframes.irasuto_snake import Snake
 from vectorframes.motion import SplitText, counter, rise, spread
@@ -177,6 +178,9 @@ show("escenarios-3d", Group("stall3d", y=-660, children=[stall.element("stall", 
 gale = weather("storm", "afternoon", strikes=(0.9, 2.1), seed=3)
 soil = [ridge("hills", "#5f7583", height=260, seed=3, y=900), Rect("soil", x=540, y=990, w=W, h=240, fill="#5b6b5a"), tree("elm", "round", 560, "#5f8170", x=800, y=960), Group("home", x=330, y=900, children=[Rect("hw", y=-90, w=300, h=200, fill="#c9a98c"), Path("hr", d="M-190 -180L0 -330L190 -180Z", fill="#8a4f4a"), Rect("hd", x=-70, y=-60, w=74, h=140, fill="#6d4a3f"), Rect("hn", x=70, y=-100, w=84, h=84, fill="#ffdf8f")])]
 show("efectos-climaticos", *gale.around(D, *soil, floor=930, horizon=880, w=W, h=W))
+
+yard = [Rect("fsky", x=540, y=540, w=W, h=W, fill="#8fc9e6"), ridge("fhills", "#6fa287", height=260, seed=3, y=900), Rect("fsoil", x=540, y=990, w=W, h=240, fill="#d9b98a"), tree("felm", "round", 560, "#4f8f6a", x=800, y=960), Group("fhome", x=330, y=900, children=[Rect("fw", y=-90, w=300, h=200, fill="#f0d9b8"), Path("fr", d="M-190 -180L0 -330L190 -180Z", fill="#c8553f"), Rect("fd", x=-70, y=-60, w=74, h=140, fill="#6d4a3f"), Rect("fn", x=70, y=-100, w=84, h=84, fill="#7fb9d8")])]
+show("fallos-digitales", *fault("pixels", at=0.3, dur=1.2, cell=54).around(D, *yard, w=W, h=W))
 
 globe = Globe("globe", y=540, r=400, view="Madrid", tilt=-10, frame=(W, W)).route(["Madrid", "Nueva York"], at=0.2, dur=1.8, follow=True, size=1.4)
 show("globo-terraqueo", globe.element(D), background="#101b33")

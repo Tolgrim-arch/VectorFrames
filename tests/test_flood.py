@@ -30,9 +30,10 @@ def test_the_state_of_a_page_says_the_level_and_the_time_last(tmp_path):
     p = street(keys((0, 0), (2, 0.8, "linear"))).stand(Rect("man", y=-330, w=200, h=660, fill="#d9553f"), 0, 4)
     layer = p.element("p", 2.0).children[0]
     assert layer._state(1.0).split()[-2:] == ["0.4", "1"]
-    page = compile_hyperframes(Composition(scenes=[Scene("s", 2.0, elements=[p.element("p", 2.0)])]), tmp_path).read_text(encoding="utf-8")
+    whole = lambda index: index.read_text(encoding="utf-8") + "".join(f.read_text(encoding="utf-8") for f in index.parent.glob("js/*.js"))      # a heavy place is a file next to the page
+    page = whole(compile_hyperframes(Composition(scenes=[Scene("s", 2.0, elements=[p.element("p", 2.0)])]), tmp_path))
     assert '"water":{' in page and page.count('class="vf-place"') == 2         # one over the character: the water before it
-    assert '"water":{' not in compile_hyperframes(Composition(scenes=[Scene("s", 1.0, elements=[scenery("quiet-street", "noon").element("p", 1.0)])]), tmp_path).read_text(encoding="utf-8")
+    assert '"water":{' not in whole(compile_hyperframes(Composition(scenes=[Scene("s", 1.0, elements=[scenery("quiet-street", "noon").element("p", 1.0)])]), tmp_path))
 
 
 def test_a_thing_lies_on_the_floor_until_the_water_lifts_it():

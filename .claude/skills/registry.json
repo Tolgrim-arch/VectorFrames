@@ -317,6 +317,26 @@
     ]
    }
   },
+  "vf-faults": {
+   "stage": "look",
+   "use_when": "the user names Fallos Digitales, a glitch, a bug, a blue screen, a crash, a blackout, sparks or a world in pixels, or a story has a hack, a broken launch or servers that go down",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "a scene of video.py",
+    "its sound in sound_design.py"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "bursts are at least 1 s apart"
+    ],
+    "judged": [
+     "the failure is the picture of a fact of the story",
+     "the world was whole before, and the character notices"
+    ]
+   }
+  },
   "vf-places": {
    "stage": "look",
    "use_when": "a place, a set, a background or a street, shop or room is seen, a character stands in a world with light and shadow, or the user names Escenarios 3D, a moment of the day, the tienda de consolas or the puesto de fideos",

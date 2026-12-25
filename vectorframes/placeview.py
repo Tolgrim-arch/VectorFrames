@@ -3,6 +3,7 @@
     python -m vectorframes place console-shop                       # build/place/console-shop.png: dawn, morning, noon, afternoon, night
     python -m vectorframes place console-shop --moment night        # one, large
     python -m vectorframes place console-shop --weather storm --at 1.23        # with rain, storm, snow, fog, flood... at that second
+    python -m vectorframes place console-shop --fault blackout --at 1.9        # with a glitch, a blue screen, a blackout or a world in pixels, that happens at 1.0
     python -m vectorframes place my_place.py --vector               # a file with a function `place(light)`; painted as in previews and SVG
 
 The 3D picture is the one of the video, so it is the one to judge. Any Chrome, Chromium or Edge will do, also the one that HyperFrames downloaded.
@@ -47,22 +48,32 @@ def browser() -> str | None:
     return None
 
 
-def shot(comp: Composition, t: float = 0.0) -> bytes:
-    """The frame at t seconds as the browser paints it, which is the one of the video. PNG."""
+def shots(comp: Composition, times: Sequence[float]) -> list[bytes]:
+    """The frames at these seconds as the browser paints them, which are those of the video. PNG. The video is written once and up to four browsers paint it."""
     exe = browser()
     if exe is None:
         raise RuntimeError("no Chrome, Chromium or Edge was found to paint in 3D: install one, set VECTORFRAMES_BROWSER, or look at the vector picture (--vector)")
     with tempfile.TemporaryDirectory() as tmp:
-        index = compile_hyperframes(comp, tmp)
-        index.write_text(index.read_text(encoding="utf-8").replace("</body>", f"<script>vfSeek({t:.4f})</script></body>"), encoding="utf-8")
-        out = Path(tmp) / "shot.png"
-        run = [exe, "--headless", "--no-sandbox", "--hide-scrollbars", "--mute-audio", "--disable-extensions", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--force-device-scale-factor=1",
-               f"--user-data-dir={tmp}/profile", f"--window-size={comp.width},{comp.height}", "--virtual-time-budget=20000", "--enable-logging=stderr", f"--screenshot={out}", index.resolve().as_uri()]
-        done = subprocess.run(run, capture_output=True, text=True, timeout=240, check=False)
-        wrong = [x for x in done.stderr.splitlines() if "CONSOLE" in x and ("rror" in x or "places_gl" in x)]
-        if wrong or not out.is_file():
-            raise RuntimeError("the browser did not paint the place: " + ("\n".join(wrong) or done.stderr[-800:]))
-        return out.read_bytes()
+        page = compile_hyperframes(comp, tmp).read_text(encoding="utf-8")
+
+        def paint(k: int) -> bytes:
+            index, out = Path(tmp) / f"at{k}.html", Path(tmp) / f"shot{k}.png"
+            index.write_text(page.replace("</body>", f"<script>vfSeek({times[k]:.4f})</script></body>"), encoding="utf-8")
+            run = [exe, "--headless", "--no-sandbox", "--hide-scrollbars", "--mute-audio", "--disable-extensions", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--force-device-scale-factor=1",
+                   f"--user-data-dir={tmp}/profile{k}", f"--window-size={comp.width},{comp.height}", "--virtual-time-budget=20000", "--enable-logging=stderr", f"--screenshot={out}", index.resolve().as_uri()]
+            done = subprocess.run(run, capture_output=True, text=True, timeout=240, check=False)
+            wrong = [x for x in done.stderr.splitlines() if "CONSOLE" in x and ("rror" in x or "places_gl" in x)]
+            if wrong or not out.is_file():
+                raise RuntimeError("the browser did not paint the place: " + ("\n".join(wrong) or done.stderr[-800:]))
+            return out.read_bytes()
+
+        with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as several:
+            return list(several.map(paint, range(len(times))))
+
+
+def shot(comp: Composition, t: float = 0.0) -> bytes:
+    """One of `shots`."""
+    return shots(comp, [t])[0]
 
 
 def composition(place: Place, camera: Camera | None = None, dur: float = 1.0) -> Composition:
@@ -90,8 +101,8 @@ def builder(what: str) -> Callable[..., Place]:
     return mod.place
 
 
-def look(what: str, moments: Sequence[str] = (), out: str | Path | None = None, *, vector: bool = False, camera: Camera | None = None, someone: bool = True, at: float = 0.0, weather: str | None = None) -> list[Path]:
-    """The pictures of a place, and a sheet if there are several. A person stands in it, to judge sizes and the shadow. weather: any of `weather.KINDS` over it; an aurora is seen only at night, and a rainbow never."""
+def look(what: str, moments: Sequence[str] = (), out: str | Path | None = None, *, vector: bool = False, camera: Camera | None = None, someone: bool = True, at: float = 0.0, weather: str | None = None, fault: str | None = None) -> list[Path]:
+    """The pictures of a place, and a sheet if there are several. A person stands in it, to judge sizes and the shadow. weather: any of `weather.KINDS` over it; an aurora is seen only at night, and a rainbow never. fault: glitch, bluescreen, blackout or pixels, that happens at 1.0 s."""
     from PIL import Image, ImageDraw
 
     from vectorframes.preview import frame_png
@@ -109,6 +120,11 @@ def look(what: str, moments: Sequence[str] = (), out: str | Path | None = None, 
         if not moments:                                                        # the hours at which it can be seen
             names = [n for n in names if (n == "night") == (weather == "aurora") or weather not in ("aurora", "rainbow")]
         stem += f"-{weather}"
+    if fault:
+        from vectorframes import faults
+
+        fault = faults.kind_of(fault)
+        stem += f"-{fault}"
 
     def ready(name: str) -> Composition:
         sky = sky_of(weather, name) if weather else None
@@ -119,6 +135,8 @@ def look(what: str, moments: Sequence[str] = (), out: str | Path | None = None, 
             p.stand(Irasuto("someone", x=0, y=0, size=1, hair="ponytail", top="tee", top_color="#f2b84f", bottom="shorts", bottom_color="#5a77a8", hair_color="#5b3a34", extras=("backpack",), finish="soft_chalk").feel("happy").pose("wave"),
                     *((next(iter(p.spots)), None) if p.spots else (0, 5)), 1.5)
         dur = max(1.0, at + 0.5)
+        if fault:
+            return Composition(p.w, p.h, 30, [Scene("place", max(4.0, dur), background="#000000", elements=faults.fault(fault, 1.0).over(p, max(4.0, dur), camera, weather=sky))])
         if sky:
             return Composition(p.w, p.h, 30, [Scene("place", dur, background="#000000", elements=sky.over(p, dur, camera))])
         return composition(p, camera, dur)
