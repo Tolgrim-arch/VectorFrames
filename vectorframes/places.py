@@ -166,6 +166,7 @@ class Sheet:
     seen: bool = True                                                          # False: nobody sees it, only its shadow (a branch or a wall that is "out of the picture")
     move: tuple[float, float, float, float] | None = None                      # it slides for ever: metres per second in x, y, z, and the metres after which it begins again. It throws no shadow
     out: P3 | None = None                                                      # the side of a solid that is outside: from the other one it is not seen
+    of: str = ""                                                               # what it is made of, for a season that repaints it: "crown", "leaf", "pine"
     born: float | None = None                                                  # the second at which it appears: a crack, a scorch. It throws no shadow
 
 

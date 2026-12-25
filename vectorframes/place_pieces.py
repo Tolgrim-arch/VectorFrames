@@ -53,7 +53,7 @@ def leaves(self: Place, cx: float, cy: float, z: float, w: float, h: float, n: i
         t = math.atan2(y - cy + (h * 0.5 if up else 0), x - cx) + r.uniform(-0.7, 0.7)
         u, v = (math.cos(t), math.sin(t)), (-math.sin(t), math.cos(t))
         out.append(([(x + u[0] * L * k + v[0] * L * m, y + u[1] * L * k + v[1] * L * m, z) for k, m in ((-0.5, 0), (-0.05, 0.27), (0.5, 0), (-0.05, -0.27))], colors[min(len(colors) - 1, int(i / n * len(colors)))]))
-    self.add(*out, **kw)
+    self.add(*out, **{"of": "leaf", **kw})
 
 
 def crown(self: Place, cx: float, cy: float, z: float, w: float, h: float, colors: Sequence[str] = ("#6f9f78", "#8dba74", "#b9d27a"), seed: int = 1, lumps: int = 9, **kw) -> None:
@@ -65,7 +65,7 @@ def crown(self: Place, cx: float, cy: float, z: float, w: float, h: float, color
             x, y = cx + math.cos(a) * w * 0.32 * s - k * w * 0.07, cy + math.sin(a) * h * 0.3 * s + k * h * 0.08
             R = w * q.uniform(0.15, 0.25) * (1 - k * 0.2)
             out.append(([(x + math.cos(math.tau * i / 26) * R * q.uniform(0.86, 1.14), y + math.sin(math.tau * i / 26) * R * 0.8 * q.uniform(0.86, 1.14), z) for i in range(26)], c))
-    self.add(*out, **kw)
+    self.add(*out, **{"of": "crown", **kw})
 
 
 def window(self: Place, a: float, b: float, c: float, d: float, z: float, cols: int, rows: int, frame: str, glass: str = "#5f7ea0", stuff: Sequence[Face] = (), on: float = 1.0) -> None:

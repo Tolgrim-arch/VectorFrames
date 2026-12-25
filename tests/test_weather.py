@@ -13,7 +13,7 @@ from vectorframes.places import MOMENTS, Camera
 from vectorframes.placeview import browser
 from vectorframes.scenery import scenery
 from vectorframes.sound import SoundDesign
-from vectorframes.weather import KINDS, Flash, glass_rain, kind_of, lightning, open_floor, rain, splashes, weather
+from vectorframes.weather import KINDS, NATURE, Flash, glass_rain, kind_of, lightning, open_floor, rain, splashes, weather
 from vectorframes.weather_dry import Tornado, mirage, sun, tumbleweed
 
 
@@ -23,10 +23,11 @@ def page(elements, out, dur=2.0):
 
 
 bright = lambda c: sum(rgb(c)) / 3
+FIRST = [k for k in KINDS if k not in NATURE]                                   # the others are in test_weather_nature.py
 
 
 @pytest.mark.parametrize("when", MOMENTS)
-@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("kind", FIRST)
 def test_every_weather_changes_the_light_of_every_hour(kind, when):
     clear, li = MOMENTS[when], weather(kind, when).light
     assert li.name == when and li.sky != clear.sky                              # a place still knows that it is night
@@ -42,7 +43,7 @@ def test_a_weather_answers_to_its_names_in_both_languages():
     names = [n for k, (others, _) in KINDS.items() for n in (k, *others)]
     assert len(names) == len(set(names))
     with pytest.raises(ValueError, match="lluvia"):
-        weather("snow")
+        weather("lava")
 
 
 # ---- bolts
@@ -86,7 +87,7 @@ def test_rain_lands_on_open_floor_and_never_under_a_roof():
 
 
 # ---- a whole scene
-@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("kind", FIRST)
 def test_a_flat_scene_gets_a_sky_behind_and_the_weather_in_front(kind, tmp_path):
     hero = Rect("hero", x=540, y=1400, w=200, h=400, fill="#d9553f")
     out = weather(kind, "noon", strikes=(1.0,) if kind in ("storm", "tornado") else None).around(2.0, hero, floor=1500)
