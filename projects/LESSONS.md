@@ -50,3 +50,6 @@ Five families of effects were finished, documented and approved, and 27 of 47 na
 ## L013 · storyboard · 2026-12-25 · Name every thing that is seen when it appears, with what it does in four words: a dot, a line and a card (v.name, callout)
 - Seen in: rodilla
 The user saw 'only little balls interacting' in the knee video: nobody had told what a red cell, a platelet or a germ was, and he said that this is where people leave
+
+## L014 · build · 2026-12-25 · Before delivering, open the image of 'safe <slug>': nothing to be read goes under the interface of the apps
+The user saw captions under the description and names beside the buttons; the styles wrote captions at y 1590 and the check allowed it
