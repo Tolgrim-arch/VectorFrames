@@ -18,6 +18,7 @@ by the same engine as the previews, so what you review is what is delivered, wit
 from __future__ import annotations
 
 import base64
+import functools
 import io
 import math
 from collections.abc import Callable
@@ -68,6 +69,76 @@ class Pixels(Element):
         Image.fromarray(px).save(data, "PNG", compress_level=1)
         return (f'<image x="{_n(-self.w / 2)}" y="{_n(-self.h / 2)}" width="{_n(self.w)}" height="{_n(self.h)}" preserveAspectRatio="none" style="image-rendering:pixelated" '
                 f'href="data:image/png;base64,{base64.b64encode(data.getvalue()).decode()}"/>')
+
+
+@functools.lru_cache(maxsize=16)
+def _photo(svg: str, zoom: float, clear: bool) -> str:
+    """The picture, kept in the temporary folder of the machine: every process of a render, and the next command, find it painted."""
+    import hashlib
+    import os
+    import tempfile
+    from pathlib import Path
+
+    from PIL import Image
+
+    from vectorframes.preview import svg_png
+
+    kind = "png" if clear else "jpeg"
+    file = Path(tempfile.gettempdir()) / "vectorframes-stills" / f"{hashlib.sha256(f'{zoom}|{svg}'.encode()).hexdigest()[:32]}.{kind}"
+    if not file.is_file():
+        im = Image.open(io.BytesIO(svg_png(svg, zoom)))
+        file.parent.mkdir(parents=True, exist_ok=True)
+        part = file.with_suffix(f".{os.getpid()}")                                # another process may be painting the same
+        if clear:
+            im.save(part, "PNG", compress_level=1)
+        else:
+            im.convert("RGB").save(part, "JPEG", quality=95, subsampling=0)
+        part.replace(file)
+    return f"data:image/{kind};base64,{base64.b64encode(file.read_bytes()).decode()}"
+
+
+class Still(Element):
+    """What does not move, painted once and shown in every frame. See `still`."""
+
+    def __init__(self, id: str, child: Element, zoom: float, clear: bool, at: float) -> None:
+        super().__init__(id)
+        self.child, self.zoom, self.clear, self.moment = child, zoom, clear, at
+
+    def _local_box(self) -> Extent:
+        return 0.0, 0.0, W, H
+
+    def vary(self, t: float) -> dict[str, str]:
+        raise ValueError(f"{self.id!r}: a still picture lives in a pulse project; in a video with a voice use its element as it is")
+
+    def _shape(self, t: float = 0.0, prefix: str = "") -> str:
+        svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">{self.child.to_svg(self.moment, "still_")}</svg>'
+        return f'<image width="{W}" height="{H}" href="{_photo(svg, self.zoom, self.clear)}"/>'
+
+
+def still(id: str, child: Element, *, zoom: float = 1.0, clear: bool = False, at: float = 0.0) -> Still:
+    """A background that does not move (a place of `scenery`, a page with texture) costs seconds in every frame, and so once in all.
+
+    child: an element that fills the frame, as it is at `at` seconds. zoom: how much the camera will come near it, so that it stays sharp. clear: it has holes. A leaf that sways or a lamp that blinks stops."""
+    return Still(id, child, zoom, clear, at)
+
+
+class _Bench:
+    """What a window needs of a video, for a scene that has none."""
+
+    def __init__(self, pixel: int, line: str) -> None:
+        self.pixel, self.line = pixel, line
+
+    def painted(self, draw: Callable, t: float, sharp: bool = False):
+        c = Coarse(self.pixel, mix=0.75, line=self.line)
+        draw(c, t)
+        return (c.fine() if c.late else c).image()
+
+
+def window(id: str, draw: Callable, w: float = W, *, pixel: int = 4, line: str = "#1a0b26", **kw: Any) -> Pixels:
+    """Pixels of pixelbeat in any scene, also in a video with a voice: `draw(canvas, t)` paints 360x640 units, with t in seconds of the scene."""
+    kw.setdefault("x", W / 2)
+    kw.setdefault("y", H / 2)
+    return Pixels(id, _Bench(pixel, line), draw, 0.0, w, **kw)                  # type: ignore[arg-type]
 
 
 class Part:
@@ -213,12 +284,71 @@ def plate(id: str, lines: list[str], y: float, since: float, v: Pulse, *, number
     return out
 
 
+def bare(id: str, lines: list[str], y: float, since: float, v: Pulse, *, note: str = "", note_since: float | None = None, until: float = 9.0) -> list[Element]:
+    """The same without a card: light letters with a thick dark edge, that leave the picture whole. A line that is all accent is larger. y: middle of the first line."""
+    from vectorframes.captions import measure
+
+    th, fam = v.theme, v.letters
+    if until <= 0:
+        return []
+    rise, leave = 34 * math.exp(-since / 0.05), min(1.0, max(0.0, until) / 0.08)
+    grow = 1 + 0.16 * math.exp(-since / 0.07) * math.cos(since * 24) if since < 0.6 else 1.0
+    common = min(80.0, 88000 / max(measure(x.replace("*", ""), 100, 800, fam) for x in lines))
+
+    def row(k: str, line: str, at: float, size: float) -> list[Element]:
+        letters, _ = _row(k, line, at, size, th.light, th.frame_light, fam)
+        edge = [Text(f"{e.id}o", text=e.text, x=e.x, y=e.y, size=e.size, weight=800, family=fam, align="start", fill=th.dark, stroke=th.dark, stroke_width=size * 0.24) for e in letters]
+        return [*edge, *letters]
+
+    kids, at = [], 0.0
+    for k, x in enumerate(lines):
+        alone = x.startswith("*") and x.endswith("*") and x.count("*") == 2
+        size = min(common * 1.5, 88000 / measure(x.replace("*", ""), 100, 800, fam)) if alone else common
+        at += size * 0.62 if k else 0.0
+        kids += row(f"{id}_l{k}_", x, at, size)
+        at += size * 0.62
+    out: list[Element] = [Group(id, x=W / 2, y=y + rise, children=kids, opacity=leave).scale(grow)]
+    if note and note_since is not None and note_since >= 0:
+        small = min(50.0, 80000 / measure(note.replace("*", ""), 100, 800, fam))
+        out.append(Group(f"{id}_note", x=W / 2, y=y + at + small * 0.95 + 20 * math.exp(-note_since / 0.05), opacity=leave, children=row(f"{id}_n_", note, 0, small)))
+    return out
+
+
+def dive(id: str, outside: list[Element], inside: list[Element], at: float, *, dur: float = 0.8, x: float = W / 2, y: float = H / 2, zoom: float = 6.0, back: bool = False, ring: str = "#ffffff") -> Group:
+    """The camera goes into a point of a scene and what is inside it opens: the bite of a leg, the screen of a phone, the drop of a glass.
+
+    outside: the scene; inside: what is within, drawn for the whole frame (usually `[s.pixels("in", draw)]`). It ARRIVES at `at` (seconds of the scene), when the inside fills the frame.
+    x, y: the point, in px. back: the other way: at `at - dur` the inside fills the frame, and at `at` the scene outside is whole again."""
+    from vectorframes.elements import Ellipse
+
+    def u(t: float) -> float:
+        q = min(1.0, max(0.0, (t - at + dur) / dur))
+        return 1 - q if back else q
+
+    near = Beat(lambda t: zoom ** (u(t) ** 1.6))
+    slide = lambda p, middle: Beat(lambda t: p + (middle - p) * min(1.0, u(t) * 1.25))
+    far = math.hypot(max(x, W - x), max(y, H - y)) + 40
+    size = Beat(lambda t: far * max(0.0, (u(t) - 0.3) / 0.7) ** 2.2)
+    seen = Beat(lambda t: float(u(t) > 0.3))
+    px, py = slide(x, W / 2), slide(y, H / 2)
+    world = Group(f"{id}_out", x=px, y=py, scale_x=near, scale_y=near, opacity=Beat(lambda t: float(u(t) < 0.999)), children=[Group(f"{id}_pin", x=-x, y=-y, children=outside)])
+    # the hole is still and its group grows; what is inside shrinks by the same amount, so that it stays in its place
+    grow = Beat(lambda t: max(0.002, size.value(t) / 100))
+    still = Group(f"{id}_still", x=Beat(lambda t: -px.value(t) / grow.value(t)), y=Beat(lambda t: -py.value(t) / grow.value(t)), scale_x=Beat(lambda t: 1 / grow.value(t)), scale_y=Beat(lambda t: 1 / grow.value(t)), children=inside)
+    lens = Group(f"{id}_in", opacity=seen, x=px, y=py, scale_x=grow, scale_y=grow, clip=Ellipse(f"{id}_hole", rx=100), children=[still])
+    edge = Ellipse(f"{id}_edge", x=px, y=py, rx=size, fill=None, stroke=ring, stroke_width=18, opacity=Beat(lambda t: float(0.3 < u(t) < 0.999)))
+    return Group(id, children=[world, lens, edge])
+
+
 def signs(v: Pulse, now: float) -> list[Element]:
     out: list[Element] = []
     for k, (s, since, left) in enumerate(v.open_signs(now)):
         d = s.data
         if s.kind == "sign":
             n = None if d["note_at"] is None else since if d["note_at"] == s.a else v.clock.at(s.a) + since - v.clock.at(d["note_at"])
+            if d["bare"]:
+                out += bare(f"p{k}", d["lines"], d["y"] * SCALE, since, v, note=d["note"], note_since=n, until=left)
+                continue
             out += plate(f"p{k}", d["lines"], d["y"] * SCALE, since, v, number=d["number"], note=d["note"], note_since=n, until=left)
         elif s.kind == "shout":
             x, y = d["at"](now) if callable(d["at"]) else d["at"]
@@ -232,4 +362,4 @@ def signs(v: Pulse, now: float) -> list[Element]:
     return out
 
 
-__all__ = ["Beat", "Coarse", "Part", "Pixels", "build", "frame", "held", "plate", "scene_svg", "signs"]
+__all__ = ["Beat", "Coarse", "Part", "Pixels", "bare", "build", "dive", "frame", "held", "plate", "scene_svg", "signs", "still", "window"]

@@ -63,6 +63,7 @@ from vectorframes.irasuto_props import (  # noqa: F401 (the box of pieces: use w
     trophy,
     yarn,
 )
+from vectorframes.irasuto_snake import Snake
 
 W, H, FLOOR = 1080, 1920, 1500            # FLOOR: where people stand, above the captions
 PALETTE = {"pink": "#e8808a", "sky": "#6fa8d6", "leaf": "#7fb77e", "sun": "#f0b95a", "lilac": "#a78bc4", "navy": "#46525c", "cream": "#fdf3dd", "blush": "#fdeef0", "ice": "#e6f3fb", "ink": "#4a4048"}
@@ -91,6 +92,11 @@ def pet(id, breed="shiba", x=W / 2, y=FLOOR, size=1.5, **what):
 def bird(id, breed="pigeon", x=W / 2, y=FLOOR, size=3.0, **what):
     """A bird: a breed of irasuto_birds.BIRDS. Then .feel, .walk, .fly, .glide, .swim, .peck, .call... and .element(seconds). With the same size as a person it has its real scale, and a pigeon is small."""
     return Bird(id, breed, x=x, y=y, size=size, **what)
+
+
+def snake(id, x=W / 2, y=FLOOR, size=1.4, **what):
+    """A snake in its rings, or way="slither". coat: lancehead, green, rattle, grey. Then .strike(at, to=(x, y)), .feel... and .element(seconds)."""
+    return Snake(id, x, y, size, **what)
 
 
 def page(id="page", color="#ffffff"):

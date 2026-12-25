@@ -43,12 +43,16 @@ from vectorframes.charts import bars
 from vectorframes.deform import squash, wave
 from vectorframes.drawing import contact
 from vectorframes.irasuto_cast import saved
+from vectorframes.irasuto_snake import Snake
 from vectorframes.motion import SplitText, counter, rise, spread
 from vectorframes.moves import bounce, drop, headbop, heartbeat, pop, wiggle
 from vectorframes.nature import bush, cloud, grass, ridge, tree, water
 from vectorframes.particles import confetti, dust, rays, ring, sparks
 from vectorframes.people import person, walk
 from vectorframes.pixelscape import pixelscape
+from vectorframes.pulse import Body, Vessel
+from vectorframes.pulse.body import arrive, healed
+from vectorframes.pulse.film import window
 from vectorframes.scenery import scenery
 from vectorframes.shaders import Blend, flicker, glitch, neon, vignette
 from vectorframes.space import Space
@@ -224,6 +228,29 @@ offer, ever = word("offer", "Es gratis", 540, 330, 170), word("ever", "para siem
 show("trazos-a-mano", mark(part(offer, "gratis"), "highlight", at=0.2, color=GOLD, id="hi"), offer, ever, mark(part(offer, "gratis"), "circle", at=0.5, color=RED, id="ci", width=16), mark(ever, "scratch", at=1.0, color=INK, width=17),
      arrow("why", (330, 790), (420, 590), at=1.45, bend=-0.35, color=RED, width=18), word("month", "solo 1 mes", 540, 870, 110, RED, opacity=keys((0, 0), (1.25, 0), (1.35, 1))), mark((250, 815, 830, 925), "double", at=1.85, color=RED, id="db", width=16),
      sparkle("spk", at=0.9, x=905, y=190, color=GOLD, size=90))
+
+# the inside of a body: what a venom does, and how it heals
+wall = Vessel(cut={(1, 0, 0): healed(0.5, 2.3, 0.3), (1, 0, 1): healed(0.8, 2.5, 0.3), (1, 1, 1): healed(0.65, 2.4, 0.3)}, gap={(1, 0): healed(1.0, 2.2, 0.3)})
+
+
+def inside(c, t):
+    b = Body(c, t, at=(33, 40), zoom=1.05, centre=(180, 320), loop=D * 4)
+    b.tissue(max(0.0, min(1.0, t - 0.8) * (1 - max(0.0, t - 2.0) / 0.8)))
+    b.vessel(wall, t, flow=t, mood="wow" if 0.5 < t < 2.2 else "happy")
+    for k in range(5):
+        b.spill(wall, 1, 0, k, t - 1.05 - 0.2 * k)
+    for (n, side), cut in {(0, -1): 0.5, (1, 1): 0.8}.items():
+        x, y = arrive(t - cut + 0.1, (33 + 190 * side, 260), wall.thread(1, 0, n)) if t < 1.0 else arrive(t - 1.4, wall.thread(1, 0, n), (33 + 110 * side, 140))
+        b.toxin(x, y, bite=float(0 <= t - cut < 0.15), asleep=min(1.0, max(0.0, (t - 1.9 - 0.15 * n) / 0.12)))
+        if t > 1.5:
+            b.antibody(*arrive(t - 1.9 - 0.15 * n, (33, -20), b.toxin_middle(x, y)), 0.8, grip=float(t > 1.9 + 0.15 * n))
+
+
+show("cuerpo-por-dentro", window("in", inside, x=540, y=540), background="#120a2c")
+boot = Path("boot", d="M-60 -330V-70C-60 -40 -70 0 -66 0H150C150 -44 110 -72 66 -84V-330Z", fill="#8a5a3c", x=250, y=900)
+sole = Path("sole", d="M-74 -14H156V16H-74Z", fill="#4b3226", x=250, y=900)
+bite = Snake("viper", 790, 920, 1.5, facing=-1).feel("angry", at=0.4).strike(1.3, to=(330, 800)).feel("calm", at=2.0).element(D)
+show("serpientes", Rect("grass", x=540, y=1000, w=W, h=240, fill="#bcd99a"), boot, sole, sparks("hurt", 1.3, color=RED, reach=190, x=330, y=800), bite, background="#e4f0d4")
 
 # tricks: a zip that opens a scene, where a glass fills
 glass = Glass("glass", 330, 520, "#f2a33c", x=540, y=930, foam="#fff4d8").pour(0.95, 1.2, 0.8)

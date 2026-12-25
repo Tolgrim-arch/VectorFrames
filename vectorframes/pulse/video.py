@@ -161,12 +161,13 @@ class Pulse:
         if sound:
             self.on(f"{kind}s", a, sound, step=7, gain=gain)
 
-    def sign(self, a: float, b: float, lines: list[str], *, number: int | None = None, note: str = "", note_at: float | None = None, y: float = 88, size: str = "big", sound: str = "pop") -> None:
+    def sign(self, a: float, b: float, lines: list[str], *, number: int | None = None, note: str = "", note_at: float | None = None, y: float = 88, size: str = "big", sound: str = "pop", bare: bool = False) -> None:
         """The plate with what this part is about, from beat a to beat b. note: a second line that opens at beat note_at.
-        With b after the last beat it stays through the loop: sign(63, 64 + 7.75, ...) opens at 63 and is already there in the first frame."""
+        With b after the last beat it stays through the loop: sign(63, 64 + 7.75, ...) opens at 63 and is already there in the first frame.
+        bare: letters alone with a dark edge, no card: for a picture that must be seen whole. A line that is all in asterisks is then larger."""
         if note_at is not None and note_at < a:
             note_at += self.clock.beats
-        self._sign("sign", a, b, sound, 0.5, lines=lines, number=number, note=note, note_at=note_at, y=y, size=size)
+        self._sign("sign", a, b, sound, 0.5, lines=lines, number=number, note=note, note_at=note_at, y=y, size=size, bare=bare)
         if note and note_at is not None and note_at != a:
             self.on("notes", note_at % self.clock.beats, "blip", step=4, gain=0.3)
 
@@ -245,7 +246,7 @@ class Pulse:
             d, t = s.data, now + self.clock.duration if now < self.clock.at(s.a) - 1e-6 else now
             if s.kind == "sign":
                 n = None if d["note_at"] is None else t - self.clock.at(d["note_at"])
-                hud.plate(c, d["lines"], d["y"], since, self.theme, number=d["number"], note=d["note"], note_since=n, until=left, size=d["size"])
+                hud.plate(c, d["lines"], d["y"], since, self.theme, number=d["number"], note=d["note"], note_since=n, until=left, size=d["size"], bare=d["bare"])
             elif s.kind == "tag":
                 hud.label(c, d["text"], at(d["at"]), at(d["to"]), since, self.theme, colour=d["colour"], until=left, side=d["side"])
             elif s.kind == "shout":
