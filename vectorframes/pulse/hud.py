@@ -104,7 +104,7 @@ def _framed(c: Canvas, x: float, y: float, w: float, h: float, th: Theme, fill: 
 
 @_legible
 def plate(c: Canvas, lines: list[str], y: float, since: float, th: Theme, *, number: int | None = None, note: str = "", note_since: float | None = None, x: float | None = None,
-          until: float | None = None, size: str = "big") -> float:
+          until: float | None = None, size: str = "big", bare: bool = False) -> float:
     """The sign that says what is being seen: one or two big lines, a numbered seal and a small second line. It opens in three frames and rings once.
 
     until: seconds left before it leaves. Returns the y under it.
@@ -115,6 +115,17 @@ def plate(c: Canvas, lines: list[str], y: float, since: float, th: Theme, *, num
     if until is not None and until < 0.07:
         grow = until / 0.07
     x = c.w / 2 if x is None else x
+    if bare:
+        y += round(6 * math.exp(-since / 0.05))
+        for t in lines:
+            now = "big" if t.startswith("*") and t.endswith("*") and t.count("*") == 2 and size == "bold" else size
+            if letters.width(t.replace("*", ""), now) > c.w - 12:
+                raise ValueError(f"the line {t!r} does not fit in the canvas: shorten it, split it in two or use size='bold'")
+            write(c, t, x, y, th.light, size=now, align="center", accent=th.frame_light, outline=th.dark)
+            y += letters.height(now) + 10
+        if note and (since if note_since is None else note_since) >= 0:
+            write(c, note, x, y, th.light, align="center", accent=th.frame_light, outline=th.dark)
+        return y
     big = letters.height(size)
     inner = max(letters.width(t.replace("*", ""), size) for t in lines)
     tall = [0, *[5 if any(len(unicodedata.normalize("NFD", ch)) > 1 for ch in t) else 0 for t in lines[1:]]]      # room for the accents under another line

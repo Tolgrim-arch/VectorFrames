@@ -15,6 +15,7 @@ pulse = v                                    # the name that the commands look f
 - `v.sign(a, b, ["¿QUÉ LO", "*MUEVE*?"], number=2, note="...", note_at=22)`: the plate; asterisks give the accent colour. Up to about 20 letters a line in `big`. A sign that starts at beat 0 is already open in the first frame, but then it appears from nothing when the video repeats: `v.sign(63, 64 + 7.75, ...)` opens before the end and stays through the loop.
 - `v.tag(a, b, "MOTOR", at, to, side=)`: a name with its line. `at` (the thing) and `to` (the label) are points or functions of `t`: `lambda t: cam(t).point(1, 2, 0)`.
 - `v.shout(beat, "×2", (260, 300))`, `v.say(a, b, "¡AY!", (x, y))` for a character.
+- `bare=True` in `v.sign`: letters with a dark edge and no plate, for a picture that must be seen whole; a line all in asterisks is larger.
 - Decorators: `@v.draw f(c, t)` the picture; `@v.over f(c, t)` counters on top; `@v.blur f(t) -> n` how many moments are mixed; `@v.sound f(track)`.
 - Free area for text: x 8 to 352, y 52 to 500, and under y 330 only to x 306 (the buttons of the apps). `check` measures it.
 
@@ -52,9 +53,10 @@ def opening(s):
 ```
 Elements of VectorFrames at 1080x1920: characters, hands, shaders, deformations, finishes. `s.at(beat)` is the second of the scene (for `keys`, `at=`); `s.of(f)` an animation that is a function of the beat of the video; `Beat(f)` the same with the seconds
 of the scene; `s.duration`, `s.start`. `s.pixels(id, draw, w=1080)` is a window: `draw(c, t)` is a drawing as always, with t in seconds of the video. `v.glow`, `v.count` and the rest also take seconds of the video: `t + s.start`.
-Signs are sharp cards; `v.tag` and `v.say` are for videos that are all pixels. `@v.overlay` goes above every scene. If a hand pushes something, take the contact from it: `hand.where(t)`. Whole ones: `projects/siete-estilos/video.py`, and a commercial, `projects/fizzpop/video.py` (a camera that leaves a poster and closes the loop, a crowd that dances, 134 sounds).
+Signs are sharp cards; `v.tag` and `v.say` are for videos that are all pixels. `@v.overlay` goes above every scene. If a hand pushes something, take the contact from it: `hand.where(t)`. `dive(id, outside, inside, at, x=, y=)` goes into a point of a scene, where another picture opens, and `back=True` comes out. The inside of a body, cells and snakes: skill `vf-body`. Whole ones: `projects/siete-estilos/video.py`, and a commercial, `projects/fizzpop/video.py` (a camera that leaves a poster and closes the loop, a crowd that dances, 134 sounds).
 
 ## Speed
+**A place of `scenery` or a page with texture that does not move goes in `still("bg", place.element("p", 4), zoom=1.6)`** (from `vectorframes.pulse`): painted once, not in each frame. Without it a film with two places was going to take an hour. `zoom`: how near the camera comes.
 A frame with one machine takes 0.1 to 0.3 s; the render uses every core and writes `video_part.mp4` until it ends. 34 s took a few minutes on 4 cores. Sharp scenes full of finishes, neon or water take 1 to 5 s a frame: 38 s of them, under 7 minutes on 4 cores. Run `render` in the background with a limit of one hour; it says how much is left. Meanwhile nothing in the project may change: write its texts and notes before. Drawings that are held (`stepped`, `boil=8`) are drawn once. Try parts: `preview --beats`, or `v.render(out, start=, end=)` in Python.
 **Gears, engines, motors, pistons, chains, cuts and X-rays already exist**: `references/machines.md`.
 If a piece is missing, add it to `vectorframes/pulse/solid.py` and not to the video: the next one will need it.

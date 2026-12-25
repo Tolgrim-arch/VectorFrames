@@ -36,6 +36,7 @@ from vectorframes.elements import PAGE, Element, Extent, Gradient, Group, Path, 
 from vectorframes.place_rooms import FURNITURE
 from vectorframes.place_shops import cup_mark, flower, star
 from vectorframes.place_streets import ring
+from vectorframes.place_water import before, surface
 from vectorframes.place_work import bar
 from vectorframes.shaders import Blend, Effect, Matte, Shader
 from vectorframes.space import Space
@@ -332,6 +333,7 @@ class Place:
         self.clouds: list[tuple[list[tuple[float, float, float]], float]] = CLOUDS
         self.sway: Any = 0.0                                                       # metres that everything leans to the right for each metre of height; an `Anim` in an earthquake
         self.things: list[tuple[Any, ...]] = []                                    # see `amid`
+        self.water: Any = None                                                     # see `flood`
 
     # ------------------------------------------------------------------ building
     def add(self, *body: Face, marks: Sequence[Face] = (), **kw: Any) -> Sheet:
@@ -437,6 +439,7 @@ class Place:
     # ------------------------------------------------------------------ pieces: see place_pieces.py
     from vectorframes.place_pieces import bough, crown, dabs, drum, front, lantern, lay, leaves, pot, tiles, window, wire, wobble
     from vectorframes.place_signs import on_side, write
+    from vectorframes.place_water import afloat, flood
 
     # ------------------------------------------------------------------ light
     @property
@@ -655,7 +658,8 @@ class Place:
         cam = (camera or Camera()).at(t)
         eye = _Eye(self.space, cam)
         figures = [(f, (_at(f.x, t), _at(f.y, t), _at(f.z, t))) for f in self.figures]
-        shown = [s for s in self.now(t) if s.seen and (not s.out or dot(s.out, minus(eye.here, s.body[0][0][0])) > 1e-6)]
+        sheets = surface(self, eye, self.now(t), t) if self.water else self.now(t)
+        shown = [s for s in sheets if s.seen and (not s.out or dot(s.out, minus(eye.here, s.body[0][0][0])) > 1e-6)]
         out: list[Element] = []
         if nearer is None:
             turned = math.tan(math.radians(cam[3])) * self.space.f
@@ -664,6 +668,8 @@ class Place:
             shown = [s for s in shown if max(eye._view(q)[2] for p, _ in s.body for q in p) < nearer and (floor or not _ground(s))]
         for i, s in enumerate(_far_first(shown, eye)):
             out += self._sheet(i, s, eye, figures, f"{prefix}{i}")
+        if self.water and nearer is not None:
+            out += before(self, eye, t, nearer, prefix)
         for k, lamp in enumerate(self.lamps if nearer is None else ()):
             if lamp.halo and eye._view(lamp.at)[2] > 0.2:
                 x, y = eye.point(*lamp.at)
@@ -692,10 +698,10 @@ class Place:
         return round(min(t, max(born) + 0.02), 4) if born else None
 
     def _live(self, t: float) -> list[float]:
-        """What also changes: how much it leans, and the level of each lamp."""
-        if not isinstance(self.sway, Anim) and not self.sway and all(k.level is None for k in self.lamps[:6]):
+        """What also changes: how much it leans, the level of each lamp, and at the end the height of the water and its time."""
+        if not isinstance(self.sway, Anim) and not self.sway and all(k.level is None for k in self.lamps[:6]) and not self.water:
             return []
-        return [round(_at(self.sway, t), 5), *(1.0 if k.level is None else round(max(0.0, min(1.0, _at(k.level, t))), 3) for k in self.lamps[:6])]
+        return [round(_at(self.sway, t), 5), *(1.0 if k.level is None else round(max(0.0, min(1.0, _at(k.level, t))), 3) for k in self.lamps[:6]), *((round(self.water.at(t), 4), round(t, 3)) if self.water else ())]
 
     def sky(self, prefix: str = "p", more: float = 0) -> list[Element]:
         """Paint for behind: more px at each side, for a camera that turns."""
@@ -746,7 +752,7 @@ class Place:
             while amid and amid[0][0] >= than:
                 far, things, standing = (*amid.pop(0), False)[:3]
                 kids.extend(things)
-                if not standing or self._nearer(far, cam, dur):
+                if not standing or self.water or self._nearer(far, cam, dur):
                     kids.append(_Layer(f"{id}_w{len(within) + len(self.things) - len(amid) - 1}", place=self, camera=cam, dur=dur, shadow_fps=shadow_fps, cut=far, floor=not standing))
 
         for i, f in enumerate(sorted(self.figures, key=depth, reverse=True)):
@@ -761,7 +767,7 @@ class Place:
             m = 0.75 * f.px
             who = f.el if same and not now else Shader(f"{id}_t{i}", [f.el], _affine_now(now) if now else _affine(mul, plus), area=(-m, -f.px - m * 0.6, 2 * m, f.px + m))
             kids.append(Group(f"{id}_f{i}", x=x, y=y, scale_x=s, scale_y=s, children=[who]))
-            if self._in_front(f, cam, dur):
+            if self.water or self._in_front(f, cam, dur):
                 kids.append(_Layer(f"{id}_l{i + 1}", place=self, camera=cam, dur=dur, shadow_fps=shadow_fps, over=f))
         between(-1e9)
         return Group(id, children=kids)
@@ -804,8 +810,8 @@ class Place:
         depth = [dot(q, self.sun) for s in self.sheets if s.casts for p, _ in s.body for q in p] + [dot(q, self.sun) for q in seen]
         span = [(min(d), max(d)) for d in ([dot(q, u) for q in seen], [dot(q, v) for q in seen], depth)]
         return {"w": self.w, "h": self.h, "sun": self.sun, "u": u, "v": v, "mid": [round((a + b) / 2, 3) for a, b in span], "half": [round((b - a) / 2 + 0.3, 3) for a, b in span], "eye": eye, "yaw": math.atan2(self.space.s, self.space.c),
-                "f": self.space.f, "horizon": self.space.horizon, "cx": self.space.cx, "focus": self.focus, "key": li.key, "blue": li.blue, "ember": li.ember, "peach": li.peach, "veil": li.veil, "veiled": li.veiled, "air": li.air, "aired": li.aired,
-                "lamps": [{"at": k.at, "color": k.color, "reach": k.reach, "power": round(k.power, 3), "aim": k.aim, "halo": k.halo, "shadows": int(k.shadows)} for k in self.lamps[:6]], "live": len(self._live(0.0)), "sheets": sheets}
+                "f": self.space.f, "horizon": self.space.horizon, "cx": self.space.cx, "focus": self.focus, "key": li.key, "haze": li.haze, "blue": li.blue, "ember": li.ember, "peach": li.peach, "veil": li.veil, "veiled": li.veiled, "air": li.air, "aired": li.aired,
+                "lamps": [{"at": k.at, "color": k.color, "reach": k.reach, "power": round(k.power, 3), "aim": k.aim, "halo": k.halo, "shadows": int(k.shadows)} for k in self.lamps[:6]], "live": len(self._live(0.0)), "sheets": sheets, **({"water": self.water.data()} if self.water else {})}
 
     def _in_view(self, p: Sequence[P3]) -> list[P3]:
         """The part of a face that the camera sees, with room for it to move."""

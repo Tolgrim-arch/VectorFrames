@@ -14,8 +14,8 @@ window.VFPlaces = (() => {
   const SHADERS = {
     sun: [`in vec3 pos; in vec2 uv; out vec2 q; uniform vec3 move; ${SUN} void main(){ q=uv; gl_Position=vec4(sun(pos+move),1.); }`, CUT],
     lamp: [`in vec3 pos; in vec2 uv; out vec2 q; uniform vec3 move,at,A,B,C; uniform float reach; ${LAMP} void main(){ q=uv; vec3 v=pos+move-at; float z=dot(v,C); gl_Position=vec4(dot(v,A)/T, dot(v,B)/T, deep(max(z,1e-4),reach)*z, z); }`, CUT],
-    main: [`in vec3 pos,col,nor; in vec2 uv; out vec3 W,C,N; uniform vec3 slide; uniform float sway; ${EYE} void main(){ W=pos+slide; C=col; N=nor; gl_Position=seen(W+vec3(sway*W.y,0.,0.)); }`,
-      `in vec3 W,C,N; out vec4 o; ${SUN} ${LAMP} uniform sampler2D map; uniform sampler2D lm0,lm1,lm2,lm3,lm4,lm5; uniform vec3 key,blue,ember,peach,veil,air; uniform float veiled,aired,bias,soften,nearer; uniform int lamps;
+    main: [`in vec3 pos,col,nor; in vec2 uv; out vec3 W,C,N; uniform vec3 slide; uniform float sway; uniform vec2 mirror; ${EYE} void main(){ W=pos+slide; C=col; N=nor; vec3 p=W+vec3(sway*W.y,0.,0.); if(mirror.x>0.) p.y=2.*mirror.y-p.y; gl_Position=seen(p); }`,
+      `in vec3 W,C,N; out vec4 o; ${SUN} ${LAMP} uniform sampler2D map; uniform sampler2D lm0,lm1,lm2,lm3,lm4,lm5; uniform vec3 key,blue,ember,peach,veil,air; uniform float veiled,aired,bias,soften,nearer; uniform vec2 mirror; uniform int lamps,whole; float A;
       uniform vec3 lat[6],lcol[6],lA[6],lB[6],lC[6]; uniform vec3 lpar[6]; // reach, power, throws
       float hit(vec3 s,vec2 d,vec2 tilt){ return texture(map,s.xy+d).r<s.z+dot(tilt,d)-bias?1.:0.; }      // tilt: the depth of the surface itself at each sample, so that it never shades itself
       float far(int i,vec2 u){ return i==0?texture(lm0,u).r:i==1?texture(lm1,u).r:i==2?texture(lm2,u).r:i==3?texture(lm3,u).r:i==4?texture(lm4,u).r:texture(lm5,u).r; }
@@ -25,8 +25,9 @@ window.VFPlaces = (() => {
           for(int k=0;k<24;k++){ float g=float(k)*2.39996, r=sqrt((float(k)+.5)/24.)*.0032; s+=far(i,u+vec2(cos(g),sin(g))*r)<me?0.:1.; } a*=s/24.; }
         return min(a,1.); }
       void main(){
-        if(nearer!=0. && 1./gl_FragCoord.w>=abs(nearer)) discard; if(nearer<0. && W.y<.2 && (N.y>.9 || N==vec3(0.))) discard;     // negative: the floor does not count
-        if(N==vec3(0.)){ o=vec4(C,1.); return; }
+        A=1.; if((nearer!=0. && 1./gl_FragCoord.w>=abs(nearer)) || (nearer<0. && W.y<.2 && (N.y>.9 || N==vec3(0.)))){ if(whole==0) discard; A=0.; }     // negative: the floor does not count. whole: under water everything is painted, and only its alpha says what is nearer
+        if(mirror.x>0. && W.y<mirror.y) discard;
+        if(N==vec3(0.)){ o=vec4(C,A); return; }
         float k=-dot(N,L), hard=1., soft=1.;
         if(k>.02){ vec3 s=sun(W+N*.006)*.5+.5; hard=0.; soft=0.; vec2 tilt=vec2(dot(N,U)*wide.x,dot(N,V)*wide.y)/k/wide.z;
           for(int i=0;i<4;i++) hard+=hit(s,(vec2(i&1,i>>1)-.5)/${SM}.,tilt)*.25;
@@ -34,15 +35,44 @@ window.VFPlaces = (() => {
         vec3 edge=mix(ember,mix(ember,blue,.62),smoothstep(.5,.68,soft)); edge=mix(edge,blue,smoothstep(.66,.86,soft));
         vec3 on=mix(C*key*mix(vec3(1.),peach,smoothstep(0.,.5,soft)),air,aired), c=mix(on,mix(C*edge,veil,veiled),hard);
         for(int i=0;i<lamps;i++) c=mix(c,C*lcol[i],lamp(i));
-        o=vec4(c,1.); }`],
+        o=vec4(c,A); }`],
+    // the water of place_water.py: a grid that goes from the feet of the camera to the horizon, with the picture of what is under it, the mirror of what is over it, lines of light and foam where it touches
+    water: [`in vec3 pos; out vec3 W; uniform float level,swell,time,fan; ${EYE} void main(){ float z=.25*pow(1600.,pos.y), x=pos.x*z*fan, c=cos(yaw), s=sin(yaw); W=vec3(eye.x+x*c+z*s,level,eye.z+z*c-x*s);
+        W.y+=swell*smoothstep(40.,8.,z)*(.5*sin(1.7*W.x+.9*W.z+1.9*time)+.3*sin(-1.1*W.x+2.3*W.z+1.3*time+1.)+.2*sin(3.7*W.x-1.9*W.z+2.9*time+2.)); gl_Position=seen(W); }`,
+      `in vec3 W; out vec4 o; ${SUN} uniform sampler2D map,img,deep,glass,sky; uniform vec3 eye,color,foam,key,blue,veil,air,haze; uniform vec2 size,flow; uniform vec4 turn; uniform float veiled,aired,bias,murky,time,nearer,rain,level; uniform int people; uniform vec4 feet[8];
+      vec2 h(vec2 p){ uvec2 q=uvec2(ivec2(p)+70000); q=q*1664525u+1013904223u; q.x+=q.y*1664525u; q.y+=q.x*1664525u; q^=q>>16u; q.x+=q.y*1664525u; q.y+=q.x*1664525u; q^=q>>16u; return vec2(float(q.x&65535u),float(q.y&65535u))/65535.; }
+      float n(vec2 p){ vec2 i=floor(p),f=p-i,s=f*f*(3.-2.*f); return mix(mix(h(i).x,h(i+vec2(1,0)).x,s.x),mix(h(i+vec2(0,1)).x,h(i+1.).x,s.x),s.y); }
+      float line(vec2 p,float w){ float v=n(p)*.65+n(p*2.1+17.)*.35; return smoothstep(w,w*.45,abs(v-.5)); }
+      float ring(float r,float at,float w){ return smoothstep(w,w*.4,abs(r-at)); }
+      void main(){
+        vec2 u=gl_FragCoord.xy/size; float zw=1./gl_FragCoord.w, a=.2, b=4000.; vec2 q=W.xz-flow*time; float t=time;
+        vec2 wave=vec2(n(q*vec2(2.1,3.3)+t*.55)-n(q*vec2(2.4,2.9)-t*.5+40.), n(q*vec2(1.7,4.1)+t*.6+80.)-n(q*vec2(1.9,3.7)-t*.45+120.));
+        float drops=0.; if(rain>0.) for(int k=0;k<3;k++){ vec2 g=W.xz*2.3+float(k)*7.7, c=floor(g); float s=t*1.25+h(c+float(k)*31.).x*9., f=fract(s); vec2 e=h(c+floor(s)*13.+float(k)*5.); if(e.x<rain) drops+=ring(length(g-c-.32-.36*vec2(e.y,fract(e.x*7.))),f*.3,.035)*(1.-f)*(1.-f); }
+        float rings=0., foamy=0.; for(int i=0;i<people;i++){ float r=length((W.xz-feet[i].xy)*vec2(1.,1.25)), R=feet[i].z; foamy=max(foamy,ring(r+wave.x*.05,R,.022)); for(int k=0;k<3;k++){ float f=fract(t*.42+float(k)/3.); rings+=ring(r+wave.y*.05,R+f*1.1,.02+.02*f)*(1.-f)*.8; } }
+        float z0=texture(deep,u).r*2.-1., zs=2.*a*b/((b+a)-z0*(b-a)); vec2 bend=wave*vec2(.012,.02)*min(1.,2.5/zw); float z1=texture(deep,u+bend).r*2.-1.; zs=z0>.9999?1e5:zs;
+        vec3 under=texture(img,u+(z1<z0-.01?vec2(0.):bend)).rgb; float low=max(0.,(zs/zw-1.)*(eye.y-W.y)), see=exp(-low*5.5*murky);     // low: metres of water over what is seen there
+        vec3 s=sun(W)*.5+.5; float dark=0.; for(int i=0;i<12;i++){ float g=float(i)*2.39996, r=sqrt((float(i)+.5)/12.)*.05; dark+=texture(map,s.xy+(vec2(cos(g),sin(g))*r+wave*.09)/wide.xy).r<s.z-bias*2.?1./12.:0.; }
+        vec3 body=mix(mix(color*key,air,aired),mix(color*blue,veil,veiled),dark*.85);
+        body=mix(body,body*.8,smoothstep(.42,.72,n(q*vec2(.55,1.3)+9.)));
+        float up=normalize(eye-W).y, fres=mix(.68,.16,smoothstep(.04,.62,up));
+        vec2 m=u+vec2(wave.x*.035,wave.y*.075)*min(1.,3.2/zw); vec4 g=texture(glass,m); float hz=turn.w; vec2 at=vec2((m.x*size.x+turn.x)/turn.y,1.-clamp(2.*hz-m.y,0.,1.)); vec3 over=g.rgb+texture(sky,at).rgb*(1.-g.a);
+        vec3 c=mix(mix(body,under*mix(vec3(1.),color*1.25,.55),see),over,fres*(1.-.55*see));
+        float far=smoothstep(26.,5.,zw), w=.028+.004*zw; vec3 shine=mix(mix(foam*key,air,aired*.6),over,.25);
+        c=mix(c,shine,line(q*vec2(.75,2.3)+vec2(t*.05,t*.12),w)*smoothstep(.45,.62,n(q*vec2(.7,1.1)+50.))*.5*far*(1.-.5*dark));
+        float edge=.018+.02*n(q*9.+t*.7)+.012*sin(t*1.8+W.x*3.); foamy=max(foamy,smoothstep(edge,edge*.55,low)*step(.0001,zs-zw)); float second=smoothstep(.014,.004,abs(low-.075-.03*n(q*5.-t*.5)))*.45;
+        c=mix(c,shine,clamp(foamy*.85+second+rings*.55+drops*.7,0.,.92)*mix(1.,far,.6));
+        c=mix(c,haze,smoothstep(18.,90.,zw)*.55);
+        float al=1.; if(nearer!=0.){ float N=abs(nearer); al=zw<N?1.-(1.-fres)*exp(-max(0.,(N/zw-1.)*(eye.y-W.y))*5.5*murky):0.; if(foamy>.3&&zw<N) al=max(al,.9); }
+        o=vec4(c,al); }`],
+    folk: [`in vec3 pos; in vec2 uv; out vec2 q; out float y; uniform vec3 move; uniform vec2 mirror; ${EYE} void main(){ q=uv; vec3 p=pos+move; y=p.y; p.y=2.*mirror.y-p.y; gl_Position=seen(p); }`, `in vec2 q; in float y; out vec4 o; uniform sampler2D pose; uniform vec2 mirror; uniform vec3 key; void main(){ vec4 c=texture(pose,q); if(c.a<.5||y<mirror.y) discard; o=vec4(c.rgb/c.a*key,1.); }`],
     halo: [`in vec3 pos; out vec2 q; uniform vec3 at; uniform float size; ${EYE} void main(){ q=pos.xy; vec4 p=seen(at), d=seen(at+(eye-at)*.07); gl_Position=vec4((p.xy+pos.xy*size*cam.xy)*d.w/p.w,d.zw); }`, `in vec2 q; out vec4 o; uniform vec3 tone; uniform float power; void main(){ float a=max(0.,1.-length(q)); o=vec4(tone*a*a*.55*power,0.); }`],
     // the same small crayon as Finish("crayon") of the vector painter: smooth noise in two octaves, no marks in any direction
-    post: [`in vec3 pos; void main(){ gl_Position=vec4(pos.xy,0.,1.); }`, `uniform sampler2D img,sky; uniform vec2 slide,size; uniform vec3 turn; out vec4 o;
+    post: [`in vec3 pos; void main(){ gl_Position=vec4(pos.xy,0.,1.); }`, `uniform sampler2D img,sky; uniform vec2 slide,size; uniform vec3 turn; uniform int whole; out vec4 o;
       vec2 h(vec2 p){ uvec2 q=uvec2(ivec2(p)+70000); q=q*1664525u+1013904223u; q.x+=q.y*1664525u; q.y+=q.x*1664525u; q^=q>>16u; q.x+=q.y*1664525u; q.y+=q.x*1664525u; q^=q>>16u; float a=float(q.x&65535u)*9.5874e-5; return vec2(cos(a),sin(a)); }
       float g1(vec2 p){ vec2 i=floor(p),f=p-i,s=f*f*(3.-2.*f); return mix(mix(dot(h(i),f),dot(h(i+vec2(1,0)),f-vec2(1,0)),s.x),mix(dot(h(i+vec2(0,1)),f-vec2(0,1)),dot(h(i+1.),f-1.),s.x),s.y); }
       float n(vec2 p){ return (g1(p)+.5*g1(p*2.+37.))*.5; }
       vec3 speck(vec3 c,float a,float v,float dark,float light){ return mix(mix(c,vec3(.1,.06,.16)*a,max(0.,v)*dark),vec3(1.,.97,.88)*a,max(0.,-v)*light); }
-      void main(){ vec2 g=gl_FragCoord.xy, p=g-slide; vec2 d=vec2(n(p/4.3),n(p/4.3+300.))*3.74; vec2 u=(g+d)/size; vec4 a=texture(img,u); vec3 c=a.rgb; float k=a.a; if(turn.z>0.){ c+=texture(sky,vec2((u.x*size.x+turn.x)/turn.y,1.-u.y)).rgb*(1.-a.a); k=1.; }
+      void main(){ vec2 g=gl_FragCoord.xy, p=g-slide; vec2 d=vec2(n(p/4.3),n(p/4.3+300.))*3.74; vec2 u=(g+d)/size; vec4 a=texture(img,u); float k=a.a; vec3 c=a.rgb*(whole==1?k:1.); if(turn.z>0.){ c+=texture(sky,vec2((u.x*size.x+turn.x)/turn.y,1.-u.y)).rgb*(1.-a.a); k=1.; }
         c=speck(c,k,n(p*vec2(.009,.013)+900.),.09,.12); c=speck(c,k,n(p/2.3+500.),.3,.33); o=vec4(c,k); }`],
   };
 
@@ -76,8 +106,18 @@ window.VFPlaces = (() => {
     P.quad = buffer([-1, -1, 0, 3, -1, 0, -1, 3, 0]); P.square = buffer([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0]);
     P.ms = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, P.ms);
     for (const [at, f] of [[gl.COLOR_ATTACHMENT0, gl.RGBA8], [gl.DEPTH_STENCIL_ATTACHMENT, gl.DEPTH24_STENCIL8]]) { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, f, W, H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r); }
-    P.flat = texture(gl.RGBA8, W, H, gl.LINEAR); P.ff = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, P.ff); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, P.flat, 0);
+    P.flat = texture(gl.RGBA8, W, H, gl.LINEAR); P.ff = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, P.ff); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, P.flat, 0); P.size = [W, H];
     P.white = texture(gl.R8, 1, 1, gl.NEAREST); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1, 1, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([255]));
+  }
+
+  function pool() {                                                              // what only a place with water needs: the depth of the picture, a mirror of half its size, and the grid
+    if (P.mirror) return;
+    const [W, H] = P.size, w = W >> 1, h = H >> 1;
+    P.deep = texture(gl.DEPTH24_STENCIL8, W, H, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, P.ff); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.TEXTURE_2D, P.deep, 0);
+    P.glass = texture(gl.RGBA8, w, h, gl.LINEAR); P.mirror = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, P.mirror); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, P.glass, 0);
+    const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH24_STENCIL8, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, r);
+    const v = [], n = 40, m = 120, at = (i, j) => [i / n * 2 - 1, j / m, 0]; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) v.push(...at(i, j), ...at(i + 1, j), ...at(i + 1, j + 1), ...at(i, j), ...at(i + 1, j + 1), ...at(i, j + 1));
+    P.grid = buffer(v); P.cells = n * m * 6;
   }
 
   // ------------------------------------------------------------------ loading a place
@@ -92,7 +132,7 @@ window.VFPlaces = (() => {
   const newell = p => { const n = [0, 0, 0]; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); }); return unit(n); };
   const picture = async (u, w, h) => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(i, 0, 0, w, h); return c; };
   async function load(S) {
-    start(S.w, S.h);
+    start(S.w, S.h); if (S.water) pool();
     const v = [], runs = [], casts = [];
     const put = (p, col, n, plane, uv) => { const a = v.length / 11; for (const i of ears(p, plane)) v.push(...p[i], ...col, ...n, ...(uv ? uv[i] : [-1, -1])); return [a, v.length / 11 - a]; };
     for (const s of S.sheets) {
@@ -102,10 +142,11 @@ window.VFPlaces = (() => {
     }
     const figures = [];
     for (const f of S.figures) {
-      const h = f.tall * .6, t = f.tall, q = [[-h, -.05 * t, 0], [h, -.05 * t, 0], [h, 1.15 * t, 0], [-h, 1.15 * t, 0]], poses = [];
-      for (const u of f.poses) { const c = await picture(u, POSE, POSE), g = c.getContext("2d"); g.globalCompositeOperation = "source-in"; g.fillStyle = "#fff"; g.fillRect(0, 0, POSE, POSE); g.globalCompositeOperation = "destination-over"; g.fillStyle = "#000"; g.fillRect(0, 0, POSE, POSE);
+      const h = f.tall * .6, t = f.tall, q = [[-h, -.05 * t, 0], [h, -.05 * t, 0], [h, 1.15 * t, 0], [-h, 1.15 * t, 0]], poses = [], painted = [];
+      for (const u of f.poses) { const c = await picture(u, POSE, POSE), g = c.getContext("2d"); if (S.water) { const x = texture(gl.RGBA8, POSE, POSE, gl.LINEAR); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); painted.push(x); }
+        g.globalCompositeOperation = "source-in"; g.fillStyle = "#fff"; g.fillRect(0, 0, POSE, POSE); g.globalCompositeOperation = "destination-over"; g.fillStyle = "#000"; g.fillRect(0, 0, POSE, POSE);
         const x = texture(gl.R8, POSE, POSE, gl.LINEAR); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RED, gl.UNSIGNED_BYTE, c); poses.push(x); }
-      figures.push({ run: put(q, [0, 0, 0], [0, 0, 1], [0, 0, 1], [[0, 1], [1, 1], [1, 0], [0, 0]]), poses, casts: f.casts });
+      figures.push({ run: put(q, [0, 0, 0], [0, 0, 1], [0, 0, 1], [[0, 1], [1, 1], [1, 0], [0, 0]]), poses, painted, tall: t, casts: f.casts });
     }
     const wide = S.w + 2 * S.more, back = await picture(S.sky, wide, S.h), sky = texture(gl.RGBA8, wide, S.h, gl.LINEAR); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, back);
     for (const l of S.lamps) { l.B = unit(cross(Math.abs(l.aim[1]) < .9 ? [0, 1, 0] : [0, 0, 1], l.aim)); l.A = cross(l.B, l.aim); if (l.shadows) l.map = depthMap(LM); }
@@ -116,7 +157,7 @@ window.VFPlaces = (() => {
   function project(S, c, p) { const a = S.yaw + c[3] * Math.PI / 180, x = p[0] - c[0], y = p[1] - S.eye[1] - c[1], z = p[2] - c[2], d = x * Math.sin(a) + z * Math.cos(a), m = S.f * c[4] / d; return [S.cx + m * (x * Math.cos(a) - z * Math.sin(a)), S.horizon - m * y]; }
   function draw(R, now, over, bare) {
     const live = R.S.live ? now.slice(-R.S.live) : [0], level = i => live.length > 1 ? live[1 + i] : 1; if (R.S.live) now = now.slice(0, -R.S.live);      // how much everything leans, and the level of each lamp
-    const { S, runs, casts, figures } = R, W = S.w, H = S.h, c = now.slice(0, 5), poses = figures.map((_, i) => now.slice(5 + 4 * i, 9 + 4 * i)), rest = now.slice(5 + 4 * figures.length), time = now[now.length - 1];
+    const { S, runs, casts, figures } = R, W = S.w, H = S.h, c = now.slice(0, 5), poses = figures.map((_, i) => now.slice(5 + 4 * i, 9 + 4 * i)), rest = now.slice(5 + 4 * figures.length), time = now[now.length - 1], wet = S.water && live[live.length - 2] > .003 ? live[live.length - 2] : 0;
     const attrs = () => { gl.bindBuffer(gl.ARRAY_BUFFER, R.b); [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 2, 36]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, o); }); };
     const plain = b => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); [1, 2, 3].forEach(i => gl.disableVertexAttribArray(i)); };
     const light = { U: S.u, V: S.v, L: S.sun, mid: S.mid, wide: S.half };
@@ -135,8 +176,9 @@ window.VFPlaces = (() => {
     if (box) { gl.enable(gl.SCISSOR_TEST); gl.scissor(...box); }
     bind(0, R.sun.map); S.lamps.forEach((l, i) => { if (l.map) bind(2 + i, l.map.map); }); for (let i = S.lamps.length; i < 6; i++) bind(2 + i, P.white);
     const six = f => { const a = S.lamps.map(f).flat(); while (a.length < 18) a.push(0); return a; };
-    attrs(); use(P.main, { ...light, ...eye, map: 0, lm0: 2, lm1: 3, lm2: 4, lm3: 5, lm4: 6, lm5: 7, key: rgb(S.key), blue: rgb(S.blue), ember: rgb(S.ember), peach: rgb(S.peach), veil: rgb(S.veil), veiled: S.veiled, air: rgb(S.air), aired: S.aired, bias: .0048 / S.half[2], soften: .0154, nearer: over ? rest[0] : 0, sway: live[0],
+    attrs(); use(P.main, { ...light, ...eye, map: 0, lm0: 2, lm1: 3, lm2: 4, lm3: 5, lm4: 6, lm5: 7, key: rgb(S.key), blue: rgb(S.blue), ember: rgb(S.ember), peach: rgb(S.peach), veil: rgb(S.veil), veiled: S.veiled, air: rgb(S.air), aired: S.aired, bias: .0048 / S.half[2], soften: .0154, nearer: over ? rest[0] : 0, whole: wet && over ? 1 : 0, mirror: [0, 0], sway: live[0],
       lamps: S.lamps.length, lat: six(l => l.at), lcol: six(l => rgb(l.color)), lA: six(l => l.A), lB: six(l => l.B), lC: six(l => l.aim), lpar: six((l, i) => [l.reach, l.power * level(i), l.map ? 1 : 0]) });
+    const sheets = () => {
     gl.enable(gl.STENCIL_TEST); gl.enable(gl.POLYGON_OFFSET_FILL); let id = 0;
     let slid = false; const slide = d => gl.uniform3fv(P.main.where.slide[0], d);
     slide([0, 0, 0]);
@@ -149,6 +191,25 @@ window.VFPlaces = (() => {
       gl.stencilFunc(gl.EQUAL, id, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP); gl.disable(gl.DEPTH_TEST); for (const [a, n] of r.marks) gl.drawArrays(gl.TRIANGLES, a, n); gl.enable(gl.DEPTH_TEST);
     }
     gl.disable(gl.STENCIL_TEST); gl.disable(gl.POLYGON_OFFSET_FILL);
+    };
+    sheets();
+    if (wet) {
+      const copy = bits => { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, P.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, P.ff); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, bits, gl.NEAREST); };
+      copy(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      const key = `${R.b_id = R.b_id || Math.random()} ${now.slice(0, 5 + 4 * figures.length)} ${live} ${S.sheets.some(s => s.v || s.t !== undefined) ? time : 0}`;
+      if (P.seen !== key) {                                                      // the mirror: the place upside down under the level of the water. Its layers share it
+        P.seen = key; gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, P.mirror); gl.viewport(0, 0, W >> 1, H >> 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+        use(P.main, { mirror: [1, wet], nearer: 0, whole: 0 }); sheets();
+        figures.forEach((f, i) => { if (!f.painted.length) return; bind(1, f.painted[poses[i][3]]); use(P.folk, { ...eye, pose: 1, move: poses[i].slice(0, 3), mirror: [1, wet], key: rgb(S.key) }); gl.drawArrays(gl.TRIANGLES, ...f.run); });
+        if (box) { gl.enable(gl.SCISSOR_TEST); }
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, P.ms); gl.viewport(0, 0, W, H); plain(P.grid);
+      bind(8, P.flat); bind(9, R.sky); bind(10, P.deep); bind(11, P.glass); bind(0, R.sun.map);
+      const feet = poses.map((p, i) => [p[0], p[2], figures[i].tall * .15, 0]).filter((p, i) => poses[i][1] < wet && poses[i][1] + figures[i].tall > wet).slice(0, 8).flat(), people = feet.length / 4; while (feet.length < 32) feet.push(0);
+      use(P.water, { ...light, ...eye, map: 0, img: 8, sky: 9, deep: 10, glass: 11, wide: S.half, color: rgb(S.water.color), foam: rgb(S.water.foam), key: rgb(S.key), blue: rgb(S.blue), veil: rgb(S.veil), air: rgb(S.air), haze: rgb(S.haze), veiled: S.veiled, aired: S.aired, bias: .0048 / S.half[2],
+        size: [W, H], flow: S.water.flow, turn: [S.more + Math.tan(c[3] * Math.PI / 180) * S.f, R.wide, 0, 1 - S.horizon / H], murky: S.water.murky, time: live[live.length - 1], nearer: over ? rest[0] : 0, rain: S.water.rain, level: wet, swell: S.water.swell, fan: 1.3 * W / S.f, people, feet });
+      gl.drawArrays(gl.TRIANGLES, 0, P.cells);
+    }
     if (!over && S.lamps.some(l => l.halo)) {
       plain(P.square); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
       for (const [i, l] of S.lamps.entries()) if (l.halo) { use(P.halo, { ...eye, at: l.at, size: l.halo, tone: rgb(l.color), power: l.power * level(i) }); gl.drawArrays(gl.TRIANGLES, 0, 6); }
@@ -156,10 +217,10 @@ window.VFPlaces = (() => {
     }
     gl.disable(gl.SCISSOR_TEST);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, P.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, P.ff); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); if (box) gl.enable(gl.SCISSOR_TEST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); if (box) { gl.enable(gl.SCISSOR_TEST); gl.scissor(box[0] ? box[0] + 6 : 0, box[1] ? box[1] + 6 : 0, Math.max(1, box[2] - 12), Math.max(1, box[3] - 12)); }      // the crayon moves each point some px: at the edge it would take nothing
     const a = project(S, [0, 0, 0, 0, 1], S.focus), b = project(S, c, S.focus);  // the crayon travels with the place: still on the screen, it would look like a dirty glass
     plain(P.quad); bind(8, P.flat); bind(9, R.sky);
-    use(P.post, { img: 8, sky: 9, size: [W, H], slide: [b[0] - a[0], a[1] - b[1]], turn: [S.more + Math.tan(c[3] * Math.PI / 180) * S.f, R.wide, over || bare ? 0 : 1] });
+    use(P.post, { img: 8, sky: 9, size: [W, H], slide: [b[0] - a[0], a[1] - b[1]], turn: [S.more + Math.tan(c[3] * Math.PI / 180) * S.f, R.wide, over || bare ? 0 : 1], whole: wet && over ? 1 : 0 });
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
   }
   function paint() {
