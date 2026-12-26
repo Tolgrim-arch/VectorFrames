@@ -7,7 +7,7 @@ from pathlib import Path as File
 from vectorframes.project import project_look
 from vectorframes.svgfile import illustration
 
-STYLE = os.environ.get("BALLOONS", "color")                                      # suave papel color comic manga juego classic
+STYLE = os.environ.get("BALLOONS", "nombre")                                     # nombre ficha sobrio suave papel color comic manga juego classic
 look, D = project_look(File(__file__).parents[2] / "styles" / "vector-irasutoya"), 8.4
 
 ana, boss = look.cast("oficinista", 300, 1650, id="ana"), look.cast("jefe", 770, 1650)

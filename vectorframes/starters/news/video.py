@@ -73,6 +73,7 @@ for a_, b_, lines, note in [
     (32.25, 43.9, ["CADA LADO TIENE", "*UNA RAZÓN*"], "empresas: Video Games Europe"), (44.25, 51.9, ["ASÍ ESTÁ", "*HOY*"], f"al {TODAY}"), (52.25, 59.9, ["ANTES DE PAGAR", "*MIRA ESTO*"], ""),
 ]:
     v.sign(a_, b_, lines, bare=True, note=note, note_at=a_ + 0.75 if note else None)
+v.called = {"boss": "La empresa"}                                                # the name on their balloons, when the id is not one
 v.say(5, 7.2, "¡Si lo pagué!", "leo")
 v.say(34, 37.9, "Obligarnos sale muy caro", "boss")
 v.say(38, 41.9, "Lo pagué para poder jugarlo", "leo")

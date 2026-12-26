@@ -7,7 +7,8 @@ import pytest
 np = pytest.importorskip("numpy")
 
 from vectorframes import beats, recipes
-from vectorframes.callouts import balloon, callout
+from vectorframes.balloons import STYLES
+from vectorframes.callouts import balloon, balloon_size, callout
 from vectorframes.composition import Composition, Scene
 from vectorframes.elements import Rect
 from vectorframes.irasuto_care import card, drip, plaster, splash
@@ -268,6 +269,7 @@ def test_names_are_also_written_in_a_video_that_is_all_pixels():
 def test_a_balloon_stays_in_the_frame_and_a_callout_leaves():
     assert "ROJO" in callout("a", "ROJO", (100, 100), (500, 500), start=1, end=2).to_svg(1.5)
     assert callout("a", "ROJO", (100, 100), (500, 500), start=1, end=2).prop("opacity", 2.0) == 0
-    b = balloon("b", "Una frase larga", (20, 500))
-    box = next(k for k in b.children if k.id == "b_box")
-    assert 20 + box.prop("x", 1) - box.children[0].w / 2 >= 0
+    for style in STYLES:
+        b = balloon("b", "Una frase larga", (20, 500), style=style)
+        box = next(k for k in b.children if k.id == "b_box")
+        assert 20 + box.prop("x", 1) - balloon_size("Una frase larga", style=style)[0] / 2 >= 0

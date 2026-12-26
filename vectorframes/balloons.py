@@ -8,6 +8,9 @@
     comic     yellow, thick ink, a hard shadow, letters of a comic   news, humour, a blow
     manga     a white oval drawn with a pen of two thicknesses       drama, a dispute
     juego     the box of dialogue of a videogame, with the name, that types      videogames, retro
+    nombre    white, with the name on a plate of their colour        serious or not: business, news, interviews
+    ficha     a white card with a bar of their colour, the name over what they say, all to the left      business, data, statements
+    sobrio    dark blue with a thin line and the name in their colour             money, law, night, a grave subject
 
 Body, tail and contour are one shape: the edge of both is painted first and the inside of both over it. The tail bends and follows the head; the words come one after another.
 """
@@ -26,14 +29,15 @@ from vectorframes.elements import Element, Group, Outline, Path, Rect, Text
 
 Point = tuple[float, float]
 ROUND = "'Rounded Mplus 1c', 'M PLUS Rounded 1c', Nunito, Inter, sans-serif"
-COMIC, PIXEL = f"Bangers, {ROUND}", f"'Jersey 10', {ROUND}"
+COMIC, PIXEL, PLAIN = f"Bangers, {ROUND}", f"'Jersey 10', {ROUND}", "Inter, 'Helvetica Neue', Arial, sans-serif"
 TONES = ("#2f7fc1", "#d9534f", "#2e8b6a", "#8a5cc2", "#c9721f", "#c2478d")       # for whoever has no colour of their own
 
 
 @dataclass(frozen=True)
 class Look:
     """size, row: of the letters, and from one line to the next. pad: air at each side and above, in letters. power: 0, a box with corners of `round` letters; else the exponent of an oval (2 an ellipse, 5 nearly a box).
-    edge: px of contour. shadow: (x, y, blur, colour, opacity). tail: width of its root in px, and how much it bends."""
+    edge: px of contour. shadow: (x, y, blur, colour, opacity). tail: width of its root in px, and how much it bends.
+    plate: where the name of who speaks goes: "tab" over the edge, "head" inside, over the words, "" nowhere. left: words from the left and not in the middle."""
 
     size: float
     pad: tuple[float, float]
@@ -50,6 +54,8 @@ class Look:
     tail: tuple[float, float] = (46.0, 0.22)
     tilt: float = 0.0
     capitals: bool = False
+    plate: str = ""
+    left: bool = False
 
 
 LOOKS: dict[str, Look] = {
@@ -58,10 +64,15 @@ LOOKS: dict[str, Look] = {
     "color": Look(52, (0.8, 0.52), "#2f7fc1", "#ffffff", round=0.72, tail=(50, 0.2)),
     "comic": Look(66, (0.62, 0.4), "#ffe04a", "#17101f", "#17101f", 8, round=0.16, row=1.06, family=COMIC, weight=400, shadow=(13, 14, 0, "#17101f", 1.0), tail=(62, 0.12), tilt=-2.2, capitals=True),
     "manga": Look(52, (1.25, 1.0), "#ffffff", "#14111a", "#14111a", 4, power=2.5, row=1.16, tail=(36, 0.4)),
-    "juego": Look(70, (0.62, 0.42), "#1d1b45", "#ffffff", "#ffffff", 7, round=0.0, row=0.98, family=PIXEL, weight=400, shadow=(0, 12, 0, "#0c0b22", 0.55), tail=(44, 0.0)),
+    "juego": Look(70, (0.62, 0.42), "#1d1b45", "#ffffff", "#ffffff", 7, round=0.0, row=0.98, family=PIXEL, weight=400, shadow=(0, 12, 0, "#0c0b22", 0.55), tail=(44, 0.0), plate="tab"),
+    "nombre": Look(50, (0.8, 0.56), "#ffffff", "#1f2433", "#d5d9e2", 3, round=0.5, family=PLAIN, weight=700, shadow=(0, 11, 13, "#1f2433", 0.24), tail=(44, 0.16), plate="tab"),
+    "ficha": Look(49, (0.8, 0.5), "#ffffff", "#1f2433", "#d5d9e2", 3, round=0.28, family=PLAIN, weight=700, shadow=(0, 11, 13, "#1f2433", 0.24), tail=(40, 0.1), plate="head", left=True),
+    "sobrio": Look(49, (0.82, 0.52), "#182235", "#f6f7fa", "#8d9ab3", 2.5, round=0.36, family=PLAIN, weight=700, shadow=(0, 11, 14, "#0b1220", 0.34), tail=(42, 0.14), plate="head"),
 }
 STYLES = ("classic", *LOOKS)                                                    # classic: callouts.balloon
-DEFAULT = "classic"
+DEFAULT = "nombre"                                                              # the user: with the name of who speaks, and serious (2026-12-26)
+UNNAMED = frozenset(["anchor", "bodyguard", "boss", "boy", "crowd", "dad", "dev", "doc", "doctor", "employee", "executive", "extra", "father", "friend", "gamer", "girl", "grandfather", "grandmother", "guy", "host", "kid", "man", "manager", "mom", "mother", "narrator", "nurse", "person", "player", "teenager", "toddler", "user", "woman", "worker"])   # what agents call people in code, not in the video
+NAME = 38                                                                       # letters of a name inside the box
 
 
 def style_of(name: str | None) -> str:
@@ -82,8 +93,17 @@ def _rows(text: str, look: Look) -> list[str]:
 
 
 def _tab(style: str, name: str, k: float, family: str) -> Point:
-    """The plate with the name, over the box."""
-    return (_wide(name, 50 * k, LOOKS[style], family) + 44 * k, 56 * k) if style == "juego" and name else (0.0, 0.0)
+    """Width and height of the name with its plate."""
+    look = LOOKS[style]
+    if not (look.plate and name):
+        return 0.0, 0.0
+    size, side, tall = (50, 44, 56) if style == "juego" else (36, 44, 58) if look.plate == "tab" else (NAME, 0, 50)
+    return _wide(name, size * k, look, family) + side * k, tall * k
+
+
+def _rise(style: str, tab: Point) -> float:
+    """How much of the plate is over the box."""
+    return tab[1] * (0.62 if style == "juego" else 0.5) if LOOKS[style].plate == "tab" else 0.0
 
 
 def size_of(style: str, text: str, size: float, family: str, name: str = "") -> Point:
@@ -91,8 +111,8 @@ def size_of(style: str, text: str, size: float, family: str, name: str = "") -> 
     look, k = LOOKS[style], size / 50
     s, rows = look.size * k, _rows(text, look)
     tab = _tab(style, name, k, family)
-    w = max(max(_wide(r, s, look, family) for r in rows) + 2 * look.pad[0] * s, tab[0] + 60 * k)
-    return w, s * look.row * len(rows) + 2 * look.pad[1] * s + tab[1] * 0.62
+    w = max(max(_wide(r, s, look, family) for r in rows) + 2 * look.pad[0] * s, tab[0] + (2 * look.pad[0] * s if look.plate == "head" else 60 * k))
+    return w, s * look.row * len(rows) + 2 * look.pad[1] * s + (_rise(style, tab) if look.plate == "tab" else tab[1])
 
 
 # ----------------------------------------------------------------------------- whose it is
@@ -122,9 +142,15 @@ def tones(people: Sequence[tuple[str, Sequence[str]]]) -> dict[str, str]:
     return out
 
 
+def _bright(tone: str) -> str:
+    """The same hue on a dark ground."""
+    _, c, h = colour.lch(tone)
+    return colour.from_lch(0.82, min(c, 0.11), h)
+
+
 def title(who: str) -> str:
-    """The name that the plate shows for an id: "ana" is Ana; "p1" or "extra_2" are not a name."""
-    return who[:1].upper() + who[1:] if len(who) > 2 and who.isalpha() else ""
+    """The name that the plate shows for an id: "ana" is Ana; "p1", "extra_2" or "boss" are not a name."""
+    return who[:1].upper() + who[1:] if len(who) > 2 and who.isalpha() and who.lower() not in UNNAMED else ""
 
 
 # ----------------------------------------------------------------------------- the shape
@@ -221,6 +247,7 @@ def _soft(u: float) -> float:
 COMES: dict[str, Callable[[float], float]] = {
     "suave": lambda u: _spring(u + 0.02, 15, 15), "papel": lambda u: _spring(u + 0.02, 13, 17), "color": lambda u: _spring(u + 0.02, 15, 18),
     "comic": lambda u: 0.0 if u < 0 else 1 + 0.45 * math.exp(-u / 0.045) * math.cos(26 * u), "manga": lambda u: _spring(u + 0.02, 22, 14), "juego": lambda u: 1.0,
+    **dict.fromkeys(("nombre", "ficha", "sobrio"), lambda u: 0.88 + 0.12 * _soft(u / 0.22) if u >= 0 else 0.0),     # without a bounce
 }
 LEAVES = 0.13                                                                    # seconds
 
@@ -233,7 +260,7 @@ def draw(id: str, style: str, text: str, where: Callable[[float], Point], middle
     s = look.size * k
     rows, tab = _rows(text, look), _tab(style, name, k, family)
     W, H = size_of(style, text, size, family, name)
-    top = tab[1] * 0.62                                                         # what the plate rises over the box
+    top = _rise(style, tab)                                                         # what the plate rises over the box
     w, h = W, H - top
     off = top / 2
     r = min(look.round * s, h / 2)
@@ -289,13 +316,28 @@ def draw(id: str, style: str, text: str, where: Callable[[float], Point], middle
             dyed.append((plate, "fill", str))
             out.append(Group(f"{id}_tab", x=tx, y=ty, children=[Path(f"{id}_tabe", d=_steps(tab[0] + 10 * k, tab[1] + 10 * k, 6 * k), fill=look.line, join="miter"), plate,
                                                               Text(f"{id}_tabt", text=name, size=50 * k, weight=look.weight, family=look.family, fill="#ffffff")]))
-    out.append(_words(id, style, look, rows, s, k, family, w, h, start, end, off if tab[0] else 0.0))
-    comes, last = COMES[style], end - LEAVES
+    if style == "nombre" and tab[0]:
+        plate = Path(f"{id}_tabb", d=_box(*tab, tab[1] * 0.3), fill=mine)
+        dyed.append((plate, "fill", str))
+        out.append(Group(f"{id}_tab", x=-w / 2 + 30 * k + tab[0] / 2, y=-h / 2, children=[plate, Text(f"{id}_tabt", text=name, size=36 * k, weight=look.weight, family=look.family, fill="#ffffff")]))
+    if look.plate == "head":
+        bar = Rect(f"{id}_bar", x=-w / 2 + 6 * k, w=12 * k, h=h, fill=mine)
+        if style == "ficha":
+            dyed.append((bar, "fill", str))
+            out.append(Group(f"{id}_bars", clip=Path(f"{id}_barc", d=body), children=[bar]))
+        if tab[0]:
+            wide = max(_wide(q, s, look, family) for q in rows)
+            title_ = Text(f"{id}_tabt", text=name, x=-max(wide, tab[0]) / 2 + 4 * k if look.left else 0.0, y=-h / 2 + look.pad[1] * s + tab[1] * 0.36, size=NAME * k, weight=look.weight, family=look.family, fill=mine, align="start" if look.left else "middle")
+            dyed.append((title_, "fill", str if style == "ficha" else _bright))
+            out.append(title_)
+    down = off * 0.3 if style == "juego" and tab[0] else 0.12 * tab[1] if look.plate == "tab" else tab[1] / 2
+    out.append(_words(id, style, look, rows, s, k, family, w, h, start, end, down))
+    comes, last, calm = COMES[style], end - LEAVES, style in ("nombre", "ficha", "sobrio")
 
     def grow(t: float) -> float:
         return max(0.0, comes(t - start)) * (1 - 0.35 * _soft((t - last) / LEAVES))
     tall = (lambda t: grow(t) * _soft((t - start + 0.02) / 0.14)) if style == "juego" else grow
-    whole = Group(id, x=Fn(lambda t: where(t)[0]), y=Fn(lambda t: where(t)[1]), scale_x=Fn(grow), scale_y=Fn(tall), opacity=Fn(lambda t: min(1.0, max(0.0, end - t) / 0.09) if t >= start - 1e-6 else 0.0),
+    whole = Group(id, x=Fn(lambda t: where(t)[0]), y=Fn(lambda t: where(t)[1]), scale_x=Fn(grow), scale_y=Fn(tall), opacity=Fn(lambda t: min(1.0, max(0.0, end - t) / 0.09, (t - start + 0.02) / 0.1 if calm else 1.0) if t >= start - 1e-6 else 0.0),
                  children=[Group(f"{id}_box", x=Fn(lambda t: middle(t)[0]), y=Fn(lambda t: middle(t)[1] + off), children=out)])
 
     def dye(c: str) -> None:
@@ -309,7 +351,7 @@ def draw(id: str, style: str, text: str, where: Callable[[float], Point], middle
 def _words(id: str, style: str, look: Look, rows: list[str], s: float, k: float, family: str, w: float, h: float, start: float, end: float, down: float) -> Group:
     """The letters. They come in the order in which they are read, and all of them are there long before the balloon leaves."""
     font, kids = look.family or family, []
-    y0 = -(len(rows) - 1) / 2 * s * look.row + down * 0.3
+    y0 = -(len(rows) - 1) / 2 * s * look.row + down
     many = sum(len(r.split()) for r in rows)
     pace, n = min(0.055, 0.35 / max(1, many)), 0
     letters = sum(map(len, rows))
@@ -329,7 +371,7 @@ def _words(id: str, style: str, look: Look, rows: list[str], s: float, k: float,
                               mask=Group(f"{id}_m{i}", children=[Rect(f"{id}_mr{i}", x=Fn(lambda t, f=shown: f(t) / 2), w=1, h=s * 1.3, scale_x=Fn(shown), fill="#ffffff")])))
             done += len(row)
             continue
-        x = 0.0
+        x, long = 0.0, max(_wide(r, s, look, family) for r in rows) - 8 * k if look.left else long
         for word in row.split(" "):
             since = start + (0.03 if style == "comic" else 0.07) + n * pace
             seen = lambda t, since=since: _soft((t - since) / 0.13)

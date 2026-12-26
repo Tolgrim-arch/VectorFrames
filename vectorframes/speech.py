@@ -91,9 +91,9 @@ def _things(elements: Sequence[Element], t: float, area: float) -> list[Extent]:
         if (b[2] - b[0]) * (b[3] - b[1]) < area:
             out.append(b)
         elif deep < 6:
-            for c in getattr(e, "children", ()):
+            for c in reversed(getattr(e, "children", ())):
                 walk(c, times(m, matrix(e, t)), deep + 1)
-    for e in elements:
+    for e in reversed(elements):                                               # from the front: a room of hundreds of pieces does not leave a card uncounted
         walk(e, STILL, 0)
     return out
 
@@ -161,36 +161,38 @@ def place(elements: Sequence[Element], who: str, start: float, end: float, text:
         (x0, y0, x1, y1), rail = platforms.scaled(W, H)
         x0, x1 = x0 - 25, x1 + 25                                              # its letters begin some 27 px inside
     y0 = max(y0, ceiling)
-    air = 34 if balloons.style_of(style) == "classic" else 62                  # the tail of the others bends: it needs where
+    air = 34 if balloons.style_of(style) == "classic" else 62                  # the tail of the others bends: it likes some room, but never at the price of covering something
     scenes = []
     for t, mine in look:
         faces = [b for p in people if p != who and (b := head(elements, p, t))]
         bodies = [b for p in people if (b := _seen(elements, p, t))]
         cards = [b for e in elements for _, p in _people(e) for _, shown, at in p.person.get("shows", ()) if at < end and (b := _seen(elements, shown, t))]
         words = [(q.x0, q.y0, q.x1, q.y1) for q in text_boxes([e for e in elements if not isinstance(e, Said)], t)]
-        scenes.append((mine, faces, bodies, [*cards, *words, *taken], _things(elements, t, 0.25 * W * H)))
+        things = _things(elements, t, 0.25 * W * H)
+        read = [b for b in things if any(_over(b, q) > 0.6 * _size(q) for q in words)]     # cards: their pictures count as much as their words
+        scenes.append((mine, faces, bodies, [*cards, *words, *read, *taken], [b for b in things if b not in read]))
 
     def cost(cx: float, cy: float) -> float:
         b, out = (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), 0.0
+        hides = doubt = 0.0                                                             # the worst moment: a card that comes at the end has to be read too
         for mine, faces, bodies, solid, things in scenes:
             far = _gap(b, mine)
-            out += 0.012 * max(0.0, far - air) + (0.05 * (air - 4 - far) if far < air - 4 else 0.0) + (1.2 if far < 10 else 0.0) + (2.0 if _over(b, mine) else 0.0) + 60 * _over(b, mine) / _size(mine)
+            out += 0.012 * max(0.0, far - air) + (0.05 * (30 - far) if far < 30 else 0.0) + 0.01 * max(0.0, air - 4 - max(30.0, far)) + (1.2 if far < 10 else 0.0) + (2.0 if _over(b, mine) else 0.0) + 60 * _over(b, mine) / _size(mine)
             tip = _tip(mine, (cx, cy))
             crosses = lambda f, tip=tip: any(f[0] < tip[0] + (cx - tip[0]) * u < f[2] and f[1] < tip[1] + (cy - tip[1]) * u < f[3] for u in (0.05, 0.2, 0.35, 0.5, 0.65, 0.8))
             for f in faces:
                 if q := _over(b, f):
                     out += 6 + 60 * q / _size(f)
-                if _gap(b, f) < far:                                           # whose is it?
-                    out += 4
+                doubt = max(doubt, 4.0 * (_gap(b, f) < far))                   # whose is it?
                 if b[3] < f[3]:                                                # the air over another head is for what that one says
                     out += 1.5 * max(0.0, min(b[2], f[2]) - max(b[0], f[0])) / (f[2] - f[0])
                 if crosses(f):
                     out += 8
-            out += sum(5 + 12 * q / _size(b) for s in solid if (q := _over(b, s))) + sum(6 for s in solid if crosses(s))
-            out += 1.5 * min(1.0, sum(_over(b, s) for s in things) / _size(b)) + 1.2 * min(1.0, sum(_over(b, s) for s in bodies) / _size(b))
+            hides = max(hides, sum(5 + 12 * q / _size(b) for s in solid if (q := _over(b, s))) + sum(6 for s in solid if crosses(s)) + 1.5 * min(1.0, sum(_over(b, s) for s in things) / _size(b)))
+            out += 1.2 * min(1.0, sum(_over(b, s) for s in bodies) / _size(b))
             out += 2.0 * max(0.0, cy - (mine[1] + mine[3]) / 2) / (mine[3] - mine[1])      # what is said comes from above
             out += 0.6 * abs(cx - (mine[0] + mine[2]) / 2) / (mine[2] - mine[0])
-        return out / len(scenes)
+        return out / len(scenes) + hides + doubt
 
     best, found = math.inf, (0.0, 0.0)
     for top in (y0, min(y0, 0.1 * H)):                                         # with no room at all, higher
@@ -266,8 +268,11 @@ def named(v: Any, s: Any) -> str:
     who, name = s.data["at"], s.data["name"]
     if name is not None or not isinstance(who, str):
         return name or ""
+    if who in v.called:
+        return v.called[who]
     people = (p for sc in v.film.scenes for e in sc.elements for _, p in _people(e) if _name(p) == who)
-    return next((p.person.get("called") for p in people), "") or balloons.title(who)
+    found = next(people, None)                                                   # a thing that speaks has no name
+    return (found.person.get("called") or balloons.title(who)) if found is not None else ""
 
 
 def on_beat(v: Any, s: Any) -> Place | None:

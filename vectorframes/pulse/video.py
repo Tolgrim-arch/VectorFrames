@@ -75,7 +75,8 @@ class Pulse:
         self._blur: Callable[[float], int] = lambda t: 1
         self._sounds: list[Callable[[synth.Track], None]] = []
         self.letters = LETTERS                                                   # the signs of a video with scenes (pulse/film.py)
-        self.balloons = ""                                                       # the style of all the balloons: "suave", "comic"... (balloons.py)
+        self.balloons = ""                                                       # the style of all the balloons: "ficha", "comic"... (balloons.py)
+        self.called: dict[str, str] = {}                                         # {id of who speaks: the name on the plate of their balloons}, "" for none
         self.parts: list[tuple[float, float, str, Callable]] = []
         self.above: Callable | None = None
         self._film = None
@@ -216,7 +217,7 @@ class Pulse:
         """A character speaks. at: in a video with scenes, the id of who speaks ("leo"), or of any element: the balloon finds its place, the tail follows the head and the mouth moves.
         Or where the tail points (the top of its head, in 360x640), a function of the seconds, or a piece of `Body` ("platelet:3").
         to: in a video with scenes, the middle of the balloon, when over the head there is no room.
-        style: how it looks in a video with scenes (vectorframes/balloons.py); `v.balloons = "comic"` is for all of them. name: for the plate of `juego`, if the id is not their name."""
+        style: how it looks in a video with scenes (vectorframes/balloons.py); `v.balloons = "comic"` is for all of them. name: for the plate, if the id is not their name; `v.called = {"boss": "La empresa"}` says it once for all."""
         self._sign("say", a, b, sound, 0.5, text=text, at=at, to=to, style=style, name=name)
 
     def draw(self, f):

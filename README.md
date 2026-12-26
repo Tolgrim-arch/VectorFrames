@@ -600,7 +600,7 @@ They keep their hair, clothes and colours in every video. Ask for them by their 
 | Nombres y Globos |
 |---|
 | <img src="docs/images/tools/nombres-y-globos.gif" width="260" alt="A red blood cell is named with a line, and a platelet speaks"> |
-| Nobody has to guess what a little red ball is: a white dot, a line and its name with what it does, that follow it while it moves, and balloons for who speaks. Every video that explains uses it, and `check` says what was left without a name. The balloons have six looks: `suave`, `papel`, `color`, `comic`, `manga` and `juego`. |
+| Nobody has to guess what a little red ball is: a white dot, a line and its name with what it does, that follow it while it moves, and balloons for who speaks. Every video that explains uses it, and `check` says what was left without a name. The balloons show who speaks (`nombre`), and have eight more looks: `ficha`, `sobrio`, `suave`, `papel`, `color`, `comic`, `manga` and `juego`. |
 | *"Usa Nombres y Globos para que se entienda qué es cada cosa"* |
 
 | Gráficos Animados | Pantallas y Terminal | Vista Isométrica |

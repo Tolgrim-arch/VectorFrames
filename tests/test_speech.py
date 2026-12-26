@@ -97,3 +97,13 @@ def test_on_the_beat_a_wrong_name_is_said():
     v = video("leoo")
     with pytest.raises(ValueError, match=r"nobody is called 'leoo'.*leo"):
         v.check()
+
+
+@pytest.mark.parametrize("style", ["classic", "nombre", "ficha", "juego"])
+def test_in_a_narrow_gap_the_tail_is_short_and_the_cards_are_read(style):
+    leo = someone("leo", 700, 1.0)
+    top = head([leo.element(4)], "leo", 1)[1]
+    cards = [Group(f"c{k}", x=230 + 310 * k, y=top - 420, children=[Rect(f"r{k}", 0, 0, 280, 300, fill="#ffffff"), Text(f"t{k}", ("LAVA", "SECA", "CUBRE")[k], 0, 110, 40)]) for k in range(3)]
+    line = leo.say("Ve al médico\nya mismo", 0.2, 3, style=style)
+    Scene("s", 4, elements=[*cards, leo.element(4), line])
+    assert not any(meets(line.spot().box, extent(c, 1)) for c in cards)

@@ -58,9 +58,32 @@ def test_the_balloon_wears_the_colour_of_who_speaks():
 
 def test_the_plate_has_the_name_that_was_asked_for():
     boss = saved("jefe", x=540, y=1650)
-    assert "Jefe" in words(boss.say("No", 0, 2, style="juego"))
-    assert "Rosa" in words(boss.say("No", 0, 2, style="juego", name="Rosa"))
-    assert words(Irasuto("p1", x=540, y=1650).say("No", 0, 2, style="juego")) == ["No"]
+    for style in ("", "juego", "ficha", "sobrio"):
+        assert "Jefe" in words(boss.say("No", 0, 2, style=style))
+        assert "Rosa" in words(boss.say("No", 0, 2, style=style, name="Rosa"))
+        for id in ("p1", "boss"):
+            assert words(Irasuto(id, x=540, y=1650).say("No", 0, 2, style=style)) == ["No"]
+
+
+def test_a_name_longer_than_the_words_fits():
+    for style in ("nombre", "ficha", "sobrio", "juego"):
+        assert balloon_size("No", style=style, name="Inversiones del Sur")[0] > balloon_size("No", style=style)[0] + 100
+
+
+def test_colours_of_its_own_choose_the_plain_one():
+    assert any(e.fill == "#aabbcc" for e in balloon("b", "Hola", (0, 0), fill="#aabbcc").iter())
+
+
+def test_the_name_is_said_once_for_a_video():
+    v = Pulse(Clock(120, 4))
+    v.called = {"boss": "La empresa"}
+    v.say(1, 3, "Lo digo yo", "boss")
+
+    @v.scene(0, 16)
+    def only(s):
+        return [saved("jefe", x=540, y=1700, size=1.3).element(s.duration)]
+
+    assert "La empresa" in words(signs(v, v.clock.at(2))[0])
 
 
 def test_a_wrong_style_lists_the_ones_there_are():
@@ -80,4 +103,4 @@ def test_on_the_beat_one_word_changes_them_all(style):
 
     v.check()
     drawn = signs(v, v.clock.at(2))
-    assert drawn and ("Jefe" in words(drawn[0])) == (style == "juego")
+    assert drawn and ("Jefe" in words(drawn[0])) == (style in ("juego", "nombre", "ficha", "sobrio"))

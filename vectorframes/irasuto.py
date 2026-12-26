@@ -802,7 +802,7 @@ class Irasuto(Painted):
         """Somebody says something in a balloon: line = leo.say("¡Pero si lo pagué!", at=1, to=ana). Put `line` in the scene, with the people.
         The balloon finds its place (near the head, off the faces, the headline, the cards and the buttons of the apps), its lines and how long it takes to read; the tail follows the head and the mouth moves.
         to= and profile=: as in talk(). In a video on the beat, `v.say(a, b, text, "leo")` does it with its sound.
-        style: suave, papel, color, comic, manga or juego (vectorframes/balloons.py). name: for the plate of `juego`, if the id is not their name."""
+        style: nombre, ficha, sobrio, suave, papel, color, comic, manga or juego (vectorframes/balloons.py). name: for the plate, if the id is not their name; "" for none."""
         from vectorframes import speech
 
         until = at + speech.reading(text) if until is None else until

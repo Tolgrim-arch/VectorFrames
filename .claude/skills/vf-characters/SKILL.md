@@ -82,7 +82,7 @@ return [ana.element(s.duration), stars, price]                          # card()
 ```
 What comes alone: who talks moves the hands, by their mood; a feeling that arrives (`at=`) brings its gesture; a card gets its place (under the headline and out of the buttons of TikTok), its size and its entrance, the eyes and the arm go to it, the arm comes down, the next one goes to another free side, and without one it replaces the first; when two talk, it goes over them; a hand that holds a thing keeps it. Before a gesture there is an impulse (`at` is still the word).
 
-**A balloon**: `line = ana.say("¿Me sube el sueldo?", at=1, to=boss)`, and `line` in the scene. Its place, lines, tail, time to be read and the mouth come alone; two at once do not cover each other. On the beat: `v.say(a, b, text, "ana")`. Its look: `style="suave"`, `papel color comic manga juego` (kit of `vf-video-build`), one per video.
+**A balloon**: `line = ana.say("¿Me sube el sueldo?", at=1, to=boss)`, and `line` in the scene. Its place, lines, tail, time to be read and the mouth come alone; two at once do not cover each other. On the beat: `v.say(a, b, text, "ana")`. Its look: with their name; `style=` for others (kit of `vf-video-build`).
 
 **Only to change it**:
 - `.pose(...)` always wins over what comes alone; `.pose("rest")` leaves the arms free again. `life=0.5` is calmer, 1.4 a cartoon, 0 stiff and without gestures of its own.
