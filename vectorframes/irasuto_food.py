@@ -167,7 +167,7 @@ class Meal:
         self.s = 1 if self.n else -1
         self.dish = getattr(food, "meal", None)
         k = who.head_size
-        self.mouth = (0.0, -196 + 8 - 121 * k + who.mouth_y * k)                 # with the head already bent
+        self.mouth = (0.0, 8 + who.crown + (who.head_shape.eyes + who.mouth_y) * k)                 # with the head already bent
         self.cup = False
         if self.dish:
             tool = TOOLS[self.dish["tool"]](f"{who.id}_{self.dish['tool']}")
@@ -188,7 +188,7 @@ class Meal:
             u, v = by = knows.get("by") or GRIPS[grip](w, h)
             high = -34.0 if self.cup else -8.0
             ways, b = [(0.0, (x, y)) for y in (-132.0, -142.0, -152.0, -162.0) for x in (48.0, 36.0, 60.0, 24.0, 72.0)], _away((0.0, self.mouth[1]), ((u - near[0]) * w, (v - near[1]) * h), high)
-        wide = SHOULDER[0] * (who.build - 1)                                   # the shoulders of a wide body are further out
+        wide = SHOULDER[0] * (who.broad - 1)                                   # the shoulders of a wide body are further out
         self.kind, self.wider, self.b = grip, wide, (b[0] - wide, b[1])
         low, a = self._elbows(ways)
         self.turn = float(high - low)

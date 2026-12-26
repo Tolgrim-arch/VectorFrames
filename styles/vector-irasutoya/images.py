@@ -15,6 +15,8 @@ from vectorframes import irasuto_props as props
 from vectorframes.elements import Ellipse, Group, Rect
 from vectorframes.irasuto import BACKS, EFFECTS3, FEELINGS3, FRINGES, GESTURES3, HAIRS, Irasuto
 from vectorframes.irasuto_birds import BIRDS, FRAMES, Bird
+from vectorframes.irasuto_cast import ALIASES, ROLES, saved
+from vectorframes.irasuto_figures import AGES, BROWS, EYES, FACES, FIGURES, FOR_KIDS, MARKS, NOSES
 from vectorframes.irasuto_pets import BREEDS, HOOFED, Pet
 from vectorframes.project import project_look
 from vectorframes.svgfile import illustration, svg_text
@@ -43,6 +45,37 @@ def cast():
     poses, feels = ("clasp", "shrug", "offer", "peace", "think", "cheer", "rest", "cheeks", "wave", "hips", "point", "guts"), ("moved", "happy", "neutral", "joyful", "thinking", "joyful", "happy", "in_love", "neutral", "angry", "surprised", "determined")
     held = {2: props.sheet("held", 110)}
     return sheet([Irasuto(f"p{n}", x=230 + n % 6 * 400, y=790 + n // 6 * 800, held=held.get(n), **who).pose(poses[n]).feel(feels[n]).element(2) for n, who in enumerate(CAST)], 2460, 1630)
+
+
+def roles():
+    """The people of `cast`, by their English and their Spanish name."""
+    els = []
+    for n, name in enumerate(ROLES):
+        x, y = 240 + n % 7 * 440, 800 + n // 7 * 890
+        els += [saved(name, f"r{n}", x=x, y=y).element(2), label(f"r{n}_t", f'"{ALIASES[name][0]}"', x, y + 46, 32), label(f"r{n}_u", name, x, y + 80, 22)]
+    return sheet(els, 7 * 440 + 40, 890 * -(-len(ROLES) // 7) + 10)
+
+
+def figures():
+    """Every body in the same clothes, and every age."""
+    grown = [n for n in FIGURES if n not in FOR_KIDS]
+    man = {"heavy", "sturdy", "muscular", "bony", "classic", "slim"}
+    look = lambda n: {"woman": n not in man, "hair": "neat" if n in man else "bob", "hair_color": "#4a342c", "skin": "#ffd2ab", "top": "tee", "top_color": "#6fa8d6"}
+    todo = [*((f"figure={n}", {**look(n), "figure": n}) for n in grown), *((f"age={n}", {**look("heavy" if n in ("child", "elder") else "curvy"), "age": n, **({"hair": None, "top": "onesie"} if n == "baby" else {})}) for n in AGES)]
+    els, row = [], 8
+    for n, (name, who) in enumerate(todo):
+        x, y = 230 + n % row * 440, 740 + n // row * 790
+        els += [Irasuto(f"i{n}", x=x, y=y, **who).element(2), label(f"i{n}_t", name, x, y + 44, 30)]
+    return sheet(els, 440 * row + 20, 790 * -(-len(todo) // row) + 20)
+
+
+def features():
+    """Every head, eyes, brows, nose and mark: they combine freely."""
+    w, m = {"hair": "bob", "woman": True, "face": "oval", "turn": 0}, {"hair": "slick", "woman": False, "turn": 0}
+    old = {**m, "hair": "bald"}
+    return busts([*[(f"face={n}", {**(m if n in ("square", "pear", "gaunt") else w), "hair": "bald" if n == "pear" else "bob" if n not in ("square", "gaunt") else "neat", "face": n}) for n in FACES if n not in ("kid", "baby")], *[(f"eyes={n}", {**w, "eyes": n, **({"eye_color": "#3f7fc4"} if n == "iris" else {})}) for n in EYES],
+                  *[(f"brows={n}", {**m, "brows": n}) for n in BROWS], *[(f"nose={n}", {**m, "nose": n}) for n in NOSES], *[(f"marks={n}", {**old, "marks": (n,), "face": "pear" if n == "jowls" else "classic"}) for n in MARKS],
+                  *[(f"extras: {n}", {**w, "extras": (n,)}) for n in ("sunglasses", "necklace", "flower", "hairband")]], 9)
 
 
 def whole(p, x, y):
@@ -96,12 +129,12 @@ def hair_pieces():
 def holds():
     """Things in the hand, each with the grip that it brings; the last four, in the other hand or in another place."""
     todo = [("cup", props.cup("t0", 90, "#6fa8d6"), {}), ("phone", props.phone("t1", 58), {}), ("coin", props.coin("t2", 54), {}), ("trophy", props.trophy("t3", 80), {}), ("magnifier", props.magnifier("t4", 100), {}), ("flag", props.flag("t5", 130), {}), ("mic", props.mic("t6"), {}), ("bag", props.bag("t7"), {}),
-            ("pen", props.pen("t8"), {}), ("parcel", props.parcel("t9", 150), {}), ("book", props.book("t10", 150, open=True), {}), ("gamepad", props.gamepad("t11", 130), {}), ("hand=left", props.phone("t12", 58), {"hand": "left"}), ("to=mouth", props.cup("t13", 80, "#6fa8d6"), {"to": "mouth"}), ("to=up", props.trophy("t14", 80), {"grip": "wrap", "to": "up", "by": (0.5, 0.75)}), ("bill", props.bill("t15", 100), {})]
-    els, row = [], 8
+            ("pen", props.pen("t8"), {}), ("parcel", props.parcel("t9", 150), {}), ("book", props.book("t10", 150, open=True), {}), ("gamepad", props.gamepad("t11", 130), {}), ("swaddle", props.swaddle("t20"), {}), ("bottle", props.bottle("t21"), {}), ("cane", props.cane("t22"), {}), ("hand=left", props.phone("t12", 58), {"hand": "left"}), ("to=mouth", props.cup("t13", 80, "#6fa8d6"), {"to": "mouth"}), ("to=up", props.trophy("t14", 80), {"grip": "wrap", "to": "up", "by": (0.5, 0.75)}), ("bill", props.bill("t15", 100), {})]
+    els, row = [], 10
     for n, (name, thing, how) in enumerate(todo):
         x, y = 215 + n % row * 440, 740 + n // row * 790
         els += [Irasuto(f"o{n}", x=x, y=y, **{**CAST[(n + n // row) % 4], "bottom": "trousers"}).hold(thing, **how).element(2), label(f"o{n}_t", name, x, y + 42, 30)]
-    return sheet(els, 440 * row + 40, 1620)
+    return sheet(els, 440 * row + 40, 790 * -(-len(todo) // row) + 40)
 
 
 def poses():
@@ -113,14 +146,15 @@ def poses():
 
 
 def things():
-    stands = {"bowl", "cup", "laptop", "monitor", "server", "console", "parcel", "trophy", "fire", "desk", "chair", "bench", "plant", "tree", "building", "barn", "egg", "fence", "hay"}
+    stands = {"bowl", "cup", "laptop", "monitor", "server", "console", "parcel", "trophy", "fire", "desk", "chair", "bench", "plant", "tree", "building", "barn", "egg", "fence", "hay", "swaddle"}
     small, els = {"phone", "server", "tree", "chair", "plant", "trophy", "building", "bag", "flag"}, []
     names = [n for n in props.__all__ if n not in ("bubble", "title", "petals", "room", "stage", "town", "field", "pond", "sparkles", "cloud")]
     for n, name in enumerate(names):
         x, y = 170 + n % 9 * 300, 170 + n // 9 * 320
-        els += [getattr(props, name)(f"p{n}", *((130, 1.5) if name == "building" else (78,) if name == "mic" else (130 if name in small else 190,)), x=x - 95 * (name == "branch"), y=y + (110 if name in stands else -62 if name == "bag" else -24 if name == "mic" else 0)), label(f"t{n}", name, x, y + 150)]
-    els += [props.bubble("b1", 460, 200, "speech", x=300, y=1780, tail=(-120, 170)), props.bubble("b2", 460, 220, "thought", kind="thought", x=950, y=1780, tail=(170, 210)), props.bubble("b3", 420, 190, "shout", kind="shout", x=1600, y=1780), props.title("ti", "title()", 150, x=2250, y=1780, edge="#fff0a8")]
-    return sheet(els, 2740, 2000)
+        els += [getattr(props, name)(f"p{n}", *((130, 1.5) if name == "building" else (78,) if name in ("mic", "bottle") else (170,) if name == "cane" else (130 if name in small else 190,)), x=x - 95 * (name == "branch"), y=y + (110 if name in stands else -62 if name == "bag" else -85 if name == "cane" else -24 if name == "mic" else 0)), label(f"t{n}", name, x, y + 150)]
+    low = 1780 + 320 * ((len(names) - 1) // 9 - 4)
+    els += [props.bubble("b1", 460, 200, "speech", x=300, y=low, tail=(-120, 170)), props.bubble("b2", 460, 220, "thought", kind="thought", x=950, y=low, tail=(170, 210)), props.bubble("b3", 420, 190, "shout", kind="shout", x=1600, y=low), props.title("ti", "title()", 150, x=2250, y=low, edge="#fff0a8")]
+    return sheet(els, 2740, low + 220)
 
 
 def drinks():
@@ -228,7 +262,7 @@ def freeze(e, t):
     return e
 
 
-SHEETS = {"pets": (pets, 0.7, 1800), "farm": (farm, 0.5, 1800), "birds": (birds, 0.6, 1800), "bird_moves": (bird_moves, 0.5, 1800), "pet_moves": (pet_moves, 0.5, 1800), "cast": (cast, 0.6, 1800), "expressions": (expressions, 0.5, 1700), "details": (details, 0.5, 1700),
+SHEETS = {"pets": (pets, 0.7, 1800), "farm": (farm, 0.5, 1800), "birds": (birds, 0.6, 1800), "bird_moves": (bird_moves, 0.5, 1800), "pet_moves": (pet_moves, 0.5, 1800), "cast": (cast, 0.6, 1800), "roles": (roles, 0.5, 1800), "figures": (figures, 0.5, 1800), "features": (features, 0.5, 1800), "expressions": (expressions, 0.5, 1700), "details": (details, 0.5, 1700),
           "hair": (hair, 0.5, 1800), "hair_pieces": (hair_pieces, 0.5, 1800), "holds": (holds, 0.5, 1800), "poses": (poses, 0.5, 1800), "things": (things, 0.7, 1800), "drinks": (drinks, 0.7, 1500), "places": (places, 0.7, 1800), "short": (lambda: short(project_look(HERE)), 0.4, 720)}
 
 

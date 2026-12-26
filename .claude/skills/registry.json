@@ -546,6 +546,27 @@
     ]
    }
   },
+  "vf-characters": {
+   "stage": "look",
+   "use_when": "a video in vector-irasutoya has people, or the user names the Elenco Irasutoya or asks for a boss, a strongman, a baby, a child, a grandparent or anybody who does not look like the others",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "the cast of the video in look.py",
+    "or a .gif or .svg on its own"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "minors wear the body and the clothes of their age"
+    ],
+    "judged": [
+     "any two people differ in body, head and eyes, also in silhouette",
+     "the role is understood without a text",
+     "hands touch what they hold"
+    ]
+   }
+  },
   "vf-timelines": {
    "stage": "look",
    "use_when": "the user names the Línea de Tiempo or one of its five forms, or there is a history in dates, a wait of years or periods to compare",

@@ -338,6 +338,35 @@ def book(id: str, w: float = 130, color: str = "#d9606a", *, open: bool = False,
     return k.box(6, -20, 46, 24, colour.light(color, 0.6), 3).done("sheet")
 
 
+def cane(id: str, h: float = 158, color: str = WOOD, **kw: Any) -> Group:
+    """A walking stick of h px: `hold(cane("c"))` puts its foot on the floor and the hand on top."""
+    dark = ink(color)
+    return _Kit(id, h / 1.58, **kw).line("M0 -4V139", color, 9).line("M-26 -2Q0 -13 27 -1", dark, 14).box(0, 14, 13, 8, YELLOW, 2).box(0, 141, 14, 10, "#4a4048", 3).done("grip", by=(0.5, 0.03), stands=True)
+
+
+def bottle(id: str, w: float = 52, color: str = "#f0b95a", *, milk: float = 0.7, **kw: Any) -> Group:
+    """A baby's bottle, held round the middle. milk: how full it is, from 0 to 1. `to="mouth"` for who drinks it."""
+    top = 92 - 118 * max(0.0, min(1.0, milk))
+    k = _Kit(id, w, **kw).fill(curve([(-13, -62), (-15, -84), (-7, -106), (0, -112), (7, -106), (15, -84), (13, -62)]), "#f3b7a0").fill(soft([(-42, -34), (42, -34), (46, 100), (-46, 100)], 16), "#eef8fd")
+    if milk > 0:
+        k.fill(soft([(-34, top), (34, top), (37, 91), (-37, 91)], 9), "#fffaf0", False)
+    return k.box(0, -48, 94, 30, color, 8).line("M14 -4H34M20 20H35M14 44H36M20 68H36", "#9fc4d6", 5).done("wrap", by=(0.93, 0.7), angle=-10, mirror=True)
+
+
+def swaddle(id: str, w: float = 190, color: str = "#fbd3dc", *, skin: str = "#ffd2ab", hair_color: str = "#4a342c", awake: bool = False, **kw: Any) -> Group:
+    """A newborn in its blanket: `mum.hold(swaddle("bebe"))` carries it in both arms. On the floor of (x, y), so it can also lie in a cot."""
+    line, k = ink(color), _Kit(id, w, **kw)
+    k.fill(curve([(-49, -30), (-44, -52), (-26, -61), (-4, -55), (22, -44), (44, -30), (50, -15), (42, -3), (14, 0), (-22, 0), (-43, -8)]), color)
+    k.dot(-23, -32, 21.5, skin, 20).line("M-26 -50Q-19 -58 -16 -51Q-18 -46 -22 -49", hair_color, 1.8)
+    if awake:
+        k.dot(-31, -31, 1.9, "#2a2024", 2.5).dot(-15, -31, 1.9, "#2a2024", 2.5)
+    else:
+        k.line("M-34.5 -31Q-31 -28 -27.5 -31M-18.5 -31Q-15 -28 -11.5 -31", "#2a2024", 1.6)
+    k.dot(-36, -24.5, 3.6, colour.mix(skin, "#f2705f", 0.42)).dot(-10, -24.5, 3.6, colour.mix(skin, "#f2705f", 0.42)).line("M-26 -23Q-23 -20 -20 -23", "#c4405a", 1.5)
+    k.fill(curve([(-46, -13), (-34, -10), (-22, -11), (-6, -20), (2, -36), (6, -50, Q), (30, -40), (46, -28), (50, -15), (42, -3), (14, 0), (-22, 0), (-43, -7)]), colour.light(color, 0.35))
+    return k.line("M4 -46C-2 -22 -16 -10 -42 -12M8 -30Q22 -14 44 -13", line, 1.8).done("edge", by=(0.9, 0.86), to=(0, -92))
+
+
 def bag(id: str, w: float = 120, color: str = "#e7b04f", **kw: Any) -> Group:
     """A shopping bag that hangs from the hand: (x, y) is its handle. `hold(bag("b"))`."""
     return _Kit(id, w, **kw).line("M-20 34C-20 -10 20 -10 20 34", ink(color), 7).fill(soft([(-44, 30), (44, 30), (50, 130), (-50, 130)], 6), color).fill("M-44 30H44L45 44H-45Z", ink(color)).done("hang")
@@ -547,4 +576,4 @@ def pond(id: str = "pond", water: str = "#a5d9ea", *, y: float = 1300, w: float 
     return Group(id, children=out)
 
 
-__all__ = ["bag", "ball", "barn", "bench", "bill", "bone", "book", "bowl", "branch", "bubble", "bug", "building", "bulb", "carrot", "chair", "clock", "cloud", "coin", "console", "cup", "desk", "egg", "envelope", "fence", "field", "fire", "flag", "flower", "folder", "gamepad", "hay", "laptop", "lock", "magnifier", "mic", "monitor", "parcel", "pen", "petals", "phone", "plant", "pond", "room", "server", "sheet", "sparkles", "stage", "sun", "title", "town", "tree", "trophy", "yarn"]
+__all__ = ["bag", "ball", "barn", "bench", "bill", "bone", "book", "bottle", "bowl", "branch", "bubble", "bug", "building", "bulb", "cane", "carrot", "chair", "clock", "cloud", "coin", "console", "cup", "desk", "egg", "envelope", "fence", "field", "fire", "flag", "flower", "folder", "gamepad", "hay", "laptop", "lock", "magnifier", "mic", "monitor", "parcel", "pen", "petals", "phone", "plant", "pond", "room", "server", "sheet", "sparkles", "stage", "sun", "swaddle", "title", "town", "tree", "trophy", "yarn"]

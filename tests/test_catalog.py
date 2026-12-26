@@ -28,6 +28,8 @@ SOUND = {"musica-original", "efectos-de-sonido"}
     ("Utiliza la Mano Gigante con la lupa para leer el contrato", ["Mano Gigante", "Lupa Gigante"]),
     ("Usa a Makima para explicar el precio", ["Makima"]),
     ("Haz un video con Makima y la mano gigante", ["Mano Gigante", "Makima"]),
+    ("Usa el elenco de personajes para un short sobre dinero, con un jefe malhumorado", ["Elenco Irasutoya"]),
+    ("Un video sobre cómo ser un buen jefe", []),
     ("Haz un comercial con los ShapeGuys: una zanahoria y un bolso", ["ShapeGuys"]),
     ("Haz una lluvia de billetes sobre la oficina", ["Efectos de Celebración"]),
     ("Un video sobre Makima y el final del manga", []),

@@ -1,0 +1,60 @@
+---
+name: vf-characters
+description: Contains the people of the style vector-irasutoya (Elenco Irasutoya), ready to use and all different - 21 by their role (jefe gordo, calvo y malhumorado, gerente, ejecutiva, oficinista, empleado, guardaespaldas, musculoso, chicas, gamer, mamá, papá, embarazada, abuela, abuelo, niña, niño, bebé...) and the pieces to make anybody else - 10 adult bodies, 10 heads, 12 eyes, 8 brows, 6 noses, wrinkles, jowls, baldness, six ages from baby to elder, a bent back. Use whenever a video in vector-irasutoya has a person in it, for business, money, family, parenting, health or school, and whenever a character has to be fat, muscular, old, a child or simply not look like the last one.
+---
+
+# The cast: nobody looks like anybody
+
+In `vector-irasutoya` people share a language (flat colour, coral cheeks, chalk edge, ball hands), **never the head and the body**. The user said it: "todos comparten la misma cabeza y el mismo cuerpo" was the worst fault of the style. Two people in a video differ in the outline of the body, in the head and in the eyes; hair and clothes come after.
+
+## 1. Is it one of the ready ones?
+```python
+boss = cast("jefe", 735, turn=-0.3).feel("enraged", at=2.3).pose("hips", at=2.3)      # look.py of the style
+boss = saved("jefe", x=735, y=1500, size=1.5)                                          # anywhere: from vectorframes.irasuto_cast import saved
+rival = cast("jefe", 300, id="rival", hair="combover", top_color="#6b5a4a")            # any argument changes them; id= if it is twice on the screen
+```
+Pictures: `styles/vector-irasutoya/images/roles.jpg`. Names in Spanish or English, with or without accents:
+- **Work and money**: `boss` (jefe: fat, thick, bald, always cross), `manager` (gerente: fat, comb-over, braces), `executive` (ejecutiva, jefa), `office_woman` (oficinista), `employee` (empleado: thin, tired), `bodyguard` (guardaespaldas).
+- **Anybody**: `strongman` (musculoso), `cool_girl` (chica), `sweet_girl` (chica dulce), `curvy_woman` (mujer curvy), `gamer` (jugador), `teenager` (adolescente).
+- **Family**: `mother` (mamá), `father` (papá), `pregnant` (embarazada), `grandmother` (abuela), `grandfather` (abuelo), `girl` (niña), `boy` (niño), `toddler` (it walks), `baby` (bebé, sitting on the floor; `on_floor=False` stands).
+
+They always look the same, so they can return in a series. The character whom the user saved, Makima, is called in the same way.
+
+## 2. If not, make one
+`person(id, x, ...)` of look.py chooses from the id whatever you do not say (`vary=True`), so two people are never copies. For who matters, decide it. Say `woman=True` or `False`: a name does not tell it. The same person keeps the same `id` in every scene; with another id, say all their pieces.
+```python
+judge = person("judge", 540, woman=False, age="elder", figure="heavy", face="square", eyes="narrow", brows="bushy", nose="long", marks=("wrinkles", "bags"), hair="receding", top="coat", top_color="#2f3238", mood="serious")
+```
+| Piece | Values (see `images/figures.jpg` and `images/features.jpg`) |
+|---|---|
+| `figure` | classic slim feminine curvy pregnant heavy sturdy muscular bony stout. Every garment follows it, and the hands still reach what they touch |
+| `age` | adult teen child toddler baby elder. It brings the head, the size beside an adult, the eyes, the wrinkles and the bent back. A minor keeps the body of their age, always dressed |
+| `face` | classic round oval heart slim square pear gaunt. For girls: heart, oval, slim. Heavy men: pear, square |
+| `eyes` | dot bead tall round lashes iris (with `eye_color`) almond droopy sharp narrow sleepy smiling |
+| `brows`, `nose` | thin flat arched short tiny thick bushy none; dot triangle button long round big |
+| `marks` | several: wrinkles smile_lines bags jowls stubble freckles mole scar shine (a bald head) |
+| `hair` | also for whom it leaves: bald none receding slick combover perm, and curl (a baby) |
+| `extras` | also sunglasses apron suspenders necklace flower hairband bib pacifier |
+| `top` | also tank and onesie |
+| `mood` | how they are when nobody says a feeling: `mood="cross"` is a bad temper without signs; also sly, serious, happy, sad |
+| `stoop` | 0 to 1, the bent back; it is seen with a `turn`, which it brings |
+
+- **One trait rules** (the belly, the jaw, the neck, the eyes) and the rest is quiet. Kind: round, droopy, short brows. Hard: square or pear, sharp or narrow, thick brows. Tired: gaunt, sleepy, bags.
+- A body is not a joke nor a verdict: a fat person is also the doctor, a boss can be slim. Give the bad temper to `mood`, not to the weight.
+- Never the likeness of a real person: draw the role.
+
+## 3. What they do
+All of `Irasuto`: `.feel .pose .gaze .talk .walk .sit .jump .dance .hold .eat .fit`.
+- **A hand on a point of this body**: `ana.reach(40, -90, "fist")` (x outwards from the axis, y from the waist, up is negative), inside `.pose((left, right))`. The function `reach()` of look.py only measures the classic body.
+- **For families**: `mum.hold(swaddle("newborn", 180))` a newborn in both arms (`awake=True`), `hold(bottle("b"))`, for a baby `hold(bottle("b", 58), to="mouth")`. **For who is old**: `hold(cane("c"))`, whose foot finds the floor.
+- `size` is that of an adult: a baby with the same `size` is as small as it is. Do not make it smaller again. In a place in 3D, `place.stand(baby, x, z)` without `tall=`.
+- `on_floor=True` sits on the floor facing us and cannot walk, jump or eat.
+- A wide body needs room: 330 px at size 1 for the boss, 220 for others. Behind a desk, the person first and then the desk.
+- Heads of children are wide: they stand in front and lower, or at 260 px from the next one.
+
+Moving: `examples/gifs/irasutoya_jefe.py` (somebody asks for a raise) and `irasutoya_familia.py` (every age).
+
+## Before you go on
+Look at the whole cast in one picture (`draw`, or `preview`): fill it black in your head. Is it clear who is who? If two could swap clothes and nobody would notice, change the body or the head of one.
+
+A character that will return in other videos: a row of `ROLES` and `ALIASES` in `vectorframes/irasuto_cast.py`, its name in this file, and `python styles/vector-irasutoya/images.py roles`. A new body, head or eye: a row of `vectorframes/irasuto_figures.py`; the pictures `figures` and `features` show it by themselves.

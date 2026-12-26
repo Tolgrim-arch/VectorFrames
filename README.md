@@ -33,7 +33,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | Movement, 3D and light | [Movimientos Vivos · Cámara 3D · Shaders · Deformación Elástica · Trazos a Mano · Trucos Visuales](#movement) |
 | Maps and globe | [Globo Terráqueo](#maps-and-globe): Vuelo por el Globo · Giro al Lugar<br>[Mapa Animado](#maps-and-globe): Zoom al País · Ruta con Paradas · Travesía en Barco · Mapa de Datos |
 | Things with a personality | [ShapeGuys](#shapeguys): 40 shapes and objects that feel, fly and walk |
-| Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters)<br>Saved, by their name: [Makima](#saved-characters) |
+| Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters)<br>Ready, by their role: [Elenco Irasutoya](#elenco-irasutoya)<br>Saved, by their name: [Makima](#saved-characters) |
 | Places with light | [Escenarios 3D](#escenarios-3d): [every ready place](docs/PLACES.md), at five hours of the day |
 | Weather | [Efectos Climáticos](#efectos-climáticos): rain, storm and thunder, tornado, heat, sandstorm, snow, blizzard, fog, petals, autumn, aurora, rainbow, flood |
 | Energy and magic | [Energía y Magia](#energía-y-magia): portals, auras, glowing particles, speed lines, passages between places |
@@ -567,6 +567,19 @@ Source: [`examples/shapeguys.py`](examples/shapeguys.py). The agent finds them i
 | Clean, bright people with a face: 30 expressions and 15 gestures. They look, talk and react. | Faceless figures in profile that walk, sit, type, push or point. | Any thing with a face: a blob, a logo or a box that jumps, trembles and feels. |
 | *"Usa los Personajes Geométricos para que Ana descubra el error"* | *"Usa las Siluetas Articuladas para mostrar el despido"* | *"Convierte el logo en una Mascota Expresiva"* |
 
+#### Elenco Irasutoya
+Twenty-one people of `vector-irasutoya` who do not share a head or a body: ask for them by their role, in any video.
+
+![The boss, the manager, the executive, the strongman, the mother, the grandparents, the children, the baby...](styles/vector-irasutoya/images/roles.jpg)
+
+| In motion | A raise | The family |
+|---|---|---|
+| <img src="docs/images/tools/elenco-irasutoya.gif" width="260" alt="An angry bald boss, a strongman, a grandmother with a cane and a baby"> | <img src="styles/vector-irasutoya/images/jefe.gif" width="260" alt="A thin employee asks a fat bald boss for a raise, and the boss burns with anger"> | <img src="styles/vector-irasutoya/images/familia.gif" width="260" alt="A mother with a newborn, a father, two grandparents, a girl and a baby"> |
+| *"Usa el elenco de personajes: un jefe malhumorado y un empleado cansado"* | *"Un jefe gordo le niega el aumento a su empleado, con los personajes irasutoya"* | *"Un video sobre dormir a un bebé, con el elenco irasutoya"* |
+
+And to make anybody else: [ten bodies and six ages](styles/vector-irasutoya/images/figures.jpg), and [heads, eyes, brows, noses, wrinkles, jowls and scars](styles/vector-irasutoya/images/features.jpg) that combine freely.
+The agent finds them in the skill [`vf-characters`](.claude/skills/vf-characters/SKILL.md).
+
 #### Saved characters
 They keep their hair, clothes and colours in every video. Ask for them by their name.
 
@@ -678,7 +691,9 @@ What it is and what each video decides: [`styles/vector-irasutoya/STYLE.md`](sty
 |---|---|---|
 | <img src="styles/vector-irasutoya/images/bug.gif" width="260" alt="A programmer finishes and a ladybird walks onto the desk"> | <img src="styles/vector-irasutoya/images/repo.gif" width="260" alt="A boy brings a parcel, opens it and stars come out"> | <img src="styles/vector-irasutoya/images/juego.gif" width="260" alt="A child loses a game at night"> |
 
-**61 expressions, 45 poses, 35 cuts of hair** that are also [fringes and backs to combine](styles/vector-irasutoya/images/hair_pieces.jpg), [hands that hold things](styles/vector-irasutoya/images/holds.jpg), [details and signs to add to any face](styles/vector-irasutoya/images/details.jpg), and [things](styles/vector-irasutoya/images/things.jpg) and [places](styles/vector-irasutoya/images/places.jpg) to match.
+**Nobody shares a head or a body**: [bodies and ages](styles/vector-irasutoya/images/figures.jpg), [heads, eyes and wrinkles](styles/vector-irasutoya/images/features.jpg), and [a cast ready by role](#elenco-irasutoya).
+
+**62 expressions, 45 poses, 40 cuts of hair** that are also [fringes and backs to combine](styles/vector-irasutoya/images/hair_pieces.jpg), [hands that hold things](styles/vector-irasutoya/images/holds.jpg), [details and signs to add to any face](styles/vector-irasutoya/images/details.jpg), and [things](styles/vector-irasutoya/images/things.jpg) and [places](styles/vector-irasutoya/images/places.jpg) to match.
 
 **Animals on four legs**: seven dogs, seven cats, four rabbits and a fox. Each species moves in its own way: `pet("misu", "tuxedo").crouch().jump(1.3, to=905, up=350).sit(2.5).paw(3.6)`. [Everything they do](styles/vector-irasutoya/images/pet_moves.jpg).
 

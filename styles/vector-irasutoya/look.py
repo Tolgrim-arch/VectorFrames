@@ -17,12 +17,14 @@ from vectorframes.irasuto_props import (  # noqa: F401 (the box of pieces: use w
     bill,
     bone,
     book,
+    bottle,
     bowl,
     branch,
     bubble,
     bug,
     building,
     bulb,
+    cane,
     carrot,
     chair,
     clock,
@@ -58,6 +60,7 @@ from vectorframes.irasuto_props import (  # noqa: F401 (the box of pieces: use w
     sparkles,
     stage,
     sun,
+    swaddle,
     title,
     town,
     tree,
@@ -76,12 +79,13 @@ TEXT_STYLE = {"size": 92, "weight": 800, "color": INK, "y": 330, "family": FONT}
 
 
 def person(id, x, y=FLOOR, size=1.5, **who):
-    """who: hair, top, top_color, extras, age, kind="cat"... Say them once, here, and the same person returns in every scene. Then .feel, .pose, .gaze, .talk, .walk and .element(seconds)."""
-    return Irasuto(id, x=x, y=y, size=size, **who)
+    """who: woman, age, figure, face, eyes, brows, nose, marks, hair, top, top_color, extras, kind="cat"... Say them once, here, and the same person returns in every scene; what is not said is chosen from the id, so nobody is a copy.
+    Then .feel, .pose, .gaze, .talk, .walk and .element(seconds). A boss, a baby, a grandmother... are ready: `cast`."""
+    return Irasuto(id, x=x, y=y, size=size, **{"vary": True, **who})
 
 
 def cast(name, x, y=FLOOR, size=1.5, **changes):
-    """A saved character, always the same: cast("Makima", 540). Then as a person: .feel, .pose, .walk and .element(seconds)."""
+    """A ready character, always the same: cast("jefe", 540), cast("abuela", 300), cast("Makima", 540). All of them: images/roles.jpg. changes: id, clothes... Then as a person: .feel, .pose, .walk and .element(seconds)."""
     return saved(name, x=x, y=y, size=size, **changes)
 
 

@@ -9,8 +9,8 @@ description: Friendly Japanese stock drawings, in vector and moving. Wide heads 
 It follows the visual language of Irasutoya, the free drawings by Takashi Mifune that all Japan uses, with our own vector drawings. What follows is decided; the story, the staging and the visual idea are yours.
 
 ## What never changes
-- **People, and animals who behave like people.** `person()` in look.py: a wide head about a third of the height, a dome on top and a broad chin, a small straight body, chubby hands, a kind face.
-- **One face for all.** Two black dots set wide, a tiny nose, thin brown brows, a thin crimson mouth. An open mouth is one flat crimson shape. Strong feelings have thick black brows. One lash for women. Large diffuse coral cheeks, always. People differ in hair, clothes, extras, age and skin, never in the features.
+- **People, and animals who behave like people.** `person()` in look.py: a big head, about a third of the height, a simple body, chubby hands.
+- **One language, no two alike.** Small eyes set wide, a tiny nose, brown brows, a thin crimson mouth (open, one flat shape), large diffuse coral cheeks. Strong feelings have thick black brows. Within it every person has their own body, head, eyes and age: read the skill `vf-characters` before drawing any.
 - **No black outlines.** Shapes are told by colour. Inside, only a few lines in a darker tone of the same colour, where an arm crosses the body or cloth folds. White things have a grey contour.
 - **Hair is one colour with soft vertical stripes**, cut in a few sharp locks. It falls over the ears.
 - **Hands are flat silhouettes**, without lines for the fingers inside. The contour stays where a hand crosses the body, the face or a thing.
@@ -47,7 +47,7 @@ The drawing is sincere. It shows a very specific, even absurd or sad situation w
 
 ## What each video decides
 - **The visual idea**, from its topic (`vf-art-direction`).
-- **The cast**: two or three, with a role that is seen in the clothes: lab coat, suit, hoodie, cap. A company can be a person in a suit or a building with a sign.
+- **The cast**: two or three whose role is seen in the body, the head and the clothes: `cast("jefe")`, `cast("abuela")`... (`images/roles.jpg`). A company can be a person in a suit or a building with a sign.
 - **The place**: `stage()` (a pale page with a floor), `room()`, `town()`, both with `night=True`, `field()` (a farm; `farm=False`, only grass), `pond()`, or only `page()`. Most drawings need none.
 - **The accent colours**, two or three per scene, over a pale page.
 - Real logos stay exact, on an object: a screen, a sign, a parcel (`load_svg`, `screen=`).
@@ -59,7 +59,7 @@ The drawing is sincere. It shows a very specific, even absurd or sad situation w
 
 ## How it moves
 - Like a paper drawing that came alive: a gesture changes, a sign pops up. Then it holds, to be read. Change `.feel` and `.pose` on the same word.
-- They walk, run, sit, jump and dance (`.walk(700)`, `.sit(at=3).stand(at=5)`, `.jump`, `.dance`).
+- `.walk(700)`, `.sit(at=3).stand(at=5)`, `.jump`, `.dance`.
 - Things pop in with `scale=pop_in(t)`. The chalk does not tremble.
 
 ## Our own drawings only
@@ -68,7 +68,7 @@ The drawing is sincere. It shows a very specific, even absurd or sad situation w
 - In a controversy, draw the facts and the people affected, never a caricature of a real person.
 
 ## Wrong for this style
-Black contours, big anime eyes, drawn teeth or tongues in every mouth, long thin limbs, shaded or painterly skin, dark backgrounds, a different face shape for each person, twenty icons floating, a person mixed with one of Vecinos.
+Black contours, big anime eyes, drawn teeth or tongues in every mouth, long thin limbs, shaded or painterly skin, dark backgrounds, the same body and head for everybody, twenty icons floating, a person mixed with one of Vecinos.
 
 ## Pieces
 ```python
@@ -76,19 +76,18 @@ ana = person("ana", 330, hair="bob", top="sweater", top_color="#e8808a", bottom=
 leo = person("leo", 760, hair="short", top="suit", extras=("glasses",), turn=-0.5)
 ana.feel("neutral").feel("surprised", at=s.T("bug")).pose("cheeks", at=s.T("bug"))
 ```
-- `kind`: person cat dog rabbit bear fox robot. `age`: adult child elder baby. `woman=True` follows from most long hair.
-- Saved characters: `cast("Makima", x)`.
-- `hair`: 35 cuts, in `images/hair.jpg`. Each is a `fringe`, a `back`, `locks` (none short blunt long) and a `dome` that combine freely (`images/hair_pieces.jpg`): `hair="bob", fringe="wispy", back="braids"`.
-- `top`: sweater tee polo shirt suit jacket hoodie coat dress none. `bottom`: trousers shorts skirt none. Every garment has its `_color`; `accent` is the tie or the inside.
-- `extras`: glasses moustache beard cap beanie headphones bow earrings scarf backpack crown tie (with `shirt`, an office one) messy (loose hairs). `nose="triangle"`: a red one.
-- `.pose(name)`: rest wave point point_up explain present think hips shrug cheer banzai stop phone offer thumb despair clasp cheeks crossed type guts peace double_peace hold punch cover invite, on the face chin ponder cover_mouth scratch_head like shush facepalm salute, and serve grab grab_up lean_on ok three rock pray clap no. `reach(x, y, "fist")` makes a new one.
+- `kind`: person cat dog rabbit bear fox robot. `cast("Makima", x)` and 21 roles; `figure age face eyes brows nose marks mood`: `vf-characters`. Say `woman=`.
+- `hair`: 40 cuts, in `images/hair.jpg`. Each is a `fringe`, a `back`, `locks` (none short blunt long) and a `dome` that combine freely (`images/hair_pieces.jpg`): `hair="bob", fringe="wispy", back="braids"`.
+- `top`: sweater tee polo shirt suit jacket hoodie coat dress tank onesie none. `bottom`: trousers shorts skirt none. Every garment has its `_color`; `accent` is the tie or the inside.
+- `extras`: glasses moustache beard cap beanie headphones bow earrings scarf backpack crown tie (with `shirt`, an office one) messy (loose hairs) sunglasses apron.
+- `.pose(name)`: rest wave point point_up explain present think hips shrug cheer banzai stop phone offer thumb despair clasp cheeks crossed type guts peace double_peace hold punch cover invite, on the face chin ponder cover_mouth scratch_head like shush facepalm salute, and serve grab grab_up lean_on ok three rock pray clap no. `ana.reach(x, y, "fist")` makes a new one.
 - **To hold a thing**: `.hold(cup("c", 90), at=, until=)`. The things in `images/holds.jpg` know how they are taken. `hand="left"`, `to=` chest side mouth up ahead down, or (x, y). For a thing of your own, `grip=`: wrap handle grip card pinch pen hang tray; both hands, edge sheet pad; `by=(u, v)` is where it is taken.
 - **To eat**: `.eat(ramen("bowl"))`, also `rice soup onigiri burger` or a `cup` (`images/food.jpg`): it brings the arm, the chopsticks, the food, the mouth and the table; never draw them apart. A loop lasts a whole number of bites (`every=3.2`). Two at one table: `leo.eat(rice("b2"), beside=ana)`.
 - **Framing**: `.fit(W, H)`, said last, places and sizes them with the head whole; `shot=` full table waist bust face. `x, y = ana.anchor("mouth")` follows a part of the body; `finish=ana.grain()` gives a thing her chalk.
-- `.feel(name)`: 61 names in `images/expressions.jpg`; strongest: flushed, sombre, sinister, enraged, panicked. Add to any of them what is in `images/details.jpg`: `feel("sad", shade=1, fx=("ellipsis", "chill"))`. Pairs: stern ponder, smug chin, queasy cover_mouth, sheepish scratch_head, wink like, delighted invite. Also `.gaze(x, y)` and `.talk(start, end)`, like `Painted`.
+- `.feel(name)`: 62 names in `images/expressions.jpg`; strongest: flushed, sombre, sinister, enraged, panicked. Add to any of them what is in `images/details.jpg`: `feel("sad", shade=1, fx=("ellipsis", "chill"))`. Pairs: stern ponder, smug chin, queasy cover_mouth, sheepish scratch_head, wink like, delighted invite. Also `.gaze(x, y)` and `.talk(start, end)`, like `Painted`.
 - Things for animals: ball yarn bone carrot bowl cup barn fence hay egg branch envelope.
 - A drink (`images/drinks.jpg`): `can` with your brand (it turns and opens), `vending`, `soap`, `burst`, `ice`; whole: `projects/fizzpop`.
-- Things: laptop monitor phone server gamepad console sheet folder parcel coin bill magnifier bulb trophy lock clock bug fire desk chair bench plant tree building cloud sun flower; for a hand, mic pen book bag flag. All take `id, w`, base at x, y. Screens take `screen=[elements]`.
+- Things: laptop monitor phone server gamepad console sheet folder parcel coin bill magnifier bulb trophy lock clock bug fire desk chair bench plant tree building cloud sun flower; for a hand, mic pen book bag flag cane bottle swaddle. All take `id, w`, base at x, y. Screens take `screen=[elements]`.
 - `title`, `bubble(kind="speech" | "thought" | "shout", tail=(x, y))`, `sparkles`, `petals`.
 
-`images/` first. Scenes in `examples/gifs/`: `irasutoya_bug.py`, `_gestos.py`, `_repo.py`, `_juego.py`, `_fiesta.py`, `_makima.py`, `_objetos.py`, `_ramen.py`; with pets, `_pelota.py`, `_gato.py`, `_conejo.py`, `_carrera.py`, `_granja.py`; with birds, `_palomas.py`, `_aguila.py`, `_estanque.py`.
+`images/` first. Scenes in `examples/gifs/`: `irasutoya_bug.py`, `_gestos.py`, `_repo.py`, `_juego.py`, `_fiesta.py`, `_makima.py`, `_objetos.py`, `_ramen.py`, `_jefe.py`, `_familia.py`; with pets, `_pelota.py`, `_gato.py`, `_conejo.py`, `_carrera.py`, `_granja.py`; with birds, `_palomas.py`, `_aguila.py`, `_estanque.py`.

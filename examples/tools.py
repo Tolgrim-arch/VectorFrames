@@ -48,6 +48,7 @@ from vectorframes.destruction import Destruction
 from vectorframes.drawing import contact
 from vectorframes.faults import fault
 from vectorframes.irasuto_cast import saved
+from vectorframes.irasuto_props import cane
 from vectorframes.irasuto_snake import Snake
 from vectorframes.magic import magic
 from vectorframes.motion import SplitText, counter, rise, spread
@@ -172,6 +173,10 @@ for piece, t in zip(logo.parts, spread(4, 0.2, 0.5), strict=True):
 show("logo-vectorial", logo)
 
 show("makima", Ellipse("mk_halo", x=540, y=560, rx=430, fill="#ffffff"), saved("Makima", x=540, y=1010, size=1.32, turn=-0.5).feel("neutral", mouth="flat").feel("sly", at=0.5).pose("think", at=0.5).pose("point", at=1.7).element(D), background="#f3c9cc")
+
+crew = [saved("jefe", x=215, y=960, size=1.0).feel("cross").pose("crossed", at=0.4).feel("furious", at=1.5), saved("musculoso", x=560, y=960, size=1.0).feel("happy").pose("guts", at=0.5), saved("abuela", x=890, y=960, size=1.0, turn=-0.7).hold(cane("cane")).feel("joyful", at=1.2),
+        saved("bebé", x=735, y=1035, size=0.85).feel("neutral").feel("happy", at=1.0).pose("cheer", at=1.0)]
+show("elenco-irasutoya", Rect("cast_floor", x=540, y=970, w=W, h=240, fill="#f3dcb4"), *(p.element(D) for p in crew), background="#fdf3dd")
 
 walks = ShapeGuy("carrot", "carrot", x=300, y=930, size=520, legs=True, frame=SQ).enter("left", at=-0.5, how="strut", dur=1.6).feel("in_love", at=1.35, sign="hearts").act("hops", at=1.6)
 flies = ShapeGuy("star", "star", x=790, y=800, size=360, frame=SQ).enter("right", at=0.1).look(walks, at=0.7).feel("sceptical", at=1.75).act("no", at=1.95)

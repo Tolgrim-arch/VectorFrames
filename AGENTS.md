@@ -27,8 +27,7 @@ puts its pieces in look.py; `status` then tells you when to read it. For a proje
 For a project that exists, or a picture without a video: `python -m vectorframes tools mano-gigante [--project <slug>]`. `python -m vectorframes tools` lists them all. What the user named has to be seen or heard in the video; without a name too, use them and `vf-motion-fx` (`python -m vectorframes moves`) whenever they make the video stronger.
 
 ## Skills: read before each stage (mandatory)
-At the start of each stage run
-`python -m vectorframes read <skill> --project <slug>`, read it whole, and then the references it lists whose condition is true.
+At its start run `python -m vectorframes read <skill> --project <slug>`, read it whole, and then the references it lists whose condition is true.
 The review of a stage does not open until its skills have been read.
 
 | When | Skill | Delivers |
@@ -40,20 +39,21 @@ The review of a stage does not open until its skills have been read.
 | Before drawing anything | `vf-art-direction` | art.md (written); later look.py, styleframes |
 | To draw anything: an illustration on its own (`python -m vectorframes draw`), or the figures, places and diagrams of a video | `vf-illustration` | .svg and .png, or pieces for look.py |
 | The user names the Mano, Lápiz, Goma, Imán or Lupa Gigante, or something is grabbed, written by hand, underlined, rubbed out, attracted or enlarged | `vf-giant-props` | a scene, or a .gif or .svg |
-| The user names the Globo Terráqueo, the Mapa Animado or one of their animations (Vuelo por el Globo, Giro al Lugar, Zoom al País, Ruta con Paradas, Travesía en Barco, Mapa de Datos), or a country, a city, a journey or data by country is shown | `vf-maps` | a scene, or a .gif or .svg |
+| The user names the Globo Terráqueo, the Mapa Animado or one of their animations (Vuelo por el Globo, Zoom al País, Travesía en Barco...), or a country, a city, a journey or data by country is shown | `vf-maps` | a scene, or a .gif or .svg |
 | A place, a street, a shop or a room is seen, a character stands in a world with light and shadow, or the user names the Escenarios 3D or a moment of the day (amanecer, tarde, noche...) | `vf-places` | a scene, or a file with `place(light)` and the sheet of its five moments |
-| The user names the Efectos Espectaculares, a meteorite, a tsunami, a volcano, an eclipse or zero gravity, or a hook needs something enormous | `vf-spectacle` | a scene, and its sound |
+| The user names the Efectos Espectaculares, a meteorite, tsunami, volcano, eclipse or zero gravity, or a hook needs something enormous | `vf-spectacle` | a scene, and its sound |
 | The user names the Efectos Climáticos, or there is any weather in a scene, or a story of terror | `vf-weather` | a scene, and its sound |
 | The user names Energía y Magia, or there is a portal, an aura, glowing particles, speed lines, or a change of place that has to be an event | `vf-magic` | a scene, its sound, or the passage between two |
-| The user names the Efectos de Destrucción, or something explodes, burns, smokes, collapses, cracks or trembles in a scene | `vf-destruction` | a scene, and its sound |
-| The user names the Fallos Digitales, or there is a glitch, a bug, a blue screen, a crash, a blackout, sparks or a world in pixels | `vf-faults` | a scene, and its sound |
-| The user names the Efectos de Celebración, or there is confetti, fireworks, a party, or coins or banknotes that fall in a scene | `vf-celebration` | a scene, and its sound |
+| The user names the Efectos de Destrucción, or something explodes, burns, smokes, collapses or trembles | `vf-destruction` | a scene, and its sound |
+| The user names the Fallos Digitales, or there is a glitch, a bug, a blue screen, a blackout or a world in pixels | `vf-faults` | a scene, and its sound |
+| The user names the Efectos de Celebración, or there is confetti, fireworks, a party, or money that falls | `vf-celebration` | a scene, and its sound |
 | The user wants a whole medical short ("un short médico de...", "qué pasa en tu cuerpo si..."): `new` prepares it | `vf-medical-short` | the MP4 |
 | The user wants a short about a GitHub repository, or that recommends several. For any video about one: `repo owner/name --project <slug>` brings its figures | `vf-repo-short` | the MP4 |
 | News, a trend, a dispute or a controversy (games, companies, technology, culture) | `vf-news-short` | the MP4 |
 | The user names the Cuerpo por Dentro or the Serpientes, or a scene of any video is medical: a haemorrhage, a wound, a bite, an infection, how something heals | `vf-body` | a scene |
 | The user names the ShapeGuys, or wants a shape, an object, a product or a logo to come alive with eyes, brows, legs | `vf-shapeguys` | a scene, or a .gif or .svg |
-| The user names the Línea de Tiempo (en Camino, Cinta, Sendero, Horizonte or Épocas), or there is a history in dates, a wait of years or periods to compare | `vf-timelines` | a scene, or a .gif or .svg |
+| The style is vector-irasutoya and there are people (the boss, a strongman, a baby, a grandmother...), or the user names the Elenco Irasutoya | `vf-characters` | the cast, in look.py |
+| The user names the Línea de Tiempo, or there is a history in dates, a wait of years or periods to compare | `vf-timelines` | a scene, or a .gif or .svg |
 | The user names Movimientos Vivos, Cámara 3D, Shaders, Deformación Elástica, Trazos a Mano or Trucos Visuales, or anything has to move, shine, bend, be marked by hand, open or break; **before writing keyframes** look at `python -m vectorframes moves` | `vf-motion-fx` | a scene, or a .gif or .svg |
 | To decide what is seen, **always written and reviewed before drawing** | `vf-storyboarding` | storyboard.md; later boards |
 | Whenever you write look.py or video.py | `vf-video-build` | scenes, MP4 |

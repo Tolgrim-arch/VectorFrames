@@ -36,7 +36,7 @@ from vectorframes.irasuto_pets import Pet
 from vectorframes.painted import Painted
 from vectorframes.svgfile import illustration, svg_text
 
-THINGS = ("laptop", "monitor", "phone", "server", "gamepad", "console", "sheet", "folder", "parcel", "coin", "bill", "magnifier", "bulb", "trophy", "lock", "clock", "bug", "fire", "desk", "chair", "bench", "plant", "tree", "building", "cloud", "sun", "flower", "mic", "pen", "book", "bag", "flag")
+THINGS = ("cane", "bottle", "swaddle", "laptop", "monitor", "phone", "server", "gamepad", "console", "sheet", "folder", "parcel", "coin", "bill", "magnifier", "bulb", "trophy", "lock", "clock", "bug", "fire", "desk", "chair", "bench", "plant", "tree", "building", "cloud", "sun", "flower", "mic", "pen", "book", "bag", "flag")
 
 
 def ok(*els, seconds=2.0):
@@ -64,7 +64,7 @@ def test_everybody_moves(kind, bottom):
     assert start != later
 
 
-def test_people_share_the_face_and_differ_in_the_rest():
+def test_two_people_said_alike_are_alike_and_others_are_not():
     ana = Irasuto("ana", hair="bob", top="sweater", top_color="#e8808a", skin="#ffd2ab")
     twin = Irasuto("eva", hair="bob", top="sweater", top_color="#e8808a", skin="#ffd2ab", hair_color=ana.hair_color, bottom=ana.bottom)
     leo = Irasuto("leo", hair="short", top="suit", extras=("glasses",), skin="#dc9a5f")
@@ -204,7 +204,7 @@ def test_fringe_back_dome_and_locks_combine(i):
     assert (p.fringe, p.back, p.dome, p.locks) == (pick(FRINGES), BACKS[i], pick(DOMES), pick(LOCKS))
 
 
-@pytest.mark.parametrize("hair", [h for h in HAIRS if h not in ("none", "bald", "buzz", "mohawk")])
+@pytest.mark.parametrize("hair", [h for h in HAIRS if h not in ("none", "bald", "buzz", "mohawk", "combover", "curl")])
 def test_the_hair_falls_over_the_ears_and_the_blush_under_the_hair(hair):
     ids = _ids(Irasuto("p", hair=hair))
     assert max(ids.index("p_ear0"), ids.index("p_ear2")) < ids.index("p_hairf")

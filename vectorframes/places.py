@@ -481,8 +481,9 @@ class Place:
         on = self.light.lamps * k
         return Glow(_over(self.light.lit(day), night, min(1.0, 0.8 + 0.2 * on))) if on > 0.3 else day if isinstance(day, Glow) else Unlit(day)              # half on does not exist: it would be a grey window
 
-    def stand(self, who: Any, x: Any, z: Any = None, tall: float = 1.6, *, y: Any = 0.0, height: float = 660, casts: bool = True, tint: bool = True) -> Place:
-        """A character on its feet at (x, z), `tall` metres high: `Irasuto`, `Character`, or any element whose origin is between its feet and that is `height` px high.
+    def stand(self, who: Any, x: Any, z: Any = None, tall: float | None = None, *, y: Any = 0.0, height: float | None = None, casts: bool = True, tint: bool = True) -> Place:
+        """A character on its feet at (x, z), `tall` metres high: `Irasuto`, `Character`, or any element whose origin is between its feet and that is `height` px high (660).
+        Without `tall`, 1.6; a person of `Irasuto` with another body or age is measured, and a child or a baby is as small as it is.
         `x` can be the name of a spot of the place instead ("guest"). x and z can be an `Anim`: it walks, and its shadow with it. It gets the light of the place as a whole, never a shadow inside."""
         if isinstance(x, str):                                                     # one of the spots that the place offers: stand(ana, "guest", tall=1.5)
             if x not in self.spots:
@@ -491,6 +492,9 @@ class Place:
             y = step[0] if step and not y else y
         elif z is None:
             raise ValueError("say where: stand(who, x, z), or the name of a spot of the place")
+        if height is None:
+            height = who.height if getattr(who, "fig", None) else 660
+        tall = tall or 1.6 * height / 660 / (who.size / who.whole if getattr(who, "fig", None) else 1)
         if hasattr(who, "shadow") and not isinstance(who, Element):
             who.shadow = False                                                 # the patch under the feet: the place throws the real one
         self.figures.append(Figure(who, x, z, tall, height, casts, y, tint))
