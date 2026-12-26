@@ -83,7 +83,7 @@ def balloon(id: str, text: str, at: Point | Callable[[float], Point], to: Point 
             ink: str = "", lift: float = 34, frame: float = 1080, inside: Box | None = None, style: str = "", tone: str = "", name: str = "") -> Group:
     """What a character says. For one of the people of vector-irasutoya, `leo.say(text, at, until)` finds the place alone. at: where its tail goes, the top of the head or the mouth of whoever speaks, or a function of the seconds. Two lines with a line break.
     to: the middle of the balloon, for one beside the head; without it, it is over `at` and stays inside the frame, or inside the box `inside` (platforms.SAFE: what the apps leave free).
-    style: nombre, ficha, sobrio, suave, papel, color, comic, manga, juego (balloons.py), or classic, the only one that takes fill= and ink= (they choose it). tone: the colour of who speaks. name: theirs, for the plate of nombre, ficha, sobrio and juego."""
+    style: nombre, ficha, sobrio, suave, papel, color, comic, manga, juego (balloons.py), or classic, the only one that takes fill= and ink= (they choose it). tone: the colour of who speaks. name: theirs, for the plate of papel, nombre, ficha, sobrio and juego."""
     style = balloons.style_of(style or ("classic" if fill or ink else ""))
     fill, ink = fill or CREAM, ink or "#1d1330"
     where = at if callable(at) else lambda t: at

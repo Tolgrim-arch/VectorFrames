@@ -3,7 +3,7 @@
     leo.say("¡Pero si lo pagué!", at=1, to=ana, style="comic")          v.balloons = "comic"          # all those of a video on the beat
 
     suave     white and round, with a soft shadow                    any style, any subject
-    papel     cream paper with a brown pencil contour                vector-irasutoya, warm stories
+    papel     cream paper with a brown pencil contour, the name on a label of their colour      the usual one, for any subject
     color     filled with the colour of whoever speaks               two or more who talk: whose is it is seen without reading
     comic     yellow, thick ink, a hard shadow, letters of a comic   news, humour, a blow
     manga     a white oval drawn with a pen of two thicknesses       drama, a dispute
@@ -60,7 +60,7 @@ class Look:
 
 LOOKS: dict[str, Look] = {
     "suave": Look(52, (0.82, 0.55), "#ffffff", "#2b2540", "#dfdbe8", 3, 1.05, shadow=(0, 12, 13, "#2b2540", 0.24)),
-    "papel": Look(52, (0.95, 0.62), "#fffcf3", "#54433c", "#8b7468", 5.5, power=4.2, tail=(44, 0.3)),
+    "papel": Look(52, (0.95, 0.62), "#fffcf3", "#54433c", "#8b7468", 5.5, power=4.2, tail=(44, 0.3), plate="tab"),
     "color": Look(52, (0.8, 0.52), "#2f7fc1", "#ffffff", round=0.72, tail=(50, 0.2)),
     "comic": Look(66, (0.62, 0.4), "#ffe04a", "#17101f", "#17101f", 8, round=0.16, row=1.06, family=COMIC, weight=400, shadow=(13, 14, 0, "#17101f", 1.0), tail=(62, 0.12), tilt=-2.2, capitals=True),
     "manga": Look(52, (1.25, 1.0), "#ffffff", "#14111a", "#14111a", 4, power=2.5, row=1.16, tail=(36, 0.4)),
@@ -70,7 +70,7 @@ LOOKS: dict[str, Look] = {
     "sobrio": Look(49, (0.82, 0.52), "#182235", "#f6f7fa", "#8d9ab3", 2.5, round=0.36, family=PLAIN, weight=700, shadow=(0, 11, 14, "#0b1220", 0.34), tail=(42, 0.14), plate="head"),
 }
 STYLES = ("classic", *LOOKS)                                                    # classic: callouts.balloon
-DEFAULT = "nombre"                                                              # chosen by the user among ten (2026-12-26): not changed without asking
+DEFAULT = "papel"                                                               # chosen by the user for its style, with the name (2026-12-26): not changed without asking
 UNNAMED = frozenset(["anchor", "bodyguard", "boss", "boy", "crowd", "dad", "dev", "doc", "doctor", "employee", "executive", "extra", "father", "friend", "gamer", "girl", "grandfather", "grandmother", "guy", "host", "kid", "man", "manager", "mom", "mother", "narrator", "nurse", "person", "player", "teenager", "toddler", "user", "woman", "worker"])   # what agents call people in code, not in the video
 NAME = 38                                                                       # letters of a name inside the box
 
@@ -111,7 +111,7 @@ def size_of(style: str, text: str, size: float, family: str, name: str = "") -> 
     look, k = LOOKS[style], size / 50
     s, rows = look.size * k, _rows(text, look)
     tab = _tab(style, name, k, family)
-    w = max(max(_wide(r, s, look, family) for r in rows) + 2 * look.pad[0] * s, tab[0] + (2 * look.pad[0] * s if look.plate == "head" else 60 * k))
+    w = max(max(_wide(r, s, look, family) for r in rows) + 2 * look.pad[0] * s, tab[0] + (2 * look.pad[0] * s if look.plate == "head" else 120 * k if look.power else 60 * k))
     return w, s * look.row * len(rows) + 2 * look.pad[1] * s + (_rise(style, tab) if look.plate == "tab" else tab[1])
 
 
@@ -315,11 +315,14 @@ def draw(id: str, style: str, text: str, where: Callable[[float], Point], middle
             plate = Path(f"{id}_tabb", d=_steps(*tab, 6 * k), fill=mine, join="miter")
             dyed.append((plate, "fill", str))
             out.append(Group(f"{id}_tab", x=tx, y=ty, children=[Path(f"{id}_tabe", d=_steps(tab[0] + 10 * k, tab[1] + 10 * k, 6 * k), fill=look.line, join="miter"), plate,
-                                                              Text(f"{id}_tabt", text=name, size=50 * k, weight=look.weight, family=look.family, fill="#ffffff")]))
-    if style == "nombre" and tab[0]:
-        plate = Path(f"{id}_tabb", d=_box(*tab, tab[1] * 0.3), fill=mine)
+                                                              Text(f"{id}_tabt", text=name, size=50 * k, weight=look.weight, family=look.family or family, fill="#ffffff")]))
+    if style in ("nombre", "papel") and tab[0]:
+        paper = {"stroke": look.line, "stroke_width": look.edge * k} if style == "papel" else {}      # a label with the same pencil line
+        plate = Path(f"{id}_tabb", d=_box(*tab, tab[1] * (0.42 if paper else 0.3)), fill=mine, **paper)
+        left = 56 * k if paper else 30 * k                                      # after the curve of the corner
+        sinks = h / 2 * (1 - (1 - min(1.0, abs(1 - 2 * (left + tab[0] / 2) / w)) ** look.power) ** (1 / look.power)) if paper else 0.0
         dyed.append((plate, "fill", str))
-        out.append(Group(f"{id}_tab", x=-w / 2 + 30 * k + tab[0] / 2, y=-h / 2, children=[plate, Text(f"{id}_tabt", text=name, size=36 * k, weight=look.weight, family=look.family, fill="#ffffff")]))
+        out.append(Group(f"{id}_tab", x=-w / 2 + left + tab[0] / 2, y=-h / 2 + sinks, children=[plate, Text(f"{id}_tabt", text=name, size=36 * k, weight=look.weight, family=look.family or family, fill="#ffffff")]))
     if look.plate == "head":
         bar = Rect(f"{id}_bar", x=-w / 2 + 6 * k, w=12 * k, h=h, fill=mine)
         if style == "ficha":
@@ -327,7 +330,7 @@ def draw(id: str, style: str, text: str, where: Callable[[float], Point], middle
             out.append(Group(f"{id}_bars", clip=Path(f"{id}_barc", d=body), children=[bar]))
         if tab[0]:
             wide = max(_wide(q, s, look, family) for q in rows)
-            title_ = Text(f"{id}_tabt", text=name, x=-max(wide, tab[0]) / 2 + 4 * k if look.left else 0.0, y=-h / 2 + look.pad[1] * s + tab[1] * 0.36, size=NAME * k, weight=look.weight, family=look.family, fill=mine, align="start" if look.left else "middle")
+            title_ = Text(f"{id}_tabt", text=name, x=-max(wide, tab[0]) / 2 + 4 * k if look.left else 0.0, y=-h / 2 + look.pad[1] * s + tab[1] * 0.36, size=NAME * k, weight=look.weight, family=look.family or family, fill=mine, align="start" if look.left else "middle")
             dyed.append((title_, "fill", str if style == "ficha" else _bright))
             out.append(title_)
     down = off * 0.3 if style == "juego" and tab[0] else 0.12 * tab[1] if look.plate == "tab" else tab[1] / 2

@@ -58,7 +58,7 @@ def test_the_balloon_wears_the_colour_of_who_speaks():
 
 def test_the_plate_has_the_name_that_was_asked_for():
     boss = saved("jefe", x=540, y=1650)
-    for style in ("", "juego", "ficha", "sobrio"):
+    for style in ("", "papel", "nombre", "juego", "ficha", "sobrio"):
         assert "Jefe" in words(boss.say("No", 0, 2, style=style))
         assert "Rosa" in words(boss.say("No", 0, 2, style=style, name="Rosa"))
         for id in ("p1", "boss"):
@@ -66,7 +66,7 @@ def test_the_plate_has_the_name_that_was_asked_for():
 
 
 def test_a_name_longer_than_the_words_fits():
-    for style in ("nombre", "ficha", "sobrio", "juego"):
+    for style in ("papel", "nombre", "ficha", "sobrio", "juego"):
         assert balloon_size("No", style=style, name="Inversiones del Sur")[0] > balloon_size("No", style=style)[0] + 100
 
 
@@ -103,4 +103,10 @@ def test_on_the_beat_one_word_changes_them_all(style):
 
     v.check()
     drawn = signs(v, v.clock.at(2))
-    assert drawn and ("Jefe" in words(drawn[0])) == (style in ("juego", "nombre", "ficha", "sobrio"))
+    assert drawn and ("Jefe" in words(drawn[0])) == (style in ("juego", "papel", "nombre", "ficha", "sobrio"))
+
+
+@pytest.mark.parametrize("style", STYLES)
+def test_every_text_has_its_letters(style):
+    b = balloon("b", "No", (500, 900), style=style, name="Laura")
+    assert all(e.family for e in b.iter() if isinstance(e, Text))

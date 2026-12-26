@@ -99,7 +99,7 @@ def test_on_the_beat_a_wrong_name_is_said():
         v.check()
 
 
-@pytest.mark.parametrize("style", ["classic", "nombre", "ficha", "juego"])
+@pytest.mark.parametrize("style", ["classic", "papel", "nombre", "ficha", "juego"])
 def test_in_a_narrow_gap_the_tail_is_short_and_the_cards_are_read(style):
     leo = someone("leo", 700, 1.0)
     top = head([leo.element(4)], "leo", 1)[1]
