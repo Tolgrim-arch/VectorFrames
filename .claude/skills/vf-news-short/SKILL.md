@@ -56,7 +56,7 @@ Choose for your story: who suffers it and what is taken from them, the action of
 - The signs tell facts with a verb: "UBISOFT CERRÓ THE CREW", not "UBISOFT TRAICIONA". No adjective for the company; the picture of what somebody loses says it better.
 - Who says it goes in `note=`: "según PC Gamer", "Comisión Europea". One source per sign.
 - "Por ahora", "según", "acusan de": these words are part of the fact. Without them it is another fact.
-- The same seconds, the same size and a decent face for both sides. The scales end level: whoever watches decides, and comments.
+- The two sides argue with each other, not with the camera: `boss.facing(leo, profile=True)` and the other way round; at 42 they turn to us. The same seconds, the same size and a decent face for both sides. The scales end level: whoever watches decides, and comments.
 - The question of frame 0 has a true answer, and the film gives it. "¿Pueden apagar un juego tuyo?" can be answered; "¿Es Ubisoft la peor empresa?" cannot.
 
 ## 5. The pieces

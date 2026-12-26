@@ -56,3 +56,6 @@ The user saw captions under the description and names beside the buttons; the st
 
 ## L015 · look · 2026-12-26 · In vector-irasutoya no eye has a white glint at rest (only feelings of shining eyes), and ears go behind the head, never over the cheeks
 The user rejected both in the first cast of characters
+
+## L016 · storyboard · 2026-12-26 · Two people who talk or argue look at each other (.facing), and a feeling is acted with the whole body, not only with the arms
+In the scales scene of the news recipe the two sides argued facing the camera, and in 45 poses only the arms changed: the user noticed both

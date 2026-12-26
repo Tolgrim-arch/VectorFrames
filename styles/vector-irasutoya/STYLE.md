@@ -73,14 +73,15 @@ Black contours, big anime eyes, drawn teeth or tongues in every mouth, long thin
 ## Pieces
 ```python
 ana = person("ana", 330, hair="bob", top="sweater", top_color="#e8808a", bottom="skirt")
-leo = person("leo", 760, hair="short", top="suit", extras=("glasses",), turn=-0.5)
+leo = person("leo", 760, hair="short", top="suit", extras=("glasses",)).facing(ana)
 ana.feel("neutral").feel("surprised", at=s.T("bug")).pose("cheeks", at=s.T("bug"))
 ```
 - `kind`: person cat dog rabbit bear fox robot. `cast("Makima", x)` and 21 roles; `figure age face eyes brows nose marks mood`: `vf-characters`. Say `woman=`.
 - `hair`: 40 cuts, in `images/hair.jpg`. Each is a `fringe`, a `back`, `locks` (none short blunt long) and a `dome` that combine freely (`images/hair_pieces.jpg`): `hair="bob", fringe="wispy", back="braids"`.
 - `top`: sweater tee polo shirt suit jacket hoodie coat dress tank onesie none. `bottom`: trousers shorts skirt none. Every garment has its `_color`; `accent` is the tie or the inside.
 - `extras`: glasses moustache beard cap beanie headphones bow earrings scarf backpack crown tie (with `shirt`, an office one) messy (loose hairs) sunglasses apron.
-- `.pose(name)`: rest wave point point_up explain present think hips shrug cheer banzai stop phone offer thumb despair clasp cheeks crossed type guts peace double_peace hold punch cover invite, on the face chin ponder cover_mouth scratch_head like shush facepalm salute, and serve grab grab_up lean_on ok three rock pray clap no. `ana.reach(x, y, "fist")` makes a new one.
+- `.pose(name)`: 50 with the whole body (`images/poses.jpg`): `cheer` jumps, `shy` shrinks, `point` leans. Behind a desk, `acting=0.2`. `ana.reach(x, y, "fist")` makes a new one.
+- **`.facing(leo)`** or `"left"`, `"profile_right"`, `"back"`, with `at=` (`images/turns.jpg`): who talk look at each other, not at the camera.
 - **To hold a thing**: `.hold(cup("c", 90), at=, until=)`. The things in `images/holds.jpg` know how they are taken. `hand="left"`, `to=` chest side mouth up ahead down, or (x, y). For a thing of your own, `grip=`: wrap handle grip card pinch pen hang tray; both hands, edge sheet pad; `by=(u, v)` is where it is taken.
 - **To eat**: `.eat(ramen("bowl"))`, also `rice soup onigiri burger` or a `cup` (`images/food.jpg`): it brings the arm, the chopsticks, the food, the mouth and the table; never draw them apart. A loop lasts a whole number of bites (`every=3.2`). Two at one table: `leo.eat(rice("b2"), beside=ana)`.
 - **Framing**: `.fit(W, H)`, said last, places and sizes them with the head whole; `shot=` full table waist bust face. `x, y = ana.anchor("mouth")` follows a part of the body; `finish=ana.grain()` gives a thing her chalk.

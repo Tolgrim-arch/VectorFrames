@@ -209,7 +209,8 @@ def test_fringe_back_dome_and_locks_combine(i):
 def test_the_ears_are_behind_the_head_and_the_blush_under_the_hair(hair, turn):
     """The user: over the head they are circles that cover the red of the cheeks."""
     ids = _ids(Irasuto("p", hair=hair, turn=turn).feel("scared"))
-    assert max(ids.index("p_ear0"), ids.index("p_ear2")) < ids.index("p_skull") < ids.index("p_cheeks") < ids.index("p_face")
+    ears = [ids.index(e) for e in ("p_ear0", "p_ear2") if e in ids]             # from three quarters the far one is not seen
+    assert len(ears) == (1 if turn else 2) and max(ears) < ids.index("p_skull") < ids.index("p_cheeks") < ids.index("p_face")
     if "p_hairf" in ids:
         assert ids.index("p_cheeks") < ids.index("p_hairf") < ids.index("p_face")
 

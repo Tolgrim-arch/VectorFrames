@@ -159,8 +159,11 @@ def sides(s):
     a, D = s.at, s.duration
     scales = look.balance("ba", look.server("sv", 130, y=0), Group("gp", y=-56, children=[look.gamepad("gp_g", 200)]), [(a(34), -1), (a(38), 1), (a(42), 0)], w=640, x=540, y=1140)
     column = Group("col", children=[Rect("col_t", x=540, y=1156, w=300, h=40, r=10, fill="#b9a58c"), Rect("col_b", x=540, y=1440, w=220, h=530, fill="#d8c9b2"), *[Rect(f"col_{k}", x=486 + 54 * k, y=1440, w=16, h=500, r=8, fill="#c5b398") for k in range(3)], Rect("col_f", x=540, y=1712, w=300, h=44, r=10, fill="#b9a58c")])
-    boss = look.who("company", "boss", 200, 1850, 0.9, turn=0.3).feel("neutral").pose("rest").feel("serious", at=a(34)).pose("explain", at=a(34)).talk(a(34), a(37)).pose("rest", at=a(38))
-    leo = look.who("player", "leo", 870, 1850, 0.9, turn=-0.3).feel("neutral").pose("rest").feel("determined", at=a(38)).pose("explain", at=a(38)).talk(a(38), a(41)).pose("rest", at=a(42))
+    # they argue with each other, not with the camera; when the scales are level they turn to us: who is right is for whoever watches
+    boss = look.who("company", "boss", 200, 1850, 0.9)
+    leo = look.who("player", "leo", 870, 1850, 0.9)
+    boss.facing(leo, profile=True).feel("serious").pose("crossed").pose("explain", at=a(34)).talk(a(34), a(37)).pose("scold", at=a(36)).feel("sceptic", at=a(38)).pose("crossed", at=a(38)).facing("right", at=a(42)).feel("neutral", at=a(42)).pose("shrug", at=a(42))
+    leo.facing(boss, profile=True).feel("sceptic").pose("hips").feel("determined", at=a(38)).pose("scold", at=a(38)).talk(a(38), a(41)).pose("explain", at=a(40)).facing("left", at=a(42)).feel("neutral", at=a(42)).pose("shrug", at=a(42))
     return [look.stage("sg", "#e6eee9", "#c5d8cd", y=1690), column, scales, boss.element(D), leo.element(D)]
 
 

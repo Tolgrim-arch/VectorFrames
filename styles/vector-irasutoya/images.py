@@ -15,6 +15,7 @@ from vectorframes import irasuto_food as dish
 from vectorframes import irasuto_props as props
 from vectorframes.elements import Ellipse, Group, Rect
 from vectorframes.irasuto import BACKS, EFFECTS3, FEELINGS3, FRINGES, GESTURES3, HAIRS, Irasuto
+from vectorframes.irasuto_acting import apex
 from vectorframes.irasuto_birds import BIRDS, FRAMES, Bird
 from vectorframes.irasuto_cast import ALIASES, ROLES, saved
 from vectorframes.irasuto_figures import AGES, BROWS, EYES, FACES, FIGURES, FOR_KIDS, MARKS, NOSES
@@ -39,7 +40,7 @@ def label(id, text, x, y, size=26):
 
 
 def sheet(els, w, h):
-    return illustration(*els, width=w, height=h, duration=2, background="#ffffff")
+    return illustration(*els, width=w, height=h, duration=4, background="#ffffff")
 
 
 def cast():
@@ -139,11 +140,24 @@ def holds():
 
 
 def poses():
-    els = []
+    """Every pose at its best instant: high in the air if it jumps, down if it shrinks."""
+    els, tall = [], 960
     for n, name in enumerate(GESTURES3):
-        x, y = 230 + n % 9 * 400, 740 + n // 9 * 790
-        els += [Irasuto(f"g{n}", x=x, y=y, **CAST[n % 4]).pose(name).element(2), label(f"g{n}_t", name, x, y + 42, 30)]
-    return sheet(els, 3680, 790 * -(-len(GESTURES3) // 9) + 50)
+        x, y = 240 + n % 10 * 430, 870 + n // 10 * tall
+        els += [Irasuto(f"g{n}", x=x, y=y, **CAST[n % 4]).pose(name, at=1.5 - apex(name)).element(4), label(f"g{n}_t", name, x, y + 46, 34)]
+    return sheet(els, 4350, tall * -(-len(GESTURES3) // 10) + 20)
+
+
+def turns():
+    """Some people from every side: `.facing(...)`; and in the last row, poses seen from them."""
+    sides, high = ("left", "profile_left", "front", "profile_right", "right", "back"), 880
+    els = [label(f"t{c}", f'"{v}"', 250 + c * 440, 60, 34) for c, v in enumerate(sides)]
+    for r, who in enumerate(("jefe", "chica", "abuela", "embarazada", "niño")):
+        els += [saved(who, f"v{r}{c}", x=250 + c * 440, y=880 + r * high, facing=v).element(2) for c, v in enumerate(sides)]
+    for c, (who, v, pose) in enumerate((("empleado", "right", "point"), ("gerente", "profile_left", "scold"), ("mamá", "front", "cheer"), ("niña", "profile_right", "wave"), ("ejecutiva", "right", "explain"), ("gamer", "back", "hips"))):
+        x, y = 250 + c * 440, 880 + 5 * high + 60
+        els += [saved(who, f"q{c}", x=x, y=y, facing=v).pose(pose, at=1 - apex(pose)).element(3), label(f"q{c}_t", pose, x, y + 46, 34)]
+    return sheet(els, 2700, 880 + 5 * high + 130)
 
 
 def things():
@@ -279,7 +293,7 @@ def freeze(e, t):
 
 
 SHEETS = {"pets": (pets, 0.7, 1800), "farm": (farm, 0.5, 1800), "birds": (birds, 0.6, 1800), "bird_moves": (bird_moves, 0.5, 1800), "pet_moves": (pet_moves, 0.5, 1800), "cast": (cast, 0.6, 1800), "roles": (roles, 0.5, 1800), "figures": (figures, 0.5, 1800), "features": (features, 0.5, 1800), "expressions": (expressions, 0.5, 1700), "details": (details, 0.5, 1700),
-          "hair": (hair, 0.5, 1800), "hair_pieces": (hair_pieces, 0.5, 1800), "holds": (holds, 0.5, 1800), "poses": (poses, 0.5, 1800), "things": (things, 0.7, 1800), "drinks": (drinks, 0.7, 1500), "food": (food, 0.9, 1200), "places": (places, 0.7, 1800), "short": (lambda: short(project_look(HERE)), 0.4, 720)}
+          "hair": (hair, 0.5, 1800), "hair_pieces": (hair_pieces, 0.5, 1800), "holds": (holds, 0.5, 1800), "poses": (poses, 1.5, 1900), "turns": (turns, 1.0, 1500), "things": (things, 0.7, 1800), "drinks": (drinks, 0.7, 1500), "food": (food, 0.9, 1200), "places": (places, 0.7, 1800), "short": (lambda: short(project_look(HERE)), 0.4, 720)}
 
 
 def draw(name):

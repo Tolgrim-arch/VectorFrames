@@ -1,6 +1,6 @@
 ---
 name: vf-characters
-description: Contains the people of the style vector-irasutoya (Elenco Irasutoya), ready to use and all different - 21 by their role (jefe gordo, calvo y malhumorado, gerente, ejecutiva, oficinista, empleado, guardaespaldas, musculoso, chicas, gamer, mamá, papá, embarazada, abuela, abuelo, niña, niño, bebé...) and the pieces to make anybody else - 10 adult bodies, 10 heads, 12 eyes, 8 brows, 6 noses, wrinkles, jowls, baldness, six ages from baby to elder, a bent back. Use whenever a video in vector-irasutoya has a person in it, for business, money, family, parenting, health or school, and whenever a character has to be fat, muscular, old, a child or simply not look like the last one.
+description: Contains the people of the style vector-irasutoya (Elenco Irasutoya), ready to use and all different - 21 by their role (jefe gordo, calvo y malhumorado, gerente, ejecutiva, oficinista, empleado, guardaespaldas, musculoso, chicas, gamer, mamá, papá, embarazada, abuela, abuelo, niña, niño, bebé...) and the pieces to make anybody else - 10 adult bodies, 10 heads, 12 eyes, 8 brows, 6 noses, wrinkles, jowls, baldness, six ages from baby to elder, a bent back - who act with the whole body in 50 poses (they jump, shrink, lean, kneel) and are drawn from every side: three quarters, profile and back, so that two who talk look at each other. Use whenever a video in vector-irasutoya has a person in it, for business, money, family, parenting, health or school, and whenever a character has to be fat, muscular, old, a child or simply not look like the last one.
 ---
 
 # The cast: nobody looks like anybody
@@ -45,7 +45,23 @@ judge = person("judge", 540, woman=False, age="elder", figure="heavy", face="squ
 - Never the likeness of a real person: draw the role.
 
 ## 3. What they do
-All of `Irasuto`: `.feel .pose .gaze .talk .walk .sit .jump .dance .hold .eat .fit`.
+All of `Irasuto`: `.feel .pose .facing .gaze .talk .walk .sit .jump .dance .hold .eat .fit`.
+
+**The whole body acts** (`images/poses.jpg`). `.pose("cheer", at=2)` is not two arms: they jump again and again. The 50 poses bring the legs, the hip, the back and the head, and go from one to the next with a step:
+- they leave the floor: cheer banzai punch startled. They take less room: shy cheeks cover despair sulk (squatting) pray bow. They go towards something: point invite grab scold; or back: wave stop peace.
+- With the arms at rest, the feeling moves the body alone: `feel("sad")` sinks the shoulders. Heavy and old people jump less.
+- `body=` changes it: `pose("explain", body="shy")`, or `body="rest"` for the arms alone. **Behind a desk or cut at the waist say `acting=0.2`** when you make the person (`acting=0`: only the arms), or who shrinks hides the face behind the laptop.
+- A jump takes 100 px at size 1 of air over the head, and `point` 60 px to its side: leave them.
+
+**From which side** (`images/turns.jpg`). **Two people who talk look at each other, never both at the camera**: the user rejected it.
+```python
+boss.facing(leo, profile=True); leo.facing(boss, profile=True)       # a dispute: wholly from the side. Without profile=, three quarters: the calm way to talk
+leo.facing("right", at=4)                                            # they turn there: to us, to somebody else, or away
+```
+- Names: front left right (three quarters) profile_left profile_right back, of the screen; also `facing="back"` when you make them. A person or an x: `.facing(ana)`, `.facing(820)`.
+- What it is for: three quarters by default when there are two or a thing to look at; profile to face somebody, queue, push; back to leave, to look at a screen or at what we look at. In profile a face says half: for the strong feeling, turn them to us in that beat.
+- Who looks to the left points, waves and walks to the left; what they hold can still be read. `anchor()` follows the turn. Who eats is always seen from the front. Animals that stand and robots turn the body, and the head only to three quarters.
+- `turn=` from -0.4 to 0.4 is only a little life in a front view; from 0.45 on it is already three quarters.
 - **A hand on a point of this body**: `ana.reach(40, -90, "fist")` (x outwards from the axis, y from the waist, up is negative), inside `.pose((left, right))`. The function `reach()` of look.py only measures the classic body.
 - **For families**: `mum.hold(swaddle("newborn", 180))` a newborn in both arms (`awake=True`), `hold(bottle("b"))`, for a baby `hold(bottle("b", 58), to="mouth")`. **For who is old**: `hold(cane("c"))`, whose foot finds the floor.
 - `size` is that of an adult: a baby with the same `size` is as small as it is. Do not make it smaller again. In a place in 3D, `place.stand(baby, x, z)` without `tall=`.
@@ -58,4 +74,4 @@ Moving: `examples/gifs/irasutoya_jefe.py` (somebody asks for a raise) and `irasu
 ## Before you go on
 Look at the whole cast in one picture (`draw`, or `preview`): fill it black in your head. Is it clear who is who? If two could swap clothes and nobody would notice, change the body or the head of one.
 
-A character that will return in other videos: a row of `ROLES` and `ALIASES` in `vectorframes/irasuto_cast.py`, its name in this file, and `python styles/vector-irasutoya/images.py roles`. A new body, head or eye: a row of `vectorframes/irasuto_figures.py`; the pictures `figures` and `features` show it by themselves.
+A character that will return in other videos: a row of `ROLES` and `ALIASES` in `vectorframes/irasuto_cast.py`, its name in this file, and `python styles/vector-irasutoya/images.py roles`. A new body, head or eye: a row of `vectorframes/irasuto_figures.py`; how the body goes in a pose, a row of `ACTS` in `irasuto_acting.py`; a piece from the side, `irasuto_views.py` (then `images.py poses turns`); the pictures `figures` and `features` show it by themselves.

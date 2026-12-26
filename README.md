@@ -693,7 +693,7 @@ What it is and what each video decides: [`styles/vector-irasutoya/STYLE.md`](sty
 
 **Nobody shares a head or a body**: [bodies and ages](styles/vector-irasutoya/images/figures.jpg), [heads, eyes and wrinkles](styles/vector-irasutoya/images/features.jpg), and [a cast ready by role](#elenco-irasutoya).
 
-**62 expressions, 45 poses, 40 cuts of hair** that are also [fringes and backs to combine](styles/vector-irasutoya/images/hair_pieces.jpg), [hands that hold things](styles/vector-irasutoya/images/holds.jpg), [details and signs to add to any face](styles/vector-irasutoya/images/details.jpg), and [things](styles/vector-irasutoya/images/things.jpg) and [places](styles/vector-irasutoya/images/places.jpg) to match.
+**62 expressions, 50 poses with the whole body, 40 cuts of hair** that are also [fringes and backs to combine](styles/vector-irasutoya/images/hair_pieces.jpg), [hands that hold things](styles/vector-irasutoya/images/holds.jpg), [details and signs to add to any face](styles/vector-irasutoya/images/details.jpg), and [things](styles/vector-irasutoya/images/things.jpg) and [places](styles/vector-irasutoya/images/places.jpg) to match.
 
 **Animals on four legs**: seven dogs, seven cats, four rabbits and a fox. Each species moves in its own way: `pet("misu", "tuxedo").crouch().jump(1.3, to=905, up=350).sit(2.5).paw(3.6)`. [Everything they do](styles/vector-irasutoya/images/pet_moves.jpg).
 
@@ -715,7 +715,11 @@ What it is and what each video decides: [`styles/vector-irasutoya/STYLE.md`](sty
 
 ![The expressions](styles/vector-irasutoya/images/expressions.jpg)
 
-![The poses](styles/vector-irasutoya/images/poses.jpg)
+![The poses: they jump, shrink, lean and kneel](styles/vector-irasutoya/images/poses.jpg)
+
+**From every side**: `boss.facing(leo)`, `leo.facing("back", at=3)`. Two who talk look at each other.
+
+![People in three quarters, in profile and from behind](styles/vector-irasutoya/images/turns.jpg)
 
 ![Hands that hold](styles/vector-irasutoya/images/holds.jpg)
 

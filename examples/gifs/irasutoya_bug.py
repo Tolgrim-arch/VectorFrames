@@ -12,7 +12,7 @@ W, H, FLOOR, SECONDS, SEEN = 1080, 1350, 1290, 6.0, 2.3
 show = lambda a, b=99: keys((0, 0), (a, 1, "hold"), (b, 0, "hold"))
 pop = lambda at: keys((at, 0.4), (at + 0.28, 1, "back_out"))
 place = look.room(y=1130, h=H)
-ana = look.person("ana", 370, 1330, 1.5, hair="bob", hair_color="#231a1d", skin="#ffd2ab", top="sweater", top_color=look.PALETTE["pink"], bottom="skirt")
+ana = look.person("ana", 370, 1330, 1.5, hair="bob", hair_color="#231a1d", skin="#ffd2ab", top="sweater", top_color=look.PALETTE["pink"], bottom="skirt", acting=0.3)          # behind a desk who shrinks would hide the face
 ana.pose("type").feel("happy").gaze(0.4, 0.8).feel("curious", at=1.5).gaze(1, 0.6, at=1.5).feel("surprised", at=SEEN).pose("banzai", at=SEEN).gaze(1, 0.8, at=SEEN).feel("crying", at=3.9).pose("despair", at=3.9)
 insect = look.bug("insect", 120, x=keys((0, 1190), (SEEN - 0.1, 830, "linear"), (3.4, 830, "hold"), (SECONDS, 700, "linear")), y=905, rotation=-90)
 composition = illustration(place, look.clock("time", 190, x=150, y=190, minute=keys((0, 318), (SECONDS, 330, "linear")), hour=177), ana.element(SECONDS),

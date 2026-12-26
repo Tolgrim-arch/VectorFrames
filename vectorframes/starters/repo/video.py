@@ -103,8 +103,9 @@ def crate(id, open=False, **kw):
     return Group(id, children=[look.parcel(f"{id}_b", 430, open=open), *[Shape(f"{id}_m{k}", d=d, y=-112, stroke="#5a4632", stroke_width=15, fill="none") for k, d in enumerate(("M-38 -26L-68 0L-38 26", "M38 -26L68 0L38 26", "M13 -34L-13 34"))]], **kw)
 
 
+# acting=0.2: behind a desk, who shrinks with the whole body would hide the face
 def by_hand(at, dur):
-    ana = look.who("maker", "ana", 540, DESK + 380, 1.5).feel("tired").pose("type").feel("surprised", at=at(5)).pose("cheeks", at=at(5)).feel("crying", at=at(5.8)).pose("despair", at=at(5.8))
+    ana = look.who("maker", "ana", 540, DESK + 380, 1.5, acting=0.2).feel("tired").pose("type").feel("surprised", at=at(5)).pose("cheeks", at=at(5)).feel("crying", at=at(5.8)).pose("despair", at=at(5.8))
     table = look.editor("ed", [at(b) for b in CUTS], broken=at(5), x=540, y=735)
     mug = look.cup("mug", 105, "#f0b95a", x=250, y=DESK - 12)
     red = Rect("red", x=540, y=960, w=W, h=H, fill="#ff3b2f", opacity=Beat(lambda t: 0.28 * math.exp(-(t - at(5)) / 0.09) if t >= at(5) - 1e-6 else 0.0))
@@ -123,7 +124,7 @@ def begins(s):
 @v.scene(8, 16, "#8a5a40")
 def found(s):
     a, D = s.at, s.duration
-    ana = look.who("maker", "ana", 540, DESK + 380, 1.5).feel("panicked").pose("stop").feel("curious", at=a(9)).pose("rest", at=a(9)).feel("dazzled", at=a(10)).pose("banzai", at=a(10)).feel("joyful", at=a(12)).pose("clasp", at=a(12))
+    ana = look.who("maker", "ana", 540, DESK + 380, 1.5, acting=0.2).feel("panicked").pose("stop").feel("curious", at=a(9)).pose("rest", at=a(9)).feel("dazzled", at=a(10)).pose("banzai", at=a(10)).feel("joyful", at=a(12)).pose("clasp", at=a(12))
     shut, wide = (crate(n, open=n == "wide", x=540, y=DESK + 10) for n in ("shut", "wide"))
     shut.opacity, wide.opacity = Beat(lambda t: float(t < a(10))), Beat(lambda t: float(t >= a(10)))
     rise = Beat(lambda t: 1300 - 525 * smooth(min(1.0, max(0.0, (t - a(10)) / 0.28))))
@@ -141,7 +142,7 @@ TYPED = [("", "> Un short de un perro"), ("", "$ vectorframes new perro"), ("", 
 def typed(s):
     a, D = s.at, s.duration
     screen = look.terminal("tm", TYPED, w=840, times=[a(16.1), a(18), a(19.75), a(21.5), a(21.5), a(23.25)], cps=44, largest=36, x=540, y=790)
-    ana = look.who("maker", "ana", 400, 1960, 1.05, turn=0.3).feel("happy").pose("type").feel("excited", at=a(23)).pose("clasp", at=a(23)).gaze(0.3, -0.7)
+    ana = look.who("maker", "ana", 400, 1960, 1.05, turn=0.3, acting=0.2).feel("happy").pose("type").feel("excited", at=a(23)).pose("clasp", at=a(23)).gaze(0.3, -0.7)
     return [look.stage("st", "#dcebf3", "#c3dbe8", y=1680), push("cam", s.of(lambda b: 1 + 0.03 * smooth((b - 16) / 8)), 540, 900, [Rect("sh", x=540, y=812, w=850, h=508, r=30, fill="#46525c", opacity=0.16), screen]), ana.element(D),
             look.desk("dk", 760, "#c98f5f", x=400, y=1950), look.laptop("lap", 300, back=True, x=420, y=1682)]
 

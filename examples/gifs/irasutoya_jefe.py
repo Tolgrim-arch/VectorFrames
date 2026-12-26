@@ -10,9 +10,9 @@ from vectorframes.svgfile import illustration
 look = project_look(File(__file__).parents[2] / "styles" / "vector-irasutoya")
 W, H, FLOOR, SECONDS = 1080, 1350, 1215, 6.6
 ASKS, NO = 0.8, 2.3
-boss = look.cast("jefe", 735, FLOOR, 1.32, turn=-0.3)
+boss = look.cast("jefe", 735, FLOOR, 1.32, facing="left")          # they talk to each other, not to us
 boss.feel("greedy").hold(look.bill("bill", 110), until=NO - 0.2).feel("enraged", at=NO).pose("hips", at=NO).feel("cross", at=4.6).pose("crossed", at=4.6)
-leo = look.cast("empleado", 265, FLOOR, 1.2, turn=0.4)
+leo = look.cast("empleado", 265, FLOOR, 1.2, facing="right")
 leo.feel("embarrassed").pose("clasp").talk(ASKS, ASKS + 1.0).feel("scared", at=NO + 0.15).pose("cheeks", at=NO + 0.15).feel("crying", at=4.4).pose("despair", at=4.4)
 
 

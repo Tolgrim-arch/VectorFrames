@@ -8,7 +8,9 @@ from pathlib import Path
 import pytest
 
 from vectorframes import irasuto_props as props
-from vectorframes.irasuto import BOTTOMS3, FORE, HAIRS, HAND, SHOULDER, TOPS3, UPPER, Irasuto, _shoulder
+from vectorframes.anchor import spot
+from vectorframes.irasuto import BOTTOMS3, FEELINGS3, FORE, GESTURES3, HAIRS, HAND, SHOULDER, TOPS3, UPPER, Irasuto, _shoulder
+from vectorframes.irasuto_acting import ACTS, MOODS, STILL, apex
 from vectorframes.irasuto_cast import ALIASES, ROLES, SAVED, role, saved
 from vectorframes.irasuto_figures import AGES, BROWS, EYES, FACES, FIGURES, FOR_KIDS, MARKS, NOSES, SOME
 from vectorframes.places import Place
@@ -136,3 +138,78 @@ def test_an_eye_at_rest_has_no_white_glint(name):
 
 def test_shorts_on_thick_legs_are_not_a_skirt():
     assert "strongman_crotch" in [e.id for e in saved("musculoso").element(1).iter()]
+
+
+# ----------------------------------------------------------------------------- the whole body in the poses, and the sides from which a person is seen
+SIDES = ("right", "left", "profile_right", "profile_left", "back")
+
+
+def _where(e, t, id):
+    return spot(e, id, 0, 0)(t)
+
+
+def test_every_pose_and_every_body_has_its_act():
+    assert set(ACTS) == set(GESTURES3)
+    assert set(MOODS) <= set(FEELINGS3)
+    still = [n for n, a in ACTS.items() if a == STILL]
+    assert set(still) <= {"rest", "hold"}, "a pose in which only the arms move"
+
+
+def test_who_celebrates_jumps_who_is_shy_shrinks_and_who_points_leans():
+    head = lambda pose, **k: [_where(Irasuto("p", y=1000, **k).pose(pose, at=1).element(4), 1 + apex(pose), "p_head_in")[n] for n in (0, 1)]
+    x, y = head("rest")
+    assert head("cheer")[1] < y - 60 and head("banzai")[1] < y - 60
+    assert head("shy")[1] > y + 20 and head("sulk")[1] > y + 60
+    assert head("point")[0] > x + 40
+    assert abs(head("cheer", acting=0)[1] - y) < 8, "acting=0: only the arms"
+
+
+@pytest.mark.parametrize("name", ROLES)
+@pytest.mark.parametrize("side", SIDES)
+def test_everybody_can_be_seen_from_every_side(name, side):
+    e = saved(name, "p", facing=side).feel("surprised").pose("point", at=0.5).element(3)
+    comp = illustration(e, width=1080, height=1920, duration=3)
+    comp.scenes[0].check_ids()
+    assert "nan" not in svg_text(comp, 1.0).lower()
+    ids = [k.id for k in e.iter()]
+    face = next(k for k in e.iter() if k.id == "p_face")
+    assert bool(face.children) == (side != "back"), "nobody has eyes in the nape"
+    if side != "back":
+        assert ids.index("p_ear0") < ids.index("p_skull"), "the ear is behind the face"
+    if side.startswith("profile"):
+        assert "p_face_e1" not in ids and "p_ear2" not in ids
+
+
+@pytest.mark.parametrize("hair", HAIRS)
+@pytest.mark.parametrize("side", ("right", "profile_left", "back"))
+def test_every_cut_is_drawn_from_every_side(hair, side):
+    svg_text(illustration(Irasuto("p", hair=hair, facing=side, extras=("glasses", "cap", "backpack")).element(2), width=1080, height=1920, duration=2), 1.0)
+
+
+def test_two_people_look_at_each_other_and_turn_to_us():
+    a, b = Irasuto("a", x=200, y=1000), Irasuto("b", x=800, y=1000)
+    a.facing(b, profile=True)
+    b.facing(a).facing("front", at=1)
+    assert a.views == [(0.0, "profile_right")] and b.views == [(0.0, "left"), (1, "front")]
+    turning = b.element(3)
+    ids = [e.id for e in turning.iter()]
+    assert len(ids) == len(set(ids)) and "b_v1_head" in ids
+    seen = lambda id, t: next(e.prop("opacity", t) for e in turning.iter() if e.id == id)
+    assert [seen("b_side", 0.5), seen("b_v1_side", 0.5), seen("b_side", 1.5), seen("b_v1_side", 1.5)] == [1, 0, 0, 1]
+    assert b.anchor("mouth", 0.5)[0] < 790 and abs(b.anchor("mouth", 2.0)[0] - 800) < 12, "a point of the body follows the turn"
+
+
+def test_what_is_held_is_read_in_a_mirror_and_each_view_has_its_own():
+    p = Irasuto("p", facing="left").hold(props.sheet("s", 100)).facing("right", at=1)
+    e = p.element(3)
+    ids = [k.id for k in e.iter()]
+    assert "s" in ids and "s_v1" in ids and len(ids) == len(set(ids))
+    flips = [k.scale_x for k in e.iter() if k.id in ("p_side", "p_thing0_m", "p_v1_thing0_m")]
+    assert flips == [-1, -1, 1]
+    assert (p.id, p._view) == ("p", "front"), "the drawing leaves them as they were"
+
+
+def test_who_sits_has_the_knees_where_they_look():
+    assert Irasuto("p", facing="profile_left").sit().moves[0].side == -1
+    with pytest.raises(ValueError, match="view"):
+        Irasuto("p").facing("up")
