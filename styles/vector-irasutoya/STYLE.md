@@ -10,11 +10,11 @@ It follows the visual language of Irasutoya, the free drawings by Takashi Mifune
 
 ## What never changes
 - **People, and animals who behave like people.** `person()` in look.py: a big head, about a third of the height, a simple body, chubby hands.
-- **One language, no two alike.** Small eyes set wide, a tiny nose, brown brows, a thin crimson mouth (open, one flat shape), large diffuse coral cheeks. Strong feelings have thick black brows. Within it every person has their own body, head, eyes and age: read the skill `vf-characters` before drawing any.
-- **No black outlines.** Shapes are told by colour. Inside, only a few lines in a darker tone of the same colour, where an arm crosses the body or cloth folds. White things have a grey contour.
-- **Hair is one colour with soft vertical stripes**, cut in a few sharp locks. It falls over the ears.
+- **One language, no two alike.** Small eyes set wide, flat, without a white glint (only `dazzled`, `moved`, `pleading`... shine), a tiny nose, brown brows, a thin crimson mouth (open, one flat shape), large diffuse coral cheeks. Strong feelings have thick black brows. Within it every person has their own body, head, eyes and age: read the skill `vf-characters` before drawing any.
+- **No black outlines.** Inside a shape, only a few lines in a darker tone of its colour, where an arm crosses the body or cloth folds. White things have a grey contour.
+- **Hair is one colour with soft vertical stripes**, in a few sharp locks. The ears are behind the head: never over the cheeks.
 - **Hands are flat silhouettes**, without lines for the fingers inside. The contour stays where a hand crosses the body, the face or a thing.
-- **A fine chalk edge** on every person, pet, bird and their signs (finish `soft_chalk`, already on): seen up close, hardly noticed from afar. Each one has a grain of their own, of the same width on the screen at any `size`, that moves with them. Leave it on; never put a finish on a whole scene. More or less: `finish=Finish("soft_chalk", edge=1)`; `"felt"` has a clean edge. Objects are flat, without texture or shadow.
+- **A fine chalk edge** on every person, pet, bird and their signs (finish `soft_chalk`, already on). Each one has a grain of their own, of the same width on the screen at any `size`, that moves with them. Leave it on; never put a finish on a whole scene. More or less: `finish=Finish("soft_chalk", edge=1)`; `"felt"` has a clean edge. Objects are flat, without texture or shadow.
 - **Clear, friendly colours** of middle saturation on white or on one pale tone. Never dark, neon or gradients. A night is lilac and navy.
 - **Feelings are told with small signs**: a drop of sweat, sparkles, hearts, the red mark of anger, a blue forehead, zzz. `feel("angry")` brings its sign.
 - **Rounded letters** (M PLUS Rounded 1c, from `setup`): `title()` with a white or cream halo, bubbles with a grey contour.
@@ -59,7 +59,7 @@ The drawing is sincere. It shows a very specific, even absurd or sad situation w
 
 ## How it moves
 - Like a paper drawing that came alive: a gesture changes, a sign pops up. Then it holds, to be read. Change `.feel` and `.pose` on the same word.
-- `.walk(700)`, `.sit(at=3).stand(at=5)`, `.jump`, `.dance`.
+- `.walk(700)`, `.sit(at=3)`, `.jump`, `.dance`.
 - Things pop in with `scale=pop_in(t)`. The chalk does not tremble.
 
 ## Our own drawings only

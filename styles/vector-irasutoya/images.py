@@ -11,6 +11,7 @@ from PIL import Image
 
 from vectorframes import Text, preview
 from vectorframes import irasuto_drinks as drink
+from vectorframes import irasuto_food as dish
 from vectorframes import irasuto_props as props
 from vectorframes.elements import Ellipse, Group, Rect
 from vectorframes.irasuto import BACKS, EFFECTS3, FEELINGS3, FRINGES, GESTURES3, HAIRS, Irasuto
@@ -169,6 +170,21 @@ def drinks():
     return sheet([*els, *(label(f"t{n}", s, a, y + 60) for n, (s, a) in enumerate(names)), label("s_t", "soap(inside=)", 2010, 730), label("i_t", "ice", 2010, y + 60)], 2240, 1130)
 
 
+def food():
+    """Six who eat, each in the middle of a bite, seen from the table up."""
+    grey, skin, bite = "#a9a6a3", "#ffd2ab", 0.9
+    todo = [("ramen", dish.ramen("d"), "right", "#fdeeee", {"hair": "medium", "hair_color": "#2f2628", "top": "sweater", "top_color": "#5d9c86"}), ("rice", dish.rice("d"), "right", "#fdf3dd", {"hair": "short", "hair_color": "#6d4a2c", "top": "hoodie", "top_color": "#e0a04a"}),
+            ("soup", dish.soup("d"), "right", "#fdeeee", {"age": "elder", "woman": True, "hair": "bun", "hair_color": "#b9b7b5", "top": "sweater", "top_color": "#a58bc4"}), ("onigiri", dish.onigiri("d"), "right", "#fdf3dd", {"kind": "cat", "top": "tee", "top_color": "#6fa8d6"}),
+            ("burger", dish.burger("d"), "right", "#fdeeee", {"hair": "boyish", "hair_color": "#6d4a2c", "top": "tee", "top_color": "#e0566a"}), ("cup (hand=left)", props.cup("d", 60, "#5f94c4"), "left", "#fdf3dd", {"hair": "long", "hair_color": "#2f2628", "top": "shirt", "top_color": "#f0b95a"})]
+    els = []
+    for n, (name, what, hand, wall, who) in enumerate(todo):
+        who = {**who, "skin": grey if who.get("kind") else skin}
+        x, y = 410 + n % 3 * 810, 405 + n // 3 * 920
+        p = Irasuto(f"f{n}", **who).eat(what, hand=hand).fit(800, 800)
+        els += [Group(f"g{n}", x=x - 400, y=y - 400, clip=Rect(f"c{n}", x=400, y=400, w=800, h=800, r=40), children=[Rect(f"w{n}", x=400, y=400, w=800, h=800, fill=wall), freeze(p.element(4), bite)]), label(f"f{n}_t", name, x, y + 460, 52)]
+    return sheet(els, 2440, 1850)
+
+
 def places():
     each = [[props.stage("s1", floor="#f9d5da")], [props.room("r1")], [props.room("r2", night=True, wall="#dfe3f5")], [props.town("t1")], [props.town("t2", night=True)], [props.field("f1")], [props.pond("p1")]]
     return sheet([Group(f"g{n}", x=n * 1110, children=e, clip=Rect(f"c{n}", x=540, y=960, w=1080, h=1920)) for n, e in enumerate(each)], 7740, 1920)
@@ -263,7 +279,7 @@ def freeze(e, t):
 
 
 SHEETS = {"pets": (pets, 0.7, 1800), "farm": (farm, 0.5, 1800), "birds": (birds, 0.6, 1800), "bird_moves": (bird_moves, 0.5, 1800), "pet_moves": (pet_moves, 0.5, 1800), "cast": (cast, 0.6, 1800), "roles": (roles, 0.5, 1800), "figures": (figures, 0.5, 1800), "features": (features, 0.5, 1800), "expressions": (expressions, 0.5, 1700), "details": (details, 0.5, 1700),
-          "hair": (hair, 0.5, 1800), "hair_pieces": (hair_pieces, 0.5, 1800), "holds": (holds, 0.5, 1800), "poses": (poses, 0.5, 1800), "things": (things, 0.7, 1800), "drinks": (drinks, 0.7, 1500), "places": (places, 0.7, 1800), "short": (lambda: short(project_look(HERE)), 0.4, 720)}
+          "hair": (hair, 0.5, 1800), "hair_pieces": (hair_pieces, 0.5, 1800), "holds": (holds, 0.5, 1800), "poses": (poses, 0.5, 1800), "things": (things, 0.7, 1800), "drinks": (drinks, 0.7, 1500), "food": (food, 0.9, 1200), "places": (places, 0.7, 1800), "short": (lambda: short(project_look(HERE)), 0.4, 720)}
 
 
 def draw(name):

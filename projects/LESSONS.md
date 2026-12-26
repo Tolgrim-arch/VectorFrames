@@ -53,3 +53,6 @@ The user saw 'only little balls interacting' in the knee video: nobody had told 
 
 ## L014 · build · 2026-12-25 · Before delivering, open the image of 'safe <slug>': nothing to be read goes under the interface of the apps
 The user saw captions under the description and names beside the buttons; the styles wrote captions at y 1590 and the check allowed it
+
+## L015 · look · 2026-12-26 · In vector-irasutoya no eye has a white glint at rest (only feelings of shining eyes), and ears go behind the head, never over the cheeks
+The user rejected both in the first cast of characters

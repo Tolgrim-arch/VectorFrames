@@ -182,7 +182,7 @@ def test_sidelocks_fall_over_the_shoulders_and_move_with_the_head():
     head, low = (next(e for e in upper.children if e.id == n) for n in ("p_head", "p_low"))
     assert all(head.prop("rotation", t) == low.prop("rotation", t) for t in (0, 0.7, 1.6))
     drawn = [e.id for e in p.element(2).iter()]
-    assert drawn.index("p_hairt") < drawn.index("p_ear0") < drawn.index("p_ear2") < drawn.index("p_hairf") < drawn.index("p_lock0")
+    assert drawn.index("p_ear0") < drawn.index("p_ear2") < drawn.index("p_skull") < drawn.index("p_hairt") < drawn.index("p_hairf") < drawn.index("p_lock0")
     show = lambda pose: [e.prop("opacity", 1) for e in Irasuto("p", hair="sidelocks").pose(pose).element(2).iter() if e.id in ("p_lock0_low", "p_lock2_low")]
     assert show("rest") == show("think") == [1, 1] and show("cheer") == show("cheeks") == [0, 0] and show("phone") == [1, 0]
     assert p.vivid and not Irasuto("q", hair_color="#6d4a2c").vivid
@@ -204,11 +204,14 @@ def test_fringe_back_dome_and_locks_combine(i):
     assert (p.fringe, p.back, p.dome, p.locks) == (pick(FRINGES), BACKS[i], pick(DOMES), pick(LOCKS))
 
 
-@pytest.mark.parametrize("hair", [h for h in HAIRS if h not in ("none", "bald", "buzz", "mohawk", "combover", "curl")])
-def test_the_hair_falls_over_the_ears_and_the_blush_under_the_hair(hair):
-    ids = _ids(Irasuto("p", hair=hair))
-    assert max(ids.index("p_ear0"), ids.index("p_ear2")) < ids.index("p_hairf")
-    assert ids.index("p_cheeks") < ids.index("p_hairf") < ids.index("p_face")
+@pytest.mark.parametrize("hair", HAIRS)
+@pytest.mark.parametrize("turn", [0, 0.7])
+def test_the_ears_are_behind_the_head_and_the_blush_under_the_hair(hair, turn):
+    """The user: over the head they are circles that cover the red of the cheeks."""
+    ids = _ids(Irasuto("p", hair=hair, turn=turn).feel("scared"))
+    assert max(ids.index("p_ear0"), ids.index("p_ear2")) < ids.index("p_skull") < ids.index("p_cheeks") < ids.index("p_face")
+    if "p_hairf" in ids:
+        assert ids.index("p_cheeks") < ids.index("p_hairf") < ids.index("p_face")
 
 
 @pytest.mark.parametrize("grip", GRIPS)

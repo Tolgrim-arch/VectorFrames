@@ -39,6 +39,7 @@ judge = person("judge", 540, woman=False, age="elder", figure="heavy", face="squ
 | `mood` | how they are when nobody says a feeling: `mood="cross"` is a bad temper without signs; also sly, serious, happy, sad |
 | `stoop` | 0 to 1, the bent back; it is seen with a `turn`, which it brings |
 
+- **Eyes have no white glint**, not even those of babies or `iris`: the user wants it only when the feeling is of shining eyes (`dazzled moved hungry pleading`). Ears are behind the head, so that the cheeks stay whole.
 - **One trait rules** (the belly, the jaw, the neck, the eyes) and the rest is quiet. Kind: round, droopy, short brows. Hard: square or pear, sharp or narrow, thick brows. Tired: gaunt, sleepy, bags.
 - A body is not a joke nor a verdict: a fat person is also the doctor, a boss can be slim. Give the bad temper to `mood`, not to the weight.
 - Never the likeness of a real person: draw the role.

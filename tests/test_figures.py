@@ -121,5 +121,18 @@ def test_a_place_in_3d_keeps_each_one_at_their_size():
     assert man == 1.6 and 0.6 < kid / man < 0.85 and tiny < kid
 
 
+def test_a_beard_is_over_the_blush():
+    ids = [e.id for e in Irasuto("p", extras=("beard",)).element(1).iter()]
+    assert ids.index("p_cheeks") < ids.index("p_beard") < ids.index("p_face")
+
+
+@pytest.mark.parametrize("name", EYES)
+def test_an_eye_at_rest_has_no_white_glint(name):
+    """The user: a glint is out of the style, unless the expression is of shining eyes."""
+    white = lambda p: [e.id for e in p.element(1).iter() if re.search(r"_face_e\d", e.id) and getattr(e, "fill", None) == "#ffffff"]
+    who = lambda: Irasuto("p", eyes=name, eye_color="#2f8f7a", age="child" if name == "tall" else "adult")
+    assert not white(who()) and white(who().feel("dazzled"))
+
+
 def test_shorts_on_thick_legs_are_not_a_skirt():
     assert "strongman_crotch" in [e.id for e in saved("musculoso").element(1).iter()]

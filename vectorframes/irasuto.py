@@ -756,10 +756,10 @@ class Irasuto(Painted):
             return [], [self._p("hairs", curve([(-104, -84, Q), (-70, -133), (0, -153), (70, -133), (104, -84, Q), (52, -108), (0, -92, Q), (-52, -108)]), down), self._line("hairf", "M-26 -138C-8 -178 34 -176 26 -152C20 -138 0 -146 8 -158", c, 10)]
         if cap == "combover":                                                  # the sides, and the few that are left, combed across
             f = -1 if self.turn > 0 else 1
-            side = [self._p(f"side{s + 1}", curve([(s * 92, -66, Q), (s * 124, -52), (s * 138, -10), (s * 128, 36, Q), (s * 108, 32, Q), (s * 104, -8)]), c) for s in (-1, 1)]
+            side = [self._p(f"side{s + 1}", curve([(s * 92, -68, Q), (s * 119, -56), (s * 131, -22), (s * 128, 8, Q), (s * 105, 5, Q), (s * 102, -18)]), c) for s in (-1, 1)]
             return [], [*side, *[self._p(f"hairf{k}", tube([(f * 112, -58 - 6 * k), (f * (64 - 6 * k), -128 - 8 * k), (f * (-14 - 10 * k), -140 - 10 * k), (f * (-70 - 8 * k), -112 - 8 * k)], (17, 13, 9, 3)), c) for k in range(3)]]
         if cap == "sides":
-            side = lambda s: curve([(s * 96, -52, Q), (s * 122, -44), (s * 138, -8), (s * 128, 34, Q), (s * 108, 30, Q), (s * 104, -8)])
+            side = lambda s: curve([(s * 95, -58, Q), (s * 119, -51), (s * 131, -20), (s * 128, 8, Q), (s * 105, 5, Q), (s * 102, -18)])
             return [], [self._p(f"side{s + 1}", side(s), c) for s in (-1, 1)]
         q = lambda *pts: [(x, y, Q) for x, y in pts]
         outline = {
@@ -885,18 +885,13 @@ class Irasuto(Painted):
         return [self._mane("veil", curve([(74, -112, Q), (32, -66), (0, -6), (-24, 48), (-64, 96, Q), (-68, 74), (-78, 50, Q), (-88, 66), (-106, 82, Q), (-112, 30), (-116, -40), (-70, -122), (0, -140)]))]
 
     def _ears(self, skin: Any, line: Any) -> tuple[list[Element], list[Element]]:
-        """Behind the head and over the hair."""
+        """Behind the head, over the hair of the back; and over the head. Those of people are behind: over it they are circles that cover the cheeks."""
         t = self.turn
         if self.kind == "person":
-            under = self.dome not in (*BARE, "buzz", "mohawk")        # the hair falls in front of the ears: what shows is the outer half
+            under = self.dome not in (*BARE, "buzz", "mohawk")        # the hair at the sides covers a part
             wide = head_bend(self.head_shape)(1.0, 20.0)[0]
-            at = lambda s: s * ((132 if under else 120) * wide - (20 if s * t < 0 else 12) * abs(t))
-            out: list[Element] = []
-            for s in (-1, 1):
-                out.append(Ellipse(f"{self.id}_ear{s + 1}", x=at(s), y=26, rx=24, ry=27, fill=skin))
-                if s * t < -0.2 and not under:                                               # seen on the side of the head
-                    out.append(self._line(f"earl{s + 1}", f"M{at(s) - s * 5:.1f} 14Q{at(s) - s * 14:.1f} 22 {at(s) - s * 4:.1f} 34", line, 4))
-            return [], out
+            at = lambda s: s * ((132 if under else 126) * wide - (3 if s * t < 0 else 20) * abs(t))          # the head hides the far one when it turns
+            return [Ellipse(f"{self.id}_ear{s + 1}", x=at(s), y=26, rx=24, ry=27, fill=skin) for s in (-1, 1)], []
         x, back = t * -10, colour.shadow(self.skin, 0.12)
         inner = colour.mix(self.skin, "#f28d92", 0.6)
         both = lambda name, pts, c: [self._p(f"{name}{s + 1}", curve([(s * px + x, y, *r) for px, y, *r in pts]), c) for s in (-1, 1)]
@@ -963,25 +958,21 @@ class Irasuto(Painted):
         low, high = self._ears(skin, line)
         drop = 0 if self.kind in ("person", "robot") else 16
         low, high = ([Group(f"{i}_{n}", y=drop, children=e)] if e and drop else e for n, e in (("low", low), ("high", high)))
-        mass: list[Element] = [*low, *self._edge("skull_w", self._skull(), self.skin), self._p("skull", self._skull(), skin), *on_skull(i, self.marks, self.head_shape, self.skin, line, self.turn, self.head_shape.eyes - self.head_shape.near)]
+        dusk, dusk_ears = self._shaded(rows, low)
+        mass: list[Element] = [*low, *dusk_ears, *self._edge("skull_w", self._skull(), self.skin), self._p("skull", self._skull(), skin), *on_skull(i, self.marks, self.head_shape, self.skin, line, self.turn, self.head_shape.eyes - self.head_shape.near)]
         fx = self.turn * 24
         if self.kind == "robot":
             mass.append(self._p("panel", place(soft([(-92, -72), (92, -72), (94, 88), (-94, 88)], 36), fx * 0.6, 0), "#eef5f8"))
         elif self.kind != "person":
             m = "#fff6ea" if self.kind != "rabbit" else colour.light(self.skin, 0.5)
             mass.append(self._p("muzzle", place(curve([(0, 22), (40, 34), (52, 66), (32, 96), (0, 102), (-32, 96), (-52, 66), (-40, 34)]), fx, 0), m))
-        dusk, dusk_ears = self._shaded(rows, high if self.kind == "person" else low)
         mass += dusk
-        high = [*high, *dusk_ears]
         loose = self._strays(rows)
         over, behind = [*over, *self._fitted(loose[0])], [*behind, *self._fitted(loose[1])]
         top: list[Element] = [Group(f"{i}_over", x=self.turn * 5, children=over)] if over else []
-        if over and self.dome not in (*BARE, "buzz", "mohawk"):              # the tail, the ears and, over them, the fringe and the locks
-            n = int(self.back == "low_tail")
-            top, high = [*([Group(f"{i}_tail", x=self.turn * 5, children=over[:n])] if n else []), *high, Group(f"{i}_over", x=self.turn * 5, children=over[n:])], []
         x: list[Element] = []
-        if "beard" in self.extras:
-            mass += bent([self._p("beard", curve([(-119, 16, Q), (-118, 62), (-92, 112), (0, 142), (92, 112), (118, 62), (119, 16, Q), (84, 50), (40, 42), (0, 38), (-40, 42), (-84, 50)]), self.hair_color)], head_bend(self.head_shape, True) if self.face_name != "classic" else lambda x, y: (x, y))
+        if "beard" in self.extras:                                             # over the red of the cheeks, under the hair
+            top[:0] = bent([self._p("beard", curve([(-119, 16, Q), (-118, 62), (-92, 112), (0, 142), (92, 112), (118, 62), (119, 16, Q), (84, 50), (40, 42), (0, 38), (-40, 42), (-84, 50)]), self.hair_color)], head_bend(self.head_shape, True) if self.face_name != "classic" else lambda x, y: (x, y))
         if "cap" in self.extras:
             x += [self._p("cap", curve([(-126, -64, Q), (-116, -128), (-60, -176), (0, -186), (60, -176), (116, -128), (126, -64, Q), (0, -84)]), a), self._p("capv", place(curve([(-86, -84, Q), (0, -98), (86, -84, Q), (104, -48), (60, -38), (0, -46), (-60, -38), (-104, -48)]), fx * 1.6, 0), ink(a)), Ellipse(f"{i}_capb", y=-186, rx=11, ry=8, fill=ink(a))]
         if "beanie" in self.extras:
@@ -1401,7 +1392,7 @@ class Irasuto(Painted):
         for n in sorted(who):
             s = 1 if n else -1
             at = switch([(t, "y" if g[n][2] == "nape" else "n") for t, g in ks], "y")
-            ear = self._ears(self.skin, self.skin)[1] if self.kind == "person" else []
+            ear = self._ears(self.skin, self.skin)[0] if self.kind == "person" else []
             rim = [Path(f"{i}_rs{n}", d=self._skull()), *[Ellipse(f"{i}_re{n}{k}", x=e.x, y=e.y, rx=e.rx, ry=e.ry) for k, e in enumerate(ear) if isinstance(e, Ellipse)]]
             for e in rim:
                 e.fill, e.stroke, e.stroke_width = skin_ink(self.skin), skin_ink(self.skin), 9
@@ -1510,7 +1501,7 @@ class Irasuto(Painted):
         # what the contour of an arm is drawn on: the chest and the face
         ground = d + place(self._skull(), 0, self.crown, sx=h, sy=h)
         if self.kind == "person":                                              # and the ears, where the hair does not cover them
-            ground += "".join(place(f"M{e.rx} 0A{e.rx} {e.ry} 0 1 1 {-e.rx} 0A{e.rx} {e.ry} 0 1 1 {e.rx} 0Z", h * e.x, self.crown + h * e.y, sx=h, sy=h) for e in self._ears(self.skin, self.skin)[1] if isinstance(e, Ellipse))
+            ground += "".join(place(f"M{e.rx} 0A{e.rx} {e.ry} 0 1 1 {-e.rx} 0A{e.rx} {e.ry} 0 1 1 {e.rx} 0Z", h * e.x, self.crown + h * e.y, sx=h, sy=h) for e in self._ears(self.skin, self.skin)[0] if isinstance(e, Ellipse))
         if self.kind == "person" and self.bottom == "skirt":
             ground += soft([(-90, -40), (90, -40), (90, 110), (-90, 110)], 4)
         front = [n for n in (0, 1) if not rear[n]]

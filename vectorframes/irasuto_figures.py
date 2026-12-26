@@ -188,10 +188,6 @@ def _line(id: str, d: str, c: str, w: float) -> Path:
     return Path(id, d=d, fill=None, stroke=c, stroke_width=w)
 
 
-def _shine(id: str, x: float, y: float, r: float) -> Ellipse:
-    return Ellipse(id, x=x, y=y, rx=r, fill="#ffffff")
-
-
 DARK = "#1c1416"
 
 
@@ -204,20 +200,21 @@ Look = Callable[[str, int, str, bool], list[Element]]
 _flick = lambda i, s, c, x, y, dx, dy, w=5.0, n=0: _line(f"{i}_la{n or ''}", f"M{s * x} {y}L{s * (x + dx)} {y + dy}", c, w)
 _lash = lambda i, s, c, woman, y=-11: [_flick(i, s, c, 2, y, 4, -9)] if woman else []
 _wink = lambda i, s, c, woman, x, y: [_flick(i, s, c, x, y, 9, -4, 4.5), _flick(i, s, c, x + 1.5, y + 7, 9, 0, 4.5, 1)] if woman else []          # two short ones at the side: over a large eye, one on top frowns
+# No white in any of them: a glint is a feeling (`shiny`, `awed`, `pleading` of irasuto.py), never how an eye is at rest.
 # name: (the drawing, how large the eye is in the expressions that have another one)
 EYES: dict[str, tuple[Look, float]] = {
     "dot": (lambda i, s, c, w: [Ellipse(f"{i}_d", rx=10, ry=13, fill=c), *_lash(i, s, c, w)], 1.0),
     "bead": (lambda i, s, c, w: [Ellipse(f"{i}_d", rx=7.5, ry=8.5, fill=c), *_lash(i, s, c, w, -7)], 0.84),
-    "tall": (lambda i, s, c, w: [Ellipse(f"{i}_d", rx=10, ry=17, fill=c), _shine(f"{i}_h", -2.5, -8, 3.6), *_wink(i, s, c, w, 8, -10)], 1.0),
-    "round": (lambda i, s, c, w: [Ellipse(f"{i}_d", rx=15, ry=16.5, fill=c), _shine(f"{i}_h", -4.5, -6.5, 5), _shine(f"{i}_g", 5, 6.5, 2.6), *_wink(i, s, c, w, 13, -8)], 1.06),
+    "tall": (lambda i, s, c, w: [Ellipse(f"{i}_d", rx=10, ry=17, fill=c), *_wink(i, s, c, w, 8, -10)], 1.0),
+    "round": (lambda i, s, c, w: [Ellipse(f"{i}_d", rx=12.5, ry=14, fill=c), *_wink(i, s, c, w, 10.5, -7)], 1.06),
     # a heavy upper line that ends in two lashes
-    "lashes": (lambda i, s, c, w: [Ellipse(f"{i}_d", y=1, rx=11, ry=15, fill=c), _shine(f"{i}_h", -3, -5, 3.6), _line(f"{i}_l", f"M{s * -15} -8C{s * -8} -19 {s * 9} -20 {s * 18} -7", DARK, 6.5), _flick(i, s, DARK, 11, -14, 9, -7, 5), _flick(i, s, DARK, 17, -8, 9, -3, 5, 1)], 1.04),
+    "lashes": (lambda i, s, c, w: [Ellipse(f"{i}_d", y=1, rx=11, ry=15, fill=c), _line(f"{i}_l", f"M{s * -15} -8C{s * -8} -19 {s * 9} -20 {s * 18} -7", DARK, 6.5), _flick(i, s, DARK, 11, -14, 9, -7, 5), _flick(i, s, DARK, 17, -8, 9, -3, 5, 1)], 1.04),
     # an eye with its colour, for who is remembered by it
-    "iris": (lambda i, s, c, w: [Ellipse(f"{i}_d", y=2, rx=14, ry=15.5, fill=_iris(c)), Ellipse(f"{i}_p", y=2, rx=6.5, ry=7.5, fill=DARK), _shine(f"{i}_h", -5, -4.5, 3.8), _line(f"{i}_l", f"M{s * -19} -7C{s * -9} -19 {s * 10} -19 {s * 20} -10", DARK, 7), *([_flick(i, s, DARK, 16, -13, 9, -8, 5.5)] if w else [])], 1.04),
+    "iris": (lambda i, s, c, w: [Ellipse(f"{i}_d", y=2, rx=14, ry=15.5, fill=_iris(c)), Ellipse(f"{i}_p", y=2, rx=6.5, ry=7.5, fill=DARK), _line(f"{i}_l", f"M{s * -19} -7C{s * -9} -19 {s * 10} -19 {s * 20} -10", DARK, 7), *([_flick(i, s, DARK, 16, -13, 9, -8, 5.5)] if w else [])], 1.04),
     # like a cat: the outer corner is higher
-    "almond": (lambda i, s, c, w: [Path(f"{i}_d", d=curve([(s * -14, 6, Q), (s * -3, -11), (s * 20, -12, Q), (s * 12, 8), (s * -2, 12)]), fill=c), _shine(f"{i}_h", s * 2 - 2, -3, 3.2), *([_flick(i, s, c, 16, -10, 10, -7, 5.5)] if w else [])], 1.0),
+    "almond": (lambda i, s, c, w: [Path(f"{i}_d", d=curve([(s * -14, 6, Q), (s * -3, -11), (s * 20, -12, Q), (s * 12, 8), (s * -2, 12)]), fill=c), *([_flick(i, s, c, 16, -10, 10, -7, 5.5)] if w else [])], 1.0),
     # the outer corner falls: sweet, or sleepy
-    "droopy": (lambda i, s, c, w: [Ellipse(f"{i}_d", y=3, rx=10, ry=12.5, fill=c), _shine(f"{i}_h", -3, -2, 3), _line(f"{i}_l", f"M{s * -14} -11C{s * -2} -16 {s * 12} -11 {s * 20} 1", c, 5.5), *([_flick(i, s, c, 19, 0, 8, 3, 5)] if w else [])], 1.0),
+    "droopy": (lambda i, s, c, w: [Ellipse(f"{i}_d", y=3, rx=10, ry=12.5, fill=c), _line(f"{i}_l", f"M{s * -14} -11C{s * -2} -16 {s * 12} -11 {s * 20} 1", c, 5.5), *([_flick(i, s, c, 19, 0, 8, 3, 5)] if w else [])], 1.0),
     # a straight lid that falls to the nose
     "sharp": (lambda i, s, c, w: [Path(f"{i}_d", d=f"M{s * -11} -2L{s * 12} -9C{s * 14} 4 {s * 8} 11 0 11C{s * -7} 11 {s * -11} 5 {s * -11} -2Z", fill=c), _line(f"{i}_l", f"M{s * -17} 0L{s * 18} -11", c, 6.5), *([_flick(i, s, c, 17, -11, 9, -5, 5)] if w else [])], 0.95),
     "narrow": (lambda i, s, c, w: [_line(f"{i}_d", f"M{s * -14} 3Q{s * 1} -4 {s * 15} -2", c, 9), *_lash(i, s, c, w, -5)], 0.92),
