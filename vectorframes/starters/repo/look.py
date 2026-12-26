@@ -10,6 +10,6 @@ CAST = {
 }
 
 
-def who(name, id, x=0, y=FLOOR, size=1.4, **kw):  # noqa: F821
+def who(name, id, x=0, y=FLOOR, size=1.4, **kw):
     """Somebody of this story, always the same, whatever the id: say here their head and body (skill vf-characters)."""
-    return person(id, x, y, size, **{"vary": False, **CAST[name], **kw})  # noqa: F821
+    return person(id, x, y, size, **{"vary": False, **CAST[name], **kw})

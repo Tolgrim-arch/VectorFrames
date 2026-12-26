@@ -30,3 +30,7 @@ vectorframes = ["*.json", "*.dat", "*.js", "starters/*/*"]
 [tool.ruff]
 line-length = 140
 extend-exclude = ["build"]
+
+[tool.ruff.lint.per-file-ignores]
+# a starter is added to the look.py of its style, where these names are
+"vectorframes/starters/*/look.py" = ["F821"]
