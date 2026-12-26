@@ -54,7 +54,7 @@ from vectorframes.irasuto_figures import (
 from vectorframes.irasuto_life import GLANCES, REACTS, SPEECH, Sight, beats, before, center_of, temper
 from vectorframes.irasuto_views import FX, VIEWS
 from vectorframes.painted import Painted
-from vectorframes.pathmath import segments, write
+from vectorframes.pathmath import flatten, segments, write
 
 Q = "corner"
 # a cut is four pieces that combine freely: `dome` the outline of the top, `fringe` what falls on the forehead, `back` what is behind or tied, `locks` what falls before the ears.
@@ -103,6 +103,7 @@ FUR = {"cat": "#a9a3a0", "dog": "#e0b27a", "rabbit": "#f7b6cb", "bear": "#a9713c
 CRIMSON, LIP, EYE, WHITE_LINE, WATER = "#b8183f", "#c4405a", "#1c1416", "#a9afb5", "#7cc4ea"
 STICK = 1.5                                                                    # the size at which a finish has the px that it says
 LEG, UPPER, FORE, SHOULDER, HAND, RIM = 218, 72, 60, (50, -166), 20, 4                 # px at size 1; HAND: from the wrist to the middle of the hand
+CUT, CUFF = 8, 8                                                               # px from the end of a sleeve to that of the arm, and what a cuff is seen: a hand begins where the clothes end, whole, and never under them
 BALL = curve([(0, -4), (-22, 4), (-27, 24), (-18, 43), (0, 48), (18, 43), (27, 24), (22, 4)])      # the shut hand: that of the fist, of the sign of peace and of all that holds something
 
 # eyes: a name of EYES3, or a pair. brow, angle: as in `character.FEELINGS`. fx: a name of EFFECTS3, or several in a tuple. What else can be drawn on a face, all from 0 to 1:
@@ -866,7 +867,9 @@ class Irasuto(Painted):
                 return done[m, arm]
             name, way = self._named.get(arm), self._way(1 if m else -1)
             if self._view == "profile" and tuple(arm[:2]) == tuple(self.rest[:2]):
-                out = (-4.0, 3.0, *arm[2:]) if m == 0 else (13.0, 11.0, *arm[2:])
+                out = (-4.0, 3.0, *arm[2:]) if m == 0 else (-4.5, 2.5, *arm[2:])          # the far one hangs just behind the other: seen by halves before the belly it was a hand cut by the clothes
+            elif m and self._view == "quarter" and (tuple(arm[:2]) == tuple(self.rest[:2]) or name == "bow"):
+                out = self._clear(arm)
             elif not irasuto_views.touches(name, FREE):
                 out = arm
                 if self._view == "profile":                                    # a hand in the air is before the face, not on it
@@ -878,6 +881,8 @@ class Irasuto(Painted):
                 y = SHOULDER[1] + UPPER * _long(arm) * math.cos(a) + fore * math.cos(b)
                 x = irasuto_views.goes(self, name, x if n else -x, y) - irasuto_views.born(self, m) + (6 if m and self._view == "profile" else 0)
                 like = arm
+                if m and self._view == "profile" and name in ("think", "crossed", "ponder") and y > -150:          # the arm that is under the other: its hand does not come out before the chest
+                    x -= 18
                 if self._view == "profile":
                     like = (-58.0, 62.0, arm[2]) if name == "hips" else (58.0, 170.0, arm[2]) if y < -192 else (6.0, 80.0, arm[2])
                     like = (*like, 1.0, 1.0, arm[1] + _wrist(arm) - like[1]) if _wrist(arm) else like          # the hand stands as in the front view
@@ -887,6 +892,27 @@ class Irasuto(Painted):
 
         rows = [(t, tuple(one(n, arm) for n, arm in enumerate(g))) for t, g in ks]
         return [(t, g[::-1]) for t, g in rows] if self._swapped else rows
+
+    def _clear(self, arm: tuple) -> tuple:
+        """The far arm that hangs in three quarters, behind the body: its hand is seen whole beside the clothes, or not at all behind a wide belly; never cut in two by them."""
+        (dx, dy), (d, low) = self.lift, self._trunk()
+        if dy:                                                                 # as the arms see it, that go with the shoulders
+            d = place(bent_path(d, self._leans), -dx, -dy)
+        trunk = [p for sub in flatten(d) for a, b in pairwise(sub) for p in (a, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), b)]
+        half, air = 27, 3                                                      # half: of `BALL`
+
+        def seen(more: float) -> tuple[tuple, bool, bool]:
+            """The arm that goes `more` degrees outwards, and if its hand is seen whole or is hidden."""
+            up, fore = arm[0] + 0.7 * more, arm[1] + more
+            a, b = math.radians(up), math.radians(fore)
+            x, y = irasuto_views.born(self, 1) + UPPER * math.sin(a) + (FORE + HAND) * math.sin(b), SHOULDER[1] + UPPER * math.cos(a) + (FORE + HAND) * math.cos(b)
+            edge = [px for px, py in trunk if px > 0 and y - 26 < py < y + 28] or [0.0]
+            return (up, fore, *arm[2:]), x - half - air >= max(edge), low - dy > y + 20 and x + half < min(edge)
+
+        if seen(0)[2]:
+            return arm
+        ways = [seen(k) for k in range(34)]
+        return next((a for a, whole, _ in ways if whole), None) or next((a for a, _, hidden in (seen(-k) for k in range(1, 30)) if hidden), arm)
 
     def feel(self, name: str, at: float = 0.0, **changes: Any) -> Irasuto:
         """An expression from `at` seconds on; `changes` adjust its values: feel("sad", 1.2, mouth="wavy", fx="", shade=1)."""
@@ -1585,14 +1611,6 @@ class Irasuto(Painted):
                 g.add(Path(f"{i}_bb{side}", opacity=switch([(t, "y" if r.get("bold") else "n") for t, r in rows], "y"), x=s * (gap + 1), y=total(-37, self._track(rows, "brow", 0.0, side)), rotation=scaled(self._track(rows, "angle", 0.0, side), -s), d=tube([(-s * 15, 1), (0, -2.5), (s * 15, 1)], (8, 9, 8)), fill=self.eye_color))
             if self.kind != "robot":
                 g.add(Path(f"{i}_b{side}", opacity=says_, x=s * (gap + 1), y=total(-39 + BROWS[self.brows][1], self._track(rows, "brow", 0.0, side)), rotation=scaled(self._track(rows, "angle", 0.0, side), -s), d=BROWS[self.brows][0](s), fill=brow))
-        if "glasses" in self.extras:
-            c = "#4a4a52" if self.accent == "#e0566a" else self.accent
-            g.add(*[Path(f"{i}_gl{s + 1}", x=s * (gap + 1), y=2, d=soft([(-34, -26), (34, -26), (34, 27), (-34, 27)], 22), fill="#ffffff2e", stroke=c, stroke_width=5.5) for s in (-1, 1)], self._line("glb", "M-11 -2Q0 -8 11 -2", c, 5.5), *[self._line(f"gls{s + 1}", f"M{s * (gap + 35):g} -4L{s * 108 * shape.w[2] - fx} -6", c, 5) for s in (-1, 1)])
-        if "sunglasses" in self.extras:
-            c = "#3a3236"
-            g.add(*[Path(f"{i}_sg{s + 1}", x=s * (gap + 1), y=1, d=place(soft([(-36, -23, 6), (36, -25, 8), (31, 23, 18), (-24, 25, 22)], 10), 0, 0, sx=s, sy=1), fill="#4a3c3ce0", stroke=c, stroke_width=5) for s in (-1, 1)], self._line("sgb", "M-10 -14Q0 -19 10 -14", c, 6), *[self._line(f"sgs{s + 1}", f"M{s * (gap + 36):g} -14L{s * 112 * shape.w[2] - fx} -10", c, 6) for s in (-1, 1)])
-        if any(r.get("crease") for _, r in rows):
-            g.add(*[self._line(f"cr{k + 1}", f"M{k * 8} {-42 + 3 * abs(k)}V{-28 - 2 * abs(k)}", colour.mix(self.skin, "#3f5674", 0.72), 4.5, opacity=switch([(t, "y" if r.get("crease") else "n") for t, r in rows], "y")) for k in (-1, 0, 1)])
         if self.kind == "person" and self.nose == "triangle":
             g.add(self._p("nose", soft([(0, 25), (8.5, 38), (-8.5, 38)], 3), "#c93350"))
         elif self.kind == "person" and NOSES[self.nose]:
@@ -1601,6 +1619,14 @@ class Irasuto(Painted):
             g.add(Ellipse(f"{i}_n", y=32, rx=4.2, ry=3.6, fill=colour.mix(self.skin, "#8a2f22", 0.68)))
         elif self.kind != "robot":
             g.add(self._p("nose", place(curve([(-13, -6), (0, -9), (13, -6), (8, 4), (0, 9), (-8, 4)]), 0, 38), "#4a302b" if self.kind != "rabbit" else "#d9607e"))
+        if "glasses" in self.extras:
+            c = "#4a4a52" if self.accent == "#e0566a" else self.accent
+            g.add(*[Path(f"{i}_gl{s + 1}", x=s * (gap + 1), y=2, d=soft([(-34, -26), (34, -26), (34, 27), (-34, 27)], 22), fill="#ffffff2e", stroke=c, stroke_width=5.5) for s in (-1, 1)], self._line("glb", "M-11 -2Q0 -8 11 -2", c, 5.5), *[self._line(f"gls{s + 1}", f"M{s * (gap + 35):g} -4L{s * 108 * shape.w[2] - fx} -6", c, 5) for s in (-1, 1)])
+        if "sunglasses" in self.extras:
+            c = "#3a3236"
+            g.add(*[Path(f"{i}_sg{s + 1}", x=s * (gap + 1), y=1, d=place(soft([(-36, -23, 6), (36, -25, 8), (31, 23, 18), (-24, 25, 22)], 10), 0, 0, sx=s, sy=1), fill="#4a3c3ce0", stroke=c, stroke_width=5) for s in (-1, 1)], self._line("sgb", "M-10 -14Q0 -19 10 -14", c, 6), *[self._line(f"sgs{s + 1}", f"M{s * (gap + 36):g} -14L{s * 112 * shape.w[2] - fx} -10", c, 6) for s in (-1, 1)])
+        if any(r.get("crease") for _, r in rows):
+            g.add(*[self._line(f"cr{k + 1}", f"M{k * 8} {-42 + 3 * abs(k)}V{-28 - 2 * abs(k)}", colour.mix(self.skin, "#3f5674", 0.72), 4.5, opacity=switch([(t, "y" if r.get("crease") else "n") for t, r in rows], "y")) for k in (-1, 0, 1)])
         if "moustache" in self.extras:
             half = curve([(0, 0, Q), (14, -9), (36, 0), (48, 12, Q), (24, 13), (2, 9)])
             g.add(self._p("mous", place(half, 0, 46) + place(half, 0, 46, sx=-1, sy=1), self.hair_color))
@@ -1908,13 +1934,21 @@ class Irasuto(Painted):
             return Group(i, x=self._born(s, n, ks, swing, at), y=SHOULDER[1], rotation=swing, children=[Group(f"{i}_fore", y=long, rotation=bend, children=[palm], finish=self._brush(20 + n))])
         wide = (fig.arm if fig else 22) * b
         thin_, fat = (fig.wrist, fig.bulge) if fig else (0.86, 0.0)
-        fore_d, up_d = _limb(wide, wide * thin_, FORE, False, fat * 0.6), _limb(wide, wide, UPPER, True, fat)
+        cuffed = self.top in ("suit", "sweater", "coat")
+        cut = 0 if bare or naked else CUT + CUFF * cuffed                      # the sleeve is that much shorter than the arm
+        fore_d, up_d = _limb(wide, wide * thin_, FORE - cut, False, fat * 0.6), _limb(wide, wide, UPPER, True, fat)
         full_d = up_d
         if out:                                                                # no line over the shoulder: the arm belongs to the body there
             up_d = curve([(-wide, 34, Q), (-wide, UPPER, Q), (wide, UPPER, Q), (wide, 34, Q)])
         paint = lambda name, d, col: Path(f"{i}_{name}", d=d, fill=(WHITE_LINE if rim else line) if edge else col, **edge)
         flesh = lambda name, d: Path(f"{i}_{name}", d=d, fill=skin_ink(self.skin) if out else self.skin, **({"stroke": skin_ink(self.skin), "stroke_width": out} if out else {}))
-        cuff = [Path(f"{i}_cuff", d=soft([(-wide * 0.72, FORE - 3), (wide * 0.72, FORE - 3), (wide * 0.7, FORE + 7), (-wide * 0.7, FORE + 7)], 2), fill=self.shirt_color, y=total(far, -FORE))] if self.top in ("suit", "sweater", "coat") and not out and not rim else []
+        end = wide * thin_                                                     # half of the opening of the sleeve
+        inner = min(13.0, end * 0.8)
+        cuff = [Path(f"{i}_cuff", d=soft([(-end * 0.95, -CUT - CUFF - 4), (end * 0.95, -CUT - CUFF - 4), (end * 0.92, -CUT + 1), (-end * 0.92, -CUT + 1)], 2), fill=self.shirt_color, **({"stroke": WHITE_LINE, "stroke_width": 3} if pale(self.shirt_color) else {}), y=far)] if cuffed and not out and not rim else []
+        # the wrist, from inside the sleeve to the hand, so that no turn of the hand leaves a hole
+        wrist_ = [flesh("w", soft([(-inner, -CUT - 5), (inner, -CUT - 5), (inner, 3), (-inner, 3)], 1))] if cut and not rim else []
+        for e in wrist_:
+            e.y = far
         thin = lambda d: place(d, 0, 0, sx=0.84 if not fig else 0.92, sy=1)
         if bare:
             sleeve = _limb(wide, wide * 1.12, 42, False) if not out else curve([(-wide, 30, Q), (-wide * 1.12, 42, Q), (wide * 1.12, 42, Q), (wide, 30, Q)])
@@ -1926,9 +1960,9 @@ class Irasuto(Painted):
         shapes = [*(g[n] for _, g in ks), *(m.high_arm for m in meals)]
         if any(_far(a) != 1 for a in shapes):
             for e in lower:
-                e.scale_y = scaled(far, 1 / FORE)
+                e.scale_y = scaled(total(far, -cut), 1 / (FORE - cut))
         plain = bool(out) or rim
-        fore = Group(f"{i}_fore", y=long, rotation=bend, children=[palm, *cuff, *lower], finish=None if plain else self._brush(20 + n))
+        fore = Group(f"{i}_fore", y=long, rotation=bend, children=[*wrist_, palm, *cuff, *lower], finish=None if plain else self._brush(20 + n))
         kids: list[Element] = [Group(f"{i}_up", children=upper, scale_y=scaled(long, 1 / UPPER), finish=None if plain else self._brush(22 + n))]
         if not plain and any(abs(a[1] - a[0]) > 40 for a in shapes):       # the line of the fold: on the side that folds, and short of the point of the elbow
             half = wide * ((0.84 if not fig else 0.92) if bare else 1)

@@ -73,7 +73,7 @@ leo.facing("front", at=8)                            # now to us
 - Heads of children are wide: they stand in front and lower, or at 260 px from the next one.
 
 ## 4. You say what happens; they act it
-Nobody plans the movement. A whole scene of somebody who explains is this, without a pose, a position or a second to adjust:
+A whole scene of somebody who explains, without a pose, a position or a second to adjust:
 ```python
 ana = cast("ejecutiva", 540).talk(0.3, 7.5).feel("surprised", at=s.T("gratis"))
 stars = ana.present(card("stars", "12 000"), at=s.T("estrellas"))       # drawn around (0, 0), without x or y. Put this RESULT in the scene
@@ -96,4 +96,4 @@ Moving: `examples/gifs/irasutoya_solo.py` (start here), `irasutoya_charla.py` (b
 ## Before you go on
 Look at the whole cast in one picture (`draw`, or `preview`): fill it black in your head. Is it clear who is who? If two could swap clothes and nobody would notice, change the body or the head of one.
 
-A character that will return in other videos: a row of `ROLES` and `ALIASES` in `vectorframes/irasuto_cast.py`, its name in this file, and `python styles/vector-irasutoya/images.py roles`. A new body, head or eye: a row of `vectorframes/irasuto_figures.py`; how the body goes in a pose, a row of `ACTS` in `irasuto_acting.py`; a piece from the side, `irasuto_views.py`; how a hair or a garment swings, a row of `irasuto_life.py` (then `images.py poses turns`); the pictures `figures` and `features` show it by themselves.
+A character that will return in other videos: a row of `ROLES` and `ALIASES` in `vectorframes/irasuto_cast.py`, its name in this file, and `python styles/vector-irasutoya/images.py roles`. A new body, head or eye: a row of `vectorframes/irasuto_figures.py`; how the body goes in a pose, a row of `ACTS` in `irasuto_acting.py`; a piece from the side, `irasuto_views.py`; how a hair or a garment swings, a row of `irasuto_life.py` (then `images.py poses turns`: hands whole, clothes end at the wrist, `CUT`); the pictures `figures` and `features` show it by themselves.

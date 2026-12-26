@@ -244,10 +244,11 @@ def _bulb(i: str, skin: str, line: Any, w: float, h: float) -> list[Element]:
 NOSES: dict[str, Callable[[str, str, Any], list[Element]] | None] = {
     "dot": None, "triangle": None,                                             # the two of always are drawn in irasuto.py
     "button": lambda i, skin, line: [_line(f"{i}_n", "M-7 30Q0 38 7 30", line, 5)],
-    "long": lambda i, skin, line: [_line(f"{i}_n", "M-3 6C-5 18 -12 30 -9 35C-6 39 2 39 7 36", line, 4.5)],
+    "long": lambda i, skin, line: [_line(f"{i}_n", "M-5 13C-5 22 -11 28 -9 34C-7 39.5 7 39.5 9 34C11 28 5 22 5 13", line, 4.5)],          # from the front, the same on both sides
     "round": lambda i, skin, line: _bulb(i, skin, line, 13, 11),
     "big": lambda i, skin, line: _bulb(i, skin, line, 20, 14),
 }
+LONG_ASIDE = "M1 13C4 21 13 29 11 34C9 39 0 39 -5 36"                         # in three quarters, for who looks to the right: the point goes ahead, to where the face looks, and the wing is behind
 MARKS = ("wrinkles", "smile_lines", "bags", "jowls", "stubble", "freckles", "mole", "scar", "shine")
 
 

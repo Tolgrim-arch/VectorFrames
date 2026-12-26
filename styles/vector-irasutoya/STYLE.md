@@ -13,7 +13,7 @@ It follows the visual language of Irasutoya, the free drawings by Takashi Mifune
 - **One language, no two alike.** Small eyes set wide, flat, without a white glint (only `dazzled`, `moved`, `pleading`... shine), a tiny nose, brown brows, a thin crimson mouth (open, one flat shape), large diffuse coral cheeks. Strong feelings have thick black brows. Within it every person has their own body, head, eyes and age: read the skill `vf-characters` before drawing any.
 - **No black outlines.** Inside a shape, only a few lines in a darker tone of its colour, where an arm crosses the body or cloth folds. White things have a grey contour.
 - **Hair is one colour with soft vertical stripes**, in a few sharp locks. The ears are behind the head: never over the cheeks.
-- **Hands are flat silhouettes**, without lines for the fingers inside. The contour stays where a hand crosses the body, the face or a thing.
+- **Hands are flat silhouettes**, without lines for the fingers inside. Whole, never under a sleeve or cut by the clothes. The contour stays where a hand crosses the body, the face or a thing.
 - **A fine chalk edge** on every person, pet, bird and their signs (finish `soft_chalk`, already on). Each one has a grain of their own, of the same width on the screen at any `size`, that moves with them. Leave it on; never put a finish on a whole scene. More or less: `finish=Finish("soft_chalk", edge=1)`; `"felt"` has a clean edge. Objects are flat, without texture or shadow.
 - **Clear, friendly colours** of middle saturation on white or on one pale tone. Never dark, neon or gradients. A night is lilac and navy.
 - **Feelings are told with small signs**: a drop of sweat, sparkles, hearts, the red mark of anger, a blue forehead, zzz. `feel("angry")` brings its sign.

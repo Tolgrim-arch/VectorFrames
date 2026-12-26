@@ -59,3 +59,6 @@ The user rejected both in the first cast of characters
 
 ## L016 · storyboard · 2026-12-26 · Two people who talk or argue look at each other (.facing), and a feeling is acted with the whole body, not only with the arms
 In the scales scene of the news recipe the two sides argued facing the camera, and in 45 poses only the arms changed: the user noticed both
+
+## L017 · build · 2026-12-26 · After touching arms or faces, open images.py poses, turns and roles large: no hand cut by clothes, noses point ahead
+The user saw sleeves over the hands and noses the wrong way round in a picture that was delivered as good

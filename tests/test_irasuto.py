@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 import pytest
 
 from vectorframes import irasuto_props as props
+from vectorframes import irasuto_views
 from vectorframes.elements import Group
 from vectorframes.faces import alike
 from vectorframes.finish import Finish
@@ -31,9 +32,11 @@ from vectorframes.irasuto import (
     Irasuto,
 )
 from vectorframes.irasuto_birds import Bird
-from vectorframes.irasuto_cast import SAVED, saved
+from vectorframes.irasuto_cast import ROLES, SAVED, saved
+from vectorframes.irasuto_figures import bent_path
 from vectorframes.irasuto_pets import Pet
 from vectorframes.painted import Painted
+from vectorframes.pathmath import bounds, flatten
 from vectorframes.svgfile import illustration, svg_text
 
 THINGS = ("cane", "bottle", "swaddle", "laptop", "monitor", "phone", "server", "gamepad", "console", "sheet", "folder", "parcel", "coin", "bill", "magnifier", "bulb", "trophy", "lock", "clock", "bug", "fire", "desk", "chair", "bench", "plant", "tree", "building", "cloud", "sun", "flower", "mic", "pen", "book", "bag", "flag")
@@ -365,3 +368,55 @@ def test_one_thing_after_another_and_each_hand_on_its_own():
     ok(p.element(3))
     q = Irasuto("q").hold(props.cup("c", 90), hand="left").hold(props.phone("d", 58), at=1, until=2)
     assert all(g[0][2] == "handle" for _, g in q.timeline())                  # the left one does not let go
+
+
+@pytest.mark.parametrize("top", TOPS3)
+@pytest.mark.parametrize("figure", ("classic", "heavy", "bony", "kid"))
+def test_no_sleeve_nor_cuff_covers_the_hand(top, figure):
+    """The user: the sleeve was always over the hands, which seemed cut by it. The clothes end where the hand begins."""
+    if top in ("tee", "polo", "dress", "tank", "none"):                        # the forearm is bare
+        return
+    p = Irasuto("p", top=top, figure=figure)
+    p.element(1)
+    for pose in ("rest", "guts", "cover_mouth"):
+        fore = next(e for e in p._arm3(1, [(0.0, tuple((*a, 1.0, 1.0)[:5] for a in GESTURES3[pose]))]).iter() if e.id.endswith("_fore"))
+        palm = next(e for e in fore.children if e.id.endswith("_hand"))
+        clothes = [e for e in fore.children if e.id.endswith(("_cuff", "_f"))]
+        ends = [e.prop("y", 0) + bounds(e.d)[3] * e.prop("scale_y", 0) for e in clothes]
+        assert clothes and max(ends) <= palm.prop("y", 0) - 2                  # the hand is drawn from its wrist, at 0, downwards
+        wrist = next(e for e in fore.children if e.id.endswith("_w"))
+        assert wrist.prop("y", 0) + bounds(wrist.d)[1] < max(ends) - 2 and wrist.prop("y", 0) + bounds(wrist.d)[3] > palm.prop("y", 0)      # and there is no hole between both
+        assert bounds(wrist.d)[2] < bounds(clothes[-1].d)[2]
+
+
+@pytest.mark.parametrize("name", [n for n in ROLES if n != "baby"])
+def test_the_far_hand_in_three_quarters_is_never_cut_by_the_clothes(name):
+    p = saved(name, "p")
+    p._view, p.turn = "quarter", 0.7
+    up, fore = p._clear(p.rest)[:2]
+    a, b = math.radians(up), math.radians(fore)
+    x, y = irasuto_views.born(p, 1) + 72 * math.sin(a) + 80 * math.sin(b), -166 + 72 * math.cos(a) + 80 * math.cos(b)
+    dx, dy = p.lift
+    d = p._trunk()[0]
+    edge = [px - dx for sub in flatten(bent_path(d, p._leans) if dy else d) for px, py in sub if px > 0 and y - 22 < py - dy < y + 24]
+    assert not edge or x - 25 >= max(edge) or x + 25 <= min(edge)
+
+
+def test_the_nose_points_to_where_the_face_looks():
+    """It was the wrong way round: the point went back and the wing ahead."""
+    def nose(facing):
+        g = Irasuto("p", nose="long", facing=facing).element(1)
+        return next(e for e in g.iter() if e.id.endswith("_nose")).children[0].d
+
+    points = [q for sub in flatten(nose("right")) for q in sub]
+    tip = max(points, key=lambda q: q[0])
+    assert tip[0] > points[0][0] + 6 > points[-1][0] and tip[1] > points[0][1] + 10
+    assert nose("left") == nose("right")                                      # the same drawing, in a mirror
+    x0, _, x1, _ = bounds(nose("front"))
+    assert abs(x0 + x1) < 0.1                                                  # from the front, not crooked
+
+
+def test_the_nose_is_under_the_glasses():
+    ids = [e.id for e in Irasuto("p", nose="long", extras=("glasses",)).element(1).iter()]
+    at = lambda end: next(n for n, e in enumerate(ids) if e.endswith(end))
+    assert at("_nose") < at("_gl0")

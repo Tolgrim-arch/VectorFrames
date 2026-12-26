@@ -25,7 +25,7 @@ from vectorframes.drawing import curve, place, soft, tube
 from vectorframes.elements import Element, Group, Path
 from vectorframes.faces import scaled, total
 from vectorframes.gait import Gait
-from vectorframes.irasuto_figures import _between, bent, bent_path, head_bend
+from vectorframes.irasuto_figures import LONG_ASIDE, _between, bent, bent_path, head_bend
 
 if TYPE_CHECKING:
     from vectorframes.irasuto import Irasuto
@@ -288,6 +288,8 @@ def features(who: Irasuto, g: Group, gap: float) -> None:
             elif n == "ck0":
                 e.x = total(e.x, 8)
             elif side is None:
+                if n == "nose" and who.nose == "long":
+                    e.children[0].d = LONG_ASIDE
                 e.x = total(e.x, 11 if n in ("n", "nl", "nose") else 6)
             out.append(e)
             continue
