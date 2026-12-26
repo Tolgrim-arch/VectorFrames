@@ -1,6 +1,6 @@
 ---
 name: vf-characters
-description: Contains the people of the style vector-irasutoya (Elenco Irasutoya), ready to use and all different - 21 by their role (jefe gordo, calvo y malhumorado, gerente, ejecutiva, oficinista, empleado, guardaespaldas, musculoso, chicas, gamer, mamá, papá, embarazada, abuela, abuelo, niña, niño, bebé...) and the pieces to make anybody else - 10 adult bodies, 10 heads, 12 eyes, 8 brows, 6 noses, wrinkles, jowls, baldness, six ages from baby to elder, a bent back - who act with the whole body in 50 poses (they jump, shrink, lean, kneel) and are drawn from every side: three quarters, profile and back, so that two who talk look at each other. Use whenever a video in vector-irasutoya has a person in it, for business, money, family, parenting, health or school, and whenever a character has to be fat, muscular, old, a child or simply not look like the last one.
+description: Contains the people of the style vector-irasutoya (Elenco Irasutoya), ready to use and all different - 21 by their role (jefe gordo, calvo y malhumorado, gerente, ejecutiva, oficinista, empleado, guardaespaldas, musculoso, chicas, gamer, mamá, papá, embarazada, abuela, abuelo, niña, niño, bebé...) and the pieces to make anybody else (10 bodies, 10 heads, 12 eyes, six ages from baby to elder) who act with the whole body in 50 poses (they jump, shrink, lean, kneel) and are drawn from every side: three quarters, profile and back, so that two who talk look at each other. They move alive (impulse, hair and clothes that arrive later) and explain with graphics - they look, point and the card enters. Use whenever a video in vector-irasutoya has a person in it, for business, money, family, parenting, health or school, and whenever a character has to be fat, muscular, old, a child or simply not look like the last one.
 ---
 
 # The cast: nobody looks like anybody
@@ -45,7 +45,7 @@ judge = person("judge", 540, woman=False, age="elder", figure="heavy", face="squ
 - Never the likeness of a real person: draw the role.
 
 ## 3. What they do
-All of `Irasuto`: `.feel .pose .facing .gaze .talk .walk .sit .jump .dance .hold .eat .fit`.
+All of `Irasuto`: `.feel .pose .present .point_at .look_at .move .facing .gaze .talk .walk .sit .jump .dance .hold .eat .fit`.
 
 **The whole body acts** (`images/poses.jpg`). `.pose("cheer", at=2)` is not two arms: they jump again and again. The 50 poses bring the legs, the hip, the back and the head, and go from one to the next with a step:
 - they leave the floor: cheer banzai punch startled. They take less room: shy cheeks cover despair sulk (squatting) pray bow. They go towards something: point invite grab scold; or back: wave stop peace.
@@ -72,9 +72,27 @@ leo.facing("front", at=8)                            # now to us
 - A wide body needs room: 330 px at size 1 for the boss, 220 for others. Behind a desk, the person first and then the desk.
 - Heads of children are wide: they stand in front and lower, or at 260 px from the next one.
 
-Moving: `examples/gifs/irasutoya_jefe.py` (somebody asks for a raise) and `irasutoya_familia.py` (every age).
+## 4. Alive, and explaining with graphics
+Every person has this without asking; do not write it by hand:
+- **Impulse**: 0.2 s before `at` the body goes a little the other way. `at` is still the word: do not advance it. Two poses at less than 0.5 s have no room for it.
+- **Drag**: hair, ties, scarves, coats, skirts, earrings, ears and idle arms arrive later, pass their place and settle.
+- `life=0.5` is calmer (an elder, a sad scene), 1.4 is a cartoon, 0 is stiff.
+
+**Whoever explains looks at it.** One order does the eyes, the head, the arm that is nearer at the right height, and the entrance:
+```python
+card = ana.present(card, at=s.T("estrellas"), until=6, accent="tada", leave="shrink")    # put the RESULT in the scene, not the card
+ana.point_at(card, at=4)                 # it is already there: finger; pose="present" is the open hand. Who has it behind turns
+ana.look_at(leo, at=5, until=6)          # only the eyes and the head: an element, a person, an animal, (x, y); if it moves they follow it
+ana.move(hop(at=7), headbop(bpm=112))    # movements of vectorframes.moves made by the person: the hair answers, the shadow stays
+```
+- `enter=` any entrance of `vf-motion-fx` (pop slam swoosh unfold...; `None`: it was there), `mark="circle"` a line by hand. Not for a title over the head: `animate(title, slam(at=5))` and `look_at(title, at=4.9, until=6)`.
+- The card at the height of the head or the chest, with its near edge at 200 px or more from the axis (size 1), so that the hand does not cover it.
+- A feeling that closes the eyes (happy, joyful, laughing) hides where they look: neutral, curious or excited while they show.
+- Do not wrap a person in `animate()` to make them jump or nod: the hair would not notice. Only for what bends or burns the drawing (`jello`, `glitch_in`).
+
+Moving: `examples/gifs/irasutoya_explica.py` (somebody presents two cards), `irasutoya_jefe.py` (somebody asks for a raise) and `irasutoya_familia.py` (every age).
 
 ## Before you go on
 Look at the whole cast in one picture (`draw`, or `preview`): fill it black in your head. Is it clear who is who? If two could swap clothes and nobody would notice, change the body or the head of one.
 
-A character that will return in other videos: a row of `ROLES` and `ALIASES` in `vectorframes/irasuto_cast.py`, its name in this file, and `python styles/vector-irasutoya/images.py roles`. A new body, head or eye: a row of `vectorframes/irasuto_figures.py`; how the body goes in a pose, a row of `ACTS` in `irasuto_acting.py`; a piece from the side, `irasuto_views.py` (then `images.py poses turns`); the pictures `figures` and `features` show it by themselves.
+A character that will return in other videos: a row of `ROLES` and `ALIASES` in `vectorframes/irasuto_cast.py`, its name in this file, and `python styles/vector-irasutoya/images.py roles`. A new body, head or eye: a row of `vectorframes/irasuto_figures.py`; how the body goes in a pose, a row of `ACTS` in `irasuto_acting.py`; a piece from the side, `irasuto_views.py`; how a hair or a garment swings, a row of `irasuto_life.py` (then `images.py poses turns`); the pictures `figures` and `features` show it by themselves.

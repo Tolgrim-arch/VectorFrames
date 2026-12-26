@@ -93,3 +93,5 @@ your own video, and do not predict views. Never commit video or audio files.
 Then `python -m vectorframes deliver <slug> --where <folder or link>` (`--note` for what is particular of that version), and commit production.json: without it the next session believes that the video is owed. If the user later shares numbers, note in
 `projects/CHANNEL.md` what the video did and what you would change: a low "stayed to watch" points at the opening, a drop in
 the middle at the scene where it happens.
+
+**To Google Drive** (when a connector for it is there): first the folder; then each file with `disableConversionToGoogleType: true`, or a GIF becomes an empty Google Doc. Look at `mimeType` and `fileSize` of the answer. If a file is refused by its path, copy it to `build/` of the repository and send that one.

@@ -71,7 +71,7 @@ def extent(e: Element, t: float = 0.0, skip: Callable[[Element], bool] = lambda 
     if skip(e) or e.prop("opacity", t) < 0.02:
         return None
     m = times(m, matrix(e, t))
-    if isinstance(e, Group) and e.clip is None:
+    if isinstance(e, Group) and e.clip is None and not hasattr(e, "edge"):         # `edge`: a cut that bends (deform)
         return union([b for c in e.children if (b := extent(c, t, skip, m)) is not None])
     if (box := e._box_at(t)) is None:
         return None

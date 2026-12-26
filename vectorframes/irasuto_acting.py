@@ -5,6 +5,7 @@
     Irasuto("leo", acting=0)                               # nobody moves but the arms: somebody whose legs are behind a desk
 
 An `Act` is measured in px of a person of size 1 and in degrees, and every body gets its own: the legs of a child bend less, a grandmother hops where a girl jumps.
+Before each act there is an impulse the other way (`irasuto_life.WIND` seconds, that end when the act begins), and the parts do not arrive together: the hip, the back, the head.
 The feet stay on the floor unless an act lifts them, and they step to their new place. Walking, sitting and jumping (`gait.py`) come first: meanwhile an act moves only from the waist up.
 """
 
@@ -16,6 +17,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from vectorframes.gait import GRAVITY, Gait, Move, State, ease
+from vectorframes.irasuto_life import before
 
 Foot = tuple[float, float, float]
 FLAT: Foot = (0.0, 0.0, 0.0)
@@ -49,6 +51,7 @@ UPPER = ("nod", "duck", "rise", "sink")
 STILL = Act()
 _TIP = 26.0                                                                    # the heel of who stands on tiptoe
 _BOUNCE = (0.62, {"drop": 5.0})
+ARRIVES = {"lean": 0.03, "sink": 0.04, "duck": 0.06, "nod": 0.1}                # seconds after the hip: a body does not move in one piece
 
 ACTS: dict[str, Act] = {
     "rest": STILL, "hold": STILL,
@@ -136,24 +139,30 @@ class _Row:
     was: tuple[float, ...]
     hops: list[float]
     step: float                                                                # how much of the way each foot walks through the air
+    wind: tuple[float, ...] = ()                                               # the impulse before it: how far each number goes the other way,
+    early: float = 0.0                                                         # and how many seconds before `at` it begins
 
 
 class Acting(Gait):
     """The gait of a person with what the poses do to the body on top of it."""
 
-    def __init__(self, stand: tuple[float, float], leg: float, moves: list[Move], hip: float, rows: Sequence[tuple[float, Act]], *, wide: float = 25.0, side: bool = False, bows: float = 0.0, much: float = 1.0, vigour: float = 1.0, legs: bool = True, span: float = 0.0, repeats: bool = False) -> None:
-        """rows: since when, which act. wide: half the thickness of a thigh. side: both feet point to the right. bows: how much of the chest that folds is seen as a lean, from the side. much: 0 to 1, how much of it is done. legs: False for who has none to move. span, repeats: the picture begins again after `span` s, and so do the movements that go on."""
+    def __init__(self, stand: tuple[float, float], leg: float, moves: list[Move], hip: float, rows: Sequence[tuple[float, Act]], *, wide: float = 25.0, side: bool = False, bows: float = 0.0, much: float = 1.0, vigour: float = 1.0, legs: bool = True, span: float = 0.0, repeats: bool = False, life: float = 1.0) -> None:
+        """rows: since when, which act. wide: half the thickness of a thigh. side: both feet point to the right. bows: how much of the chest that folds is seen as a lean, from the side. much: 0 to 1, how much of it is done. legs: False for who has none to move. span, repeats: the picture begins again after `span` s, and so do the movements that go on. life: how much impulse there is before each act, from 0 to 1."""
         super().__init__(stand, leg, moves, hip)
         self.side, self.bows, self.wide, self.r, self.vigour, self.legs_, self.span, self.repeats = side, bows, wide, self.long / 166, vigour, legs, span, repeats
+        self.life = life
         self.rows: list[_Row] = []
         self._seen: dict[float, tuple[tuple[float, ...], float, float]] = {}
         ks = [k for k in sorted(rows, key=lambda r: r[0])]
         for n, (at, act) in enumerate(ks):
             act = self._own(act, much)
             until = ks[n + 1][0] if n + 1 < len(ks) else math.inf
-            was = self._value(at)[0] if self.rows else vector(act)
+            was, wind, early = self._value(at)[0] if self.rows else vector(act), (), 0.0
+            if self.rows and life and (early := before(at, self.rows[-1].at)):
+                wind = self._wind(was, act)
+                was = tuple(a + b for a, b in zip(was, wind, strict=True))
             if until > at:
-                self.rows.append(_Row(at, act, until, was, self._hops(act, at, until), 0.0))
+                self.rows.append(_Row(at, act, until, was, self._hops(act, at, until), 0.0, wind, early))
         self.acts = any(r.act != STILL for r in self.rows)
 
     def _own(self, a: Act, much: float) -> Act:
@@ -169,6 +178,18 @@ class Acting(Gait):
             a, up, beat = replace(a, left=(a.left[0], 0, 14), right=(a.right[0], 0, 14)), 0.0, (0.8, {"drop": 6 * r * low, "lt": 12 * low, "rt": 12 * low})
         return replace(a, lean=(a.lean + a.sink * self.bows) * much, x=a.x * w, drop=min(a.drop, self.long * 0.62 / max(r, 0.01)) * r * low, nod=a.nod * much, duck=a.duck * much, rise=a.rise * much, sink=a.sink * (1 - self.bows) * much,
                        left=foot(a.left), right=foot(a.right), air=tuple(foot(f) for f in a.air), hop=up if self.legs_ else min(up, 16.0), beat=beat)
+
+    def _wind(self, was: tuple[float, ...], act: Act) -> tuple[float, ...]:
+        """How the body prepares for an act: a little the other way, with the knees bent to push. Who is going to shrink rises first, and who jumps has a crouch of their own."""
+        gap = {n: b - a for n, a, b in zip(NAMES, was, vector(act), strict=True)}
+        out = dict.fromkeys(NAMES, 0.0)
+        for n, part, most in (("lean", 0.24, 5.0), ("x", 0.24, 8.0), ("nod", 0.4, 6.0), ("rise", 0.25, 4.0), ("sink", 0.16, 6.0), ("duck", 0.2, 4.0)):
+            out[n] = -max(-most, min(most, part * gap[n]))
+        much = min(1.0, (abs(gap["lean"]) + abs(gap["x"]) / 2 + abs(gap["drop"]) / 2) / 14)
+        if not act.hop and self.legs_:
+            out["drop"] = (max(-9.0, -0.16 * gap["drop"]) if gap["drop"] > 14 else 9 * much) * self.r
+            out["sink"] += 4 * much if gap["drop"] <= 14 else 0.0
+        return tuple(self.life * v for v in out.values())
 
     # -- the jumps ---------------------------------------------------------------
     def _hops(self, a: Act, at: float, until: float) -> list[float]:
@@ -204,13 +225,14 @@ class Acting(Gait):
     # -- the pose of the body -----------------------------------------------------
     def _value(self, t: float) -> tuple[tuple[float, ...], float, float]:
         """The numbers of `NAMES`, how high they are, and how bent for a jump."""
-        r = next((r for r in reversed(self.rows) if t >= r.at), self.rows[0])
+        now = next((k for k in reversed(range(len(self.rows))) if t >= self.rows[k].at), 0)
+        r, after = self.rows[now], self.rows[now + 1] if now + 1 < len(self.rows) else None
         goal, first = vector(r.act), r is self.rows[0] and r.at <= 0
         u = t - r.at
         v = list(goal)
         if not first and u < 1.2:
             s = _spring(u)
-            v = [a + (b - a) * s for a, b in zip(r.was, goal, strict=True)]
+            v = [a + (b - a) * (_spring(u - self.life * ARRIVES[n]) if n in ARRIVES else s) for n, a, b in zip(NAMES, r.was, goal, strict=True)]
             for side, late in ((AT["lx"], 0.0), (AT["rx"], 0.07)):             # the feet do not swing: they step
                 k = max(0.0, min(1.0, (u - late) / 0.27))
                 go, lift = ease(k), min(1.0, abs(goal[side] - r.was[side]) / 14) * 15 * self.r * math.sin(math.pi * k)
@@ -225,6 +247,9 @@ class Acting(Gait):
             wave = math.sin(2 * math.pi * u / every) * on
             for k, a in much.items():
                 v[AT[k]] += a * (max(0.0, wave) if k in ("lt", "rt") else wave)          # a foot that taps
+        if after and after.early and t > after.at - after.early:               # what comes is being prepared
+            w = ease((t - after.at + after.early) / after.early)
+            v = [a + b * w for a, b in zip(v, after.wind, strict=True)]
         up, bend = self._jumping(r, t)
         if up:
             w = ease(up / (0.45 * r.act.hop))
@@ -316,4 +341,11 @@ def acts_of(poses: Sequence[tuple[float, Any]], feelings: Sequence[tuple[float, 
     return out
 
 
-__all__ = ["ACTS", "MOODS", "VIGOUR", "Act", "Acting", "acts_of", "apex", "fly"]
+def flipped(a: Act) -> Act:
+    """The same act to the other side."""
+    turn = {"lt": "rt", "rt": "lt"}
+    beat = (a.beat[0], {turn.get(n, n): -v if n in ("lean", "x", "nod") else v for n, v in a.beat[1].items()}) if a.beat else None
+    return replace(a, lean=-a.lean, x=-a.x, nod=-a.nod, left=a.right, right=a.left, knees=a.knees[::-1], air=a.air[::-1], beat=beat)
+
+
+__all__ = ["ACTS", "MOODS", "VIGOUR", "Act", "Acting", "acts_of", "apex", "flipped", "fly"]

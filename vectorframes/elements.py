@@ -432,6 +432,10 @@ class Text(Element):
     align: str = "middle"  # start | middle | end
     letter_spacing: float = 0.0
 
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        self.text = str(self.text)                                             # Text("n", text=7) writes 7
+
     def _local_box(self) -> Extent:
         w = len(self.text) * (self.size * 0.85 + self.letter_spacing)          # generous: the exact measure needs the fonts
         x = {"start": 0.0, "middle": -w / 2, "end": -w}[self.align]

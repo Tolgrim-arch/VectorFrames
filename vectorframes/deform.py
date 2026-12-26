@@ -333,6 +333,19 @@ class _Cut(Group):
         super().__init__(id, children=children)
         self.by, self.rule = by, rule
 
+    @property
+    def edge(self) -> Path:
+        return Path(f"{self.id}_by", d=self.by, rule=self.rule)
+
+    def _local_box(self) -> Extent | None:                                     # what is outside the cut is not seen
+        return self.edge._local_box()
+
+    def _box_at(self, t: float) -> Extent | None:
+        return self.edge._box_at(t)
+
+    def _changes(self) -> bool:
+        return True
+
     def vary(self, t: float) -> dict[str, str]:
         return {"_by|d": self.by.at(t)}
 
@@ -461,6 +474,8 @@ class Deform(Group):
             g.x = g.y = g.rotation = 0.0
             g.scale_x = g.scale_y = 1.0
             g._area = None
+            if isinstance(e, _Cut):                                            # what was bent already is bent again, with its cut
+                g.by = self._bent(e.edge, (*chain, e.edge), owner)
             kids = [self._copy(c, chain, owner) for c in e.children]
             for name in e._inside:
                 if getattr(e, name) is not None:
@@ -499,11 +514,11 @@ def _box(children: Sequence[Element], t: float = 0.0) -> Extent:
 
     def visit(e: Element, m: Matrix) -> None:
         m = mul(m, matrix_at(e, t))
-        if isinstance(e, Group) and e.clip is None:
+        if isinstance(e, Group) and e.clip is None and not isinstance(e, _Cut):
             for c in e.children:
                 visit(c, m)
             return
-        shape = e.clip if isinstance(e, Group) else e
+        shape = e.edge if isinstance(e, _Cut) else e.clip if isinstance(e, Group) else e
         if shape is not e:
             m = mul(m, matrix_at(shape, t))
         if can(shape):

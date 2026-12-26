@@ -48,27 +48,28 @@ The drawing is sincere. It shows a very specific, even absurd or sad situation w
 ## What each video decides
 - **The visual idea**, from its topic (`vf-art-direction`).
 - **The cast**: two or three whose role is seen in the body, the head and the clothes: `cast("jefe")`, `cast("abuela")`... (`images/roles.jpg`). A company can be a person in a suit or a building with a sign.
-- **The place**: `stage()` (a pale page with a floor), `room()`, `town()`, both with `night=True`, `field()` (a farm; `farm=False`, only grass), `pond()`, or only `page()`. Most drawings need none.
+- **The place**: `stage()` (a pale page with a floor), `room()`, `town()`, both with `night=True`, `field()` (a farm; `farm=False`, only grass), `pond()`, or only `page()`. Often, none.
 - **The accent colours**, two or three per scene, over a pale page.
 - Real logos stay exact, on an object: a screen, a sign, a parcel (`load_svg`, `screen=`).
 
 ## Staging in 1080 x 1920
 - Two people standing: size 1.4 to 1.5, feet at `FLOOR`, x near 330 and 760. One alone: size 1.8 to 2. Someone who tells or suffers: 2.6, behind a `desk()`. An arm that points or presents to a side needs 220 px of air at size 1.
-- Title from y 300 to 420; captions where the tool puts them (lower, the apps cover them); what matters above y 1250. Leave white around things.
+- Title from y 300 to 420; captions where the tool puts them; what matters above y 1250.
 - Draw behind a desk: the person first, then `desk()`, then `laptop(back=True)`.
 
 ## How it moves
-- Like a paper drawing that came alive: a gesture changes, a sign pops up. Then it holds, to be read. Change `.feel` and `.pose` on the same word.
+- Like a paper drawing that came alive: a gesture changes, a sign pops up. Then it holds. Change `.feel` and `.pose` on the same word.
+- Impulse, hair and clothes come alone (`life=`). To explain: `card = ana.present(card, at=2)`, `.point_at(x)`, `.look_at(x)`: `vf-characters`, part 4.
 - `.walk(700)`, `.sit(at=3)`, `.jump`, `.dance`.
 - Things pop in with `scale=pop_in(t)`. The chalk does not tremble.
 
 ## Our own drawings only
-- Never download, trace or embed an original illustration, nor copy a known one. Do not write "Irasutoya" in the video as if it were official or by its author.
+- Never download, trace, embed or copy an original illustration. Do not write "Irasutoya" in the video as if it were official or by its author.
 - If the user adds original images: up to 20 in one work, also monetised; more is paid; never to attack a person or a company. Check https://www.irasutoya.com/p/terms.html.
 - In a controversy, draw the facts and the people affected, never a caricature of a real person.
 
 ## Wrong for this style
-Black contours, big anime eyes, drawn teeth or tongues in every mouth, long thin limbs, shaded or painterly skin, dark backgrounds, the same body and head for everybody, twenty icons floating, a person mixed with one of Vecinos.
+Black contours, big anime eyes, drawn teeth or tongues in every mouth, long thin limbs, shaded skin, dark backgrounds, the same body and head for all, icons floating, a person mixed with one of Vecinos.
 
 ## Pieces
 ```python
@@ -91,4 +92,4 @@ ana.feel("neutral").feel("surprised", at=s.T("bug")).pose("cheeks", at=s.T("bug"
 - Things: laptop monitor phone server gamepad console sheet folder parcel coin bill magnifier bulb trophy lock clock bug fire desk chair bench plant tree building cloud sun flower; for a hand, mic pen book bag flag cane bottle swaddle. All take `id, w`, base at x, y. Screens take `screen=[elements]`.
 - `title`, `bubble(kind="speech" | "thought" | "shout", tail=(x, y))`, `sparkles`, `petals`.
 
-`images/` first. Scenes in `examples/gifs/`: `irasutoya_bug.py`, `_gestos.py`, `_repo.py`, `_juego.py`, `_fiesta.py`, `_makima.py`, `_objetos.py`, `_ramen.py`, `_jefe.py`, `_familia.py`; with pets, `_pelota.py`, `_gato.py`, `_conejo.py`, `_carrera.py`, `_granja.py`; with birds, `_palomas.py`, `_aguila.py`, `_estanque.py`.
+Scenes in `examples/gifs/`: `irasutoya_bug.py`, `_gestos.py`, `_repo.py`, `_juego.py`, `_fiesta.py`, `_makima.py`, `_objetos.py`, `_ramen.py`, `_jefe.py`, `_familia.py`, `_explica.py`; with pets, `_pelota.py`, `_gato.py`, `_conejo.py`, `_carrera.py`, `_granja.py`; with birds, `_palomas.py`, `_aguila.py`, `_estanque.py`.

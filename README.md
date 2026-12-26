@@ -695,6 +695,10 @@ What it is and what each video decides: [`styles/vector-irasutoya/STYLE.md`](sty
 
 **62 expressions, 50 poses with the whole body, 40 cuts of hair** that are also [fringes and backs to combine](styles/vector-irasutoya/images/hair_pieces.jpg), [hands that hold things](styles/vector-irasutoya/images/holds.jpg), [details and signs to add to any face](styles/vector-irasutoya/images/details.jpg), and [things](styles/vector-irasutoya/images/things.jpg) and [places](styles/vector-irasutoya/images/places.jpg) to match.
 
+**They move alive and explain with graphics.** Before a gesture they take impulse, hair and clothes arrive a moment later, and the eyes go to what is being told. One order shows a card: `card = ana.present(card, at=1)`. Example: [`irasutoya_explica.py`](examples/gifs/irasutoya_explica.py).
+
+<img src="styles/vector-irasutoya/images/explica.gif" width="300" alt="A girl presents two cards with figures and jumps for joy">
+
 **Animals on four legs**: seven dogs, seven cats, four rabbits and a fox. Each species moves in its own way: `pet("misu", "tuxedo").crouch().jump(1.3, to=905, up=350).sit(2.5).paw(3.6)`. [Everything they do](styles/vector-irasutoya/images/pet_moves.jpg).
 
 ![The nineteen breeds](styles/vector-irasutoya/images/pets.jpg)

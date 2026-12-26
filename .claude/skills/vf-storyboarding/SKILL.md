@@ -35,6 +35,7 @@ The idea that carries the video must be noticed by someone who has not been told
 | a mood or a slow threat: terror, a leak, a freeze, a farewell | `efectos-climaticos`: fog, flood, snow, petals, autumn, aurora, rainbow |
 | a studio, a price or a plan collapses, burns or trembles | `efectos-de-destruccion`: explosion, fire, smoke, debris, cracks, earthquake |
 | the first seconds, or the blow that changes everything | `efectos-espectaculares`: meteorite, tsunami, volcano, eclipse, zero gravity |
+| a person of vector-irasutoya explains a figure, a repository, a comparison | `ana.present(card, at=...)` (`vf-characters`, part 4): eyes, arm and card, in that order |
 
 One or two in a video, where the story turns. An effect that means nothing there is worse than none. The rest of the pieces: `python -m vectorframes tools`.
 

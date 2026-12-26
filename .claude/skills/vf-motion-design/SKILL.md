@@ -24,6 +24,7 @@ The author wants videos that look made by an expert in After Effects or Alight M
 - **What matters is alive**: it enters with weight, breathes while it waits, answers to its word, leaves pushed by what comes. What accompanies moves a quarter as much. The rest is still, and that stillness is what makes the movement seen.
 - **At least one moment per video that is a pleasure to see**: a flight of the 3D camera, a blow with all its consequences, a trick that opens the scene. Prepared by quiet, and where the story turns.
 - **Wiggle, shake, bounce, glitch have a meaning** (nerves, impact, rubber, failure). Used for that they are style; on everything, one after another, they are a template. The same for items that pop in one by one and for everything fading in from below.
+- **Who explains leads the eye**: in vector-irasutoya, `ana.present(card, at=s.T("word"))` moves the eyes, the arm and the card in that order.
 
 ## The world's character
 art.md says how this world moves. Turn it into two or three curves and a range of durations, define them in look.py (`EASE = (0.2, 0, 0, 1)`), and use them everywhere. A world of stone, paper or light has its own way of starting and stopping; a coherent repertoire is what separates design from a pile of effects.

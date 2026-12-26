@@ -51,11 +51,12 @@ composition = Composition(scenes=[Scene("s", D, background="#22304a", elements=[
 - **Text is read still**: at least 0.6 s without a strong movement for each three words.
 - **One world**: choose three or four families and repeat them in the whole video.
 
-## The five mistakes
+## The six mistakes
 - **Twice in the scene.** What you give to `animate`, `Shader`, `Deform`, `peel`, `shatter` or a camera is drawn by it: do not add it again. Only what a `mark` surrounds is added, before the mark.
 - **A thing that is not around (0, 0)** given to `cam.layer(x=, y=)`: draw it around (0, 0), or give no x and y.
 - **Deforming the whole scene.** What bends or turns in 3D is stored for each frame. Deform the thing that matters; under 12 MB of HTML the render does not notice.
 - **`Blend` inside a `Shader` or a group with opacity** mixes only with what is inside: put it directly in the scene.
+- **A person of vector-irasutoya inside `animate`.** Use `ana.move(hop(at=1))` and `ana.present(card, at=2, enter="slam")`, so that hair, eyes and arm answer (`vf-characters`, part 4).
 - **An effect with no reason.** Glitch on a word that is not broken, 3D on a list: remove it.
 
 References: `references/living.md` movements · `references/camera.md` 3D · `references/shaders.md` light and lens · `references/elastic.md` deformation, puppets and bones · `references/strokes-tricks.md` lines by hand, tricks and transitions.
