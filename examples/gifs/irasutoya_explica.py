@@ -33,6 +33,6 @@ trend = Text("trend", text="¡En tendencia!", x=540, y=175, size=118, weight=900
 shown = [ana.present(fame, at=STARS, accent="punch", until=OVER, leave="shrink"),               # the place, the arm and the entrance, in one order
          ana.present(months, at=MONTHS, enter="swoosh", accent=tada(at=TREND + 0.15), pose="point", until=OVER + 0.1, leave="shrink")]
 title = animate(trend, slam(at=TREND), breathe(), shrink(at=OVER))
-ana.look_at(trend, at=TREND - 0.1, until=TREND + 0.9).pose("cheer", at=TREND)          # the last word is said with the whole body
+ana.look_at(trend, at=TREND - 0.1, until=TREND + 0.9).pose("cheer", at=TREND).pose("rest", at=OVER)          # the last word is said with the whole body
 composition = illustration(Rect("wall", x=540, y=675, w=W, h=H, fill="#fdf1d6"), Rect("floor", x=540, y=1290, w=W, h=130, fill="#ecd7ab"), *shown, title, mark(trend, "underline", at=TREND + 0.5, leave=OVER, color="#f6b93b", width=12),
                            ana.element(SECONDS), width=W, height=H, background="#fdf1d6", duration=SECONDS)

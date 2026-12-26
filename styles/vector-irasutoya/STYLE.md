@@ -59,7 +59,7 @@ The drawing is sincere. It shows a very specific, even absurd or sad situation w
 
 ## How it moves
 - Like a paper drawing that came alive: a gesture changes, a sign pops up. Then it holds. Change `.feel` and `.pose` on the same word.
-- Impulse, hair and clothes come alone (`life=`). To explain: `card = ana.present(card, at=2)`, `.point_at(x)`, `.look_at(x)`: `vf-characters`, part 4.
+- Gestures of who talks or feels come alone. To explain: `card = ana.present(card, at=2)`: `vf-characters`, part 4.
 - `.walk(700)`, `.sit(at=3)`, `.jump`, `.dance`.
 - Things pop in with `scale=pop_in(t)`. The chalk does not tremble.
 

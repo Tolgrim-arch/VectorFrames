@@ -162,3 +162,92 @@ def test_what_a_bent_cut_hides_does_not_count_and_it_can_be_bent_again():
 
 def test_a_number_is_a_text():
     assert ">7<" in Text("n", text=7).to_svg(0)
+
+
+# -- what comes alone ------------------------------------------------------------------
+def arms(p, d=8):
+    said = p._improvise()
+    out = p.timeline()
+    p.gestures, p.poses, p.feelings = said
+    return out
+
+
+def test_who_talks_moves_the_hands_and_stops_with_the_voice():
+    p = girl().talk(0.5, 6)
+    rows = arms(p)
+    assert len(rows) >= 4 and rows[-1][1] == (p.rest, p.rest) and 6 <= rows[-1][0] < 6.5
+    assert p.gestures == []                                                    # drawing twice gives the same
+    assert p.element(8).to_svg(3) == p.element(8).to_svg(3)
+    assert len(arms(girl(life=0).talk(0.5, 6))) == 1
+
+
+def test_what_was_said_wins():
+    assert arms(girl().pose("hips").talk(0, 6)) == girl().pose("hips").timeline()
+    p = girl().talk(0, 6).pose("cheer", at=2)
+    assert arms(p)[-1][0] == 2
+    assert not any(3 < t < 7 for t, _ in arms(girl().walk(900, at=3, until=7).talk(0, 8)))
+
+
+def test_a_feeling_that_arrives_brings_its_gesture():
+    rows = arms(girl().feel("neutral").feel("crying", at=2))
+    assert [t for t, _ in rows] == [0, 2]
+    assert len(arms(girl().feel("crying"))) == 1 and len(arms(girl().feel("happy", at=2))) == 1
+
+
+def card(id="card", w=380, h=260, **kw):
+    return Group(id, children=[Rect(f"{id}_r", w=w, h=h, fill="#fff")], **kw)
+
+
+@pytest.mark.parametrize("x", [250, 540, 830])
+@pytest.mark.parametrize("facing", ["front", "left", "back"])
+@pytest.mark.parametrize("size", [0.9, 1.5, 1.9])
+def test_a_card_without_a_place_gets_a_good_one(x, facing, size):
+    p = Irasuto("ana", x=x, y=1700, size=size, hair="long", facing=facing)
+    b = extent(p.present(card(), at=1), 3)
+    face = extent(Group("g", children=[p.element(4)]), 0)
+    assert b[0] >= 0 and b[2] <= 1080 and b[1] >= 100 and b[2] - b[0] > 150
+    assert b[2] <= x - 100 * size or b[0] >= x + 100 * size or b[3] <= face[1] + 30
+
+
+def test_cards_take_turns():
+    p = Irasuto("ana", x=540, y=1700, size=1.5)
+    a, b, c = (p.present(card(f"c{k}"), at=1 + 2 * k) for k in range(3))
+    mid = lambda e, t: sum(extent(e, t)[::2]) / 2 - 540
+    assert mid(a, 4) * mid(b, 4) < 0 < mid(a, 4) * mid(c, 6.5)
+    assert extent(a, 6) is None and extent(b, 6) is not None
+    assert arms(p)[-1][1] == (p.rest, p.rest)                                  # and the arm comes down
+
+
+def test_joy_does_not_wait_for_the_arm():
+    p = girl()
+    p.present(card(), at=1, until=9)
+    p.feel("excited", at=3)
+    assert any(t == 3 for t, _ in arms(p))
+
+
+def test_a_hand_that_holds_keeps_it_and_the_eyes_open_to_look():
+    from vectorframes.irasuto_props import phone
+
+    p = girl().feel("happy")
+    p.hold(phone("ph", 70), at=0)
+    busy, was = p._busy(1), list(p.gestures)
+    p.present(card(x=700 if 1 in busy else 100, y=400), at=1)
+    assert p.gestures == was
+    assert "eyes" not in next(f for t, f in reversed(p._rows()) if t <= 1.2) and p._rows()[-1][1]["eyes"] == "arc"
+
+
+def test_preview_says_what_is_wrong_with_a_card():
+    from vectorframes.anchor import people_notes
+    from vectorframes.svgfile import illustration
+
+    say = lambda *els: "\n".join(people_notes(illustration(*els, width=1080, height=1920, duration=4)))
+    mk = lambda: Irasuto("ana", x=540, y=1700, size=1.5)
+    p, mine = mk(), card()
+    out = p.present(mine, at=1)
+    assert say(p.element(4), out) == "" and "does not enter" in say(p.element(4), mine) and "not in the scene" in say(p.element(4))
+    p = mk()
+    over = p.present(card(x=540, y=p.sees_from(0)[1]), at=1)
+    assert "covers the face" in say(p.element(4), over)
+    p = mk()
+    out = p.present(card(x=1000, y=500), at=1)
+    assert "out of the picture" in say(p.element(4), out)

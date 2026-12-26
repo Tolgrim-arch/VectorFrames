@@ -396,4 +396,37 @@ def center_of(thing: Any) -> Callable[[float], tuple[float, float]]:
     return lambda t: (x(t), (y.value(t) if isinstance(y, Anim) else float(y)) - tall)
 
 
-__all__ = ["BACKS", "GLANCES", "Body", "Dangle", "Hang", "Sight", "Swung", "before", "center_of", "loose"]
+# ----------------------------------------------------------------------------- what they do when nobody says it
+_DOWN = None                                                                   # an arm with nothing to do
+_LOW, _WIDE, _OPEN, _UP = (30.0, 95.0, "open"), (42.0, 104.0, "palm"), (30.0, 92.0, "open"), (48.0, 156.0, "point")
+SPEECH: dict[str, tuple[Any, ...]] = {                                          # the hands of who talks: (left arm, right arm), or the name of a pose
+    "calm": ((_DOWN, _LOW), (_OPEN, _OPEN), (_LOW, _DOWN), (_DOWN, _WIDE), (_DOWN, _UP), (_WIDE, _WIDE)),
+    "hard": ("scold", "hips", (_DOWN, _UP), (_WIDE, _WIDE), "crossed"),
+    "low": ("clasp", (_DOWN, _LOW), "clasp", (_LOW, _DOWN)),
+    "doubt": ("chin", (_DOWN, _WIDE), "shrug", (_OPEN, _OPEN)),
+}
+TEMPER = {"hard": "cross angry furious enraged seething annoyed grumpy stern sinister disgusted arrogant", "low": "sad crying embarrassed blushing worried tired exhausted gloomy dejected sombre sheepish flushed scared shivering queasy pleading bored vacant",
+          "doubt": "thinking confused curious sceptic speechless"}
+# a feeling that arrives while the arms do nothing brings its own gesture, and the seconds that it lasts (inf: until something else)
+REACTS: dict[str, tuple[str, float]] = {
+    "surprised": ("startled", 1.6), "awestruck": ("cheeks", 2.4), "scared": ("cheeks", math.inf), "panicked": ("cheeks", math.inf), "crying": ("despair", math.inf), "excited": ("cheer", 2.2), "joyful": ("banzai", 2.2),
+    "dazzled": ("clasp", 2.6), "moved": ("clasp", 2.6), "in_love": ("cheeks", 2.6), "proud": ("hips", math.inf), "arrogant": ("crossed", math.inf), "smug": ("chin", math.inf), "determined": ("guts", 2.0), "thinking": ("ponder", math.inf), "confused": ("scratch_head", 2.6),
+    "curious": ("chin", 2.6), "sceptic": ("crossed", math.inf), "angry": ("hips", math.inf), "furious": ("hips", math.inf), "enraged": ("hips", math.inf), "grumpy": ("crossed", math.inf), "stern": ("crossed", math.inf), "embarrassed": ("shy", 2.6), "blushing": ("shy", 2.6),
+    "flushed": ("cover", 2.6), "speechless": ("shrug", 2.2), "delighted": ("clap", 2.4), "disgusted": ("stop", 2.0), "pleading": ("pray", math.inf), "relieved": ("clasp", 2.0),
+}
+
+
+def temper(feeling: str) -> str:
+    return next((k for k, v in TEMPER.items() if feeling in v.split()), "calm")
+
+
+def beats(start: float, end: float, rng: Any) -> list[float]:
+    """The seconds in which the hands of who talks change: some 1.5 s, never like a clock."""
+    out, t = [], start + rng.uniform(0.05, 0.25)
+    while t < end - 0.7:
+        out.append(round(t, 3))
+        t += rng.uniform(1.15, 1.95)
+    return out
+
+
+__all__ = ["BACKS", "GLANCES", "REACTS", "SPEECH", "Body", "Dangle", "Hang", "Sight", "Swung", "beats", "before", "center_of", "loose", "temper"]

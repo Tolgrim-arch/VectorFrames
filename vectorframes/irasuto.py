@@ -51,7 +51,7 @@ from vectorframes.irasuto_figures import (
     on_skull,
     skull,
 )
-from vectorframes.irasuto_life import GLANCES, Sight, before, center_of
+from vectorframes.irasuto_life import GLANCES, REACTS, SPEECH, Sight, beats, before, center_of, temper
 from vectorframes.irasuto_views import FX, VIEWS
 from vectorframes.painted import Painted
 from vectorframes.pathmath import segments, write
@@ -385,6 +385,10 @@ class Irasuto(Painted):
         self._beside: Irasuto | None = None
         self.acting, self.life = acting, max(0.0, min(1.5, life))
         self.sights: list[tuple[float, float | None, Any]] = []                # since when, until when, what they look at
+        self.soft: list[tuple[float, float]] = []                              # since when a gesture lasts, and when the arm comes down if nothing else was said
+        self.shown: list[dict[str, Any]] = []                                  # what they have presented, and where
+        self.shows: list[tuple[str, str, float]] = []
+        self._with: Irasuto | None = None                                      # with whom they talk
         self.motions: list[Any] = []                                           # the movements of `moves.py` that the whole person makes
         self.poses: list[tuple[float, Act]] = []                               # what the body does with each pose, and with each feeling
         self.moods: list[tuple[float, str]] = []
@@ -531,11 +535,13 @@ class Irasuto(Painted):
         self.sights.append((at, until, thing))
         return self
 
-    def point_at(self, thing: Any, at: float = 0.0, until: float | None = None, *, pose: str = "point") -> Irasuto:
+    def point_at(self, thing: Any, at: float = 0.0, until: float | None = None, *, pose: str = "point", body: str | Act | None = None) -> Irasuto:
         """Show something, wherever it is: first the eyes, then the body, and the arm that is nearer goes that way, as high as it is. After 1.2 s they look at us again and the arm stays; until: the arm comes down too.
-        thing: as in `look_at`. pose: "point", or "present" with the open hand. As in every pose, the hand arrives some 0.3 s after `at`."""
+        thing: as in `look_at`. pose: "point", or "present" with the open hand. As in every pose, the hand arrives some 0.3 s after `at`. body: that of another pose, or an `Act`."""
         one_of(pose, ("point", "present"), "pose")
         self.look_at(thing, max(0.0, at - 0.16) if at else 0.0, until if until is not None and until < at + 1.2 else at + 1.2)
+        if len(self._busy(at)) == 2 or self.meals:                              # the hands are taken: the eyes are enough
+            return self
         (x, y), size = center_of(thing)(at), self.size
         view = self._sides_at(at) if self.views or abs(self.turn) >= 0.45 else "front"
         across = x - irasuto_views.x_of(self)(at)
@@ -543,6 +549,9 @@ class Irasuto(Painted):
             self.facing(1 if across >= 0 else -1, at)
             view = self._sides_at(at)
         side = 1 if view != "front" or across >= 0 else -1                     # in the other views, ahead is the right of the drawing
+        if (1 if side > 0 else 0) in self._busy(at):                           # what is in that hand stays there
+            return self
+        most = 136.0 if self.age in ("child", "toddler", "baby") else 166.0    # short arms: higher, the head hides them
         ahead, low = side * across, 0.0 if math.isnan(y) else y - (self.y.value(at) if isinstance(self.y, Anim) else float(self.y))
 
         def aim(body: Act) -> float:
@@ -551,10 +560,10 @@ class Irasuto(Painted):
             a, sx, sy = math.radians(lean), SHOULDER[0] * self.broad, SHOULDER[1]
             x0, y0 = body.x * self.acting + sx * math.cos(a) - sy * math.sin(a), body.drop * self.acting + sx * math.sin(a) + sy * math.cos(a) - self.leg_px
             down = 0.0 if math.isnan(y) else low - y0 * size
-            return max(48.0, min(166.0, math.degrees(math.atan2(max(20.0, ahead - x0 * size), down)) + lean))
+            return max(48.0, min(most, math.degrees(math.atan2(max(20.0, ahead - x0 * size), down)) + lean))
 
-        body = ACTS[pose]
-        if aim(body) > 138:
+        body = ACTS[pose] if body is None else body if isinstance(body, Act) else ACTS[one_of(body, ACTS, "body")]
+        if aim(body) > 138 and body is ACTS[pose]:
             body = ACTS["point_up"]
         fore = aim(body)
         arm = (fore * 0.8 if fore < 92 else 74 + (fore - 92) * 0.72, fore, "point" if pose == "point" else "open")
@@ -564,18 +573,74 @@ class Irasuto(Painted):
             self.pose("rest", at=until)
         return self
 
-    def present(self, thing: Element, at: float = 0.5, until: float | None = None, *, enter: Any = "pop", accent: Any = None, mark: str | None = None, leave: Any = None, pose: str = "present") -> Group:
+    def _busy(self, t: float) -> set[int]:
+        """The arms that hold something at t: 0 left, 1 right."""
+        return {n for h in self.holds if h["at"] <= t and (h["until"] is None or t < h["until"]) for n in h["arms"]}
+
+    def _room(self, thing: Element, at: float, until: float | None, frame: tuple[float, float]) -> tuple[Group, dict[str, Any] | None]:
+        """A graphic without a place gets the best one: beside them, over the hand and with its size reduced if there is little room; over the heads when they are two or it does not fit. Returns what was there and has to leave."""
+        from vectorframes.anchor import box, extent
+        from vectorframes.deform import _box
+
+        (w0, h0), size, x = frame, self.size, irasuto_views.x_of(self)(at)
+        bx0, by0, bx1, by1 = _box([thing], at + 2)
+        w, h = max(1.0, bx1 - bx0), max(1.0, by1 - by0)
+        floor, ceiling = self.y.value(at) if isinstance(self.y, Anim) else float(self.y), 0.1 * h0
+        figure = self.element(1.0)
+        heads = [b for part in ("head", "head_back") if (b := box(figure, f"{self.id}_{part}")) is not None] or [extent(figure)]
+        half, top = max(*(abs(v - irasuto_views.x_of(self)(0)) for b in heads for v in (b[0], b[2])), 120 * self.broad * size) + 16 * size, min(b[1] for b in heads)
+        other = self._with
+        rooms = {"right": w0 - 45 - (x + half), "left": x - half - 45}
+        fits = {} if other else {k: r for k, r in rooms.items() if r >= 0.6 * w}
+        there = {r["spot"]: r for r in self.shown if r["until"] is None or r["until"] > at}
+        taken = {"right": 1, "left": 0}
+        if fits:
+            spot = min(fits, key=lambda k: (k in there, taken[k] in self._busy(at), there[k]["at"] if k in there else 0.0, -round(fits[k], -1)))
+            shoulder = floor + (SHOULDER[1] - self.leg_px) * size
+            k = min(1.0, fits[spot] / w, max(0.4, (shoulder - 30 - ceiling) / h))
+            cx = x + (half + fits[spot] / 2) * (1 if spot == "right" else -1)
+            cx = max(cx, w0 / 2 - (w0 / 2 - 45) + w * k / 2) if spot == "left" else min(cx, w0 - 45 - w * k / 2)
+            cy = max(ceiling + h * k / 2, shoulder - 40 * size - h * k / 2)
+        else:
+            spot = "over"
+            if other is not None:
+                top = min(top, (other.y.value(at) if isinstance(other.y, Anim) else float(other.y)) - other.height)
+                x = (x + irasuto_views.x_of(other)(at)) / 2
+            low = top - 44 * size
+            k = min(1.0, (w0 - 90) / w, (low - ceiling) / h)
+            if k < 0.45:                                                       # a close-up, without air over the head: before the body, at the side
+                spot = max(rooms, key=lambda q: (q not in there, taken[q] not in self._busy(at), rooms[q]))
+                k = min(1.0, 0.42 * w0 / w, 0.25 * h0 / h)
+                low, x = min(floor, 0.8 * h0, floor + (SHOULDER[1] - self.leg_px + 60) * size + h * k), 0.0 if spot == "left" else w0
+            cx, cy = min(max(x, 45 + w * k / 2), w0 - 45 - w * k / 2), low - h * k / 2
+        placed = Group(f"{thing.id}_place", x=cx - (bx0 + bx1) / 2 * k, y=cy - (by0 + by1) / 2 * k, children=[thing]).scale(k)
+        self.shown.append({"spot": spot, "at": at, "until": until, "gone": math.inf})
+        return placed, there.get(spot)
+
+    def present(self, thing: Element, at: float = 0.5, until: float | None = None, *, enter: Any = "pop", accent: Any = None, mark: str | None = None, leave: Any = None, pose: str = "present", frame: tuple[float, float] = (1080, 1920)) -> Group:
         """Somebody shows a graphic and it enters with their gesture. It returns the graphic with its movement, to put it in the scene in place of the one you gave:
-            card = ana.present(card, at=s.T("precio"), until=4)
-        They look at the place, the arm goes there, and at `at` the thing enters: enter= an entrance of `vectorframes moves` ("pop", "slam", "swoosh", "unfold"...), one of your own (swoosh(at=2, side="right")), or None if it was already there.
-        accent: another movement when it has arrived ("tada", "jello"). mark: a line by hand around it ("circle", "underline"). leave: how it goes at `until` ("shrink", "leave"). pose: "present" with the open hand, "point" with the finger."""
+            card = ana.present(card, at=s.T("precio"))
+        Draw it around (0, 0) without x or y, and it gets its place and its size in a picture of `frame`; the next one goes to the other side, and the third one takes the place of the first, which leaves. With an x or a y of yours, it stays there.
+        They look at the place, the arm goes there, and at `at` the thing enters; then the arm comes down. enter= an entrance of `vectorframes moves` ("pop", "slam", "swoosh", "unfold"...), one of your own (swoosh(at=2, side="right")), or None if it was already there.
+        until: when it goes, with leave= ("shrink", "leave"). accent: another movement when it has arrived ("tada", "jello"). mark: a line by hand around it ("circle", "underline"). pose: "present" with the open hand, "point" with the finger."""
         from vectorframes import moves
         from vectorframes.strokes import mark as marked
 
         if not isinstance(thing, Element):
             raise TypeError(f"present() shows an element of the scene, not {type(thing).__name__}: to look at somebody, look_at(); to point at them, point_at()")
+        if self.known is not KINDS:
+            raise ValueError(f"{self.id!r} is a {self.kind} with a drawing of its own: only people present things")
         if leave is not None and until is None:
             raise ValueError("leave= needs until=, the second in which it goes")
+        name, before_ = thing.id, None
+        if not isinstance(thing.x, Anim) and not isinstance(thing.y, Anim) and thing.x == 0 and thing.y == 0:
+            thing, before_ = self._room(thing, at, until, frame)
+            mine = self.shown[-1]
+            leave = "shrink" if leave is None and until is not None else leave
+        else:
+            mine = {"gone": math.inf}
+        if before_ is not None:
+            before_["gone"] = before_["until"] = at - 0.2
 
         side = "right" if center_of(thing)(at)[0] >= irasuto_views.x_of(self)(at) else "left"
 
@@ -586,9 +651,66 @@ class Irasuto(Painted):
             return f(at=when, **({"side": side} if "side" in inspect.signature(f).parameters else {}))          # it comes and goes by its own side, not across the person
 
         every = [move(w, known, kind, when) for w, known, kind, when in ((enter, moves.ENTRANCES, "entrance", at), (accent, moves.ACCENTS, "accent", at + 0.55), (leave, moves.EXITS, "exit", until or 0.0)) if w is not None]
-        self.point_at(thing, max(0.0, at - 0.28), until, pose=pose)
+        go = lambda t: max(0.0, 1 - ease(max(0.0, min(1.0, (t - mine["gone"]) / 0.2)))) if t > mine["gone"] else 1.0
+        every.append(moves.Move(sx=go, sy=go, show=lambda t: float(t < mine["gone"] + 0.2)))                     # another one takes its place
+        start = max(0.0, at - 0.28)
+        long = until is None or until > at + 2.8                               # an arm in the air for so long is a signpost
+        between = any(r["until"] is None or r["until"] > at for r in self.shown if r is not mine)              # with a card at each side there is no room to lean
+        self.point_at(thing, start, None if long else until, pose=pose, body=Act(drop=4, right=(8, 0, 14), nod=4) if between else None)
+        if long:
+            self.soft.append((start, at + 2.2))
         line = [marked(thing, mark, at=at + 0.5, leave=until)] if mark else []
-        return moves.animate(Group(f"{thing.id}_shown", children=[thing, *line]), *every) if every else Group(f"{thing.id}_shown", children=[thing, *line])
+        self.shows.append((name, f"{name}_shown", at))
+        return moves.animate(Group(f"{name}_shown", children=[thing, *line]), *every)
+
+    def _improvise(self) -> tuple[list, list, list]:
+        """The gestures that nobody said: the hands of who talks, those of a strong feeling, and an arm that comes down when it has shown something. What was said with `pose`, `hold`, `walk`... always wins."""
+        said, poses, feelings = list(self.gestures), list(self.poses), list(self.feelings)
+        if self.known is not KINDS or not self.life:
+            return said, poses, feelings
+        idle = lambda g: all(a is None or tuple(a[:2]) == tuple(self.rest[:2]) for a in g)
+        for t, end in self.soft:
+            end = min([end, *(a - 0.02 for a, mood in self.moods if a > t + 1 and mood in REACTS)])               # joy does not wait for the arm
+            if not any(t < a <= end for a, _ in said):
+                self.pose("rest", at=end)
+        told = sorted(self.gestures, key=lambda g: g[0])
+        walks = [(m.at, m.until) for m in self.moves if m.kind in ("walk", "jump")]
+
+        def free(t: float, until: float) -> bool:
+            now = next((g for a, g in reversed(told) if a <= t), None)
+            return (now is None or idle(now)) and not any(t < a < until for a, _ in told) and not any(a < until and t < b for a, b in walks) and not any(h["at"] - 0.4 < until and (h["until"] is None or t < h["until"] + 0.4) for h in self.holds)
+
+        if self.meals or self.on_floor:
+            return said, poses, feelings
+        moods = sorted(self.moods, key=lambda m: m[0])
+        full: list[tuple[float, float]] = []
+        for n, (t, mood) in enumerate(moods):                                  # a feeling that arrives
+            after = moods[n + 1][0] if n + 1 < len(moods) else math.inf
+            if t > 0.2 and mood in REACTS and self.acting > 0.5 and free(t, t + 0.6):
+                name, last = REACTS[mood]
+                nexts = min((a for a, _ in told if a > t), default=math.inf)
+                self.pose(name, at=t)
+                end = min(t + last, after)
+                if end < nexts and end < math.inf and not (end == after and moods[n + 1][1] in REACTS):
+                    self.pose("rest", at=end)
+                full.append((t, min(end, nexts) if last < math.inf else min(after, nexts)))
+        rng = rng_of(self.id, self.seed, "speech")
+        for start, end in self.speech:                                         # the hands of who talks
+            was, late = None, None
+            for t in beats(start, end, rng):
+                if not free(t, t + 0.75) or any(a - 0.8 < t < b + 0.2 for a, b in full):
+                    continue
+                kinds = SPEECH[temper(next((m for a, m in reversed(moods) if a <= t), self.mood))]
+                g = rng.choice([k for k in kinds if k != was])
+                was, late = g, t
+                if isinstance(g, str):
+                    self.pose(g, at=t, body=None if self.acting > 0.5 else "rest")
+                else:
+                    push = -1 if g[1] is None else 1 if g[0] is None else 0
+                    self.pose(tuple(a or self.rest for a in g), at=t, body=Act(lean=3.5 * push, x=5 * push, drop=3, nod=4 * (push or 1)))
+            if late is not None and free(late + 0.01, max(end, late + 0.7)) and not any(a - 0.4 < end < b + 0.2 for a, b in full):
+                self.pose("rest", at=max(end, late + 0.7))
+        return said, poses, feelings
 
     def move(self, *motions: Any) -> Irasuto:
         """The movements of `vectorframes moves` made by the person: ana.move(hop(at=1)), leo.move(headbop(bpm=112)), boss.move(slam(at=0.5)). Hair and clothes answer to them, and the shadow stays on the floor.
@@ -650,6 +772,8 @@ class Irasuto(Painted):
         to: with whom. They turn to them, and the other one looks back if nobody said where they look: ana.talk(1, 3, to=leo); leo.talk(3, 5, to=ana)."""
         super().talk(start, end)
         if to is not None:
+            if isinstance(to, Irasuto):
+                self._with, to._with = to, self
             one: tuple[tuple[Any, Any], ...] = ((self, to), (to, self)) if isinstance(to, Irasuto) and to.known is KINDS and not to.views else ((self, to),)
             for who, other in one:
                 now = who._sides_at(start) if who.views else ""
@@ -974,8 +1098,19 @@ class Irasuto(Painted):
             out.append(g)
         return out
 
+    def _open_eyed(self, rows: list[tuple[float, dict]]) -> list[tuple[float, dict]]:
+        """Who looks at something has the eyes open, also when they smile with them closed."""
+        at_time = lambda t: next((f for a, f in reversed(rows) if a <= t), rows[0][1])
+        looking = [(a, math.inf if b is None else b) for a, b, _ in self.sights]
+        see = lambda t: any(a <= t < b for a, b in looking)
+        moments_ = sorted({t for t, _ in rows} | {t for w in looking for t in w if 0 <= t < math.inf})
+        if rows[0][0] > 0:
+            moments_ = [t for t in moments_ if t >= rows[0][0]]
+        return [(t, {k: v for k, v in f.items() if k != "eyes"} if see(t) and f.get("eyes") in ("arc", "closed") and f is not FEELINGS3["asleep"] else f) for t in moments_ for f in (at_time(t),)]
+
     def _rows(self) -> list[tuple[float, dict]]:
         rows = sorted(self.feelings or [(0.0, FEELINGS3[self.mood])], key=lambda r: r[0])
+        rows = self._open_eyed(rows) if self.sights and self.known is KINDS else rows
         for m in self.meals:                                                   # who eats has the face of eating
             bites = m.rows(max(self._span, m.start + 0.1))
             end = m.bites(max(self._span, m.start + 0.1))[-1] + m.every
@@ -1898,6 +2033,13 @@ class Irasuto(Painted):
     def element(self, duration: float, repeats: bool = False) -> Group:
         """The finished figure, in local time of the scene. repeats: the breath and the sway of the head end as they begin, for a picture that repeats."""
         self._span = duration
+        said = self._improvise()
+        try:
+            return self._drawn(duration, repeats)
+        finally:
+            self.gestures, self.poses, self.feelings = said
+
+    def _drawn(self, duration: float, repeats: bool) -> Group:
         rows, name, turn, moves = self._sides(), self.id, self.turn, self.moves
         self._name = name
         self._walked = list(moves)                                             # as they were asked, whatever the mirror
@@ -1930,7 +2072,7 @@ class Irasuto(Painted):
         if any(v.kind == "walk" and not v.v["spot"] for v in self.moves):
             x = Layered(self.x, Fn(Gait((-20, 20), self.leg_px, self.moves).travel))
         g = Group(name, x=x, y=self.y, children=els).scale(self.size)
-        g.person = self.traits
+        g.person = {**self.traits, "shows": list(self.shows)}
         g.looks = {"sides": rows, "speech": list(self.speech), "asked": bool(self.views), "eats": bool(self.meals)}
         return g
 

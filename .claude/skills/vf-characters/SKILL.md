@@ -72,23 +72,22 @@ leo.facing("front", at=8)                            # now to us
 - A wide body needs room: 330 px at size 1 for the boss, 220 for others. Behind a desk, the person first and then the desk.
 - Heads of children are wide: they stand in front and lower, or at 260 px from the next one.
 
-## 4. Alive, and explaining with graphics
-Every person has this without asking; do not write it by hand:
-- **Impulse**: 0.2 s before `at` the body goes a little the other way. `at` is still the word: do not advance it. Two poses at less than 0.5 s have no room for it.
-- **Drag**: hair, ties, scarves, coats, skirts, earrings, ears and idle arms arrive later, pass their place and settle.
-- `life=0.5` is calmer (an elder, a sad scene), 1.4 is a cartoon, 0 is stiff.
-
-**Whoever explains looks at it.** One order does the eyes, the head, the arm that is nearer at the right height, and the entrance:
+## 4. You say what happens; they act it
+Nobody plans the movement. A whole scene of somebody who explains is this, without a pose, a position or a second to adjust:
 ```python
-card = ana.present(card, at=s.T("estrellas"), until=6, accent="tada", leave="shrink")    # put the RESULT in the scene, not the card
-ana.point_at(card, at=4)                 # it is already there: finger; pose="present" is the open hand. Who has it behind turns
-ana.look_at(leo, at=5, until=6)          # only the eyes and the head: an element, a person, an animal, (x, y); if it moves they follow it
-ana.move(hop(at=7), headbop(bpm=112))    # movements of vectorframes.moves made by the person: the hair answers, the shadow stays
+ana = cast("ejecutiva", 540).talk(0.3, 7.5).feel("surprised", at=s.T("gratis"))
+stars = ana.present(card("stars", "12 000"), at=s.T("estrellas"))       # drawn around (0, 0), without x or y. Put this RESULT in the scene
+price = ana.present(card("price", "0 €"), at=s.T("precio"))
+return [ana.element(s.duration), stars, price]                          # card(): a Group of yours, a chart, a Text, a prop
 ```
-- `enter=` any entrance of `vf-motion-fx` (pop slam swoosh unfold...; `None`: it was there), `mark="circle"` a line by hand. Not for a title over the head: `animate(title, slam(at=5))` and `look_at(title, at=4.9, until=6)`.
-- The card at the height of the head or the chest, with its near edge at 200 px or more from the axis (size 1), so that the hand does not cover it.
-- A feeling that closes the eyes (happy, joyful, laughing) hides where they look: neutral, curious or excited while they show.
-- Do not wrap a person in `animate()` to make them jump or nod: the hair would not notice. Only for what bends or burns the drawing (`jello`, `glitch_in`).
+What comes alone: who talks moves the hands, by their mood; a feeling that arrives (`at=`) brings its gesture; a card gets its place, its size and its entrance, the eyes and the arm go to it, the arm comes down, the next one goes to the other side and the third replaces the first; when two talk, it goes over them; a hand that holds a thing keeps it. Before a gesture there is an impulse (`at` is still the word), and hair and clothes arrive later.
+
+**Only to change it**:
+- `.pose(...)` always wins over what comes alone; `.pose("rest")` leaves the arms free again. `life=0.5` is calmer, 1.4 a cartoon, 0 stiff and without gestures of its own.
+- `present(..., until=6, enter="slam", accent="tada", mark="circle", pose="point")`: names of `vf-motion-fx`. With an `x` or a `y` of yours, the card stays there. `frame=(W, H)` if the picture is not 1080 x 1920.
+- `ana.point_at(card, at=4)` for what is already there, `ana.look_at(leo, at=5, until=6)` for the eyes alone: an element, a person, (x, y).
+- `ana.move(hop(at=7), headbop(bpm=112))`: movements of `vectorframes.moves` made by the person. Not `animate(ana.element(D), ...)`: the hair would not notice.
+- `preview` warns of a card that is not in the scene, is cut or covers a face.
 
 Moving: `examples/gifs/irasutoya_explica.py` (somebody presents two cards), `irasutoya_jefe.py` (somebody asks for a raise) and `irasutoya_familia.py` (every age).
 

@@ -104,7 +104,7 @@ def _lessons(a: argparse.Namespace) -> int:
 
 def _draw(a: argparse.Namespace) -> int:
     from vectorframes import preview
-    from vectorframes.anchor import cut_heads, not_looking
+    from vectorframes.anchor import cut_heads, people_notes
     from vectorframes.faces import check_people
     from vectorframes.svgfile import moves, save_svg, svg_text
 
@@ -121,14 +121,14 @@ def _draw(a: argparse.Namespace) -> int:
     png.write_bytes(preview.svg_png(svg_text(comp, at, transparent=a.transparent)))
     preview.study(comp, sheet, at=at, of=a.of, frames=6 if live else 0)
     print(f"{svg} ({svg.stat().st_size / 1024:.0f} KB, {'animated, ' + format(comp.duration, 'g') + ' s' if live else 'still'})\n{png}\n{sheet}: open it and judge the drawing before you deliver it")
-    for line in (*cut_heads(comp), *not_looking(comp), *check_people(*[sc.elements for sc in comp.scenes])):
+    for line in (*cut_heads(comp), *people_notes(comp), *check_people(*[sc.elements for sc in comp.scenes])):
         print(f"warning: {line}")
     return 0
 
 
 def _gif(a: argparse.Namespace) -> int:
     from vectorframes import preview
-    from vectorframes.anchor import cut_heads, not_looking
+    from vectorframes.anchor import cut_heads, people_notes
 
     need("ffmpeg", "resvg_py", "PIL")
     script = resolve_script(a.script)
@@ -140,7 +140,7 @@ def _gif(a: argparse.Namespace) -> int:
     print(f"{out} ({size:.1f} MB, {(a.end or comp.duration) - (a.start or 0):g} s)")
     sheet = preview.contact_sheet(comp, out.with_name(f"{out.stem}_moments.png"), count=8, width=360 if comp.width >= comp.height else 240, columns=4, start=a.start, end=a.end)
     print(f"{sheet}: open it before you deliver the GIF. Is every moment a good picture, with nothing cut, floating or held by nobody? Does it show what was asked?")
-    for line in (*cut_heads(comp), *not_looking(comp)):
+    for line in (*cut_heads(comp), *people_notes(comp)):
         print(f"warning: {line}")
     if jump > 2.5:
         print(f"note: it jumps when it begins again (its last step is {jump:.0f} times an ordinary one). End as it begins, or hold the last frame on purpose. People given to `illustration` without .element() close their breath by themselves; wave(period, amp) closes if the picture lasts whole periods")
@@ -1044,10 +1044,10 @@ def _main(argv: list[str] | None = None) -> int:
         if not (proj / "mix.m4a").is_file() or mix_is_stale(proj):
             print(f"warning: mix.m4a is missing or out of date; run `python -m vectorframes mix {proj}` for the music and the sound effects", file=sys.stderr)
     if a.cmd == "preview":
-        from vectorframes.anchor import not_looking
+        from vectorframes.anchor import people_notes
         from vectorframes.preview import contact_sheet
 
-        for line in not_looking(comp):
+        for line in people_notes(comp):
             print(f"warning: {line}")
         for sc in comp.scenes:
             sc.check_ids()                                                     # the video would stop there: better to know it in the first look

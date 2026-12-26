@@ -151,3 +151,45 @@ def not_looking(comp: Any) -> list[str]:
             a, b = talk[0].id, talk[1].id
             out.append(f"{a!r} and {b!r} both talk and look at the camera. If they talk to each other: `{a}.talk(start, end, to={b})` turns both (profile=True for a dispute). If they talk to us, leave it")
     return out
+
+
+def not_shown(comp: Any) -> list[str]:
+    """What somebody presents and is not in the scene as it should be, or covers a face."""
+    out: list[str] = []
+    for sc in comp.scenes:
+        every = {e.id: e for top in sc.elements for e in top.iter()}
+        there = [w for e in sc.elements for w in _people(e)]
+        for _, who in there:
+            for name, result, at in who.person.get("shows", ()):
+                if result not in every:
+                    out.append(f"{who.id!r} presents {name!r} and " + ("the scene has the drawing that you gave, which does not enter" if name in every else "it is not in the scene") + f": put what present() returns, `{name} = {who.id}.present({name}, at={at:g})`")
+                    continue
+                t = min(at + 0.9, sc.duration)
+                card = _in(sc, result, t)
+                if card is None:
+                    continue
+                if card[0] < -8 or card[1] < -8 or card[2] > comp.width + 8 or card[3] > comp.height + 8:
+                    out.append(f"{name!r}, that {who.id!r} presents, is partly out of the picture: draw it around (0, 0) without x or y, and present() finds its place")
+                for _, p in there:
+                    face = _in(sc, f"{p.id}_face", t)
+                    if face and (min(card[2], face[2]) - max(card[0], face[0])) > 0.3 * (face[2] - face[0]) and (min(card[3], face[3]) - max(card[1], face[1])) > 0.3 * (face[3] - face[1]):
+                        out.append(f"{name!r} covers the face of {p.id!r}: draw it around (0, 0) without x or y, and present() finds its place")
+    return out
+
+
+def _in(sc: Any, id: str, t: float) -> Extent | None:
+    """The box of a piece of a scene, in the picture."""
+    for top in sc.elements:
+        if way := chain(top, id):
+            m = STILL
+            for e in way[:-1]:
+                if e.prop("opacity", t) < 0.02:
+                    return None
+                m = times(m, matrix(e, t))
+            return extent(way[-1], t, _sign, m)
+    return None
+
+
+def people_notes(comp: Any) -> list[str]:
+    """Everything that an agent should know about the people of a composition before it goes on."""
+    return [*not_looking(comp), *not_shown(comp)]
