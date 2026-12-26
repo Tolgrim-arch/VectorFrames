@@ -73,10 +73,10 @@ for a_, b_, lines, note in [
     (32.25, 43.9, ["CADA LADO TIENE", "*UNA RAZÓN*"], "empresas: Video Games Europe"), (44.25, 51.9, ["ASÍ ESTÁ", "*HOY*"], f"al {TODAY}"), (52.25, 59.9, ["ANTES DE PAGAR", "*MIRA ESTO*"], ""),
 ]:
     v.sign(a_, b_, lines, bare=True, note=note, note_at=a_ + 0.75 if note else None)
-v.say(5, 7.2, "¡Si lo pagué!", (215, 365), to=(150, 338))
-v.say(34, 37.9, "Obligarnos sale\nmuy caro", (72, 412), to=(112, 372))
-v.say(38, 41.9, "Lo pagué para\npoder jugarlo", (286, 412), to=(200, 372))
-v.say(55.5, 59.9, "Ese lo puede\napagar su dueño", (112, 385), to=(172, 345))
+v.say(5, 7.2, "¡Si lo pagué!", "leo")
+v.say(34, 37.9, "Obligarnos sale muy caro", "boss")
+v.say(38, 41.9, "Lo pagué para poder jugarlo", "leo")
+v.say(55.5, 59.9, "Ese lo puede apagar su dueño", "leo")
 
 # ----------------------------------------------------------------------------- 4. THE BLOW, 60..72: one shot that crosses the end of the film. at(2) is the second of beat 2; at(-4), of beat 60
 

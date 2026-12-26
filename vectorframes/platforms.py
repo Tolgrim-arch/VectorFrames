@@ -16,6 +16,7 @@ from typing import Any
 Box = tuple[float, float, float, float]
 W, H = 1080, 1920
 HEADLINE: ContextVar[float] = ContextVar("headline", default=0.0)          # while a scene is drawn: the y where its headline ends (pulse/film.py says it), so that what finds its own place goes under it
+SPEECH: ContextVar[dict[str, list[tuple[float, float]]]] = ContextVar("speech", default={})     # and who has a balloon in it, in its seconds, so that their mouth moves (speech.py)  # noqa: B039
 
 
 @dataclass(frozen=True)

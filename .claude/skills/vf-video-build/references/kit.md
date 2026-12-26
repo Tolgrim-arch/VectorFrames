@@ -40,7 +40,7 @@ tl.set(stamp, at="lee", opacity=1).wait(0.8)         # set = from one frame to t
 ## `vectorframes.callouts`
 ```python
 callout("rc", "GLÓBULO ROJO", at=lambda t: (300 + 40 * t, 900), to=(700, 1200), start=t0, end=t0 + 2, note="lleva el oxígeno")   # dot, line and card: it follows the thing
-balloon("b", "¡Yo lo tapo!", at=(420, 800), start=t1, end=t1 + 1.5)              # the tail goes to `at`; to=(x, y) puts it beside the head
+balloon("b", "¡Yo lo tapo!", at=(420, 800), start=t1, end=t1 + 1.5)              # the tail goes to `at`; to=(x, y) puts it beside the head. For a person: leo.say("...", at=1, to=ana), and the place comes alone
 ```
 In any scene, in px. **In a video that explains, every new thing gets its name on the word that mentions it**, and what it does in four words. `card_size(text, note)` to place it.
 

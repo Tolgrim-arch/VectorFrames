@@ -70,13 +70,19 @@ def callout(id: str, text: str, at: Point | Callable[[float], Point], to: Point,
     return Group(id, opacity=alive, children=[line("lo", fill, 11), line("li", LIGHT, 5), spot, Group(f"{id}_card", x=x0, y=y0, scale_x=grow, scale_y=grow, children=rows)])
 
 
-def balloon(id: str, text: str, at: Point | Callable[[float], Point], to: Point | None = None, *, start: float = 0.0, end: float = 1e9, size: float = 50, family: str = FONT, fill: str = CREAM,
+def balloon_size(text: str, size: float = 50, family: str = FONT) -> Point:
+    """Width and height of what somebody says, to find a place for it."""
+    rows = text.split("\n")
+    return max(_wide(x, size, family) for x in rows) + size * 1.1, size * 1.2 * len(rows) + size * 0.55
+
+
+def balloon(id: str, text: str, at: Point | Callable[[float], Point], to: Point | Callable[[float], Point] | None = None, *, start: float = 0.0, end: float = 1e9, size: float = 50, family: str = FONT, fill: str = CREAM,
             ink: str = "#1d1330", lift: float = 34, frame: float = 1080, inside: Box | None = None) -> Group:
-    """What a character says. at: where its tail goes, the top of the head or the mouth of whoever speaks, or a function of the seconds. Two lines with a line break.
+    """What a character says. For one of the people of vector-irasutoya, `leo.say(text, at, until)` finds the place alone. at: where its tail goes, the top of the head or the mouth of whoever speaks, or a function of the seconds. Two lines with a line break.
     to: the middle of the balloon, for one beside the head; without it, it is over `at` and stays inside the frame, or inside the box `inside` (platforms.SAFE: what the apps leave free)."""
     where = at if callable(at) else lambda t: at
     lines = text.split("\n")
-    w, h = max(_wide(x, size, family) for x in lines) + size * 1.1, size * 1.2 * len(lines) + size * 0.55
+    w, h = balloon_size(text, size, family)
     grow = _Of(lambda t: 0.0 if t < start else 1 - math.exp(-(t - start + 0.02) / 0.04) * math.cos(24 * (t - start)))
     alive = _Of(lambda t: min(1.0, max(0.0, end - t) / 0.08) if t >= start - 1e-6 else 0.0)
     line = {"fill": fill, "stroke": ink, "stroke_width": 7}
@@ -86,7 +92,10 @@ def balloon(id: str, text: str, at: Point | Callable[[float], Point], to: Point 
         if inside and not to:
             cy = min(inside[3] - h / 2, max(inside[1] + h / 2, y - lift - h / 2))
             return min(min(inside[2], right_of(cy + h / 2)) - w / 2, max(inside[0] + w / 2, x)) - x, cy - y
-        return (to[0] - x, to[1] - y) if to else (min(frame - 28 - w / 2, max(28 + w / 2, x)) - x, -lift - h / 2)
+        if to:
+            tx, ty = to(t) if callable(to) else to
+            return tx - x, ty - y
+        return min(frame - 28 - w / 2, max(28 + w / 2, x)) - x, -lift - h / 2
 
     def root(t: float) -> Point:                                                    # where the tail leaves the box: as near as it can
         x, y = middle(t)
@@ -102,4 +111,4 @@ def balloon(id: str, text: str, at: Point | Callable[[float], Point], to: Point 
     return Group(id, x=_Of(lambda t: where(t)[0]), y=_Of(lambda t: where(t)[1]), scale_x=grow, scale_y=grow, opacity=alive,
                  children=[tail("tl", 30, {"fill": ink}), box, Group(f"{id}_in", x=_Of(lambda t: root(t)[0] * 0.09), y=_Of(lambda t: root(t)[1] * 0.09), children=[tail("ti", 20, {"fill": fill})]), words])
 
-__all__ = ["balloon", "callout", "card_size"]
+__all__ = ["balloon", "balloon_size", "callout", "card_size"]

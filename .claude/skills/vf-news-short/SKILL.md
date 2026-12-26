@@ -72,7 +72,7 @@ look.verdict("r0", "¿Hay ley nueva?", "no", a(45), x=450, y=700)               
 | Stamp | When |
 |---|---|
 | `confirmed` | a document, a ruling, an official statement, a recording |
-| `one-side` | one party says it; its sign or balloon carries the other one too |
+| `one-side` | one party says it; its sign or balloon (`v.say(a, b, text, "leo")`: it finds its place) carries the other one too |
 | `ongoing` | announced or in process, not finished |
 | `unknown` | you looked for it and it is not known |
 | `rumour` | only if the film is about the rumour |

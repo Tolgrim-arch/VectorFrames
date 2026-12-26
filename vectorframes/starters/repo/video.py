@@ -81,8 +81,8 @@ for a_, b_, lines in [
 day = date.fromisoformat(REPO["checked"])
 MONTH = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][day.month - 1]
 v.sign(44.25, 51.9, ["EN GITHUB", "*HASTA HOY*"], bare=True, note=f"datos del {day.day} {MONTH} {day.year}", note_at=45)      # a figure without its date is false next month
-v.say(5.25, 7.6, "¡Otra\nvez no!", (128, 398), to=(76, 340))
-v.say(55.75, 59.9, "No dice si\npuedes reutilizarlo", (112, 372), to=(172, 326))
+v.say(5.25, 7.6, "¡Otra vez no!", "ana")
+v.say(55.75, 59.9, "No dice si puedes reutilizarlo", "ana")
 
 
 # ----------------------------------------------------------------------------- 4. BY HAND, 60..72: one shot that crosses the end of the film. at(2) is the second of beat 2; at(-4), of beat 60

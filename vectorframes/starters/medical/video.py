@@ -88,10 +88,10 @@ v.name(38.75, 42.75, "germ:7")
 v.name(41.25, 45.75, "white")
 v.name(46.25, 50, "crust")
 v.name(50.25, 53.9, "skin:new", "PIEL NUEVA", note="cerró la herida")
-v.say(4, 5.75, "¡Ay!", lambda t: tuple(k / 3 + (p - k / 3) * closer(t, ck.at) for p, k in zip((146, 297), KNEE)), to=(285, 215))            # and what they say gives the context
+v.say(4, 5.75, "¡Ay!", "kid")                                        # and what they say gives the context: the id of who speaks; the place comes alone
 v.say(21, 23.8, "¡De aquí no pasas!", "platelet:4")
 v.say(42.75, 44.45, "¡Oh, no!", "germ:7")
-v.say(55, 59.95, "Si se hincha o duele\nmás, ve al médico", (238, 392), to=(140, 335))
+v.say(55, 59.95, "Si se hincha o duele más, ve al médico", "doc")
 
 # ----------------------------------------------------------------------------- 4. INSIDE THE BODY. Canvas of 360 x 640; the surface of the skin is at y = TOP of the body
 TOP, WIDE, DEEP = -120, 92, 150

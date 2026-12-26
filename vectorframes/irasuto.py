@@ -797,6 +797,17 @@ class Irasuto(Painted):
                     who.facing(other, start if who.views else 0.0, profile)
         return self
 
+    def say(self, text: str, at: float, until: float | None = None, *, to: Any = None, profile: bool = False, size: float = 50, frame: tuple[float, float] = (1080, 1920)) -> Group:
+        """Somebody says something in a balloon: line = leo.say("¡Pero si lo pagué!", at=1, to=ana). Put `line` in the scene, with the people.
+        The balloon finds its place (near the head, off the faces, the headline, the cards and the buttons of the apps), its lines and how long it takes to read; the tail follows the head and the mouth moves.
+        to= and profile=: as in talk(). In a video on the beat, `v.say(a, b, text, "leo")` does it with its sound."""
+        from vectorframes import speech
+
+        until = at + speech.reading(text) if until is None else until
+        self.talk(at, min(until, at + speech.spoken(text)), to, profile)
+        self.lines = getattr(self, "lines", 0) + 1
+        return speech.said(f"{self.id}_say{self.lines}", self.id, text, at, until, size=size, frame=frame)
+
     def _sides_at(self, t: float) -> str:
         rows = self._sides()
         return next((v for since, v in reversed(rows) if t >= since), rows[0][1])
@@ -2049,6 +2060,11 @@ class Irasuto(Painted):
     def element(self, duration: float, repeats: bool = False) -> Group:
         """The finished figure, in local time of the scene. repeats: the breath and the sway of the head end as they begin, for a picture that repeats."""
         self._span = duration
+        from vectorframes import platforms
+
+        for a, b in platforms.SPEECH.get().get(self.id, ()):                   # v.say(..., "leo"): who has a balloon moves the mouth
+            if not any(p < b and a < q for p, q in self.speech):
+                self.speech.append((a, b))
         said = self._improvise()
         try:
             return self._drawn(duration, repeats)

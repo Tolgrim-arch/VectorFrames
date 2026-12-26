@@ -24,7 +24,7 @@ import math
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
-from vectorframes import platforms
+from vectorframes import platforms, speech
 from vectorframes.animation import Anim
 from vectorframes.composition import Composition, Scene
 from vectorframes.elements import Element, Extent, Group, Rect, Text, _n
@@ -190,16 +190,17 @@ def headline(v: Pulse, a: float, b: float) -> float:
 
 
 def build(v: Pulse) -> Composition:
-    """The scenes in order. Every beat has to belong to one, or the video would have a hole."""
+    """The scenes in order, each one with its headline and who speaks in it. Every beat has to belong to one, or the video would have a hole."""
     ck, scenes, last = v.clock, [], 0.0
     for a, b, colour, f in sorted(v.parts, key=lambda p: p[0]):
         if abs(a - last) > 1e-6:
             raise ValueError(f"beats {min(a, last):g} to {max(a, last):g} have {'no scene' if a > last else 'two scenes'}: the parts of @v.scene follow one another from 0 to {ck.beats}")
-        token = platforms.HEADLINE.set(headline(v, a, b))
+        token, talks = platforms.HEADLINE.set(headline(v, a, b)), platforms.SPEECH.set(speech.windows(v, a, b))
         try:
             drawn = list(f(Part(v, a, b)))
         finally:
             platforms.HEADLINE.reset(token)
+            platforms.SPEECH.reset(talks)
         s = Scene(f"b{a:g}".replace(".", "_"), ck.at(b - a), background=colour, elements=drawn)
         s.check_ids()
         scenes.append(s)
@@ -379,7 +380,12 @@ def looped(s: Part, first: float, draw: Callable[[Callable[[float], float], floa
         raise ValueError(f"looped(first={first:g}): it is the beat, before the end of the video ({ck.beats}), on which the shot of the start begins")
     gone = ck.at(s.a - first if s.a >= first else s.a + lead)                      # seconds of the shot that have passed when this scene starts
     after = min(s.video.parts, key=lambda p: p[0])[1]                              # the scene of the start
-    shot = Group(f"{suffix}_shot", children=draw(lambda b: ck.at(b + lead), ck.at(lead + after)))
+    talks = platforms.SPEECH.set({who: [(a + gone, b + gone) for a, b in when] for who, when in platforms.SPEECH.get().items()})
+    try:
+        shot = Group(f"{suffix}_shot", children=draw(lambda b: ck.at(b + lead), ck.at(lead + after)))
+        speech.gather(shot.children)
+    finally:
+        platforms.SPEECH.reset(talks)
     return [retimed(shot, lambda t: t + gone)]
 
 
@@ -416,6 +422,8 @@ def signs(v: Pulse, now: float) -> list[Element]:
             tone = d["colour"] or v.theme.accent
             word = [Text(f"p{k}{n}", text=d["text"], size=size, weight=800, family=v.letters, fill=c, stroke=c if n == "o" else None, stroke_width=size * 0.2) for n, c in (("o", v.theme.paper), ("i", tone))]
             out.append(Group(f"p{k}", x=x * SCALE, y=y * SCALE - 60 * u, rotation=-6, opacity=min(1.0, 3 * (1 - u)), children=word).scale(1 + 0.5 * math.exp(-since / 0.05)))
+        elif s.kind == "say" and (spot := speech.on_beat(v, s)):
+            out.append(callouts.balloon(f"p{k}", speech.lines(d["text"]), spot.tip(now), d["to"] and (d["to"][0] * SCALE, d["to"][1] * SCALE) or spot.to, start=-since, end=left, family=v.letters))
         elif p := names.target(v, s, d["at"], now):
             if s.kind == "tag":
                 to = names.place(v, s, now)

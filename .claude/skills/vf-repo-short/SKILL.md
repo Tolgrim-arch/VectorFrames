@@ -53,7 +53,7 @@ Choose for your story: who suffers it (age, clothes, place), the gesture of each
 - The name of the repository, once, large, on the card; and its line `says=` tells **what it does in five words that a child knows**: "Videos verticales con código", not "Programmatic motion engine".
 - Repo, commit, fork, framework, API, LLM: out of the signs, or drawn. "Cambios guardados", not "commits".
 - A machine has ONE word, a verb or a thing: GUION, DIBUJO, MÚSICA. If a step cannot be drawn as a change of the thing, it is not a step: join it to the next one.
-- The signs: a verb each, five words or fewer. A balloon for a feeling ("¡Otra vez no!") or for the doubt.
+- The signs: a verb each, five words or fewer. A balloon for a feeling ("¡Otra vez no!") or for the doubt: `v.say(a, b, text, "ana")`, and its place comes alone.
 - The limit is a real one: no licence, only on Linux, it needs a graphics card, it was abandoned (`archived`), it is five days old. An advert would hide it; that is why they believe the rest.
 - Do not copy the logo of a company, and do not show its app as if it were yours: draw what the thing does.
 

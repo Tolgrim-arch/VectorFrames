@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING, Any
 
-from vectorframes import platforms
+from vectorframes import platforms, speech
 
 if TYPE_CHECKING:
     from vectorframes.pulse.video import Pulse
@@ -190,7 +190,9 @@ def place(v: Pulse, s: Any, t: float) -> Point:
     boxes = taken(v, s)
     # what somebody says is over the head of who speaks
     for o in v.signs:
-        if o.kind == "say" and _together(v, s, o) and (p := target(v, o, o.data["at"], v.clock.at(o.a) + 0.2)):
+        if o.kind == "say" and _together(v, s, o) and (spot := speech.on_beat(v, o)):
+            boxes.append(tuple(q / 3 for q in spot.box))
+        elif o.kind == "say" and _together(v, s, o) and (p := target(v, o, o.data["at"], v.clock.at(o.a) + 0.2)):
             x, y = o.data["to"] or (p[0], p[1] - p[2] - 21)
             boxes.append((x - 60, y - 21, x + 60, y + 21))
     best, found = math.inf, (180.0, 440.0)
@@ -217,7 +219,7 @@ def settle(v: Pulse) -> None:
     for s in v.signs:
         if s.kind == "tag":
             place(v, s, v.clock.at(s.a))
-        if s.kind in ("tag", "say") and isinstance(s.data["at"], str):
+        if s.kind in ("tag", "say") and isinstance(s.data["at"], str) and (s.kind == "tag" or not speech.on_beat(v, s)):
             chosen(v, s, s.data["at"])
 
 

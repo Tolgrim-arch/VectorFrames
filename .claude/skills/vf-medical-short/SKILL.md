@@ -59,7 +59,7 @@ v.say(21, 23.8, "¡De aquí no pasas!", "platelet:4")                 # what the
 ```
 - The name, and under it **what it does in four words that a child knows**: "hilos que sujetan", not "proteína fibrosa". Nothing in the picture is assumed to be known: neither the colour nor the face says it.
 - One or two names at once, each open two seconds, one after another and not all on the same beat. Name the thing before it acts.
-- A balloon for a feeling or an intention ("¡Oh, no!", "Si se hincha, ve al médico"), five words or fewer, three to five in the film. `to=` puts it beside a head that has no room above.
+- A balloon for a feeling or an intention ("¡Oh, no!", "Si se hincha, ve al médico"), five words or fewer, three to five in the film. `v.say(a, b, text, "doc")`, with the id of who speaks: the place comes alone.
 - Both films do it: `projects/mordedura-serpiente` names thirteen things, one after another, each with the beat on which it acts.
 
 ## 5. Draw it

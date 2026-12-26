@@ -38,7 +38,7 @@ def carry(m: Matrix, x: float, y: float) -> tuple[float, float]:
 
 def chain(root: Element, id: str) -> list[Element]:
     """The groups from `root` to the element called `id`, both included."""
-    if root.id == id:
+    if root.id == id or getattr(root, "was", None) == id:                      # `was`: the name before a copy in another time (shaders.retimed)
         return [root]
     for c in getattr(root, "children", ()):
         if found := chain(c, id):
@@ -91,6 +91,10 @@ def box(root: Element, id: str, t: float = 0.0) -> Extent | None:
 _sign = lambda e: "_fx" in e.id                                                # the signs of a feeling, around a head, are not the head
 
 
+def _name(e: Element) -> str:
+    return getattr(e, "was", e.id)
+
+
 def _people(e: Element, m: tuple[Element, ...] = ()) -> Iterator[tuple[tuple[Element, ...], Element]]:
     if getattr(e, "person", None):
         yield m, e
@@ -109,7 +113,7 @@ def cut_heads(comp: Any, moments: int = 7) -> list[str]:
     for sc in comp.scenes:
         ts = [sc.duration * (k + 0.5) / moments for k in range(moments)]
         for over, who in (p for e in sc.elements for p in _people(e)):
-            way = chain(who, f"{who.id}_head")
+            way = chain(who, f"{_name(who)}_head")
             if not way:
                 continue
             worst: dict[str, float] = {}
@@ -157,7 +161,7 @@ def not_shown(comp: Any) -> list[str]:
     """What somebody presents and is not in the scene as it should be, or covers a face."""
     out: list[str] = []
     for sc in comp.scenes:
-        every = {e.id: e for top in sc.elements for e in top.iter()}
+        every = {n: e for top in sc.elements for e in top.iter() for n in (e.id, _name(e))}
         there = [w for e in sc.elements for w in _people(e)]
         for _, who in there:
             for name, result, at in who.person.get("shows", ()):
@@ -171,7 +175,7 @@ def not_shown(comp: Any) -> list[str]:
                 if card[0] < -8 or card[1] < -8 or card[2] > comp.width + 8 or card[3] > comp.height + 8:
                     out.append(f"{name!r}, that {who.id!r} presents, is partly out of the picture: draw it around (0, 0) without x or y, and present() finds its place")
                 for _, p in there:
-                    face = _in(sc, f"{p.id}_face", t)
+                    face = _in(sc, f"{_name(p)}_face", t)
                     if face and (min(card[2], face[2]) - max(card[0], face[0])) > 0.3 * (face[2] - face[0]) and (min(card[3], face[3]) - max(card[1], face[1])) > 0.3 * (face[3] - face[1]):
                         out.append(f"{name!r} covers the face of {p.id!r}: draw it around (0, 0) without x or y, and present() finds its place")
     return out
@@ -199,7 +203,7 @@ def under(sc: Any, boxes: list[Extent], t: float) -> list[tuple[str, str]]:
     """What the boxes (of a sign, a balloon) cover at t in a scene: ("face", who) and ("card", what somebody presents)."""
     out = []
     for _, who in (p for e in sc.elements for p in _people(e)):
-        things = [("face", who.id, _in(sc, f"{who.id}_face", t))] + [("card", name, _in(sc, result, t)) for name, result, at in who.person.get("shows", ()) if at + 0.3 < t]
+        things = [("face", _name(who), _in(sc, f"{_name(who)}_face", t))] + [("card", name, _in(sc, result, t)) for name, result, at in who.person.get("shows", ()) if at + 0.3 < t]
         for kind, name, b in things:
             if b and any(min(b[2], q[2]) - max(b[0], q[0]) > 0.25 * (b[2] - b[0]) and min(b[3], q[3]) - max(b[1], q[1]) > 0.2 * (b[3] - b[1]) for q in boxes):
                 out.append((kind, name))

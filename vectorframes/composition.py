@@ -30,10 +30,18 @@ class Scene:
 
     def __post_init__(self) -> None:
         self.elements = drawn(self.elements, self.duration)
+        self._meet()
 
     def add(self, *els: Element) -> Scene:
         self.elements.extend(drawn(els, self.duration))
+        self._meet()
         return self
+
+    def _meet(self) -> None:
+        """What somebody says finds its place among everything that the scene has."""
+        from vectorframes.speech import gather
+
+        gather(self.elements)
 
     def all_elements(self) -> list[Element]:
         out: list[Element] = []

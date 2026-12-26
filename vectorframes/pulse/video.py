@@ -212,7 +212,8 @@ class Pulse:
         self._sign("shout", a, min(a + life / self.clock.beat, self.clock.beats), "", 0, text=text, at=at, colour=colour, life=life, size=size)
 
     def say(self, a: float, b: float, text: str, at, *, to: tuple[float, float] | None = None, sound: str = "bubble") -> None:
-        """A character speaks. at: where the tail of its balloon points (the top of its head), a function of the seconds, or a piece of `Body` ("platelet:3").
+        """A character speaks. at: in a video with scenes, the id of who speaks ("leo"), or of any element: the balloon finds its place, the tail follows the head and the mouth moves.
+        Or where the tail points (the top of its head, in 360x640), a function of the seconds, or a piece of `Body` ("platelet:3").
         to: in a video with scenes, the middle of the balloon, when over the head there is no room."""
         self._sign("say", a, b, sound, 0.5, text=text, at=at, to=to)
 
@@ -626,7 +627,7 @@ class Pulse:
                     sc, start = next((sc, a) for sc, (a, b) in zip(self.film.scenes, self.film.windows(), strict=True) if a <= now < b + 1e-6)
                     words = str(s.data.get("text") or " ".join(s.data.get("lines", []))).replace("*", "").replace("\n", " ")
                     for kind, name in under(sc, boxes, now - start):
-                        out.setdefault((s.a, name), f"{words!r} (beat {s.a:g}) covers the {'face of' if kind == 'face' else 'card'} {name!r}: " + ("move it with at= (the top of the head) and to= (the middle of the balloon)" if s.kind == "say" else "make the person smaller, or move the sign"))
+                        out.setdefault((s.a, name), f"{words!r} (beat {s.a:g}) covers the {'face of' if kind == 'face' else 'card'} {name!r}: " + ("write the id of who speaks in place of the point, v.say(a, b, text, \"leo\"), and it finds its place" if s.kind == "say" else "make the person smaller, or move the sign"))
             finally:
                 self.signs = keep
         return [*out.values()]

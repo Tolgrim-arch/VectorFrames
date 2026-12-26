@@ -549,7 +549,7 @@ def retimed(e: Element, clock: Callable[[float], float], suffix: str = "_re") ->
 
     retimed(dog, lambda t: 0.4) a still drawing; lambda t: t / 4 slow motion; lambda t: -t backwards; stepped(dog, 8) eight drawings per second."""
     c = copy.copy(e)
-    c.id = e.id + suffix
+    c.id, c.was = e.id + suffix, getattr(e, "was", e.id)                # `was`: its own name, by which it is still found (anchor.chain)
     names = [f.name for f in fields(c)] if is_dataclass(c) else list(vars(c))
     for name in {*names, *vars(c)}:
         v = getattr(c, name, None)
