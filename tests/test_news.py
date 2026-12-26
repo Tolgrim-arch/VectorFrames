@@ -1,11 +1,15 @@
 """A short about news: its request is recognised, its starter works without passing for the video, and what it claims is marked and sourced."""
 
+import dataclasses
+
 import pytest
 
 from vectorframes import beats, recipes
 from vectorframes.elements import Rect, Text
 from vectorframes.news_pieces import SURE, balance, calendar, front_page, goal, stamp, verdict
 from vectorframes.project import new_project
+from vectorframes.pulse import Clock, Song
+from vectorframes.pulse.song import STYLES
 
 
 def written(e):
@@ -71,3 +75,17 @@ def test_the_scales_lean_to_the_side_that_speaks_and_end_level():
 
 def test_a_goal_ends_in_the_true_figure():
     assert "1 294 188" in written(goal("g", 1294188, 1000000, 0.0, 2.0, label="1 millón"))
+
+
+@pytest.mark.parametrize("folder", [r.folder for r in recipes.RECIPES])
+def test_the_music_of_a_starter_sounds_from_beginning_to_end(folder, tmp_path):
+    r = next(r for r in recipes.RECIPES if r.folder == folder)
+    d = new_project(tmp_path, "caso", request={"medical": "un short médico", "repo": "un short del repo ana/cosa", "news": "una polémica"}[r.folder])
+    left, right = beats.load(d / "video.py").song.render()
+    assert len(left) == len(right) and abs(left).max() > 0.01
+
+
+def test_a_voice_that_does_not_exist_is_said_at_once():
+    clock = Clock(120, 4)
+    with pytest.raises(ValueError, match="no voice bass_saw: use pad"):
+        Song(clock, dataclasses.replace(STYLES["tension"], voices=("pad", "bass_saw", "pluck", "epiano", "bell")), [(0, "all")])

@@ -89,6 +89,8 @@ class Song:
             if wrong := set(changes) - set(Style.__dataclass_fields__):
                 raise ValueError(f"no field {', '.join(sorted(wrong))} in a Style: use {', '.join(Style.__dataclass_fields__)}")
             self.looks.append((bar, replace(self.style, **changes)))
+            if bad := set(self.looks[-1][1].voices) - set(studio.VOICES):          # now, and not after painting every frame
+                raise ValueError(f"no voice {', '.join(sorted(bad))}: use {', '.join(studio.VOICES)}")
             on = set(LAYERS) if names.strip() == "all" else set(names.split())
             if bad := on - set(LAYERS):
                 raise ValueError(f"no instrument {', '.join(sorted(bad))}: use {', '.join(LAYERS)}")

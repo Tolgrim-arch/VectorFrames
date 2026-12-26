@@ -25,13 +25,13 @@ TODAY = "25 dic 2026"                           # the day on which every claim o
 # ----------------------------------------------------------------------------- 1. THE SONG: a chase while the game is on, the floor goes at 5, low and tense for the facts, level for the two sides, open for today. Write your own TUNE (skill vf-composing)
 TUNE = ((0, 0, 1), (1.5, 3, 0.5), (2, 7, 1), (3, 5, 0.5), (3.5, 3, 1.5), (6, 2, 0.5), (6.5, 3, 1.5),
         (8, 0, 1), (9.5, 3, 0.5), (10, 8, 1), (11, 7, 0.5), (11.5, 5, 1.5), (14, 3, 0.5), (14.5, 2, 1.5))
-case = dataclasses.replace(STYLES["tension"], mode="minor", chords=(0, 5, 3, 4), swing=0.0, voices=("pad", "bass_saw", "pluck", "epiano", "bell"),
-                           kick="x..x..x...x..x..", snare="....x.......x...", hat="x.x.x.x.x.x.x.x.", bass="0.0.0.0.3.3.0.0.", arp=(0, 7, 3, 7, 12, 7, 3, 7, 0, 7, 3, 7, 10, 7, 3, 7), lead=TUNE)
+case = dataclasses.replace(STYLES["tension"], mode="minor", chords=(0, 5, 3, 4), swing=0.0, voices=("strings", "bass_pluck", "marimba", "epiano", "bell"),
+                           kick="x..x..x...x..x..", snare="....x.......x...", hat="x.x.x.x.x.x.x.x.", bass="0...7...3...0...", arp=(0, 7, 3, 7, 12, 7, 3, 7, 0, 7, 3, 7, 10, 7, 3, 7), lead=TUNE)
 WEIGH = {"kick": "x.......x.......", "snare": "............x...", "hat": "..x...x...x...x.", "bass": "0.......5......."}
 OPEN = {"mode": "major", "chords": (0, 4, 5, 3), "bass": "0..0..7.0..0.4.7"}
 song = Song(ck, case, [(0, "kick snare hat bass arp lead"), (2, "kick bass pad"), (3, "kick snare hat bass pad"), (4, "kick snare hat bass pad arp"), (6, "kick snare hat bass pad arp stab"),
                        (8, "kick hat bass pad arp", WEIGH), (11, "kick snare hat bass pad arp", OPEN), (13, "all", OPEN), (15, "kick snare hat bass arp lead")],
-            root=65.41, volume=0.8, stops=[(5, 2.75), (42, 2)], builds=[(30, 2)], sweep=[(0, 18000), (4.9, 18000), (5.1, 500), (8, 700), (8.2, 9000), (31.5, 12000), (32.5, 2500), (44, 14000), (60, 18000), (64, 18000)])
+            root=87.31, volume=0.5, stops=[(5, 2.75), (42, 2)], builds=[(30, 2)], sweep=[(0, 18000), (4.9, 18000), (5.1, 500), (8, 700), (8.2, 9000), (31.5, 12000), (32.5, 2500), (44, 14000), (60, 18000), (64, 18000)])
 pulse = v = Pulse(ck, song, theme=px.THEME, line=px.LINE)
 
 # ----------------------------------------------------------------------------- 2. WHAT HAPPENS, in beats: each action is seen and heard. The drawing asks for it by its name
