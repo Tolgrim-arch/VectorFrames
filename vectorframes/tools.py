@@ -103,7 +103,9 @@ def install_ffprobe() -> Path:
 
 
 # family as fontconfig names it: file, sha256. Only styles that ask for it use it; it is OFL, from the repository google/fonts
-FONTS = {"Rounded Mplus 1c": ("mplusrounded1c/MPLUSRounded1c-ExtraBold.ttf", "990f04475a93ef0c7a3fadbaa3307d449172c75ca7c0f9bd754c614b93190e15")}
+FONTS = {"Rounded Mplus 1c": ("mplusrounded1c/MPLUSRounded1c-ExtraBold.ttf", "990f04475a93ef0c7a3fadbaa3307d449172c75ca7c0f9bd754c614b93190e15"),
+         "Bangers": ("bangers/Bangers-Regular.ttf", "4160a7311de9342674cce9160cde9fcbb30f48190397d86ff1b70b455af65824"),
+         "Jersey 10": ("jersey10/Jersey10-Regular.ttf", "db9cbd091617048a145d249daa2b815fe7083be6ab66ac26626e21a4e01c3e82")}
 
 
 def has_font(family: str) -> bool:

@@ -80,9 +80,9 @@ stars = ana.present(card("stars", "12 000"), at=s.T("estrellas"))       # drawn 
 price = ana.present(card("price", "0 €"), at=s.T("precio"))
 return [ana.element(s.duration), stars, price]                          # card(): a Group of yours, a chart, a Text, a prop
 ```
-What comes alone: who talks moves the hands, by their mood; a feeling that arrives (`at=`) brings its gesture; a card gets its place (under the headline and out of the buttons of TikTok), its size and its entrance, the eyes and the arm go to it, the arm comes down, the next one goes to another free side, and without one it replaces the first; when two talk, it goes over them; a hand that holds a thing keeps it. Before a gesture there is an impulse (`at` is still the word), and hair and clothes arrive later.
+What comes alone: who talks moves the hands, by their mood; a feeling that arrives (`at=`) brings its gesture; a card gets its place (under the headline and out of the buttons of TikTok), its size and its entrance, the eyes and the arm go to it, the arm comes down, the next one goes to another free side, and without one it replaces the first; when two talk, it goes over them; a hand that holds a thing keeps it. Before a gesture there is an impulse (`at` is still the word).
 
-**A balloon**: `line = ana.say("¿Me sube el sueldo?", at=1, to=boss)`, and `line` in the scene. Its place, lines, tail, time to be read and the mouth come alone; two at once do not cover each other. On the beat: `v.say(a, b, text, "ana")`.
+**A balloon**: `line = ana.say("¿Me sube el sueldo?", at=1, to=boss)`, and `line` in the scene. Its place, lines, tail, time to be read and the mouth come alone; two at once do not cover each other. On the beat: `v.say(a, b, text, "ana")`. Its look: `style="suave"`, `papel color comic manga juego` (kit of `vf-video-build`), one per video.
 
 **Only to change it**:
 - `.pose(...)` always wins over what comes alone; `.pose("rest")` leaves the arms free again. `life=0.5` is calmer, 1.4 a cartoon, 0 stiff and without gestures of its own.
@@ -91,7 +91,7 @@ What comes alone: who talks moves the hands, by their mood; a feeling that arriv
 - `ana.move(hop(at=7), headbop(bpm=112))`: movements of `vectorframes.moves` made by the person. Not `animate(ana.element(D), ...)`: the hair would not notice.
 - `preview` (and `check` in a video on the beat) warns of a card that is not in the scene, is cut or covers a face, and of a balloon on a face.
 
-Moving: `examples/gifs/irasutoya_solo.py` (start here: only what happens is written), `irasutoya_charla.py` (a conversation in balloons), `irasutoya_explica.py` (cards with movement of their own), `irasutoya_jefe.py` and `irasutoya_familia.py` (every age).
+Moving: `examples/gifs/irasutoya_solo.py` (start here), `irasutoya_charla.py` (balloons), `irasutoya_explica.py` (moving cards), `irasutoya_jefe.py` and `irasutoya_familia.py` (every age).
 
 ## Before you go on
 Look at the whole cast in one picture (`draw`, or `preview`): fill it black in your head. Is it clear who is who? If two could swap clothes and nobody would notice, change the body or the head of one.

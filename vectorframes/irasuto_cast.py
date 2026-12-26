@@ -81,7 +81,9 @@ def role(name: str) -> str:
 def saved(name: str, id: str | None = None, **changes: Any) -> Irasuto:
     """The character called `name`: one of SAVED or of ROLES. changes: x, y, size, turn, held... and, for one scene, other clothes. id: only if it is on the screen twice."""
     key = role(name)
-    return Irasuto(id or key, **{**(SAVED.get(key) or ROLES[key]), **changes})
+    who = Irasuto(id or key, **{**(SAVED.get(key) or ROLES[key]), **changes})
+    who.called = "" if id else name[:1].upper() + name[1:].replace("_", " ")     # as it was asked for: cast("jefe") is Jefe, though its id is "boss"
+    return who
 
 
 __all__ = ["ALIASES", "ROLES", "SAVED", "role", "saved"]

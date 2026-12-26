@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from vectorframes import platforms
+from vectorframes import balloons, platforms
 from vectorframes.anchor import STILL, _name, _people, _sign, chain, extent, matrix, times
 from vectorframes.callouts import FONT, balloon, balloon_size
 from vectorframes.elements import Element, Extent, Group
@@ -71,6 +71,12 @@ def speakers(elements: Sequence[Element]) -> list[str]:
     return [_name(p) for e in elements for _, p in _people(e)]
 
 
+def tone(elements: Sequence[Element], who: str) -> str:
+    """The colour of the balloons of somebody: one that they wear and that no other person of the scene has."""
+    rows = [(_name(p), p.person.get("colours", ())) for e in elements for _, p in _people(e)]
+    return balloons.tones(rows).get(who, "")
+
+
 def there(elements: Sequence[Element], who: str) -> bool:
     return any(chain(e, who) for e in elements)
 
@@ -120,6 +126,7 @@ class Place:
     to: tuple[float, float]                                                      # the middle of the balloon
     heads: list[tuple[float, Extent]]
     size: tuple[float, float]
+    tone: str = ""                                                               # the colour of who speaks, that nobody else of the scene has
 
     def tip(self, t: float) -> tuple[float, float]:
         """The end of the tail at t: it follows the head."""
@@ -136,11 +143,11 @@ class Place:
 
 
 def place(elements: Sequence[Element], who: str, start: float, end: float, text: str, *, size: float = 50, family: str = FONT, taken: Sequence[Extent] = (), ceiling: float = 0.0,
-          frame: tuple[float, float] = (1080, 1920)) -> Place | None:
+          frame: tuple[float, float] = (1080, 1920), style: str = "", name: str = "") -> Place | None:
     """The best place for what `who` says between two seconds of the scene. taken: other boxes that have to be seen. ceiling: the y where the headline ends. None if they are not seen."""
     from vectorframes.layout import text_boxes
 
-    w, h = balloon_size(text, size, family)
+    w, h = balloon_size(text, size, family, style, name)
     n = max(3, min(7, round((end - start) / 0.4)))
     ts = [start + 0.05 + max(0.0, end - start - 0.1) * k / (n - 1) for k in range(n)]
     heads = [(t, b) for t in ts if (b := head(elements, who, t))]
@@ -154,6 +161,7 @@ def place(elements: Sequence[Element], who: str, start: float, end: float, text:
         (x0, y0, x1, y1), rail = platforms.scaled(W, H)
         x0, x1 = x0 - 25, x1 + 25                                              # its letters begin some 27 px inside
     y0 = max(y0, ceiling)
+    air = 34 if balloons.style_of(style) == "classic" else 62                  # the tail of the others bends: it needs where
     scenes = []
     for t, mine in look:
         faces = [b for p in people if p != who and (b := head(elements, p, t))]
@@ -166,7 +174,7 @@ def place(elements: Sequence[Element], who: str, start: float, end: float, text:
         b, out = (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), 0.0
         for mine, faces, bodies, solid, things in scenes:
             far = _gap(b, mine)
-            out += 0.012 * max(0.0, far - 34) + (0.05 * (30 - far) if far < 30 else 0.0) + (1.2 if far < 10 else 0.0) + (2.0 if _over(b, mine) else 0.0) + 60 * _over(b, mine) / _size(mine)
+            out += 0.012 * max(0.0, far - air) + (0.05 * (air - 4 - far) if far < air - 4 else 0.0) + (1.2 if far < 10 else 0.0) + (2.0 if _over(b, mine) else 0.0) + 60 * _over(b, mine) / _size(mine)
             tip = _tip(mine, (cx, cy))
             crosses = lambda f, tip=tip: any(f[0] < tip[0] + (cx - tip[0]) * u < f[2] and f[1] < tip[1] + (cy - tip[1]) * u < f[3] for u in (0.05, 0.2, 0.35, 0.5, 0.65, 0.8))
             for f in faces:
@@ -195,15 +203,15 @@ def place(elements: Sequence[Element], who: str, start: float, end: float, text:
                     best, found = c, (cx, cy)
         if best < math.inf:
             break
-    return Place(found, heads, (w, h))
+    return Place(found, heads, (w, h), tone(elements, who))
 
 
 class Said(Group):
     """The balloon of `say()`. The scene tells it who else is there, and it finds its place the first time that it is drawn."""
 
 
-def said(id: str, who: str, text: str, start: float, end: float, *, size: float = 50, family: str = FONT, frame: tuple[float, float] = (1080, 1920)) -> Said:
-    text, kept = lines(text), {}
+def said(id: str, who: str, text: str, start: float, end: float, *, size: float = 50, family: str = FONT, frame: tuple[float, float] = (1080, 1920), style: str = "", name: str | None = None) -> Said:
+    text, kept, name = lines(text), {}, balloons.title(who) if name is None else name
     ceiling = platforms.HEADLINE.get()
 
     def spot() -> Place:
@@ -221,15 +229,15 @@ def said(id: str, who: str, text: str, start: float, end: float, *, size: float 
                 else:
                     continue
                 break
-            found = place(every, who, start, end, text, size=size, family=family, taken=before, ceiling=ceiling, frame=frame)
+            found = place(every, who, start, end, text, size=size, family=family, taken=before, ceiling=ceiling, frame=frame, style=style, name=name)
             if found is None:
                 raise ValueError(f"{who!r} says {text!r} at {start:g} s and is not in the scene then: put {who}.element(D) in it. There are: {', '.join(speakers(every)) or 'nobody'}")
             kept["spot"] = found
         return kept["spot"]
 
-    b = balloon(id, text, lambda t: spot().tip(t), lambda t: spot().to, start=start, end=end, size=size, family=family)
+    b = balloon(id, text, lambda t: spot().tip(t), lambda t: spot().to, start=start, end=end, size=size, family=family, style=style, name=name)
     out = Said(id, x=b.x, y=b.y, scale_x=b.scale_x, scale_y=b.scale_y, opacity=b.opacity, children=b.children)
-    out.kept, out.when, out.spot = kept, (start, end), spot
+    out.kept, out.when, out.spot, out.who, out.dye = kept, (start, end), spot, who, getattr(b, "dye", None)
     return out
 
 
@@ -238,6 +246,8 @@ def gather(elements: Sequence[Element]) -> None:
     for top in elements:
         for e in top.iter():
             if isinstance(e, Said):
+                if e.dye and "around" not in e.kept and (c := tone(elements, e.who)):
+                    e.dye(c)
                 e.kept.setdefault("around", elements)                            # the first one that asks: a shot is complete before it is copied to another time
 
 
@@ -249,6 +259,15 @@ def windows(v: Any, a: float, b: float) -> dict[str, list[tuple[float, float]]]:
         if s.kind == "say" and isinstance(s.data["at"], str) and a <= s.a < b:
             out.setdefault(s.data["at"], []).append((since := v.clock.at(s.a - a), min(v.clock.at(min(s.b, b) - a), since + spoken(s.data["text"]))))
     return out
+
+
+def named(v: Any, s: Any) -> str:
+    """What the plate of a balloon of v.say says."""
+    who, name = s.data["at"], s.data["name"]
+    if name is not None or not isinstance(who, str):
+        return name or ""
+    people = (p for sc in v.film.scenes for e in sc.elements for _, p in _people(e) if _name(p) == who)
+    return next((p.person.get("called") for p in people), "") or balloons.title(who)
 
 
 def on_beat(v: Any, s: Any) -> Place | None:
@@ -266,7 +285,7 @@ def on_beat(v: Any, s: Any) -> Place | None:
         if there(sc.elements, who):
             a, b = t - start, min(sc.duration, t - start + v.clock.at(s.b - s.a))
             before = [p.box for o in v.signs[:v.signs.index(s)] if o.kind == "say" and o.a < s.b and s.a < o.b and (p := on_beat(v, o))]
-            if found := place(sc.elements, who, a, b, lines(s.data["text"]), family=v.letters, taken=before, ceiling=film.headline(v, s.a, s.b)):
+            if found := place(sc.elements, who, a, b, lines(s.data["text"]), family=v.letters, taken=before, ceiling=film.headline(v, s.a, s.b), style=s.data["style"] or v.balloons, name=named(v, s)):
                 found.heads = [(q + start, h) for q, h in found.heads]
         elif ":" not in who and names.chosen(v, s, who) is None:
             raise ValueError(f"v.say({s.a:g}, ..., {s.data['text']!r}, {who!r}): nobody is called {who!r} in the scene of beat {s.a:g}. There are: {', '.join(speakers(sc.elements)) or 'no people'}")
@@ -274,5 +293,5 @@ def on_beat(v: Any, s: Any) -> Place | None:
     return s.data[key][1]
 
 
-__all__ = ["LINE", "Place", "Said", "gather", "head", "lines", "on_beat", "place", "reading", "said", "speakers", "spoken", "there", "windows"]
+__all__ = ["LINE", "Place", "Said", "gather", "head", "lines", "named", "on_beat", "place", "reading", "said", "speakers", "spoken", "there", "tone", "windows"]
 

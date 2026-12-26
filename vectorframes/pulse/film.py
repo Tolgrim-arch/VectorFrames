@@ -423,7 +423,7 @@ def signs(v: Pulse, now: float) -> list[Element]:
             word = [Text(f"p{k}{n}", text=d["text"], size=size, weight=800, family=v.letters, fill=c, stroke=c if n == "o" else None, stroke_width=size * 0.2) for n, c in (("o", v.theme.paper), ("i", tone))]
             out.append(Group(f"p{k}", x=x * SCALE, y=y * SCALE - 60 * u, rotation=-6, opacity=min(1.0, 3 * (1 - u)), children=word).scale(1 + 0.5 * math.exp(-since / 0.05)))
         elif s.kind == "say" and (spot := speech.on_beat(v, s)):
-            out.append(callouts.balloon(f"p{k}", speech.lines(d["text"]), spot.tip(now), d["to"] and (d["to"][0] * SCALE, d["to"][1] * SCALE) or spot.to, start=-since, end=left, family=v.letters))
+            out.append(callouts.balloon(f"p{k}", speech.lines(d["text"]), spot.tip(now), d["to"] and (d["to"][0] * SCALE, d["to"][1] * SCALE) or spot.to, start=-since, end=left, family=v.letters, style=d["style"] or v.balloons, tone=spot.tone, name=speech.named(v, s)))
         elif p := names.target(v, s, d["at"], now):
             if s.kind == "tag":
                 to = names.place(v, s, now)
@@ -431,7 +431,7 @@ def signs(v: Pulse, now: float) -> list[Element]:
                 out.append(callouts.callout(f"p{k}", d["text"], (x * SCALE, y * SCALE), (to[0] * SCALE, to[1] * SCALE), start=-since, end=left, note=d["note"], family=v.letters, fill=v.theme.dark,
                                             accent=d["colour"] or v.theme.frame_light))
             else:
-                out.append(callouts.balloon(f"p{k}", d["text"], (p[0] * SCALE, (p[1] - p[2]) * SCALE), d["to"] and (d["to"][0] * SCALE, d["to"][1] * SCALE), start=-since, end=left, family=v.letters, inside=SAFE))
+                out.append(callouts.balloon(f"p{k}", d["text"], (p[0] * SCALE, (p[1] - p[2]) * SCALE), d["to"] and (d["to"][0] * SCALE, d["to"][1] * SCALE), start=-since, end=left, family=v.letters, inside=SAFE, style=d["style"] or v.balloons, name=d["name"] or ""))
     return out
 
 

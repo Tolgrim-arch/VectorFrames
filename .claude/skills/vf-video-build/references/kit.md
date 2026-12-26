@@ -44,6 +44,14 @@ balloon("b", "¡Yo lo tapo!", at=(420, 800), start=t1, end=t1 + 1.5)            
 ```
 In any scene, in px. **In a video that explains, every new thing gets its name on the word that mentions it**, and what it does in four words. `card_size(text, note)` to place it.
 
+### How a balloon looks
+`style=` in `ana.say`, `balloon` and `v.say`; in a video on the beat, `v.balloons = "comic"` for all of them. **One style for a whole video**, unless the change means something. If the user names one ("globos de cómic"), that one.
+- `suave`: white, round, soft shadow; goes with everything. `papel`: cream with a brown pencil line; warm stories in vector-irasutoya.
+- `color`: filled with a colour that each one wears, never the same for two of a scene; for conversations.
+- `comic`: yellow, thick ink, capitals; news and humour. `manga`: white oval of pen; drama and disputes.
+- `juego`: the dialogue box of a videogame, that types, with the name of who speaks (`name="Rosa"`, or that of the cast); videogames.
+- `classic`: the plain one of before, still the default. All of them in motion: `BALLOONS=manga python -m vectorframes gif examples/gifs/irasutoya_globos.py`. A new one is a row of `LOOKS` in `vectorframes/balloons.py`.
+
 ## `vectorframes.repo_pieces`
 `repo_card(id, repo, at, says=, chips=[...])` (repo.json of `python -m vectorframes repo`), `belt(id, [("GUION", t), ...], stages)` (one thing that each machine changes: any process in steps), `count_up(id, to, start, end)`, `chip(id, text, at)`, `editor(id, cuts, broken=)`. How to use them: `vf-repo-short`.
 

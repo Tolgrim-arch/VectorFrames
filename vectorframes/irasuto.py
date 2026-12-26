@@ -398,6 +398,7 @@ class Irasuto(Painted):
         self._span = 0.0                                                       # seconds of the drawing that is being made
         self._lent: dict[str, Any] | None = None                              # the `held=` that `hold` has taken
         self.finish, self._even = Finish(finish) if isinstance(finish, str) else finish, isinstance(finish, str)
+        self.called = ""                                                       # the name that the plate of a balloon shows, if it is not the id
         self.feelings, self.gestures, self.looks, self.speech, self.moves, self._gait = [], [], [], [], [], None
         if facing is not None:
             self.facing(facing)
@@ -797,16 +798,17 @@ class Irasuto(Painted):
                     who.facing(other, start if who.views else 0.0, profile)
         return self
 
-    def say(self, text: str, at: float, until: float | None = None, *, to: Any = None, profile: bool = False, size: float = 50, frame: tuple[float, float] = (1080, 1920)) -> Group:
+    def say(self, text: str, at: float, until: float | None = None, *, to: Any = None, profile: bool = False, size: float = 50, frame: tuple[float, float] = (1080, 1920), style: str = "", name: str | None = None) -> Group:
         """Somebody says something in a balloon: line = leo.say("¡Pero si lo pagué!", at=1, to=ana). Put `line` in the scene, with the people.
         The balloon finds its place (near the head, off the faces, the headline, the cards and the buttons of the apps), its lines and how long it takes to read; the tail follows the head and the mouth moves.
-        to= and profile=: as in talk(). In a video on the beat, `v.say(a, b, text, "leo")` does it with its sound."""
+        to= and profile=: as in talk(). In a video on the beat, `v.say(a, b, text, "leo")` does it with its sound.
+        style: suave, papel, color, comic, manga or juego (vectorframes/balloons.py). name: for the plate of `juego`, if the id is not their name."""
         from vectorframes import speech
 
         until = at + speech.reading(text) if until is None else until
         self.talk(at, min(until, at + speech.spoken(text)), to, profile)
         self.lines = getattr(self, "lines", 0) + 1
-        return speech.said(f"{self.id}_say{self.lines}", self.id, text, at, until, size=size, frame=frame)
+        return speech.said(f"{self.id}_say{self.lines}", self.id, text, at, until, size=size, frame=frame, style=style, name=self.called or None if name is None else name)
 
     def _sides_at(self, t: float) -> str:
         rows = self._sides()
@@ -2104,7 +2106,7 @@ class Irasuto(Painted):
         if any(v.kind == "walk" and not v.v["spot"] for v in self.moves):
             x = Layered(self.x, Fn(Gait((-20, 20), self.leg_px, self.moves).travel))
         g = Group(name, x=x, y=self.y, children=els).scale(self.size)
-        g.person = {**self.traits, "shows": list(self.shows)}
+        g.person = {**self.traits, "called": self.called, "colours": (*((self.top_color,) if self.top != "none" else ()), self.accent, self.bottom_color, self.hair_color), "shows": list(self.shows)}
         g.looks = {"sides": rows, "speech": list(self.speech), "asked": bool(self.views), "eats": bool(self.meals)}
         return g
 

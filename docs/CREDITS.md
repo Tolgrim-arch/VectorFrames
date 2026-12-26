@@ -20,7 +20,7 @@ Ideas studied in other projects (December 2026). They were read, not run, except
 
 The style `vector-irasutoya` (`irasuto.py` and its `irasuto_*.py`) follows the visual language of [Irasutoya](https://www.irasutoya.com), by Takashi Mifune, who keeps the copyright of his drawings. They were looked at, not traced: none is in this repository, every figure here is drawn by code. It is not made, approved or sponsored by him.
 The saved character Makima is a fan drawing, made by code, of the character of *Chainsaw Man* by Tatsuki Fujimoto, who keeps the rights on her.
-Its letters are M PLUS Rounded 1c (SIL Open Font License), downloaded by `setup` from [google/fonts](https://github.com/google/fonts); it is not in this repository.
+Its letters are M PLUS Rounded 1c (SIL Open Font License), downloaded by `setup` from [google/fonts](https://github.com/google/fonts); it is not in this repository. The same is true of Bangers and Jersey 10 (both SIL OFL), the letters of the balloons `comic` and `juego`.
 
 The signs of the lit places are letters of [Dela Gothic One](https://github.com/syakuzen/DelaGothic), (c) 2020 The Dela Gothic Project Authors, SIL Open Font License 1.1, turned into polygons (`vectorframes/signs.json`) by `docs/data/signs.py`.
 
