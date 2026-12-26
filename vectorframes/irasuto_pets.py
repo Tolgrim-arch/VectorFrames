@@ -29,6 +29,7 @@ from vectorframes.faces import one_of, total
 from vectorframes.finish import Finish
 from vectorframes.gait import GRAVITY, Fn, ease
 from vectorframes.irasuto import EYE, FEELINGS3, WHITE_LINE, Irasuto, ink, pale
+from vectorframes.irasuto_views import view_of, x_of
 
 Q = "corner"
 TAU = 2 * math.pi
@@ -142,7 +143,24 @@ class Beast(Irasuto):
         """Turn round to the other side."""
         return self._face_to(-self.turns[-1][1], at)
 
-    def facing(self, t: float) -> float:
+    def facing(self, to: Any, at: float = 0.0, profile: bool = False, *, until: float | None = None, mutual: bool = False) -> Any:
+        """Turn to "left" or "right", or to who or what they look at, as people do: dog.facing(ana, at=2). They are always seen from the side, so profile changes nothing."""
+        before = self.turns[-1][1]
+        if isinstance(to, str):
+            view = view_of(to, "left" if before < 0 else "right")
+            if not view.endswith(("left", "right")):
+                raise ValueError(f"{self.id!r} is an animal, always seen from the side: use left, right, or who they look at")
+            side = 1 if view.endswith("right") else -1
+        else:
+            side = (1 if to > 0 else -1) if isinstance(to, (int, float)) and 0 < abs(to) <= 1 else 1 if x_of(to)(at) >= x_of(self)(at) else -1
+        self._face_to(side, at)
+        if until is not None:
+            self._face_to(before, until)
+        if mutual:
+            to.facing(self, at, profile, until=until)
+        return self
+
+    def _flip(self, t: float) -> float:
         """1 right, -1 left; in between it is a piece of paper that turns over."""
         now = float(self.turns[0][1])
         for at, s in self.turns[1:]:
@@ -272,7 +290,7 @@ class Pet(Beast):
     known = tuple(BODIES)
 
     def __init__(self, id: str, breed: str = "shiba", *, x: Any = 540, y: Any = 1500, size: float = 1.0, side: int = 1, coat: str | None = None, extras: Sequence[str] = (), accent: str = "#e0566a", eye_color: str | None = None,
-                 head_size: float = 1.0, young: bool = False, turn: float = 0.8, carry: Element | None = None, shadow: bool = True, finish: str | Finish | None = "soft_chalk", seed: int = 1, **look: Any) -> None:
+                 head_size: float = 1.0, young: bool = False, turn: float = 0.8, carry: Element | None = None, shadow: bool = True, facing: Any = None, finish: str | Finish | None = "soft_chalk", seed: int = 1, **look: Any) -> None:
         """breed: one of BREEDS, or a species (dog cat rabbit fox). coat: another main colour. `look`: any other value of a breed (belly, socks, mask, ears, ear, tail, tailtip, stripes, dots...).
         young: a puppy, with a bigger head and a shorter body. turn: how much the face looks ahead, 0 to us. carry: an element in the mouth, drawn around the point where it is bitten."""
         breed = FIRST.get(breed, breed)
@@ -299,6 +317,8 @@ class Pet(Beast):
         self.turns: list[tuple[float, int]] = [(-1.0, self.side)]
         self._seen: dict[float, Pose] = {}
         self.links = 13 if self._tail() == "curl" else 9                       # pieces of the tail
+        if facing is not None:
+            self.facing(facing)
 
     # -- direction --------------------------------------------------------------
     def _can(self, name: str) -> None:
@@ -1010,7 +1030,7 @@ class Pet(Beast):
             kids.append(Group(f"{i}_carry", x=fx * 1.2, y=88, children=[self.carry]).scale(1 / k))
         fxs = self._effects(rows)
         if fxs:                                                                # letters and signs are not read backwards
-            kids.append(Group(f"{i}_signs", scale_x=Fn(lambda t: 1 if self.facing(t) > 0 else -1), children=fxs))
+            kids.append(Group(f"{i}_signs", scale_x=Fn(lambda t: 1 if self._flip(t) > 0 else -1), children=fxs))
         tilt = total(self._track(rows, "tilt", 0.0), self._is(lambda p: p["nod"]))
         return Group(i, x=self._is(lambda p: p["headx"]), y=self._is(lambda p: p["heady"]), rotation=tilt, children=kids).scale(k)
 
@@ -1063,14 +1083,14 @@ class Pet(Beast):
                 busy = [(s, z) for n, s, z in self.acts if n == act]
                 if busy:
                     kids.append(Group(f"{i}_{act}_up", opacity=Fn(lambda t, busy=busy: 1.0 if any(s + 0.08 <= t <= z - 0.08 for s, z in busy) else 0.0), children=[leg(f, "_up") for f in feet]))
-        inner = Group(f"{i}_flip", scale_x=Fn(self.facing) if len(self.turns) > 1 else float(self.turns[0][1]), rotation=0, children=[Group(f"{i}_roll", y=-self.b.r[2], rotation=self._is(lambda p: p["roll"]), children=[Group(f"{i}_all", y=self.b.r[2], children=kids)])])
+        inner = Group(f"{i}_flip", scale_x=Fn(self._flip) if len(self.turns) > 1 else float(self.turns[0][1]), rotation=0, children=[Group(f"{i}_roll", y=-self.b.r[2], rotation=self._is(lambda p: p["roll"]), children=[Group(f"{i}_all", y=self.b.r[2], children=kids)])])
         moved = bool(self.leaps)
         inner.y = Fn(lambda t: -self.lift(t) / self.size) if moved else 0.0
         floor: list[Element] = []
         if self.shadow:
             wide = (self.b.chest[0] - self.b.hip[0]) / 2 + 52
             f = Ellipse(f"{i}_floor", y=1, rx=wide, ry=10, fill="#5a4a5a", opacity=0.13)
-            f.x = Fn(lambda t: self.facing(t) * (self.state(t)["hx"] + self.state(t)["cx"]) / 2)
+            f.x = Fn(lambda t: self._flip(t) * (self.state(t)["hx"] + self.state(t)["cx"]) / 2)
             if moved:
                 f.y = Fn(lambda t: 1 - self._ground(t) / self.size)
                 f.scale(Fn(lambda t: 1 - 0.5 * min(1.0, max(0.0, self.lift(t) - self._ground(t)) / (200 * self.size))))

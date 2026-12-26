@@ -2,7 +2,8 @@
 
     leo.facing("left")                                     # three quarters to the left, from the beginning
     ana.facing("profile_right", at=1.2).facing("back", at=3)
-    boss.facing(leo); leo.facing(boss)                     # two people who talk look at each other
+    boss.facing(leo, profile=True, mutual=True)            # two people who argue look at each other
+    ana.talk(1, 3, to=leo)                                 # who talks to somebody turns to them, and is looked at
 
 A person is drawn in every view with the same pieces: heads, cuts, clothes and bodies are written once, for the front, and here are the maps that take their points to each view.
 Everything is made for who looks to the RIGHT; who looks to the left is the same drawing in a mirror, and what they hold is turned back so that it can be read.
@@ -13,7 +14,8 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Sequence
+import unicodedata
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from itertools import pairwise
 from typing import TYPE_CHECKING, Any
@@ -22,6 +24,7 @@ from vectorframes import colour
 from vectorframes.drawing import curve, place, soft, tube
 from vectorframes.elements import Element, Group, Path
 from vectorframes.faces import scaled, total
+from vectorframes.gait import Gait
 from vectorframes.irasuto_figures import _between, bent, bent_path, head_bend
 
 if TYPE_CHECKING:
@@ -30,6 +33,68 @@ if TYPE_CHECKING:
 Q = "corner"
 # name: (what is drawn, whether it is seen in a mirror)
 VIEWS: dict[str, tuple[str, bool]] = {"front": ("front", False), "right": ("quarter", False), "left": ("quarter", True), "profile_right": ("profile", False), "profile_left": ("profile", True), "back": ("back", False)}
+_SAID = {
+    "left": "left izquierda izquierdo izq", "right": "right derecha derecho der", "profile": "profile perfil side sideways lado lateral",
+    "back": "back backwards behind espalda espaldas away rear atras detras", "front": "front frontal frente camera camara us viewer forward forwards adelante",
+    "": "quarter quarters three 3/4 3 4 tres cuarto cuartos view vista de del la el a al hacia to the from of en facing mirando looking",
+}
+
+
+def view_of(said: str, now: str = "front") -> str:
+    """The name of a view for the words that people use: "de espaldas", "perfil izquierdo", "side", "3/4". Without a side, the one to which they already look, or the right."""
+    if said in VIEWS:
+        return said
+    words = re.findall(r"3/4|[a-z0-9]+", "".join(c for c in unicodedata.normalize("NFD", said.lower().replace("_", " ")) if not unicodedata.combining(c)))
+    means = {k for w in words for k, v in _SAID.items() if w in v.split()}
+    if words and all(any(w in v.split() for v in _SAID.values()) for w in words) and not {"left", "right"} <= means:
+        side = "left" if "left" in means else "right" if "right" in means else "left" if now.endswith("left") else "right"
+        kind = [k for k in ("back", "front", "profile") if k in means]
+        if len(kind) == 1:
+            return f"profile_{side}" if kind == ["profile"] else kind[0]
+        if not kind and (means & {"left", "right"} or {"3/4", "quarter", "quarters", "cuartos"} & set(words)):
+            return side
+    raise ValueError(f"no view {said!r}: use {', '.join(VIEWS)}, or give who they look at")
+
+
+def x_of(thing: Any) -> Callable[[float], float]:
+    """Where somebody or something is at each second: a person who walks, an animal, an element, a point or an x."""
+    if isinstance(thing, (tuple, list)):
+        thing = thing[0]
+    if isinstance(thing, (int, float)):
+        return lambda t: float(thing)
+    if not hasattr(thing, "x"):
+        raise TypeError(f"facing() takes a side, somebody, something with an x, or an x of the scene, not {type(thing).__name__}")
+    base = thing.x if hasattr(thing.x, "value") else None
+    still = 0.0 if base else float(thing.x)
+    if trips := [*getattr(thing, "trips", ()), *getattr(thing, "leaps", ()), *getattr(thing, "flights", ())]:
+        gone = lambda t: sum(m.get("go", 0.0) * min(1.0, max(0.0, (t - m["at"]) / max(1e-6, m["until"] - m["at"]))) for m in trips if not m.get("spot"))
+    elif any(m.kind == "walk" for m in getattr(thing, "moves", ())):
+        gone = lambda t: sum(m.v["go"] * Gait._gone(m, t) for m in thing.moves if m.kind == "walk" and not m.v["spot"])
+    else:
+        gone = lambda t: 0.0
+    return lambda t: (base.value(t) if base else still) + gone(t)
+
+
+def follow(who: Irasuto, target: Any, profile: bool, start: float, end: float, first: str) -> list[tuple[float, str]]:
+    """The views of who looks at somebody that moves: they turn when the other one goes past. While they walk they look ahead, and after it to the other one again."""
+    mine, other = x_of(who), x_of(target)
+    walks = [(m.at, m.until, m.side) for m in who.moves if m.kind == "walk"]
+    moved = [m.until for m in (*who.moves, *getattr(target, "moves", ())) if m.kind == "walk"] + [m["until"] for k in ("trips", "leaps", "flights") for m in getattr(target, k, ())]
+    last = max([who._span if any(hasattr(p.x, "value") for p in (who, target) if hasattr(p, "x")) else 0.0, *(u + 0.2 for u in moved if u < 1e6)])
+    way, rows = 0, []
+    for n in range(max(0, int((min(end, last) - start) * 10)) + 1):
+        t = start + n / 10
+        if t >= end:
+            break
+        ahead = next((side for a, b, side in walks if a <= t < b), 0)
+        gap = other(t) - mine(t)
+        new = ahead or (way if way and abs(gap) < 20 else 1 if gap >= 0 else -1)
+        if new != way:
+            way = new
+            rows.append((t, ("profile_" if profile else "") + ("right" if way > 0 else "left")))
+    return rows or [(start, first)]
+
+
 FX = {"front": 0.0, "quarter": 34.0, "profile": 0.0, "back": 0.0}              # how far the middle of the face goes
 EYE, LIPS, EAR = 66.0, 92.0, {"quarter": (-99.0, 28.0), "profile": (-28.0, 30.0)}
 BUSTS = {"feminine": 9.0, "curvy": 15.0, "pregnant": 9.0, "stout": 9.0}

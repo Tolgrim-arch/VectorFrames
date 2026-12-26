@@ -17,6 +17,7 @@ import math
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import replace
+from itertools import pairwise
 from typing import Any
 
 from vectorframes import colour, irasuto_views
@@ -329,11 +330,11 @@ class Irasuto(Painted):
     def __init__(self, id: str, *, x: Any = 540, y: Any = 1500, size: float = 1.0, kind: str = "person", age: str = "adult", woman: bool | None = None, skin: str | None = None, hair: str | None = None, fringe: str | None = None, back: str | None = None, dome: str | None = None, locks: str | None = None, hair_color: str | None = None,
                  top: str | None = None, top_color: str | None = None, bottom: str | None = None, bottom_color: str = "#4a5a78", shirt_color: str = "#ffffff", shoe_color: str = "#3a3236", eye_color: str = EYE, accent: str = "#e0566a", extras: Sequence[str] = (),
                  build: float = 1.0, head_size: float = 1.0, legs: float = 1.0, turn: float | None = None, nose: str | None = None, face: str | None = None, figure: str | None = None, eyes: str | None = None, brows: str | None = None, marks: Sequence[str] | None = None,
-                 stoop: float | None = None, mood: str = "neutral", vary: bool = False, on_floor: bool = False, held: Element | None = None, upright: bool = True, shadow: bool = True, acting: float = 1.0, facing: str | None = None, finish: str | Finish | None = "soft_chalk", seed: int = 1) -> None:
+                 stoop: float | None = None, mood: str = "neutral", vary: bool = False, on_floor: bool = False, held: Element | None = None, upright: bool = True, shadow: bool = True, acting: float = 1.0, facing: Any = None, finish: str | Finish | None = "soft_chalk", seed: int = 1) -> None:
         """kind: KINDS. age: AGES. hair: a whole cut (HAIRS); fringe, back, dome, locks: another piece for it (FRINGES, BACKS, DOMES, LOCKS). top, bottom, extras: see TOPS3, BOTTOMS3, EXTRA3. woman: a lash on each eye; by default it follows from the hair and clothes.
         face: the shape of the head (FACES). figure: the body (FIGURES). eyes, brows, nose, marks: EYES, BROWS, NOSES3, MARKS. stoop: 0 straight, 1 bent by the years. An age brings its own. mood: the feeling while nobody says another.
         vary: what is not said about the head, the body and the features is chosen from the id, instead of the common ones. on_floor: sitting on the floor, facing us, as babies do.
-        facing: from which side they are seen (VIEWS: front left right profile_left profile_right back), as `.facing()`. turn: -1 to 1, a little to one side; from 0.45 on it is `facing` right or left. A bent back is only seen from there, so who has one is turned. held: an element in the hand on the right of the screen, drawn around the grip; it stays upright unless `upright=False`. acting: how much the body does with each pose, from 0, only the arms, to 1. What is not said is chosen from the id."""
+        facing: from which side they are seen (VIEWS: front left right profile_left profile_right back) or who they look at, as `.facing()`. turn: -1 to 1, a little to one side; from 0.45 on it is `facing` right or left. A bent back is only seen from there, so who has one is turned. held: an element in the hand on the right of the screen, drawn around the grip; it stays upright unless `upright=False`. acting: how much the body does with each pose, from 0, only the arms, to 1. What is not said is chosen from the id."""
         self.id, self.x, self.y, self.seed = id, x, y, seed
         self.kind, self.age = one_of(kind, self.known, "kind"), one_of(age, AGES, "age")
         beast = kind != "person"
@@ -380,12 +381,15 @@ class Irasuto(Painted):
         self.acting = acting
         self.poses: list[tuple[float, Act]] = []                               # what the body does with each pose, and with each feeling
         self.moods: list[tuple[float, str]] = []
-        self.views: list[tuple[float, str]] = [(0.0, one_of(facing, VIEWS, "view"))] if facing else []
+        self.views: list[tuple[float, str]] = []
+        self.watched: dict[int, tuple[Any, bool]] = {}                         # which of the views follow somebody, and whether in profile
         self._named: dict[tuple, str] = {}
         self._span = 0.0                                                       # seconds of the drawing that is being made
         self._lent: dict[str, Any] | None = None                              # the `held=` that `hold` has taken
         self.finish, self._even = Finish(finish) if isinstance(finish, str) else finish, isinstance(finish, str)
         self.feelings, self.gestures, self.looks, self.speech, self.moves, self._gait = [], [], [], [], [], None
+        if facing is not None:
+            self.facing(facing)
 
     def _who(self, vary: bool, face: str | None, figure: str | None, eyes: str | None, brows: str | None, nose: str | None, marks: Sequence[str] | None, stoop: float | None, combed: bool) -> None:
         """The head, the body and the features: what was said, what the id chooses, what the age brings, or the common ones."""
@@ -491,17 +495,58 @@ class Irasuto(Painted):
         return (up, f, hand, k, q, (f0 + _wrist(like) - f + 180) % 360 - 180 if _wrist(like) else 0.0)
 
     # -- direction --------------------------------------------------------------
-    def facing(self, to: str | Irasuto | float, at: float = 0.0, profile: bool = False) -> Irasuto:
-        """From which side they are seen from `at` seconds on: "left" and "right" (three quarters, of the screen), "profile_left", "profile_right", "back" or "front". Or who they look at, or an x of the scene:
-        boss.facing(leo), leo.facing(boss). profile: wholly from the side. Who looks to the left makes the gestures to the left: "point" points to where they look."""
-        if not isinstance(to, str):
-            other = to._x_at() if isinstance(to, Irasuto) else float(to)
-            to = "right" if other >= self._x_at() else "left"
+    def facing(self, to: Any, at: float = 0.0, profile: bool = False, *, until: float | None = None, mutual: bool = False) -> Irasuto:
+        """From which side they are seen from `at` seconds on: "left" and "right" (three quarters, of the screen), "profile_left", "profile_right", "back" or "front"; "perfil" or "de espaldas" are understood too.
+        Or who or what they look at: somebody, an animal, an element, an x of the scene; -1 and 1 are left and right. They follow with the eyes who walks past.
+        profile: wholly from the side. until: then they turn back to how they were. mutual: the other one looks back, boss.facing(leo, profile=True, mutual=True).
+        Who looks to the left makes the gestures to the left: "point" points to where they look."""
         if self.known is not KINDS:
             raise ValueError(f"{self.id!r} is a {self.kind} with a drawing of its own: use turn=")
-        name = f"profile_{to}" if profile and to in ("left", "right") else to
-        self.views.append((at, one_of(name, VIEWS, "view")))
+        last = max(range(len(self.views)), key=lambda n: (self.views[n][0] <= at, self.views[n][0], n), default=None)
+        if last is not None and self.views[last][0] > at:
+            last = None
+        before = self.views[last][1] if last is not None else self._turned()
+        if isinstance(to, str):
+            name = irasuto_views.view_of(to, before)
+            name = f"profile_{name}" if profile and name in ("left", "right") else name
+        elif isinstance(to, (int, float)) and abs(to) <= 1:                    # a side, as in other characters, and not the edge of the picture
+            name = "front" if not to else ("profile_" if profile else "") + ("right" if to > 0 else "left")
+        else:
+            if to is self:
+                raise ValueError(f"{self.id!r} cannot look at themselves: say who, an x, or a side")
+            name = ("profile_" if profile else "") + ("right" if irasuto_views.x_of(to)(1e6) >= self._x_at() else "left")
+            self.watched[len(self.views)] = (to, profile)
+        self.views.append((at, name))
+        if until is not None:
+            if until <= at:
+                raise ValueError(f"{self.id!r}: until={until:g} is not after at={at:g}")
+            if last in self.watched:
+                self.watched[len(self.views)] = self.watched[last]
+            self.views.append((until, before))
+        if mutual:
+            if not callable(getattr(to, "facing", None)):
+                raise ValueError("mutual=True is for two characters: facing(leo, mutual=True)")
+            to.facing(self, at, profile, until=until)
         return self
+
+    def _turned(self) -> str:
+        return "front" if abs(self.turn) < 0.45 else "right" if self.turn > 0 else "left"
+
+    def talk(self, start: float, end: float, to: Any = None, profile: bool = False) -> Irasuto:
+        """Move the mouth between these seconds: for someone who speaks in the scene, not for the narrator.
+        to: with whom. They turn to them, and the other one looks back if nobody said where they look: ana.talk(1, 3, to=leo); leo.talk(3, 5, to=ana)."""
+        super().talk(start, end)
+        if to is not None:
+            one: tuple[tuple[Any, Any], ...] = ((self, to), (to, self)) if isinstance(to, Irasuto) and to.known is KINDS and not to.views else ((self, to),)
+            for who, other in one:
+                now = who._sides_at(start) if who.views else ""
+                if not (now.endswith(("left", "right")) and now.endswith("right") == (irasuto_views.x_of(other)(start) >= irasuto_views.x_of(who)(start))):
+                    who.facing(other, start if who.views else 0.0, profile)
+        return self
+
+    def _sides_at(self, t: float) -> str:
+        rows = self._sides()
+        return next((v for since, v in reversed(rows) if t >= since), rows[0][1])
 
     def sit(self, at: float = 0.0, height: float | None = None, side: int | None = None) -> Irasuto:
         """On a seat of `height` px, from `at` on, with the knees to where they look. side: 1 to the right, -1 to the left."""
@@ -513,8 +558,8 @@ class Irasuto(Painted):
         """Who walks looks to where they go."""
         if self.known is KINDS and self.views:
             now, back = max(self.views, key=lambda v: v[0])[1], "left" if side > 0 else "right"
-            if now.endswith(back):
-                self.views.append((self.moves[-1].at, now.replace(back, "right" if side > 0 else "left")))
+            if now.endswith(back) or now == "front":
+                self.views.append((self.moves[-1].at, ("right" if side > 0 else "left") if now == "front" else now.replace(back, "right" if side > 0 else "left")))
         elif self.known is KINDS and self.turn * side < 0 and abs(self.turn) == 0.6:                 # a second walk, back
             self.views += [(0.0, "right" if self.turn > 0 else "left"), (self.moves[-1].at, "right" if side > 0 else "left")]
         else:
@@ -524,9 +569,13 @@ class Irasuto(Painted):
         """Since when, which view."""
         if self.known is not KINDS or self.meals:                              # over a dish they sit straight
             return [(0.0, "front")]
-        rows = [(max(0.0, t), v) for t, v in sorted(self.views, key=lambda v: v[0])]
+        order = sorted(range(len(self.views)), key=lambda n: self.views[n][0])
+        rows = []
+        for n, following in pairwise([*order, None]):
+            t, v = max(0.0, self.views[n][0]), self.views[n][1]
+            rows += irasuto_views.follow(self, *self.watched[n], t, self.views[following][0] if following is not None else math.inf, v) if n in self.watched else [(t, v)]
         if not rows or rows[0][0] > 0:
-            rows.insert(0, (0.0, "front" if abs(self.turn) < 0.45 else "right" if self.turn > 0 else "left"))
+            rows.insert(0, (0.0, self._turned()))
         out: list[tuple[float, str]] = []
         for t, v in rows:
             if out and out[-1][0] == t:
@@ -1708,6 +1757,7 @@ class Irasuto(Painted):
             x = Layered(self.x, Fn(Gait((-20, 20), self.leg_px, self.moves).travel))
         g = Group(name, x=x, y=self.y, children=els).scale(self.size)
         g.person = self.traits
+        g.looks = {"sides": rows, "speech": list(self.speech), "asked": bool(self.views), "eats": bool(self.meals)}
         return g
 
     @staticmethod

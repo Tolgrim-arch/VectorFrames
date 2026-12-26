@@ -81,7 +81,7 @@ ana.feel("neutral").feel("surprised", at=s.T("bug")).pose("cheeks", at=s.T("bug"
 - `top`: sweater tee polo shirt suit jacket hoodie coat dress tank onesie none. `bottom`: trousers shorts skirt none. Every garment has its `_color`; `accent` is the tie or the inside.
 - `extras`: glasses moustache beard cap beanie headphones bow earrings scarf backpack crown tie (with `shirt`, an office one) messy (loose hairs) sunglasses apron.
 - `.pose(name)`: 50 with the whole body (`images/poses.jpg`): `cheer` jumps, `shy` shrinks, `point` leans. Behind a desk, `acting=0.2`. `ana.reach(x, y, "fist")` makes a new one.
-- **`.facing(leo)`** or `"left"`, `"profile_right"`, `"back"`, with `at=` (`images/turns.jpg`): who talk look at each other, not at the camera.
+- **`.talk(1, 3, to=leo)`** turns both; `.facing(leo)`, `"perfil"`, `"back"`, with `at=` (`images/turns.jpg`). Who talk look at each other.
 - **To hold a thing**: `.hold(cup("c", 90), at=, until=)`. The things in `images/holds.jpg` know how they are taken. `hand="left"`, `to=` chest side mouth up ahead down, or (x, y). For a thing of your own, `grip=`: wrap handle grip card pinch pen hang tray; both hands, edge sheet pad; `by=(u, v)` is where it is taken.
 - **To eat**: `.eat(ramen("bowl"))`, also `rice soup onigiri burger` or a `cup` (`images/food.jpg`): it brings the arm, the chopsticks, the food, the mouth and the table; never draw them apart. A loop lasts a whole number of bites (`every=3.2`). Two at one table: `leo.eat(rice("b2"), beside=ana)`.
 - **Framing**: `.fit(W, H)`, said last, places and sizes them with the head whole; `shot=` full table waist bust face. `x, y = ana.anchor("mouth")` follows a part of the body; `finish=ana.grain()` gives a thing her chalk.

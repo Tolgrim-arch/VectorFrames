@@ -49,7 +49,7 @@ def test_a_flight_leaves_the_floor_and_lands_where_it_is_told():
     b.element(7)
     assert b.place(3.2) == pytest.approx((800, -800)) and b.place(6.5) == pytest.approx((100, 0))
     assert b.state(1.2)["open"] == 0 and b.state(2.2)["open"] == 1 and b.state(3.4)["open"] == 0
-    assert b.facing(2) == 1 and b.facing(5) == -1
+    assert b._flip(2) == 1 and b._flip(5) == -1
 
 
 def test_the_wings_open_and_close_and_their_pieces_stay_joined():

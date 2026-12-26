@@ -8,11 +8,12 @@ from pathlib import Path
 import pytest
 
 from vectorframes import irasuto_props as props
-from vectorframes.anchor import spot
+from vectorframes.anchor import not_looking, spot
 from vectorframes.irasuto import BOTTOMS3, FEELINGS3, FORE, GESTURES3, HAIRS, HAND, SHOULDER, TOPS3, UPPER, Irasuto, _shoulder
 from vectorframes.irasuto_acting import ACTS, MOODS, STILL, apex
 from vectorframes.irasuto_cast import ALIASES, ROLES, SAVED, role, saved
 from vectorframes.irasuto_figures import AGES, BROWS, EYES, FACES, FIGURES, FOR_KIDS, MARKS, NOSES, SOME
+from vectorframes.irasuto_pets import Pet
 from vectorframes.places import Place
 from vectorframes.svgfile import illustration, svg_text
 
@@ -213,3 +214,54 @@ def test_who_sits_has_the_knees_where_they_look():
     assert Irasuto("p", facing="profile_left").sit().moves[0].side == -1
     with pytest.raises(ValueError, match="view"):
         Irasuto("p").facing("up")
+
+
+@pytest.mark.parametrize(("said", "view"), [("de espaldas", "back"), ("Perfil", "profile_right"), ("perfil izquierdo", "profile_left"), ("tres cuartos a la izquierda", "left"), ("3/4", "right"), ("side", "profile_right"), ("a la cámara", "front"), ("izquierda", "left"), (1, "right"), (-1, "left"), (0, "front"), (900, "right"), ((10, 40), "left")])
+def test_a_side_can_be_said_as_people_say_it(said, view):
+    assert Irasuto("p", x=500, facing=said).views == [(0.0, view)] == Irasuto("p", x=500).facing(said).views
+
+
+def test_wrong_sides_say_what_there_is():
+    p = Irasuto("p")
+    for wrong in ("up", "", "left right", "facing"):
+        with pytest.raises(ValueError, match="profile_left"):
+            p.facing(wrong)
+    with pytest.raises(ValueError, match="themselves"):
+        p.facing(p)
+    with pytest.raises(TypeError, match="somebody"):
+        p.facing(object())
+
+
+def test_who_talks_to_somebody_turns_to_them_and_is_looked_at():
+    a, b = Irasuto("a", x=200), Irasuto("b", x=800)
+    a.talk(1, 2, to=b)
+    b.talk(2, 3, to=a)
+    assert a._sides() == [(0.0, "right")] and b._sides() == [(0.0, "left")]
+    c = Irasuto("c", x=500).facing("front").talk(2, 3, to=b)
+    assert c._sides() == [(0.0, "front"), (2, "right")]
+    d, e = Irasuto("d", x=200), Irasuto("e", x=800)
+    d.facing(e, 1, profile=True, until=3, mutual=True)
+    assert d._sides() == [(0.0, "front"), (1, "profile_right"), (3, "front")] and e._sides()[1] == (1, "profile_left")
+
+
+def test_they_follow_who_walks_past_also_if_the_walk_is_said_later():
+    a, b = Irasuto("a", x=500), Irasuto("b", x=200)
+    a.facing(b)
+    b.walk(900, at=1)
+    assert [v for _, v in a._sides()] == ["left", "right"] and 1.5 < a._sides()[1][0] < 4
+    dog = Pet("d", x=100).walk(800, at=1)
+    assert [v for _, v in Irasuto("c", x=500, facing=dog)._sides()] == ["left", "right"]
+    assert Pet("e", x=900, facing=a).turns[-1][1] == -1
+    walker = Irasuto("w", x=300).facing("front").walk(900, at=1)
+    assert walker._sides() == [(0.0, "front"), (1, "right")], "nobody walks to a side looking at us"
+
+
+def test_two_who_talk_to_the_camera_are_a_warning():
+    def film(**k):
+        a, b = Irasuto("a", x=300, y=1500), Irasuto("b", x=780, y=1500)
+        a.talk(0.5, 1, **({"to": b} if k else {}))
+        b.talk(1, 2)
+        return not_looking(illustration(a, b, width=1080, height=1920, duration=3))
+
+    assert len(film()) == 1 and "to=b" in film()[0]
+    assert film(to=True) == []

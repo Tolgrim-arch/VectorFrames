@@ -55,10 +55,13 @@ All of `Irasuto`: `.feel .pose .facing .gaze .talk .walk .sit .jump .dance .hold
 
 **From which side** (`images/turns.jpg`). **Two people who talk look at each other, never both at the camera**: the user rejected it.
 ```python
-boss.facing(leo, profile=True); leo.facing(boss, profile=True)       # a dispute: wholly from the side. Without profile=, three quarters: the calm way to talk
-leo.facing("right", at=4)                                            # they turn there: to us, to somebody else, or away
+ana.talk(1, 3, to=leo); leo.talk(3, 5, to=ana)       # a conversation: nothing else is needed, both turn (three quarters, the calm way)
+boss.facing(leo, profile=True, mutual=True)          # a dispute: both wholly from the side, in one line
+leo.facing("back", at=4, until=6)                    # they turn away, and back again
+leo.facing("front", at=8)                            # now to us
 ```
-- Names: front left right (three quarters) profile_left profile_right back, of the screen; also `facing="back"` when you make them. A person or an x: `.facing(ana)`, `.facing(820)`.
+- Names: front left right (three quarters) profile_left profile_right back, of the screen; "perfil", "de espaldas", "3/4" or "side" are understood too. Or who or what they look at: a person, an animal, an element, an x. Also when you make them: `facing=ana`. If that one walks past, they follow with the eyes. `dog.facing(ana)` works for animals and birds.
+- `preview`, `draw` and `gif` warn when two people talk and both look at the camera. A person can only be looked at if they are already made: `ana`, `leo`, and then the orders.
 - What it is for: three quarters by default when there are two or a thing to look at; profile to face somebody, queue, push; back to leave, to look at a screen or at what we look at. In profile a face says half: for the strong feeling, turn them to us in that beat.
 - Who looks to the left points, waves and walks to the left; what they hold can still be read. `anchor()` follows the turn. Who eats is always seen from the front. Animals that stand and robots turn the body, and the head only to three quarters.
 - `turn=` from -0.4 to 0.4 is only a little life in a front view; from 0.45 on it is already three quarters.

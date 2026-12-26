@@ -133,7 +133,7 @@ class Bird(Beast):
     known = tuple(FRAMES)
 
     def __init__(self, id: str, breed: str = "pigeon", *, x: Any = 540, y: float = 1500, size: float = 1.0, side: int = 1, coat: str | None = None, extras: Sequence[str] = (), accent: str = "#e0566a", eye_color: str | None = None,
-                 head_size: float = 1.0, air: bool = False, carry: Element | None = None, shadow: bool = True, finish: str | Finish | None = "soft_chalk", seed: int = 1, **look: Any) -> None:
+                 head_size: float = 1.0, air: bool = False, carry: Element | None = None, shadow: bool = True, facing: Any = None, finish: str | Finish | None = "soft_chalk", seed: int = 1, **look: Any) -> None:
         """breed: one of BIRDS. coat: another main colour. `look`: any other value of a breed (belly, wing, quill, hood, bill, legs, tail...). air: it is already flying when the scene begins.
         carry: an element in the beak, drawn around the point where it is held, in px of the scene."""
         breed = FIRST_BIRD.get(breed, breed)
@@ -154,6 +154,8 @@ class Bird(Beast):
         self.acts: list[tuple[str, float, float]] = []
         self.turns: list[tuple[float, int]] = [(-1.0, self.side)]
         self._seen: dict[float, Pose] = {}
+        if facing is not None:
+            self.facing(facing)
 
     # -- direction --------------------------------------------------------------
     def _sized(self, size: float) -> None:
@@ -778,7 +780,7 @@ class Bird(Beast):
         kids = [Group(f"{i}_mass", children=[*mass, *beak], finish=self._brush(1)), self._eye2(duration, rows, base), *self._wear(i)]
         fxs = self._effects(rows)
         if fxs:
-            kids.append(Group(f"{i}_signs", scale_x=Fn(lambda t: 1 if self.facing(t) * self.state(t)["back"] > 0 else -1), children=fxs).scale(0.86))
+            kids.append(Group(f"{i}_signs", scale_x=Fn(lambda t: 1 if self._flip(t) * self.state(t)["back"] > 0 else -1), children=fxs).scale(0.86))
         inner = Group(f"{i}_side", scale_x=self._is(lambda p: p["back"] if abs(p["back"]) > 0.06 else 0.06), children=kids)
         tilt = self._track(rows, "tilt", 0.0)
         tilt_ = tilt.value if hasattr(tilt, "value") else (lambda t: tilt)
@@ -865,7 +867,7 @@ class Bird(Beast):
         for n in range(3):
             u = lambda t, n=n: (t / 2.1 + n / 3) % 1.0
             e = Ellipse(f"{i}{n}", y=2, rx=a * 0.98, ry=a * 0.15, fill=None, stroke="#ffffff", stroke_width=5)
-            e.x = Fn(lambda t, u=u: self.facing(t) * -16 * u(t))
+            e.x = Fn(lambda t, u=u: self._flip(t) * -16 * u(t))
             e.scale(Fn(lambda t, u=u: 0.92 + 0.62 * u(t)))
             e.opacity = Fn(lambda t, u=u: 0.85 * math.sin(math.pi * u(t)) ** 0.8 * self._floats(t))
             out.append(e)
@@ -897,7 +899,7 @@ class Bird(Beast):
         kids += [self._part("back", [tail], 4, body, trunk), leg("ff", 20), leg("fn", 21), self._part("trunk", [*self._torso(), *self._scarf()], 6, body, trunk)]
         kids += [wing("wing_near", "wn", 7)] if opens else []
         kids.append(self._head2(duration))
-        flip = Group(f"{i}_flip", scale_x=Fn(self.facing) if len(self.turns) > 1 else float(self.turns[0][1]), children=kids)
+        flip = Group(f"{i}_flip", scale_x=Fn(self._flip) if len(self.turns) > 1 else float(self.turns[0][1]), children=kids)
         wet = any(n in ("swim", "dabble") for _, n in self.sits)
         k = self.k
         moves = bool(self.trips or self.flights)
@@ -921,7 +923,7 @@ class Bird(Beast):
             return []
         f, k = self.f, self.k
         base = Ellipse(f"{self.id}_floor", y=3, rx=f.length * 0.86, ry=9, fill="#5a4a5a", opacity=0.13)
-        base.x = Fn(lambda t: self.facing(t) * self.state(t)["x"] * 0.5)
+        base.x = Fn(lambda t: self._flip(t) * self.state(t)["x"] * 0.5)
         flights = sorted(self.flights, key=lambda m: m["at"])
 
         def ground(t: float) -> tuple[float, bool]:

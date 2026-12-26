@@ -162,8 +162,8 @@ def sides(s):
     # they argue with each other, not with the camera; when the scales are level they turn to us: who is right is for whoever watches
     boss = look.who("company", "boss", 200, 1850, 0.9)
     leo = look.who("player", "leo", 870, 1850, 0.9)
-    boss.facing(leo, profile=True).feel("serious").pose("crossed").pose("explain", at=a(34)).talk(a(34), a(37)).pose("scold", at=a(36)).feel("sceptic", at=a(38)).pose("crossed", at=a(38)).facing("right", at=a(42)).feel("neutral", at=a(42)).pose("shrug", at=a(42))
-    leo.facing(boss, profile=True).feel("sceptic").pose("hips").feel("determined", at=a(38)).pose("scold", at=a(38)).talk(a(38), a(41)).pose("explain", at=a(40)).facing("left", at=a(42)).feel("neutral", at=a(42)).pose("shrug", at=a(42))
+    boss.facing(leo, profile=True, mutual=True).feel("serious").pose("crossed").pose("explain", at=a(34)).talk(a(34), a(37)).pose("scold", at=a(36)).feel("sceptic", at=a(38)).pose("crossed", at=a(38)).facing("right", at=a(42)).feel("neutral", at=a(42)).pose("shrug", at=a(42))
+    leo.feel("sceptic").pose("hips").feel("determined", at=a(38)).pose("scold", at=a(38)).talk(a(38), a(41)).pose("explain", at=a(40)).facing("left", at=a(42)).feel("neutral", at=a(42)).pose("shrug", at=a(42))
     return [look.stage("sg", "#e6eee9", "#c5d8cd", y=1690), column, scales, boss.element(D), leo.element(D)]
 
 

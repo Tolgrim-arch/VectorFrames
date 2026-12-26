@@ -138,3 +138,16 @@ def cut_heads(comp: Any, moments: int = 7) -> list[str]:
                 out.append(f"the head of {who.id!r} is never whole: {worst[side]:.0f} px of it are beyond the {side} of the picture. (x, y) is the floor between the feet"
                            + (f"; `{who.id}.fit({comp.width}, {comp.height})` places it" if who.person.get("style") == "Irasuto" else "") + ". If the close-up is on purpose, leave it")
     return out
+
+
+def not_looking(comp: Any) -> list[str]:
+    """Two people who talk to each other and look at the camera: the user rejected it. And who was turned over a dish, where nobody turns."""
+    out: list[str] = []
+    for sc in comp.scenes:
+        there = [who for e in sc.elements for _, who in _people(e) if getattr(who, "looks", None)]
+        out += [f"{w.id!r} eats, and who eats is seen from the front: its facing() is not used" for w in there if w.looks["eats"] and w.looks["asked"]]
+        talk = sorted((w for w in there if w.looks["speech"]), key=lambda w: w.looks["speech"][0][0])
+        if len(talk) > 1 and not any(w.looks["asked"] or w.looks["eats"] for w in talk) and all(v == "front" for w in talk for _, v in w.looks["sides"]):
+            a, b = talk[0].id, talk[1].id
+            out.append(f"{a!r} and {b!r} both talk and look at the camera. If they talk to each other: `{a}.talk(start, end, to={b})` turns both (profile=True for a dispute). If they talk to us, leave it")
+    return out
