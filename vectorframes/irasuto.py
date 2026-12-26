@@ -578,7 +578,8 @@ class Irasuto(Painted):
         return {n for h in self.holds if h["at"] <= t and (h["until"] is None or t < h["until"]) for n in h["arms"]}
 
     def _room(self, thing: Element, at: float, until: float | None, frame: tuple[float, float]) -> tuple[Group, dict[str, Any] | None]:
-        """A graphic without a place gets the best one: beside them, over the hand and with its size reduced if there is little room; over the heads when they are two or it does not fit. Returns what was there and has to leave."""
+        """A graphic without a place gets the best one: beside them, over the hand and with its size reduced if there is little room; over the heads when they are two or it does not fit. In a vertical video it stays out of the buttons of the apps, and under the headline. Returns what was there and has to leave."""
+        from vectorframes import platforms
         from vectorframes.anchor import box, extent
         from vectorframes.deform import _box
 
@@ -586,33 +587,48 @@ class Irasuto(Painted):
         bx0, by0, bx1, by1 = _box([thing], at + 2)
         w, h = max(1.0, bx1 - bx0), max(1.0, by1 - by0)
         floor, ceiling = self.y.value(at) if isinstance(self.y, Anim) else float(self.y), 0.1 * h0
+        edge, rail = (45, w0 - 45), w0 - 45
+        if platforms.vertical(w0, h0):                                         # the letters of a card end some 30 px before it does
+            (x0, y0, x1, _), (rx, _ry) = platforms.scaled(w0, h0)
+            edge, rail, ceiling = (x0 - 30, x1 + 30), rx + 20, max(y0, platforms.HEADLINE.get())
         figure = self.element(1.0)
         heads = [b for part in ("head", "head_back") if (b := box(figure, f"{self.id}_{part}")) is not None] or [extent(figure)]
         half, top = max(*(abs(v - irasuto_views.x_of(self)(0)) for b in heads for v in (b[0], b[2])), 120 * self.broad * size) + 16 * size, min(b[1] for b in heads)
         other = self._with
-        rooms = {"right": w0 - 45 - (x + half), "left": x - half - 45}
+        shoulder = floor + (SHOULDER[1] - self.leg_px) * size
+        low, over_rail = shoulder - 72 * size, platforms.RAIL[1] * h0 / platforms.H + 30                       # where a card at the side ends: the hand is under it
+        beside = rail
+        if rail < edge[1] and low - over_rail < 130 * size:                    # a little higher, over the buttons, there is the whole side
+            low, beside = min(low, over_rail), edge[1]
+        rooms = {"right": beside - (x + half), "left": x - half - edge[0]}
         fits = {} if other else {k: r for k, r in rooms.items() if r >= 0.6 * w}
         there = {r["spot"]: r for r in self.shown if r["until"] is None or r["until"] > at}
         taken = {"right": 1, "left": 0}
+        air = min(1.0, (edge[1] - edge[0]) / w, (top - 44 * size - ceiling) / h)
+        if fits and there.keys() >= fits.keys() and "over" not in there and air >= 0.6:
+            fits = {}                                                          # the sides that there are have a card: the next one goes over the head
         if fits:
             spot = min(fits, key=lambda k: (k in there, taken[k] in self._busy(at), there[k]["at"] if k in there else 0.0, -round(fits[k], -1)))
-            shoulder = floor + (SHOULDER[1] - self.leg_px) * size
-            k = min(1.0, fits[spot] / w, max(0.4, (shoulder - 30 - ceiling) / h))
+            k = min(1.0, fits[spot] / w, max(0.4, (low - ceiling) / h))
             cx = x + (half + fits[spot] / 2) * (1 if spot == "right" else -1)
-            cx = max(cx, w0 / 2 - (w0 / 2 - 45) + w * k / 2) if spot == "left" else min(cx, w0 - 45 - w * k / 2)
-            cy = max(ceiling + h * k / 2, shoulder - 40 * size - h * k / 2)
+            cx = max(cx, edge[0] + w * k / 2) if spot == "left" else min(cx, beside - w * k / 2)
+            cy = max(ceiling + h * k / 2, low - h * k / 2)
         else:
             spot = "over"
             if other is not None:
                 top = min(top, (other.y.value(at) if isinstance(other.y, Anim) else float(other.y)) - other.height)
                 x = (x + irasuto_views.x_of(other)(at)) / 2
             low = top - 44 * size
-            k = min(1.0, (w0 - 90) / w, (low - ceiling) / h)
+            k = min(1.0, (low - ceiling) / h)
+            if k < 0.45 and ceiling > 0.1 * h0 and not platforms.HEADLINE.get():   # better among the tabs of the app than on a body
+                k = min(1.0, (low - 0.1 * h0) / h)
+            end = edge[1] if low <= over_rail else rail             # beside the buttons there is less room
+            k = min(k, (end - edge[0]) / w)
             if k < 0.45:                                                       # a close-up, without air over the head: before the body, at the side
                 spot = max(rooms, key=lambda q: (q not in there, taken[q] not in self._busy(at), rooms[q]))
                 k = min(1.0, 0.42 * w0 / w, 0.25 * h0 / h)
-                low, x = min(floor, 0.8 * h0, floor + (SHOULDER[1] - self.leg_px + 60) * size + h * k), 0.0 if spot == "left" else w0
-            cx, cy = min(max(x, 45 + w * k / 2), w0 - 45 - w * k / 2), low - h * k / 2
+                low, x, end = min(floor, (0.65 if platforms.vertical(w0, h0) else 0.8) * h0, floor + (SHOULDER[1] - self.leg_px + 60) * size + h * k), 0.0 if spot == "left" else w0, rail
+            cx, cy = min(max(x, edge[0] + w * k / 2), end - w * k / 2), low - h * k / 2
         placed = Group(f"{thing.id}_place", x=cx - (bx0 + bx1) / 2 * k, y=cy - (by0 + by1) / 2 * k, children=[thing]).scale(k)
         self.shown.append({"spot": spot, "at": at, "until": until, "gone": math.inf})
         return placed, there.get(spot)
@@ -620,7 +636,7 @@ class Irasuto(Painted):
     def present(self, thing: Element, at: float = 0.5, until: float | None = None, *, enter: Any = "pop", accent: Any = None, mark: str | None = None, leave: Any = None, pose: str = "present", frame: tuple[float, float] = (1080, 1920)) -> Group:
         """Somebody shows a graphic and it enters with their gesture. It returns the graphic with its movement, to put it in the scene in place of the one you gave:
             card = ana.present(card, at=s.T("precio"))
-        Draw it around (0, 0) without x or y, and it gets its place and its size in a picture of `frame`; the next one goes to the other side, and the third one takes the place of the first, which leaves. With an x or a y of yours, it stays there.
+        Draw it around (0, 0) without x or y, and it gets its place and its size in a picture of `frame`, where the buttons of the apps do not cover it; the next one goes to the other side or over the head, and when there is no place left it takes that of the first, which leaves. With an x or a y of yours, it stays there.
         They look at the place, the arm goes there, and at `at` the thing enters; then the arm comes down. enter= an entrance of `vectorframes moves` ("pop", "slam", "swoosh", "unfold"...), one of your own (swoosh(at=2, side="right")), or None if it was already there.
         until: when it goes, with leave= ("shrink", "leave"). accent: another movement when it has arrived ("tada", "jello"). mark: a line by hand around it ("circle", "underline"). pose: "present" with the open hand, "point" with the finger."""
         from vectorframes import moves

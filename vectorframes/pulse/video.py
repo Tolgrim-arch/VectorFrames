@@ -546,6 +546,10 @@ class Pulse:
             if s.kind != "shout" and have < need:
                 out.append(f"{text!r} is on screen {have:.1f} s and needs about {need:.1f} s to be read")
         out += self.covered()
+        if self.film:
+            from vectorframes.anchor import people_notes
+
+            out += people_notes(self.film) + self._over_people()
         from vectorframes.pulse import names
 
         out += names.problems(self)
@@ -603,6 +607,29 @@ class Pulse:
                 if kind == "_text" and r > 4 and (why := platforms.hidden((x - r + 4, y - 4, x + r - 4, y + 4), 360, 640)):
                     written.setdefault(re.sub(r"[\d.,]+", "0", who[1]), f"{who[1]!r}, written by the drawing, leaves the safe area at beat {beat}: {platforms.WHERE[why]} (its middle is at {x * 3:.0f}, {y * 3:.0f} of 1080x1920)")
         return [*out, *written.values()]
+
+    def _over_people(self) -> list[str]:
+        """The signs and balloons that cover a face, or the card that somebody presents."""
+        from vectorframes.anchor import under
+        from vectorframes.layout import text_boxes
+        from vectorframes.pulse import film
+
+        ck, out, keep = self.clock, {}, self.signs
+        for s in keep:
+            if s.kind == "shout":                                                 # a blow of half a second
+                continue
+            self.signs = [s]
+            try:
+                for u in (0.4, 0.8):
+                    now = (ck.at(s.a) + u * ck.at(s.b - s.a)) % ck.duration
+                    boxes = [(b.x0, b.y0, b.x1, b.y1) for b in text_boxes(film.signs(self, now), 0.0)]
+                    sc, start = next((sc, a) for sc, (a, b) in zip(self.film.scenes, self.film.windows(), strict=True) if a <= now < b + 1e-6)
+                    words = str(s.data.get("text") or " ".join(s.data.get("lines", []))).replace("*", "").replace("\n", " ")
+                    for kind, name in under(sc, boxes, now - start):
+                        out.setdefault((s.a, name), f"{words!r} (beat {s.a:g}) covers the {'face of' if kind == 'face' else 'card'} {name!r}: " + ("move it with at= (the top of the head) and to= (the middle of the balloon)" if s.kind == "say" else "make the person smaller, or move the sign"))
+            finally:
+                self.signs = keep
+        return [*out.values()]
 
     def _covered(self, s: Any) -> list[str]:
         """The words of a sign of a video with scenes that an app would cover, measured where they are drawn."""

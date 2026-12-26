@@ -5,8 +5,8 @@ import math
 
 import pytest
 
-from vectorframes import Group, Rect, Text
-from vectorframes.anchor import extent, where
+from vectorframes import Ellipse, Group, Path, Rect, Text
+from vectorframes.anchor import box, extent, where
 from vectorframes.composition import Scene, _bake
 from vectorframes.deform import Deform, bend
 from vectorframes.irasuto import Irasuto
@@ -204,18 +204,38 @@ def card(id="card", w=380, h=260, **kw):
 def test_a_card_without_a_place_gets_a_good_one(x, facing, size):
     p = Irasuto("ana", x=x, y=1700, size=size, hair="long", facing=facing)
     b = extent(p.present(card(), at=1), 3)
-    face = extent(Group("g", children=[p.element(4)]), 0)
-    assert b[0] >= 0 and b[2] <= 1080 and b[1] >= 100 and b[2] - b[0] > 150
-    assert b[2] <= x - 100 * size or b[0] >= x + 100 * size or b[3] <= face[1] + 30
+    face = box(p.element(4), "ana_face") or (0, 0, 0, 0)
+    assert b[0] >= 0 and b[2] <= 1080 and b[1] >= 185 and b[2] - b[0] > 150
+    assert b[2] <= 802 or b[3] <= 872                                          # and the buttons of the apps do not cover it
+    assert b[2] <= face[0] + 30 or b[0] >= face[2] - 30 or b[3] <= face[1] + 30 or b[1] >= face[3] - 30
 
 
 def test_cards_take_turns():
-    p = Irasuto("ana", x=540, y=1700, size=1.5)
+    p = Irasuto("ana", x=540, y=1700, size=1.1)
     a, b, c = (p.present(card(f"c{k}"), at=1 + 2 * k) for k in range(3))
-    mid = lambda e, t: sum(extent(e, t)[::2]) / 2 - 540
-    assert mid(a, 4) * mid(b, 4) < 0 < mid(a, 4) * mid(c, 6.5)
+    where = lambda e, t: tuple(round(v, -2) for v in extent(e, t)[:2])
+    assert where(a, 4) != where(b, 4) and where(a, 2) == where(c, 6.5)
     assert extent(a, 6) is None and extent(b, 6) is not None
     assert arms(p)[-1][1] == (p.rest, p.rest)                                  # and the arm comes down
+
+
+def test_a_card_goes_under_the_headline():
+    from vectorframes import platforms
+
+    make = lambda: extent(Irasuto("ana", x=540, y=1700, size=1.4).present(card(), at=1), 3)
+    free, token = make(), platforms.HEADLINE.set(600)
+    try:
+        assert make()[1] >= 599 and free[1] < 600
+    finally:
+        platforms.HEADLINE.reset(token)
+
+
+def test_what_is_written_without_names():
+    r, e, q = Rect("r", 1, 2, 30, 40, 5), Ellipse("e", 1, 2, 30), Path("p", "M0 0H9")
+    assert (r.w, r.h, r.r, r.rotation, e.rx, q.d) == (30, 40, 5, 0, 30, "M0 0H9")
+    for bad in (lambda: Rect("r", 1, 2, 3, 4, 5, 6), lambda: Rect("r", 1, x=2)):
+        with pytest.raises(TypeError, match="order|by its name"):
+            bad()
 
 
 def test_joy_does_not_wait_for_the_arm():
@@ -251,3 +271,18 @@ def test_preview_says_what_is_wrong_with_a_card():
     p = mk()
     out = p.present(card(x=1000, y=500), at=1)
     assert "out of the picture" in say(p.element(4), out)
+
+
+def test_a_text_takes_its_words_where_everybody_writes_them():
+    t = Text("t", "Hola", 5, 6, size=30)
+    assert (t.text, t.x, t.y, t.size) == ("Hola", 5, 6, 30)
+    with pytest.raises(TypeError, match="number of pixels"):
+        Rect("r", "Hola", 0, w=3, h=3)
+
+
+def test_an_error_names_the_line_of_the_user(tmp_path, capsys):
+    from vectorframes.cli import main
+
+    (tmp_path / "v.py").write_text("from vectorframes import Rect\n\nr = Rect('r', 'a', 0, w=3, h=3)\n")
+    assert main(["preview", str(tmp_path / "v.py")]) == 2
+    assert "v.py:3: r = Rect(" in capsys.readouterr().err

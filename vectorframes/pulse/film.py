@@ -24,6 +24,7 @@ import math
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
+from vectorframes import platforms
 from vectorframes.animation import Anim
 from vectorframes.composition import Composition, Scene
 from vectorframes.elements import Element, Extent, Group, Rect, Text, _n
@@ -173,13 +174,33 @@ class Part:
         return Pixels(id, self.video, draw, self.start, w, sharp, **kw)
 
 
+def headline(v: Pulse, a: float, b: float) -> float:
+    """The y where the signs that are read between two beats end, with some air, or 0: who finds a place alone (a card of present()) goes under it."""
+    from vectorframes.layout import text_boxes
+
+    ends, keep = [0.0], v.signs
+    for s in keep:
+        if s.kind == "sign" and s.a < b - 0.5 and s.b > a + 0.5:
+            v.signs = [s]
+            try:
+                ends += [q.y1 + 30 for q in text_boxes(signs(v, v.clock.at(s.a + 0.8 * (s.b - s.a)) % v.clock.duration), 0.0) if q.y1 < H / 2]
+            finally:
+                v.signs = keep
+    return max(ends)
+
+
 def build(v: Pulse) -> Composition:
     """The scenes in order. Every beat has to belong to one, or the video would have a hole."""
     ck, scenes, last = v.clock, [], 0.0
     for a, b, colour, f in sorted(v.parts, key=lambda p: p[0]):
         if abs(a - last) > 1e-6:
             raise ValueError(f"beats {min(a, last):g} to {max(a, last):g} have {'no scene' if a > last else 'two scenes'}: the parts of @v.scene follow one another from 0 to {ck.beats}")
-        s = Scene(f"b{a:g}".replace(".", "_"), ck.at(b - a), background=colour, elements=list(f(Part(v, a, b))))
+        token = platforms.HEADLINE.set(headline(v, a, b))
+        try:
+            drawn = list(f(Part(v, a, b)))
+        finally:
+            platforms.HEADLINE.reset(token)
+        s = Scene(f"b{a:g}".replace(".", "_"), ck.at(b - a), background=colour, elements=drawn)
         s.check_ids()
         scenes.append(s)
         last = b

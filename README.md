@@ -695,7 +695,7 @@ What it is and what each video decides: [`styles/vector-irasutoya/STYLE.md`](sty
 
 **62 expressions, 50 poses with the whole body, 40 cuts of hair** that are also [fringes and backs to combine](styles/vector-irasutoya/images/hair_pieces.jpg), [hands that hold things](styles/vector-irasutoya/images/holds.jpg), [details and signs to add to any face](styles/vector-irasutoya/images/details.jpg), and [things](styles/vector-irasutoya/images/things.jpg) and [places](styles/vector-irasutoya/images/places.jpg) to match.
 
-**They move alive and explain with graphics.** Before a gesture they take impulse, hair and clothes arrive a moment later, and the eyes go to what is being told. One order shows a card: `card = ana.present(card, at=1)`. Example: [`irasutoya_explica.py`](examples/gifs/irasutoya_explica.py).
+**They move alive and explain with graphics.** Before a gesture they take impulse, hair and clothes arrive a moment later, and the eyes go to what is being told. You write what happens (`talk`, `feel`, `present(card, at=1)`): the gestures, the gaze and the place of the card come alone. Examples: [`irasutoya_solo.py`](examples/gifs/irasutoya_solo.py) and [`irasutoya_explica.py`](examples/gifs/irasutoya_explica.py).
 
 <img src="styles/vector-irasutoya/images/explica.gif" width="300" alt="A girl presents two cards with figures and jumps for joy">
 

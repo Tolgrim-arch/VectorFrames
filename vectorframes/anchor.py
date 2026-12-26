@@ -193,3 +193,14 @@ def _in(sc: Any, id: str, t: float) -> Extent | None:
 def people_notes(comp: Any) -> list[str]:
     """Everything that an agent should know about the people of a composition before it goes on."""
     return [*not_looking(comp), *not_shown(comp)]
+
+
+def under(sc: Any, boxes: list[Extent], t: float) -> list[tuple[str, str]]:
+    """What the boxes (of a sign, a balloon) cover at t in a scene: ("face", who) and ("card", what somebody presents)."""
+    out = []
+    for _, who in (p for e in sc.elements for p in _people(e)):
+        things = [("face", who.id, _in(sc, f"{who.id}_face", t))] + [("card", name, _in(sc, result, t)) for name, result, at in who.person.get("shows", ()) if at + 0.3 < t]
+        for kind, name, b in things:
+            if b and any(min(b[2], q[2]) - max(b[0], q[0]) > 0.25 * (b[2] - b[0]) and min(b[3], q[3]) - max(b[1], q[1]) > 0.2 * (b[3] - b[1]) for q in boxes):
+                out.append((kind, name))
+    return out

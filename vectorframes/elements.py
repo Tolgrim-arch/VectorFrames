@@ -87,6 +87,10 @@ _ALIASES: dict[str, dict[str, str]] = {
 }
 
 
+# what comes after the id when it is written without names. Any other class: x, y
+_ORDER = {"Rect": ("x", "y", "w", "h", "r"), "Ellipse": ("x", "y", "rx", "ry"), "Text": ("x", "y", "text", "size"), "Path": ("x", "y", "d")}
+
+
 @functools.cache
 def _takes(cls: type) -> tuple[frozenset[str], bool]:
     """The arguments of a class, and whether it passes on the ones it does not know."""
@@ -98,6 +102,14 @@ class _Named(type):
     """It understands the names of `_ALIASES`, and `scale=` for both axes; a name it does not know is answered with the right ones."""
 
     def __call__(cls, *args: Any, **kw: Any) -> Any:
+        if len(args) > 1 and (order := _ORDER.get(cls.__name__)):                # Rect("r", 0, 0, 300, 200), Text("t", "Hello", 0, 0, 60): as everybody writes them
+            if cls.__name__ in ("Text", "Path") and isinstance(args[1], str):
+                order = (order[-1], *order[:-1]) if cls.__name__ == "Path" else ("text", "x", "y", "size")
+            if len(args) - 1 > len(order):
+                raise TypeError(f"{cls.__name__}(id, {', '.join(order)}) and the rest by its name (fill=, opacity=...): {len(args)} arguments came without a name")
+            if twice := [k for k in order[:len(args) - 1] if k in kw]:
+                raise TypeError(f"{cls.__name__}: {twice[0]} is given twice, by its place and by its name. The order is (id, {', '.join(order)})")
+            args, kw = args[:1], {**dict(zip(order, args[1:], strict=False)), **kw}
         names, more = _takes(cls)
         if more or kw.keys() <= names:
             return super().__call__(*args, **kw)
@@ -158,6 +170,9 @@ class Element(metaclass=_Named):
     def __post_init__(self) -> None:
         if not self.id or not str(self.id).replace("_", "").replace("-", "").isalnum():
             raise ValueError(f"element id must be alphanumeric/_/-, got {self.id!r}")
+        for k in ("x", "y"):
+            if isinstance(v := getattr(self, k), str):
+                raise TypeError(f"{type(self).__name__} {self.id!r}: {k} is a number of pixels, not {v!r}. Give the arguments by their name (x=, y=, fill=...)")
         self.finish = as_finish(self.finish)
 
     # -- animation -----------------------------------------------------------

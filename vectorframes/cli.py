@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import linecache
 import os
 import runpy
 import shutil
@@ -563,8 +564,22 @@ def main(argv: list[str] | None = None) -> int:
         if os.environ.get("VECTORFRAMES_DEBUG"):
             raise
         text = f"{Path(exc.cmd[0]).name} failed (its message is above)" if isinstance(exc, subprocess.CalledProcessError) else str(exc)
-        print(f"error: {text}", file=sys.stderr)
+        print(f"error: {text}{_line_of(exc)}", file=sys.stderr)
         return 2
+
+
+def _line_of(exc: BaseException) -> str:
+    """The line of the user's own file (not of the engine, nor of a style) that led to an error: that is the one to correct."""
+    from vectorframes.styles import HOME
+
+    ours, found = (Path(__file__).parent, HOME, Path(os.__file__).parent, Path(sys.prefix)), None
+    while exc is not None:
+        for f, line in traceback.walk_tb(exc.__traceback__):
+            name = Path(f.f_code.co_filename)
+            if name.is_file() and not any(name.resolve().is_relative_to(o.resolve()) for o in ours) and name.name != "__main__.py":
+                found = (name, line, linecache.getline(str(name), line).strip())
+        exc = exc.__cause__
+    return f"\n  in {found[0]}:{found[1]}: {found[2][:160]}" if found else ""
 
 
 def _main(argv: list[str] | None = None) -> int:
