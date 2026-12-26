@@ -70,7 +70,7 @@ LOOKS: dict[str, Look] = {
     "sobrio": Look(49, (0.82, 0.52), "#182235", "#f6f7fa", "#8d9ab3", 2.5, round=0.36, family=PLAIN, weight=700, shadow=(0, 11, 14, "#0b1220", 0.34), tail=(42, 0.14), plate="head"),
 }
 STYLES = ("classic", *LOOKS)                                                    # classic: callouts.balloon
-DEFAULT = "nombre"                                                              # the user: with the name of who speaks, and serious (2026-12-26)
+DEFAULT = "nombre"                                                              # chosen by the user among ten (2026-12-26): not changed without asking
 UNNAMED = frozenset(["anchor", "bodyguard", "boss", "boy", "crowd", "dad", "dev", "doc", "doctor", "employee", "executive", "extra", "father", "friend", "gamer", "girl", "grandfather", "grandmother", "guy", "host", "kid", "man", "manager", "mom", "mother", "narrator", "nurse", "person", "player", "teenager", "toddler", "user", "woman", "worker"])   # what agents call people in code, not in the video
 NAME = 38                                                                       # letters of a name inside the box
 

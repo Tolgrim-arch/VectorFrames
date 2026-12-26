@@ -46,7 +46,7 @@ In any scene, in px. **In a video that explains, every new thing gets its name o
 
 ### How a balloon looks
 `style=` in `ana.say`, `balloon` and `v.say`; in a video on the beat, `v.balloons = "comic"` for all of them. **One style for a whole video**, unless the change means something. If the user names one ("globos de cómic"), that one.
-- `nombre`, the default: white, sober, with the name of who speaks on a plate of their colour. Any subject, also a serious one.
+- `nombre`, the default, chosen by the user (2026-12-26; do not change its look without asking): white, sober, with the name of who speaks on a plate of their colour. Any subject, also a serious one.
 - `ficha` (a card with a bar of their colour, words to the left) and `sobrio` (dark blue): business, investment, law, data. Also with the name.
 - `suave`: white, round, soft shadow; goes with everything. `papel`: cream with a brown pencil line; warm stories in vector-irasutoya.
 - `color`: filled with a colour that each one wears, never the same for two of a scene; for conversations.
