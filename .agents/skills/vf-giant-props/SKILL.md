@@ -1,6 +1,6 @@
 ---
 name: vf-giant-props
-description: Contains the giant hands and the giant pencil, magnifying glass, eraser and magnet for animations (Mano Gigante, Lápiz Gigante, Lupa Gigante, Goma Gigante, Imán Gigante), ready to use. Use whenever the user names one of them, or asks for an animation in which something is grabbed, carried, dropped, pressed, flicked, written by hand, underlined, circled, crossed out, rubbed out, attracted, repelled or enlarged ("utiliza la Goma Gigante para borrar las palabras finales", "que una mano se lleve la palabra", "que un lápiz lo escriba"), in a video, a GIF or an animated SVG. Do not draw these things again.
+description: Ready Mano, Lápiz, Lupa, Goma and Imán Gigante for when something is grabbed, written by hand, underlined, rubbed out, attracted or enlarged. Do not draw these again.
 ---
 
 Run `python -m vectorframes read vf-giant-props --project <slug>` from the repository root and follow it (without a project,

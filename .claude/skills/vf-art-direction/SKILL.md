@@ -1,6 +1,6 @@
 ---
 name: vf-art-direction
-description: Use before storyboarding or drawing anything, to give a video its own visual identity - concept, palette with meaning, type, shapes, light, composition, motif - and to prove it with styleframes rendered by VectorFrames. Also when a video looks generic, corporate or AI-made. Produces art.md, look.py and review/look.png.
+description: Use before drawing anything to give a video its visual identity, concept, palette, type, light, composition. Also when a video looks generic or AI-made. Produces art.md and look.py.
 ---
 
 # Art direction

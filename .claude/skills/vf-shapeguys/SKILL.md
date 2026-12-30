@@ -1,6 +1,6 @@
 ---
 name: vf-shapeguys
-description: Contains the ShapeGuys, ready to use - plain shapes and everyday things (carrot, bag, tree, pencil, book, phone, gift, coin, gamepad... 40 bodies, or your own outline or logo) that come alive with only eyes, pupils and brows, hardly ever a mouth, and sometimes two legs. 36 moods and 11 shapes of brow; they float, fly, hop, walk, dance, talk, look at each other and turn into another shape. Use whenever the user names the ShapeGuys or wants an object, a product, a logo or a shape to have personality, for an advert, to present something or to explain it. Do not draw eyes on an object by hand.
+description: Ready ShapeGuys, everyday shapes and logos with eyes and brows that float, hop, walk and talk. Use when an object, product, logo or shape needs personality. Do not draw eyes on objects by hand.
 ---
 
 # ShapeGuys

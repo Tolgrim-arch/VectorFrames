@@ -1,6 +1,6 @@
 ---
 name: vf-scriptwriting
-description: Use after story.md exists, to write or revise the narration of a short video so that it sounds like a person talking - spoken Spanish or English, openings, rhythm, precise words, endings, calls to action, what the voice leaves to the picture, and the direction for whoever records the voice. Produces script.md.
+description: Use after story.md to write or revise narration that sounds like a person talking, openings, rhythm, endings, calls to action, voice direction. Produces script.md.
 ---
 
 Run `python -m vectorframes read vf-scriptwriting --project <slug>` from the repository root and follow it (without a project,

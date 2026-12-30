@@ -1,6 +1,6 @@
 ---
 name: vf-weather
-description: Contains the weather (Efectos Climáticos), ready to use over any lit 3D place, room or flat scene of a video - rain (lluvia), a storm with bolts and thunder (tormenta, rayos), a tornado that tears words off, a day of heat (calor), a sandstorm (tormenta de arena), snow (nieve), a blizzard (ventisca), fog (niebla), cherry petals (pétalos), autumn leaves (otoño), an aurora, a rainbow (arcoíris), a flood where things float (inundación) - each with its own light at every hour, what it does to the floor, and sound. Use whenever the user names one of them, when a scene happens outdoors with weather or in a desert, or when a story needs a mood that weather gives (a crisis as a storm, a leak of data as a flood, a frozen project as snow, terror as fog at night). Never draw rain, snow, water, bolts or clouds by hand.
+description: Ready weather over any scene with light and sound, rain, storm, tornado, heat, sandstorm, snow, blizzard, fog, petals, leaves, aurora, rainbow, flood. Use whenever weather or a mood needs it.
 ---
 
 # The weather

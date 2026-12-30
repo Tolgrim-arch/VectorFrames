@@ -1,6 +1,6 @@
 ---
 name: vf-storyboarding
-description: Use after the script and the art direction, to plan what is seen in every moment of a vertical video and draw it - pictures that tell something the voice does not, continuity, staging, editing rhythm, camera and transitions with a motive. Produces storyboard.md (which drives the engine) and the visual boards rendered by VectorFrames.
+description: Use after the script and art direction to plan and draw what is seen in each moment, continuity, staging, editing rhythm, camera and transitions. Produces storyboard.md and boards.
 ---
 
 Run `python -m vectorframes read vf-storyboarding --project <slug>` from the repository root and follow it (without a project,

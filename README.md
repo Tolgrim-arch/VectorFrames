@@ -861,6 +861,7 @@ The model download needs access to this private repository (`gh auth login` or `
 python -m vectorframes doctor                     # what this machine is missing
 python -m vectorframes new my-video --request "video about <repo>" --language es   # projects/my-video/
 python -m vectorframes status my-video            # finished stages, next command, skill to read (no name: all projects)
+python -m vectorframes export my-video --max-mb 7   # a copy under 7 MB for Google Drive or an upload with a limit (two passes)
 python -m vectorframes deliver my-video --where Drive   # the user has it: no later session does it again
 python -m vectorframes read vf-storytelling --project my-video   # print a skill and record it (`skills` lists them)
 python -m vectorframes check my-video             # what is missing or wrong in the written deliverables
@@ -885,6 +886,7 @@ python -m vectorframes review my-video            # movement sheets, one PNG per
 python -m vectorframes build my-video             # projects/my-video/build/index.html (HyperFrames project)
 python -m vectorframes lint my-video              # npx hyperframes lint
 python -m vectorframes render my-video            # projects/my-video/build/video.mp4, checked with ffprobe
+python -m vectorframes render my-video --quality draft   # a quick test: 15 fps and small pixels, 2 to 3 times faster in a pulse video, for drafts only
 python -m vectorframes render my-video --dither   # and a second MP4 in big pixels; `dither file.mp4` does it to any video or image
 python -m vectorframes preview my-video --beats 8 12   # style pixelbeat: the frames of some beats
 python -m vectorframes rhythm video.mp4           # tempo, share of the sounds on the beat, and the seam of the loop, in any video

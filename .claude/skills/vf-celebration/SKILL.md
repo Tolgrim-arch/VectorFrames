@@ -1,6 +1,6 @@
 ---
 name: vf-celebration
-description: Contains the celebration and the money (Efectos de Celebración), ready to use inside any lit 3D place, room or flat scene of a video - confetti with cannons and streamers (confeti), fireworks that light the place and write figures (fuegos artificiales), a rain of coins that bounce and pile up (lluvia de monedas), a rain of banknotes (lluvia de billetes, dinero), a party (fiesta), a price that bursts into coins - each with its light and its sound. Use whenever the user names one of them, when something is launched, won, reached or has an anniversary, or when a story speaks of money that is earned, raised, lost or spent. Never draw confetti, coins, banknotes or fireworks by hand.
+description: Ready celebrations and money with light and sound, confetti, fireworks, coin rain, banknote rain, party, a price that bursts into coins. Use for wins, anniversaries, money earned or lost.
 ---
 
 # Celebration and money

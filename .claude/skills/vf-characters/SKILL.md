@@ -1,6 +1,6 @@
 ---
 name: vf-characters
-description: Contains the people of the style vector-irasutoya (Elenco Irasutoya), ready to use and all different - 21 by their role (jefe gordo, calvo y malhumorado, gerente, ejecutiva, oficinista, empleado, guardaespaldas, musculoso, chicas, gamer, mamá, papá, embarazada, abuela, abuelo, niña, niño, bebé...) and the pieces to make anybody else (10 bodies, 10 heads, 12 eyes, six ages from baby to elder) who act with the whole body in 50 poses (they jump, shrink, lean, kneel) and are drawn from every side: three quarters, profile and back, so that two who talk look at each other. They move alive (impulse, hair and clothes that arrive later) and explain with graphics - they look, point and the card enters. Use whenever a video in vector-irasutoya has a person in it, for business, money, family, parenting, health or school, and whenever a character has to be fat, muscular, old, a child or simply not look like the last one.
+description: Ready people of vector-irasutoya (21 roles, bodies, heads, ages, 50 poses) who act with the whole body. Use whenever such a video has a person, business, family, school, or a new character.
 ---
 
 # The cast: nobody looks like anybody

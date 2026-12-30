@@ -1,6 +1,6 @@
 ---
 name: vf-video-workflow
-description: Use first, whenever the user asks for a short vertical video (TikTok, Reels, YouTube Shorts, ad, promo) or wants to continue one, also when they name a style ("usa el estilo Vecinos para..."). The autonomous production loop of VectorFrames - stages, which skill each one needs, how the agent reviews and corrects its own work, and the few reasons to involve the user.
+description: Use first for any short vertical video (TikTok, Reels, Shorts, ad) or to continue one. Stages, which skill each one needs, self-review, and the few reasons to ask the user.
 ---
 
 # Producing a video on your own
@@ -90,6 +90,7 @@ One instruction that changes what someone does, with what happened. Not a diary,
 ## Delivery
 Send the MP4 with what you measured (duration, loudness, warnings) and any defect that shipped, in a few lines. Do not grade
 your own video, and do not predict views. Never commit video or audio files.
+For a copy under a size limit (Google Drive refuses files above about 7 MB): `python -m vectorframes export <slug> --max-mb 7`. A draft to look at before the final render: `render <slug> --quality draft`, which is only a test.
 Then `python -m vectorframes deliver <slug> --where <folder or link>` (`--note` for what is particular of that version), and commit production.json: without it the next session believes that the video is owed. If the user later shares numbers, note in
 `projects/CHANNEL.md` what the video did and what you would change: a low "stayed to watch" points at the opening, a drop in
 the middle at the scene where it happens.

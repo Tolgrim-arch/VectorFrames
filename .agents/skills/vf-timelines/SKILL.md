@@ -1,6 +1,6 @@
 ---
 name: vf-timelines
-description: Contains five animated timelines, ready to use (Línea de Tiempo en Camino, a line walked date by date; en Cinta, a ruler of true time under a rolling year; en Sendero, a winding road with a traveller; en Horizonte, dates that come from far away as a "?"; en Épocas, bars of periods side by side), and a year counter that rolls. Use whenever the user names one, or asks for a timeline, a history in dates, a chronology, an evolution, a wait of years or who lived at the same time ("utiliza la Línea de Tiempo en Cinta para mostrar la espera entre GTA V y GTA VI", "cuenta la historia de Nintendo por fechas"), in a video, a GIF or an animated SVG. Do not draw a timeline by hand.
+description: Ready animated timelines: Línea de Tiempo en Camino, en Cinta, en Sendero, en Horizonte, en Épocas, and a rolling year counter. Use for a history in dates, a wait of years or a chronology.
 ---
 
 Run `python -m vectorframes read vf-timelines --project <slug>` from the repository root and follow it (without a project,

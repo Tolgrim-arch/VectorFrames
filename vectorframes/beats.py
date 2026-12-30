@@ -392,7 +392,7 @@ def _render(a, d: Path, script: Path, v, is_project: bool) -> int:
         print("warning: " + "\nwarning: ".join(errs), file=sys.stderr)
     out = (Path(a.out) if a.out else d / "build") / "video.mp4"
     print(f"{v.facts()}\nrendering {v.clock.frames} frames...", flush=True)
-    v.render(out)
+    v.render(out, draft=a.quality == "draft")
     print(f"{out} ({out.stat().st_size / 1e6:.1f} MB)\n{rhythm.measure(out).report()}")
     from vectorframes import musiclab
 

@@ -1,6 +1,6 @@
 ---
 name: vf-creative-review
-description: Use at every gate of a VectorFrames production (script, look, storyboard, final) and whenever a result meets the requirements but is mediocre. Independent criticism with evidence - finding what is generic, false, confusing or lifeless, where it was born, what the viewer loses, and correcting it without asking the user.
+description: Use at every production gate (script, look, storyboard, final) and when a result meets its requirements but is mediocre. Independent criticism with evidence, corrected without asking the user.
 ---
 
 Run `python -m vectorframes read vf-creative-review --project <slug>` from the repository root and follow it (without a project,

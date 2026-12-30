@@ -1,6 +1,6 @@
 ---
 name: vf-motion-fx
-description: Contains the library of ready movement, for animation that looks made in After Effects or Alight Motion - 45 movements (Movimientos Vivos - headbop, wiggle, heartbeat, slam, bounce, shake), a 3D camera with cards, boxes and solid letters (Cámara 3D), 20 light and lens effects (Shaders - bloom, neon, glitch, water, dissolve, motion blur, VHS), squash and stretch, flags, puppets and bones (Deformación Elástica), lines by hand (Trazos a Mano - circles, underlines, arrows), and tricks (Trucos Visuales - zipper, glass that fills, curtains, breaking, peeling, iris and paint transitions). Use whenever the user names one, asks for movement, energy, 3D, parallax, rigging, deformation, a shader or a transition ("que una cremallera abra la escena", "que el logo haga headbop", "más dinámico"), or an animation looks stiff, in a video, a GIF or an animated SVG. Do not write these by hand.
+description: Ready movement library for After Effects-style motion, 45 movements, 3D camera, 20 shaders, deformation, hand strokes, visual tricks. Use when one is named or an animation looks stiff.
 ---
 
 Run `python -m vectorframes read vf-motion-fx --project <slug>` from the repository root and follow it (without a project,

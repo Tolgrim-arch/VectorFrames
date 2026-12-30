@@ -1,6 +1,6 @@
 ---
 name: vf-medical-short
-description: Makes a WHOLE medical short like the one of the snakebite (corto médico, short médico, "qué pasa en tu cuerpo si...") - 32 seconds without a voice, on the beat of the music, in a perfect loop - somebody drawn in the style vector-irasutoya has an accident, the camera dives into the body in pixels, the harm is seen working, the body or a medicine cures it, and the first scene begins again. Use whenever the user wants to recreate that video or asks for a short about a wound, a cut, a burn, a haemorrhage, a bite, a sting, an infection, a disease, a medicine, a vaccine or how something heals. It gives the commands, the map of the 64 beats, a film that already works to begin from, the music, the camera, the medical sources and the review. The pieces alone (cells, vessels, a snake in another video) are in vf-body.
+description: Makes a whole 32-second voiceless medical short in a perfect loop, an accident, the camera dives into the body, the harm seen working, a cure. For wounds, bites, infections, medicines.
 ---
 
 # A medical short, whole

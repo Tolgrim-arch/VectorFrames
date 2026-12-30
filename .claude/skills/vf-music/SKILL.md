@@ -1,6 +1,6 @@
 ---
 name: vf-music
-description: Use whenever a VectorFrames video needs music, or the user asks to add, change, lower or remove it. Choosing a mood, writing where the music rises, falls and stops with the story, and checking it. The music is original, composed by the tool itself in code, free of licences and offline; nothing to download. Writes the Music section of storyboard.md.
+description: Use whenever a video needs music, or it must be added, changed, lowered or removed. Choosing a mood, where the music rises, falls and stops with the story, and checking it. Original and offline.
 ---
 
 # Music

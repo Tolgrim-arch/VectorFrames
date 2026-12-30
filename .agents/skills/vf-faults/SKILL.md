@@ -1,6 +1,6 @@
 ---
 name: vf-faults
-description: Contains the digital failures (Fallos Digitales), ready to use over any lit 3D place, room or flat scene of a video - a glitch that tears the picture and leaves things without texture, in wires or floating (glitch, bug, error gráfico), a blue screen that takes the sky and every monitor (pantalla azul, pantallazo azul, crash), a blackout with sparks that bounce and light the street (apagón, corte de luz, chispas, cortocircuito), a world that comes apart in pixel cubes, is built of them or turns into another place (mundo en píxeles, desintegración) - each with its sound. Use whenever the user names one of them, or a story has a hack, a bug, a broken launch, servers that go down, a game that closes or a crash. Never draw them by hand.
+description: Ready digital failures with sound, glitch, blue screen, blackout with sparks, world made of pixels. Use for a hack, bug, broken launch, server outage or game crash. Never draw them by hand.
 ---
 
 Run `python -m vectorframes read vf-faults --project <slug>` from the repository root and follow it (without a project,

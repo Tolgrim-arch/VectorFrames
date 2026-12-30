@@ -1,6 +1,6 @@
 ---
 name: vf-motion-design
-description: Use after the storyboard is drawn and reviewed, to animate the scenes of a VectorFrames video - timing, spacing, easing, weight, anticipation, choreography, stillness - so that each movement says something and nothing bounces by default. Also when an animation feels cheap, robotic, floaty or like a slide deck.
+description: Use after the storyboard is reviewed to animate scenes, timing, spacing, easing, anticipation, stillness, so each movement says something. Also when an animation feels cheap or floaty.
 ---
 
 # Motion design

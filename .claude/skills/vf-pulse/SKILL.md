@@ -1,6 +1,6 @@
 ---
 name: vf-pulse
-description: Use when the user asks for the style pixelbeat or dithering (pixelado, dithered pixels) or for a short vertical video without a voice in which every action is synchronised with music and sound effects - satisfying loops of machines, bodies, processes, repositories or games; also when it shows gears, engines, pistons, chains or motors, or opens an object to see its inside (cortes, capas, rayos X). Planning it in beats, drawing it with vectorframes.pulse, tying sound to picture, checking and reviewing it.
+description: Use for the style pixelbeat or dithering, or a voiceless vertical video where every action is synced to music and sound, machines, bodies, processes, repositories. Beats, drawing, sound, review.
 ---
 
 # Pulse: videos in which everything falls on the beat

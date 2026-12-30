@@ -1,6 +1,6 @@
 ---
 name: vf-storytelling
-description: Use after research and before writing any narration, to design how a video is told - what the viewer discovers and in what order, what makes them stay, what the ending pays. For explanations, repositories, news, controversies, demos, ads, humour and fiction. Produces story.md.
+description: Use after research and before narration to design how the video is told, what the viewer discovers and in what order, what keeps them, what the ending pays. Produces story.md.
 ---
 
 Run `python -m vectorframes read vf-storytelling --project <slug>` from the repository root and follow it (without a project,

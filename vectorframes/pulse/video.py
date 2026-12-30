@@ -468,20 +468,20 @@ class Pulse:
         return out
 
     # ------------------------------------------------------------------------- output
-    def render(self, out: str | Path, *, audio: str | Path | None = None, start: float = 0.0, end: float | None = None, crf: int = 15) -> Path:
-        """The MP4 in 1080x1920. A part of it with start and end (seconds)."""
+    def render(self, out: str | Path, *, audio: str | Path | None = None, start: float = 0.0, end: float | None = None, crf: int = 15, draft: bool = False) -> Path:
+        """The MP4 in 1080x1920. A part of it with start and end (seconds). A draft is a test: half the frames per second, and small pixels drawn once and enlarged by ffmpeg (about four times faster)."""
         from vectorframes.sound import _ffmpeg
 
         out = Path(out)
         out.parent.mkdir(parents=True, exist_ok=True)
         track = Path(audio) if audio else self.export_audio(out.with_suffix(".wav"))
-        fps = self.clock.fps
+        fps = max(1, self.clock.fps // 2) if draft else self.clock.fps
         part = out.with_stem(out.stem + "_part")                                 # a render that is interrupted must not look like a finished video
         out.unlink(missing_ok=True)
         first, last = round(start * fps), min(self.clock.frames, round((self.clock.duration if end is None else end) * fps))
-        up = 1 if self.pixel % SCALE or self.film else SCALE                                    # pixels that are not a multiple of the small ones arrive already large
+        up = SCALE if draft else (1 if self.pixel % SCALE or self.film else SCALE)                                    # pixels that are not a multiple of the small ones arrive already large
         cmd = [_ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{1080 // up}x{1920 // up}", "-r", str(fps), "-i", "-", "-ss", str(first / fps), "-i", str(track),
-               "-vf", f"scale=iw*{up}:ih*{up}:flags=neighbor:out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-tune", "animation",
+               "-vf", f"scale=iw*{up}:ih*{up}:flags=neighbor:out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast" if draft else "medium", "-crf", str(crf), "-tune", "animation",
                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-c:a", "aac", "-b:a", "256k", "-t", str((last - first) / fps), "-movflags", "+faststart", str(part)]
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         began, told = time.monotonic(), {round((last - first) * k / 10) for k in range(1, 10)} if last - first > 300 else set()

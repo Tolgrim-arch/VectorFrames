@@ -1,0 +1,22 @@
+# Runs the tests and the skill checks on every push, so that a change made straight to main cannot break the next session.
+name: Tests
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install VectorFrames with its test tools
+        run: python -m pip install -e ".[dev,preview,media]"
+      - name: Tests and ruff
+        run: python -m vectorframes test
+      - name: Skill registry and descriptions budget
+        run: python -m vectorframes skills check

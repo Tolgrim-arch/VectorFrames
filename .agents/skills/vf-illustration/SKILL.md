@@ -1,6 +1,6 @@
 ---
 name: vf-illustration
-description: Use whenever something has to be drawn well - an SVG, an illustration, a character, animal, object, landscape, interior, building, logo or diagram, still or animated - on its own or inside a VectorFrames video. How to construct it from shapes, light and value, which ready pieces exist (characters with faces, perspective, trees, charts, particles, real SVG logos), and how to judge and correct the drawing. Produces an .svg and .png, or pieces for look.py.
+description: Use whenever something must be drawn well, SVG, illustration, character, object, landscape, logo or diagram, on its own or in a video. Construction from shapes and light, ready pieces, judging.
 ---
 
 Run `python -m vectorframes read vf-illustration --project <slug>` from the repository root and follow it (without a project,

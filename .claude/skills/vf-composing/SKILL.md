@@ -1,6 +1,6 @@
 ---
 name: vf-composing
-description: Use when the music of a VectorFrames video has to be excellent, when a song is written or changed (a pixelbeat Song, a custom Style, song.md), when the user asks for better music or a new sound, or when the music engine grows. How to compose it, measure it and prove it is better than the last one.
+description: Use when a video's music must be excellent, a song is written or changed, or the music engine grows. How to compose, measure and prove that a new song is better than the last.
 ---
 
 # Composing music that is worth hearing

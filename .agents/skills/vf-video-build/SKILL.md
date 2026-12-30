@@ -1,6 +1,6 @@
 ---
 name: vf-video-build
-description: Use whenever writing or fixing the code of a VectorFrames video (look.py, video.py) - drawing storyboard scenes from reusable pieces, timing on words, checking the picture frame by frame, lint, render and verification of the MP4. The implementation reference, with the real API.
+description: Use whenever writing or fixing look.py or video.py, drawing scenes from pieces, timing on words, frame-by-frame checks, lint, render and MP4 verification. The implementation reference.
 ---
 
 Run `python -m vectorframes read vf-video-build --project <slug>` from the repository root and follow it (without a project,

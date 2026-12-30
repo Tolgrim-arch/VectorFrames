@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HOME = ROOT / ".claude" / "skills"
 POINTERS = ROOT / ".agents" / "skills"
 MAX_BYTES = 12_000  # one document must fit in one tool result of every agent without being cut
+DESCRIPTIONS_BUDGET = 8_000  # all descriptions together: the agents list them at once, and Codex falls back to 8,000 characters
 
 
 def registry() -> dict:
@@ -161,6 +162,9 @@ def check() -> list[str]:
         ptr = POINTERS / n / "SKILL.md"
         if not ptr.is_file() or ptr.read_text(encoding="utf-8") != pointer(n):
             bad.append(f"{n}: the pointer in .agents/skills is missing or stale (run `python -m vectorframes skills sync`)")
+    total = sum(len(frontmatter((HOME / n / "SKILL.md").read_text(encoding="utf-8")).get("description", "")) for n in on_disk & skills.keys())
+    if total > DESCRIPTIONS_BUDGET:
+        bad.append(f"the descriptions of the skills add up to {total} characters; the budget is {DESCRIPTIONS_BUDGET}: make them shorter")
     for g, spec in reg["gates"].items():
         bad += [f"gate {g}: unknown skill {n!r}" for n in spec["skills"] if n not in skills]
         if not (HOME / spec["protocol"]).is_file():

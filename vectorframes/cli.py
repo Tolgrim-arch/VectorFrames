@@ -767,6 +767,10 @@ def _main(argv: list[str] | None = None) -> int:
     rp.add_argument("--project", default="")
     te = sub.add_parser("test", help="the tests of VectorFrames and ruff, on every core and in the right environment (some files: test tests/test_cli.py)")
     te.add_argument("what", nargs="*", help="files or test ids; nothing: all")
+    ex = sub.add_parser("export", help="a copy of a video under --max-mb (default 7) for Google Drive or an upload that refuses larger files")
+    ex.add_argument("video", help="a project (its build/video.mp4), a folder or an .mp4")
+    ex.add_argument("--max-mb", type=float, default=7.0)
+    ex.add_argument("-o", "--out", default=None, help="the copy (default: next to the video, with the limit in its name)")
     dl = sub.add_parser("deliver", help="note that the user has the video, so that no later session does it again")
     dl.add_argument("project")
     dl.add_argument("--where", default="", help="where the user can find it: a folder, a link")
@@ -840,6 +844,10 @@ def _main(argv: list[str] | None = None) -> int:
         from vectorframes.tools import run_tests
 
         return run_tests(a.what)
+    if a.cmd == "export":
+        from vectorframes import export
+
+        return export.run(a.video, a.max_mb, a.out)
     if a.cmd == "deliver":
         from vectorframes import delivery
 

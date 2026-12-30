@@ -1,6 +1,6 @@
 ---
 name: vf-research
-description: Use before writing anything about a repository, a technology, news, a videogame controversy or a cultural topic. Finding checkable facts, telling claims from evidence, handling disputes about companies and people fairly, and finding the odd true detail that makes a video worth watching.
+description: Use before writing about a repository, technology, news, game controversy or culture topic. Checkable facts, claims versus evidence, fair handling of disputes.
 ---
 
 # Research

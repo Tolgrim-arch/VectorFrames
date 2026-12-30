@@ -1,6 +1,6 @@
 ---
 name: vf-destruction
-description: Contains destruction (Efectos de Destrucción), ready to use over any lit 3D place, room or flat scene of a video - explosion (explosión), fire (fuego, incendio), smoke (humo), falling debris (escombros, derrumbe), cracks on a floor or a wall (grietas) and an earthquake (terremoto) - with light that throws real shadows, a camera that trembles, buildings that lean, words that break into blocks or burn, and their sound. Use whenever the user names one of them, when something explodes, burns, collapses, cracks or shakes in a scene, or when a story needs that picture (a studio that closes, a company that falls, a scandal that explodes). Never draw fire, smoke or an explosion by hand.
+description: Ready destruction over any scene, explosion, fire, smoke, debris, cracks, earthquake, with real shadows, a trembling camera and sound. Use when something explodes, burns, collapses or shakes.
 ---
 
 # Destruction

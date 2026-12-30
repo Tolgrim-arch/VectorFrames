@@ -1,6 +1,6 @@
 ---
 name: vf-spectacle
-description: Contains the great events (Efectos Espectaculares), ready to use over any lit 3D place, room or flat scene - a meteorite that falls behind the horizon, on a spot or on a word (meteorito, asteroide), a tsunami that grows and covers the picture or floods the place (tsunami, maremoto, ola gigante), a volcano that bursts (volcán, erupción, lava), an eclipse of the sun or a red moon (eclipse, luna roja) and zero gravity, in which furniture, cars and people float and fall (gravedad cero, ingravidez) - each with its change of light, shaken camera and sound. Use whenever the user names one of them, when the first seconds of a video need a hook that nobody scrolls past, or when a story needs its picture (a launch that hits a market, a wave of layoffs, a scandal that bursts, a service that goes dark, prices without weight). Never draw them by hand.
+description: Ready great events over any scene with their light and sound, meteorite, tsunami, volcano, eclipse, zero gravity. Use when one is named or a hook needs something enormous. Never draw them by hand.
 ---
 
 Run `python -m vectorframes read vf-spectacle --project <slug>` from the repository root and follow it (without a project,
