@@ -374,7 +374,7 @@ def test_every_piece_has_a_spanish_name_and_its_gif_in_the_readme():
     names = [es for those in library.SPANISH.values() for es in those.values()]
     assert len(names) == len(set(names))
     shown = {(family, name.partition(" ")[0].partition(".")[0].rstrip("_")) for family, _, name, _ in tools["pieces"]()}
-    assert shown == {(family, n) for family, those in library.SPANISH.items() for n in those}, "examples/motion.py lacks a scene, or has one too many"
+    assert shown == {(family, n) for family, those in library.SPANISH.items() if family not in library.FILMS for n in those}, "examples/motion.py lacks a scene, or has one too many"
     files = {tools["picture"](group, name).removeprefix("motion-") + ".gif" for _, group, name, _ in tools["pieces"]()}
     assert files == {f.name for f in (ROOT / "docs" / "images" / "tools" / "motion").iterdir()}
     assert all(f"motion/{f}" in readme for f in files), "run python docs/images/tools.py gallery"

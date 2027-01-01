@@ -18,6 +18,8 @@ It exists and it is tested. You say what happens and in which second; do not wri
 
 **Every name, one line each:** `python -m vectorframes moves`. **Arguments of one, or of a group:** `python -m vectorframes moves zipper`, `moves shaders`. **They also answer to the Spanish names of README.md:** `moves cremallera`, `moves cabeceo`. **All of them moving:** `python -m vectorframes preview examples/motion.py --count 40`. A film made with them: `examples/motion_reel.py`.
 
+**A whole video that must be dynamic, elastic or cut on a song**, and not one effect: begin in `vf-kinetic`.
+
 ## From the request to the animation
 1. **What happens?** Choose by meaning: something is announced → `slam`, `stretch_in`; joy → `hop`, `tada`; a mistake → `nope`, `glitch`; danger → `rattle`, `shake`; it fills up → `Liquid`; the truth was under it → `peel`, `zipper`; it is over → `shatter`, `iris`.
 2. **Entrance, life, accent, exit.** Every important thing enters with weight, has a small life while it waits, answers to its word and leaves. Chain them: `animate(e, pop(at=0.4), breathe(), punch(at=s.T("gratis")), leave(at=3))`.

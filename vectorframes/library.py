@@ -7,7 +7,7 @@ import unicodedata
 from collections.abc import Callable
 from typing import Any
 
-from vectorframes import camera3d, deform, moves, shaders, strokes, tricks
+from vectorframes import camera3d, deform, elastic, kinetic, lyric, moves, shaders, strokes, tricks
 
 GROUPS: dict[str, tuple[str, dict[str, Callable[..., Any]]]] = {
     "entrances": ("animate(e, pop(at=1)), hidden until `at`", {f.__name__: f for f in moves.ENTRANCES}),
@@ -20,7 +20,11 @@ GROUPS: dict[str, tuple[str, dict[str, Callable[..., Any]]]] = {
     "strokes": ('mark(e, "circle", at=1), after `e` in the scene', {n: getattr(strokes, n) for n in ("mark", "arrow", "ink", "scribble", "sparkle")}),
     "tricks": ("elements of a scene", {n: getattr(tricks, n) for n in tricks.__all__}),
     "camera": ('cam = Camera3D("cam"); cam.layer(...); cam.to(...); elements=[cam.element(dur)]', {f"Camera3D.{n}": getattr(camera3d.Camera3D, n) for n in ("layer", "card", "box", "letters", "floor", "ring", "to", "whip", "shake", "handheld", "beat", "sharp")}),
+    "kinetic": ("elements of a scene, or what is done to whole scenes (vf-kinetic)", {n: getattr(kinetic, n) for n in ("backdrop", "letters", "type_wall", "balloon", "odometer", "mosaic", "punch_in", "flip", "handheld", "join", "heard")}),
+    "elastic": ("things and characters of rubber (vf-elastic)", {n: getattr(elastic, n) for n in ("perform", "groove", "carried", "springy", "hose", "tail", "eyes", "glove", "toon", "Shifter", "bouncy_text")}),
+    "lyric": ("words that are scenery, on a song (vf-lyrics)", {n: getattr(lyric, n) for n in ("word", "flash", "split", "doodles", "hours")}),
 }
+FILMS = ("kinetic", "elastic", "lyric")                                      # whole kinds of film: each has its skill and its example, not a GIF for every piece
 MOVING = ("entrances", "exits", "loops", "accents")
 
 # how a person calls each one: "que el gato haga cabeceo y salga con desplome"
@@ -39,6 +43,9 @@ SPANISH: dict[str, dict[str, str]] = {
                 "arrow": "flecha", "ink": "pincel", "scribble": "colorear", "sparkle": "brillitos"},
     "tricks": {"Glass": "llenar el vaso", "Liquid": "llenar una forma", "bars": "persianas", "curtains": "telón", "iris": "iris", "peel": "despegar", "scratch": "raspar", "shatter": "romper", "slice": "cortar", "splash": "ola de pintura", "spotlight": "foco", "unroll": "desenrollar", "zipper": "cremallera"},
     "camera": {"layer": "parallax", "card": "carta de dos caras", "box": "caja 3D", "letters": "letras sólidas", "floor": "suelo infinito", "ring": "carrusel", "to": "vuelo de cámara", "whip": "latigazo", "shake": "temblor de cámara", "handheld": "cámara en mano", "beat": "cámara al ritmo", "sharp": "cambio de foco"},
+    "kinetic": {"backdrop": "fondo vivo", "letters": "letras que llegan", "type_wall": "muro de palabras", "balloon": "letras infladas", "odometer": "cuentakilómetros", "mosaic": "mosaico", "punch_in": "salto de cámara", "flip": "cambio de fondo", "handheld": "cámara que respira", "join": "unión de escenas", "heard": "con sonido"},
+    "elastic": {"perform": "viaje elástico", "groove": "bailar", "carried": "llevado", "springy": "con resorte", "hose": "brazo de goma", "tail": "cola", "eyes": "ojos", "glove": "guante", "toon": "personaje de goma", "Shifter": "forma que cambia", "bouncy_text": "letras que rebotan"},
+    "lyric": {"word": "palabra deformada", "flash": "destello de impacto", "split": "mundo partido", "doodles": "garabatos vivos", "hours": "cielo que salta"},
 }
 
 

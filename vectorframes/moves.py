@@ -10,6 +10,8 @@ Rhythm: `bpm=` with `offset=`, or `beats=[seconds]` from a song. `python -m vect
 
 from __future__ import annotations
 
+import functools
+import inspect
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -46,10 +48,12 @@ class Move:
     sy: Fn | None = None
     show: Fn | None = None
     wrap: Callable[[Element, Extent, str], Element] | None = None
+    sound: tuple[float, str, float, float] | None = None   # second of the strike, a kind of `kinetic_sound.KINDS`, gain, length
 
 
-def animate(e: Element, *moves: Move | list[Move], blur: float = 0.0, box: Extent | None = None, id: str | None = None) -> Group:
-    """The element with its movements. blur: motion blur (0.5 as a camera, 1 exaggerated) that follows the speed of the entrances, exits and blows. box: when the element at second 0 is not in its place."""
+def animate(e: Element, *moves: Move | list[Move], blur: float = 0.0, box: Extent | None = None, id: str | None = None, sound: bool = True) -> Group:
+    """The element with its movements. blur: motion blur (0.5 as a camera, 1 exaggerated) that follows the speed of the entrances, exits and blows. box: when the element at second 0 is not in its place.
+    sound: `kinetic_sound.score` plays the blow of each movement (`drop` a thump, `pop` a pop...); `heard(..., Hit(...))` on the result replaces it, False is silence."""
     every = [m for x in moves for m in (x if isinstance(x, list) else [x])]
     if wrong := [m for m in every if not isinstance(m, Move)]:
         raise ValueError(f"{e.id!r}: {wrong[0]!r} is not a movement: use one of {', '.join(sorted(MOVES))}, with its parentheses")
@@ -65,7 +69,27 @@ def animate(e: Element, *moves: Move | list[Move], blur: float = 0.0, box: Exten
         out = Shader(f"{name}_mb", [out], motion_blur(total("x"), total("y"), blur))
     for k, m in enumerate(every):
         out = m.wrap(out, box, f"{name}_m{k}") if m.wrap else _moved(out, m, box, f"{name}_m{k}")
-    return out if isinstance(out, Group) else Group(f"{name}_mv", children=[out])
+    out = out if isinstance(out, Group) else Group(f"{name}_mv", children=[out])
+    if sound:
+        out.struck = [m.sound for m in every if m.sound]                       # read by `kinetic.hits`
+        out.struck_x = (box[0] + box[2]) / 2
+    return out
+
+
+def _sounds(kind: str, share: float = 0.0, gain: float = 1.0) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """The movement strikes at `at` + share of `dur`, and that is heard."""
+    def deco(f: Callable[..., Any]) -> Callable[..., Any]:
+        sig = inspect.signature(f)
+
+        @functools.wraps(f)
+        def made(*a: Any, **kw: Any) -> Any:
+            b = sig.bind(*a, **kw)
+            b.apply_defaults()
+            out, dur = f(*a, **kw), b.arguments.get("dur", 0.0)
+            (out[0] if isinstance(out, list) else out).sound = (b.arguments["at"] + share * dur, kind, gain, dur if kind in ("whoosh", "rush") else 0.0)
+            return out
+        return made
+    return deco
 
 
 def _moved(e: Element, m: Move, box: Extent, id: str) -> Group:
@@ -138,6 +162,7 @@ def _side(side: str) -> tuple[int, int]:
 
 
 # ----------------------------------------------------------------------------- entrances
+@_sounds("pop")
 def pop(at: float = 0.0, dur: float = 0.5, bounce: float = 0.45) -> Move:
     """It is born from a point, passes its size and settles, wide and tall taking turns."""
     def s(t: float, k: float) -> float:
@@ -146,6 +171,7 @@ def pop(at: float = 0.0, dur: float = 0.5, bounce: float = 0.45) -> Move:
     return Move(sx=lambda t: s(t, 0.0), sy=lambda t: s(t, 1.4 * bounce), show=_born(at))
 
 
+@_sounds("slam")
 def slam(at: float = 0.5, dur: float = 0.2, size: float = 3.2, turn: float = -7) -> Move:
     """It comes from the camera, enormous, and hits the frame at `at` (the blow, not the start): it flattens and trembles. With a `cam.shake(at)` or `dust(at)`."""
     fall = resolve("expo_in")
@@ -154,6 +180,7 @@ def slam(at: float = 0.5, dur: float = 0.2, size: float = 3.2, turn: float = -7)
     return Move(sx=s, sy=s, turn=lambda t: turn * (1 - fall(_u(t, at - dur, dur))) + 1.6 * _ring(t - at, 7, 9), show=lambda t: _u(t, at - dur, dur * 0.5))
 
 
+@_sounds("thump", 1.0)
 def drop(at: float = 0.5, dur: float = 0.45, height: float = 1300, bounces: float = 0.32) -> list[Move]:
     """It falls from above with its weight, touches the ground at `at` + `dur`, flattens, jumps a little and stays."""
     hit = at + dur
@@ -172,6 +199,7 @@ def drop(at: float = 0.5, dur: float = 0.45, height: float = 1300, bounces: floa
     return [Move("bottom", sx=lambda t: 1 / max(0.3, 1 - flat(t)), sy=lambda t: max(0.3, 1 - flat(t))), Move(y=y, show=_born(at))]
 
 
+@_sounds("whoosh", 0.15, 0.8)
 def swoosh(at: float = 0.0, dur: float = 0.55, side: str = "left", far: float = 1300, over: float = 0.055) -> list[Move]:
     """It enters from one side at full speed, leans against its own brake, passes its place a little and comes back."""
     dx, dy = _side(side)
@@ -183,12 +211,14 @@ def swoosh(at: float = 0.0, dur: float = 0.55, side: str = "left", far: float = 
     return [skew, Move(x=lambda t: far * dx * way(t), y=lambda t: far * 1.3 * dy * way(t), show=_born(at))]
 
 
+@_sounds("whoosh", 0.3, 0.6)
 def spin_in(at: float = 0.0, dur: float = 0.7, turns: float = 1.0) -> Move:
     """It arrives turning and growing from far away, and brakes on its place."""
     e = resolve((0.12, 0.85, 0.2, 1.0))
     return Move(sx=lambda t: e(_u(t, at, dur)), sy=lambda t: e(_u(t, at, dur)), turn=lambda t: -360 * turns * (1 - e(_u(t, at, dur))) + 5 * _ring(t - at - dur * 0.6, 2.4, 6), show=_born(at))
 
 
+@_sounds("clack", 0.3, 0.6)
 def unfold(at: float = 0.0, dur: float = 0.5, hinge: str = "top") -> Move:
     """It opens from one edge as a shutter or a letter, and swings when it reaches the end."""
     v = hinge in ("top", "bottom")
@@ -197,12 +227,14 @@ def unfold(at: float = 0.0, dur: float = 0.5, hinge: str = "top") -> Move:
     return Move(hinge, sx=None if v else s, sy=s if v else None, show=_born(at))
 
 
+@_sounds("tick")
 def stretch_in(at: float = 0.0, dur: float = 0.55) -> Move:
     """First a line that shoots to both sides, then it opens in height: a screen that turns on."""
     a, b = resolve("expo_out"), resolve("spring")
     return Move(sx=lambda t: 0.02 + 0.98 * a(_u(t, at, dur * 0.45)), sy=lambda t: 0.015 + 0.985 * b(_u(t, at + dur * 0.4, dur * 0.6)), show=_born(at))
 
 
+@_sounds("whoosh", 0.3, 0.5)
 def roll_in(at: float = 0.0, dur: float = 0.9, side: str = "left", far: float = 1100) -> list[Move]:
     """It rolls in as a wheel: the turn corresponds to the distance."""
     dx, _ = _side(side)
@@ -211,6 +243,7 @@ def roll_in(at: float = 0.0, dur: float = 0.9, side: str = "left", far: float = 
     return [Move(turn=lambda t: dx * way(t) * far / 2.6 + 4 * _ring(t - at - dur * 0.8, 2, 5)), Move(x=lambda t: dx * far * way(t), show=_born(at))]
 
 
+@_sounds("clack", 0.2, 0.6)
 def flip_in(at: float = 0.0, dur: float = 0.7, axis: str = "y", turns: float = 0.5) -> Move:
     """It turns in space with real perspective until it looks at you, and swings a little."""
     def q(t: float) -> float:
@@ -220,11 +253,13 @@ def flip_in(at: float = 0.0, dur: float = 0.7, axis: str = "y", turns: float = 0
     return Move(wrap=lambda e, box, id: Group(id, children=[Deform(f"{id}d", [e], warp, box=box)], opacity=_Fn(lambda t: _u(t, at, dur * 0.25))))
 
 
+@_sounds("clack", 0.0, 0.7)
 def glitch_in(at: float = 0.0, dur: float = 0.45, amount: float = 90) -> Move:
     """It appears as a signal that finds its frequency: bands, colours apart, and there it is."""
     return _shader(lambda: [glitch(at, dur, amount)], lambda t: 0.0 if t < at else 1.0 if t > at + dur * 0.5 else float(math.floor((t - at) * 15) % 3 != 1))
 
 
+@_sounds("glass", 0.5, 0.6)
 def appear(at: float = 0.0, dur: float = 0.8, edge: str | None = "#ffb03a") -> Move:
     """It is made out of sparks, as paper that burns backwards."""
     return _shader(lambda: [dissolve(_Fn(lambda t: 1 - _u(t, at, dur)), edge)], _born(at))
@@ -235,6 +270,7 @@ def _shader(fx: Callable[[], list[Effect]], show: Fn | None = None) -> Move:
 
 
 # ----------------------------------------------------------------------------- exits
+@_sounds("whoosh", 0.6, 0.5)
 def leave(at: float = 2.0, dur: float = 0.42, side: str = "left", far: float = 1500) -> list[Move]:
     """It gathers strength backwards and shoots out through one side."""
     dx, dy = _side(side)
@@ -243,6 +279,7 @@ def leave(at: float = 2.0, dur: float = 0.42, side: str = "left", far: float = 1
     return [Move("bottom", turn=lambda t: -9 * dx * math.sin(math.pi * _u(t, at, dur * 0.7))), Move(x=lambda t: dx * far * way(t), y=lambda t: dy * far * 1.3 * way(t), show=lambda t: 1.0 if t < at + dur else 0.0)]
 
 
+@_sounds("pop", 0.5, 0.6)
 def shrink(at: float = 2.0, dur: float = 0.35) -> Move:
     """It swells for an instant and closes on itself."""
     e = resolve((0.6, -0.6, 0.75, 0.2))
@@ -250,6 +287,7 @@ def shrink(at: float = 2.0, dur: float = 0.35) -> Move:
     return Move(sx=s, sy=s, show=lambda t: 1.0 if t < at + dur else 0.0)
 
 
+@_sounds("whoosh", 0.7, 0.5)
 def topple(at: float = 2.0, dur: float = 0.9, side: str = "right") -> list[Move]:
     """It loses its balance, hangs by a corner and falls out of the frame."""
     dx, _ = _side(side)
@@ -260,6 +298,7 @@ def topple(at: float = 2.0, dur: float = 0.9, side: str = "right") -> list[Move]
     return [Move(corner, turn=q), Move(y=lambda t: 2600 * (max(0.0, t - at - dur * 0.55) ** 2) / (dur * 0.45) ** 2 * 0.8, show=lambda t: 1.0 if t < at + dur * 1.15 else 0.0)]
 
 
+@_sounds("rush", 0.8, 0.5)
 def sucked(at: float = 2.0, dur: float = 0.5, to: tuple[float, float] = (0.0, 900.0)) -> list[Move]:
     """Something at `to` (px from where it is) swallows it: it stretches towards there, turns and disappears."""
     e = resolve("expo_in")
@@ -402,6 +441,7 @@ def _bent(warps: Callable[[Extent], list[Any]]) -> Move:
 
 
 # ----------------------------------------------------------------------------- accents
+@_sounds("thump", 0.0, 0.5)
 def punch(at: float = 0.5, amount: float = 0.22, dur: float = 0.45) -> Move:
     """It grows at once on a word and comes back slowly."""
     e = resolve("out")
@@ -409,6 +449,7 @@ def punch(at: float = 0.5, amount: float = 0.22, dur: float = 0.45) -> Move:
     return Move(sx=s, sy=s)
 
 
+@_sounds("glass", 0.2, 0.7)
 def tada(at: float = 0.5, dur: float = 0.8) -> Move:
     """It shrinks, grows and trembles with joy: here it is."""
     def s(t: float) -> float:
@@ -417,23 +458,27 @@ def tada(at: float = 0.5, dur: float = 0.8) -> Move:
     return Move(sx=s, sy=s, turn=lambda t: 5 * math.sin(TAU * 5 * (t - at)) * math.sin(math.pi * _u(t, at + dur * 0.2, dur * 0.8)))
 
 
+@_sounds("boing")
 def rubber(at: float = 0.5, amount: float = 0.34) -> Move:
     """Pulled to the sides and let go: wide and tall take turns until it calms down."""
     k = lambda t: amount * math.exp(-5.2 * (t - at)) * math.sin(TAU * 2.7 * (t - at)) if t > at else 0.0
     return Move(sx=lambda t: 1 + k(t), sy=lambda t: 1 / (1 + k(t)))
 
 
+@_sounds("boing", 0.0, 0.7)
 def jello(at: float = 0.5, amount: float = 26) -> Move:
     """Somebody touched the pudding: the base stays and the rest comes and goes."""
     return _bent(lambda box: [bend(_Fn(lambda t: amount * _ring(t - at, 2.8, 3.6)), "y"), squash(_Fn(lambda t: 0.12 * _ring(t - at, 5.6, 4)))])
 
 
+@_sounds("clack", 0.0, 0.5)
 def nope(at: float = 0.5, dur: float = 0.5, amount: float = 34) -> Move:
     """No, no, no: from side to side, as a password that is wrong."""
     k = lambda t: math.sin(TAU * 3 * _u(t, at, dur)) * (1 - _u(t, at, dur)) ** 0.8
     return Move(x=lambda t: amount * k(t), turn=lambda t: 2.5 * k(t))
 
 
+@_sounds("thump", 0.7, 0.6)
 def hop(at: float = 0.5, height: float = 190, dur: float = 0.75, turn: float = 0.0) -> list[Move]:
     """It crouches, jumps, stretches in the air, lands and flattens. `at` is the start; it lands at 70 % of `dur`. `turn=360` for a somersault."""
     a, b = at + dur * 0.24, at + dur * 0.7
@@ -450,6 +495,7 @@ def hop(at: float = 0.5, height: float = 190, dur: float = 0.75, turn: float = 0
     return [Move("bottom", sy=lambda t: 1 - flat(t), sx=lambda t: 1 / (1 - flat(t))), Move(turn=lambda t: turn * resolve("in_out")(_u(t, a, b - a)) if t < b else 0.0), Move(y=lambda t: -up(t))]
 
 
+@_sounds("thump")
 def hit(at: float = 0.5, side: str = "left", power: float = 1.0) -> list[Move]:
     """Something strikes it from one side: it flies back a little, turns and returns to its place as a spring."""
     dx, dy = _side(side)
@@ -457,6 +503,7 @@ def hit(at: float = 0.5, side: str = "left", power: float = 1.0) -> list[Move]:
     return [Move("bottom", turn=lambda t: -13 * dx * k(t), sx=lambda t: 1 - 0.16 * abs(k(t) * dx)), Move(x=lambda t: -130 * dx * k(t), y=lambda t: -130 * dy * k(t))]
 
 
+@_sounds("boing", 1.0, 0.8)
 def tug(at: float = 0.5, dur: float = 0.5, point: tuple[float, float] = (1.0, 0.5), dx: float = 160, dy: float = -40, radius: float = 200) -> Move:
     """Somebody takes a corner (u, v of its box), pulls and lets go: only that part stretches, and then it whips back."""
     def k(t: float) -> float:

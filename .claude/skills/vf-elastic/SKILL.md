@@ -74,7 +74,7 @@ The voice of the laugh is **not** made by VectorFrames: it is a recording (a sou
 7. **The title stays whole** for 0.5 s at least. Movement goes around the reading.
 
 ## Check it
-`preview --count 32` over one scene shows the poses: each should be understood in silhouette. Then the numbers of `dissect` in `vf-kinetic`. Look at the blows: the hero must be flattest on the frame of the word.
+`dissect <film.py or project>` names, before rendering, the seconds in which nothing happens. `preview --count 32` over one scene shows the poses: each should be understood in silhouette. Then the numbers of `dissect` in `vf-kinetic`. Look at the blows: the hero must be flattest on the frame of the word.
 
 ## Traps
 - A hand in front of a face hides the joke: stop it at the side of the body, 250 px from its centre. A `glove` reaches 1.3 times its `size` from the wrist.

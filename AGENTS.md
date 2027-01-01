@@ -54,9 +54,7 @@ The review of a stage does not open until its skills have been read.
 | ShapeGuys: a shape, object or logo comes alive with eyes, brows, legs | `vf-shapeguys` | a scene, or a .gif or .svg |
 | The style is vector-irasutoya and there are people (the boss, a strongman, a baby, a grandmother...), or the user names the Elenco Irasutoya | `vf-characters` | the cast, in look.py |
 | Línea de Tiempo, a history in dates, a wait of years | `vf-timelines` | a scene, or a .gif or .svg |
-| Something always happens (Edición Cinética) | `vf-kinetic` | scenes, sound |
-| Rubber motion (Movimiento Elástico) | `vf-elastic` | a scene |
-| A song leads (Letra Viva) | `vf-lyrics` | scenes and mix |
+| Motion graphics: a dynamic video (Edición Cinética) | `vf-kinetic` first; it leads to `vf-elastic` (rubber) and `vf-lyrics` (a song) | scenes, sound |
 | The user names Movimientos Vivos, Cámara 3D, Shaders, Deformación Elástica, Trazos a Mano or Trucos Visuales, or anything moves, shines, bends, opens or breaks; **before writing keyframes** look at `python -m vectorframes moves` | `vf-motion-fx` | a scene, or a .gif or .svg |
 | To decide what is seen, **always written and reviewed before drawing** | `vf-storyboarding` | storyboard.md; later boards |
 | Whenever you write look.py or video.py | `vf-video-build` | scenes, MP4 |

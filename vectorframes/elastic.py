@@ -222,7 +222,9 @@ def groove(e: Element, beats: Sequence[float], *, x: float = 540, y: float = 150
 
     side = springy(Fn(lambda t: (-1) ** sum(b <= t for b in beats) * 3.2 * swing if beats and t >= beats[0] else 0.0), 2.2, 0.35)
     name = id or f"{e.id}_gr"
-    return Group(name, x=x, y=y, rotation=side, scale_y=Fn(tall), scale_x=Fn(lambda t: tall(t) ** -0.8), children=[Group(f"{name}i", x=-x, y=-y, children=[e])])
+    out = Group(name, x=x, y=y, rotation=side, scale_y=Fn(tall), scale_x=Fn(lambda t: tall(t) ** -0.8), children=[Group(f"{name}i", x=-x, y=-y, children=[e])])
+    out.beaten = beats
+    return out
 
 
 def carried(traveller: Element, dx: float = 0.0, dy: float = 0.0) -> tuple[Anim, Anim]:

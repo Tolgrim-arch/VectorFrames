@@ -5,7 +5,7 @@ Open every `review/scene_*.png` in order. For each important movement also open 
 - [whole] Told in one sentence by someone who has just seen it, what is this video about, and is it what the story intended?
 - [motion] Which movement has no cause or meaning, and which important event has too little preparation or time to be seen?
 - [spacing] In the consecutive frames of the main event, how is the distance distributed, and does it correspond to its weight?
-- [still] Where is there real stillness, and what does it let the viewer understand?
+- [still] Where is there real stillness, and what does it let the viewer understand? (With Edición Cinética: where does only the background move, and what is read there?)
 - [continuity] Between which scenes does something jump, change size or light, or disappear without a reason?
 - [faithful] What was lost or watered down between the storyboard and these frames?
 - [sound] For each sound cue, which visible event or intention justifies it? Which one would nobody miss?

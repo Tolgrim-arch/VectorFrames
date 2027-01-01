@@ -112,7 +112,7 @@ TOOLS = (
          "a whole video in which something happens in every frame: living backgrounds, walls of words, inflated letters, figures that roll, blurred joins, and the sound of each strike", ("vf-kinetic", "", "")),
     Tool("Movimiento Elástico", ("elastic motion", "rubber hose", "animacion elastica", "movimiento expresivo", "dibujo animado", "letras que rebotan", "personaje de goma", "transicion liquida"), "vectorframes.elastic",
          "anything moves with weight and temper: journeys that gather, stretch and bounce, limbs of rubber, a shape that becomes others, letters with a body, whole characters, liquid transitions", ("vf-elastic", "", "")),
-    Tool("Letra Viva", ("living lyrics", "lyric video", "video de letras", "video con letra", "letras de cancion", "video musical", "amv", "palabras deformadas"), "vectorframes.lyric",
+    Tool("Letra Viva", ("living lyrics", "lyric video", "video de letras", "video con letra", "letras de cancion", "video musical", "amv", "anime edit", "al ritmo de esta cancion", "al ritmo de mi cancion", "sobre esta cancion", "con la letra de la cancion", "palabras deformadas"), "vectorframes.lyric",
          "a video cut on a song that exists: words bent to fill the frame on each beat, syllables sung in colour, neon silhouettes that dance, flashes of two colours, worlds split in two, skies that jump", ("vf-lyrics", "", "")),
     Tool("Partículas", ("particles",), "vectorframes.particles", "confetti, sparks, dust, shock waves, rays and snow", (*_DRAW, "`vectorframes.particles`"), True),
     Tool("Hecho a Mano", ("handmade", "hand made", "acabado a mano", "gouache"), "finish=", "a painted, cut-paper, chalk or trembling surface on the element you choose", (*_DRAW, "`finish=`"), True),
@@ -141,6 +141,8 @@ SEEN: dict[str, str] = {
     "energia-y-magia": rf"(?:{_GO}) (?:\w+ ){{0,4}}portal|portal (?:que|se abre|brillante|morado|azul|verde)|(?:destellos|halo de luz|hechizo|luciernagas)|(?:desapare\w+|convier\w+|conviert\w+|desvane\w+) (?:\w+ )?en luz|through a portal",
     "efectos-espectaculares": rf"meteoritos?|asteroides?|tsunami{_AS}|maremoto|volcan(?:es)?|eclipse|(?:flot\w+) (?:\w+ ){{0,2}}sin peso|meteor",
     "efectos-de-destruccion": rf"explosion(?:es)?{_AS}|explot(?:a|e|an|en|ar|ando)|incendi(?:o|a|e|ar|arse|ado|ada)|en llamas|(?:se )?(?:derrumb|desmoron)\w+|terremoto|escombros|grietas|humo|explod(?:e|es|ing)|on fire|earthquake",
+    "edicion-cinetica": r"motion graphics?|(?:\w+ )?(?:dinamic|adictiv|energic|cinetic|dopamin|frenetic)\w+|ritmo (?:rapido|frenetico)|mucho (?:movimiento|ritmo)|fast paced|high energy|addictive",
+    "movimiento-elastico": r"(?:movimientos?|animaci\w+|personajes?|graphics|video|short|formas?|letras) (?:\w+ ){0,2}(?:elastic|expresiv)\w+|como (?:de )?(?:goma|chicle)|(?<!deformacion )(?<!deformaciones )(?<!goma )(?<!cama )(?<!banda )elastic[oa]s?|bouncy|cartoony",
 }
 _TOLD = (r"\b(?:sobre|about|acerca de|explica\w*|explain\w*|cuent\w+|historia de|por que|why|how|como (?:se|funciona|nace|ocurre)|que es|que son|(?:habla|trata)\w* de(?:l)?|(?:video|short|reel|tiktok|clip)s? (?:de|del) (?!terror|miedo|humor|suspenso))\b")
 _ASIDE = r"\b(?:y que|con|donde|mientras|en el que|en la que|with|where|while|usa|usando)\b"
@@ -255,6 +257,11 @@ def read(name: str, project: str | Path | None = None) -> str:
         now = of(project)
         if t not in now:
             _write_brief(Path(project) / "brief.md", [*now, t])
+            from vectorframes import beats
+            from vectorframes.project import LIVELY, wire
+
+            if t.slug in LIVELY and not beats.is_pulse(project):
+                wire(project)
         skills.record_read(project, f"tool/{t.slug}", path)
     kept = f"\nApproved by the user ({t.approved}): use it as it is. A change of its look needs their word; a new option that leaves the old look as it was does not." if t.approved else ""
     return f"# {t.name}: {t.what}{kept}\nIn code: {t.code}. Seen in: python -m vectorframes preview examples/tools.py\n\n{text}\n\n[end of {t.name}, from {path}]"

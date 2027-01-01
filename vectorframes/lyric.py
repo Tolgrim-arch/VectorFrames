@@ -176,6 +176,7 @@ def word(id: str, text: str | Sequence[tuple[float, str]], at: float = 0.0, *, x
         elif lit:
             paint = colours((0, lit), (a + 0.449, lit, "hold"), (a + 0.45, paint, "hold"))
         g.add(Path(f"{id}_{k}", d=Outline(functools.partial(outline, k)), fill=paint, stroke=stroke, stroke_width=stroke_width, opacity=_window(a, None if leave is None else leave + 0.13)))
+    g.beaten = list(beats)
     if sound:
         loud = 1.0 if h > 250 else 0.5
         heard(g, Hit(at + (0.13 if by in ("rise", "drop") else 0.0), sound, x, loud), *(Hit(a, "tick", x, 0.6) for a, s in parts[1:] if s.strip()))
@@ -210,8 +211,7 @@ def flash(id: str, at: float, subjects: Sequence[Element], colors: Sequence[tupl
 
 def _mute(e: Element) -> Element:
     for q in e.iter():
-        if getattr(q, "sounds", None):
-            q.sounds = []
+        q.sounds, q.struck, q.beaten = [], [], []
     return e
 
 
@@ -302,4 +302,75 @@ def hours(id: str, when: Sequence[tuple[float, str]], *, y: float = 0, h: float 
     return g
 
 
-__all__ = ["ARRIVALS", "HOURS", "SHAPES", "doodles", "flash", "hours", "split", "word"]
+# ----------------------------------------------------------------------------- the film to begin from
+class Cuts:
+    """The seconds of a song, seen from each scene. cuts: where the scenes begin, and the end. `c.long(k)` lasts scene k, `c.on(k)` are its beats and `c.at(k, 12.4)` a second of the song, in its own seconds."""
+
+    def __init__(self, cuts: Sequence[float], beats: Sequence[float]) -> None:
+        self.cuts, self.beats = [round(round(t * 30) / 30, 5) for t in cuts], list(beats)
+
+    def __len__(self) -> int:
+        return len(self.cuts) - 1
+
+    def long(self, k: int) -> float:
+        return round(self.cuts[k + 1] - self.cuts[k], 5)
+
+    def on(self, k: int) -> list[float]:
+        return [round(b - self.cuts[k], 3) for b in self.beats if self.cuts[k] - 0.02 <= b < self.cuts[k + 1] - 0.1]
+
+    def at(self, k: int, t: float) -> float:
+        return t - self.cuts[k]
+
+
+FILM = '''"""A film on a song. Skill: vf-lyrics. Change WORDS, then each scene for one of its own: the loop is only so that it moves from the first minute.
+
+    python -m vectorframes preview {film} --count 32
+    python -m vectorframes dissect {film}                       # where nothing strikes, before rendering
+    python -m vectorframes song {song} --over {film} --level 0.85 -o {mix}   # the song and every strike; this file finds it
+    python -m vectorframes render {film} --parts -o film.mp4
+"""
+
+from pathlib import Path
+
+from vectorframes import Composition, Scene
+from vectorframes.composition import Audio
+from vectorframes.kinetic import backdrop, handheld, join
+from vectorframes.lyric import Cuts, word
+
+CUTS = {cuts}      # each one on a strong accent of the song, and the end
+BEATS = {beats}
+c = Cuts(CUTS, BEATS)
+WORDS = {words}      # one for each scene: words of your own. Or [(second, "SYL"), (second, "LABLE")], in seconds of the scene: c.at(k, 12.4)
+LOOKS = [("#f0123c", "#1effc8", "waist", "over", "burst"), ("#fbfbfd", "#08080f", "flat", "slab", "dots"), ("#1200ff", "#d8ff00", "wedge", "burst", "stripes"),
+         ("#07060e", "#14ff8c", "belly", "rise", "squares"), ("#ffee22", "#ff1266", "arch", "drop", "waves")]      # background, letters, shape, by, backdrop
+
+scenes = []
+for k in range(len(c)):
+    ground, ink, shape, by, behind = LOOKS[k % len(LOOKS)]
+    on = c.on(k)
+    s = Scene(f"s{{k}}", c.long(k), ground, [backdrop(f"b{{k}}", behind, color=ink, opacity=0.25), word(f"w{{k}}", WORDS[k], 0.0, y=800, w=880, h=700, shape=shape, by=by, fill=ink, beats=[t for t in on if t > 0.2])])
+    scenes.append(handheld(s, kicks=on))
+composition = Composition(scenes=join(scenes, "cut"), shutter=0.5)
+if (mix := Path(__file__).with_name("mix.m4a")).is_file():
+    composition.audio = Audio(str(mix))
+'''
+
+
+def scaffold(song: Any, out: str) -> str:
+    """Write the first version of a film for a song that `rhythm.beats` has read: a cut on its strong accents, every 1 to 3 seconds."""
+    from pathlib import Path as File
+
+    f = File(out)
+    if f.exists():
+        raise FileExistsError(f"{f} exists already: choose another name, or delete it to begin again")
+    cuts, end = [0.0], int(song.duration * 30) / 30
+    while end - cuts[-1] > 3:
+        near = [(s + 0.15 * (kind == "both"), t) for t, s, kind in song.accents if cuts[-1] + 1 <= t <= min(cuts[-1] + 3, end - 1)]
+        cuts.append(round(max(near)[1] if near else cuts[-1] + 2, 2))
+    cuts.append(round(end, 4))
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(FILM.format(film=f, mix=f.with_name("mix.m4a"), song=song.path, cuts=cuts, beats=song.beats, words=[["UNO", "DOS", "TRES", "CUATRO", "CINCO", "SEIS", "SIETE", "OCHO"][k % 8] for k in range(len(cuts) - 1)]), encoding="utf-8")
+    return str(f)
+
+
+__all__ = ["ARRIVALS", "HOURS", "SHAPES", "Cuts", "doodles", "flash", "hours", "scaffold", "split", "word"]

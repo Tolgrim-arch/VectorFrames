@@ -2,6 +2,7 @@
 
     python -m vectorframes dissect reference.mp4 --sheet frames.jpg --fps 6
     python -m vectorframes dissect mine.mp4 --against reference.mp4
+    python -m vectorframes dissect film.py                                     # before rendering: where nothing strikes
 
 Cuts are only half of the story: where the camera whips or things fly in, no frame is a cut, and yet the picture strikes. So it measures strikes (bursts of change) and rests.
 The voice is in the centre of the stereo, and what the two ears hear differently (`side`) is music and effects: that is how the effects of a narrated video can be timed. Needs ffmpeg and numpy.
@@ -11,10 +12,13 @@ It does not say whether the video is good, and it has not heard it.
 from __future__ import annotations
 
 import io
+import itertools
 import re
 import subprocess
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 FPS = 30                                                                       # every video is measured at the same rate, or a 60 fps one would seem calmer
 SR, HOP = 22050, 220
@@ -122,6 +126,44 @@ def measure(path: str | Path) -> Dissection:
     _picture(d)
     _sound(d)
     return d
+
+
+HOLE, STILL = 1.5, 0.3                                                         # seconds without a strike, and without any change, that are too many for this kind of film
+
+
+def plan(comp: Any) -> str:
+    """The rhythm of a film of ours before it is rendered, in seconds and not in minutes: what strikes in each scene, where nothing does, and where the picture stops.
+    It knows what the pieces say (`kinetic.hits`) and the cuts; a movement written with keyframes alone strikes without its knowing."""
+    from vectorframes.kinetic import hits, strikes
+
+    found, every, lines, todo, total = hits(comp), strikes(comp), [], [], 0
+    for k, (sc, (a, b)) in enumerate(zip(comp.scenes, comp.windows(), strict=True)):
+        marks = [a] if k else []
+        for at in every:
+            if a <= at < b and (not marks or at - marks[-1] > 0.25):
+                marks.append(at)
+        total += len(marks)
+        edges = [a, *marks, b]
+        for p, q in itertools.pairwise(edges):
+            if q - p > HOLE:
+                todo.append(f"{sc.id}: nothing strikes from {p - a:.2f} to {q - a:.2f} s of the scene ({p:.1f}-{q:.1f} of the film): something that enters, punch_in or flip, on a word")
+        n, still, since = int((b - a) * 10), 0.0, 0.0
+        was, run = None, 0.0
+        for i in range(n):
+            t = i / 10
+            now = hash("".join(e.to_svg(t, "") for e in sc.elements))
+            run = run + 0.1 if now == was else 0.0
+            if run > still:
+                still, since = run, t - run
+            was = now
+        if still > STILL:
+            todo.append(f"{sc.id}: the picture is the same from {since:.1f} to {since + still:.1f} s of the scene: a `backdrop`, or `breathe()` on what stays")
+        kinds = Counter(h.kind for h in found if a <= h.at < b)
+        lines.append(f"  {sc.id:<14} {a:6.2f}-{b:<6.2f} {len(marks):>2} strikes   {', '.join(f'{v} {n}' for n, v in kinds.most_common()) or 'nothing is heard'}")
+    if (slams := sum(h.kind == "slam" for h in found)) > max(3, comp.duration / 5):
+        todo.append(f"{slams} slams: when everything is the largest blow, nothing is. Keep it for the words that turn the story")
+    return "\n".join([f"{comp.duration:.1f} s, {len(comp.scenes)} scenes, a strike every {comp.duration / max(1, total):.2f} s (0.7 to 1.2 in a film that never rests)", *lines,
+                      *(["To look at:", *(f"  - {x}" for x in todo)] if todo else ["No holes."]), "This counts what strikes. It does not say that it is well drawn: preview --count 32, and open it."])
 
 
 def strikes_sheet(d: Dissection, out: str | Path, *, rows: int = 12, width: int = 170) -> list[Path]:

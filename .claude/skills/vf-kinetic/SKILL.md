@@ -5,6 +5,14 @@ description: Fast, addictive shorts where every frame moves and every strike is 
 
 # Edición Cinética: something happens in every frame
 
+**This is the door to motion graphics.** Three skills share one engine, and their pieces mix in one film:
+| What leads | Read | Begins with |
+|---|---|---|
+| a voice, a list, figures, news with energy | this one | `new`: video.py and sound_design.py already have `join`, `shutter` and `score` |
+| a character, a logo or a thing with temper | this one, then `vf-elastic` | the same |
+| a song that exists, and nobody narrates | `vf-lyrics` alone | `song song.mp3 --film film.py`: a film that already moves on it |
+Names and arguments of all of it: `python -m vectorframes moves kinetic`, `moves elastic`, `moves lyric`.
+
 For videos that must hook by pure movement: lists, curiosities, games, repositories, news with energy. Not for grief, terror that waits, or a slow explanation: there, `vf-motion-design` rules and stillness is worth more.
 
 **What it is made of** (measured in a reference that works: `docs/research/KINETIC.md`): a strike every 0.9 s, never more than 0.3 s at rest, 98 % of the frames moving, and only one strike in seven is a clean cut. The energy is *inside* and *between* the scenes, not in cutting more.
@@ -25,7 +33,7 @@ composition.overlay(*caption_elements(words, "kinetic"))                        
 ```
 Sound, in sound_design.py: `from vectorframes.kinetic_sound import score` and `score(design, composition)`. Every piece knows when it strikes and how that sounds: **do not write those cues by hand**.
 
-**In a project with a storyboard**, after `composition = board.build(...)`: `composition.scenes = join(composition.scenes, "whip:left", "zoom")` and `composition.shutter = 0.8`, with transitions `cut` in storyboard.md. In sound_design.py, `score(design, video["composition"])`. `flip` and `punch_in` on `composition.scenes[i]` go before `join`.
+**In a project with a storyboard** all this is already written (`new` with "dinámico", "motion graphics"...; or `tools edicion-cinetica --project <slug>` before you touch video.py). Transitions are `cut` in storyboard.md; `flip` and `punch_in` on `composition.scenes[i]` go before `join`.
 
 The order is always `flip`, `punch_in`, `join`. No length changes: words stay on their words. Complete film of 12 scenes: `examples/kinetic.py`.
 
@@ -42,7 +50,7 @@ The order is always `flip`, `punch_in`, `join`. No length changes: words stay on
 | `flip(scene, (second, colour))` | a turn in what is said: but, no, suddenly | clack |
 | `join(scenes, ...)`: `whip:left/right/up/down`, `push`, `zoom:x,y`, `flood:x,y`, `wipe`, `goo:left/right/up/down`, `cut` | every change of scene. `zoom` and `flood` begin in the thing that causes them | whoosh, rush |
 
-Anything else moves with `animate(...)` of `vf-motion-fx` and is heard with `heard(card, Hit(0.4, "thump"))`. Kinds: whoosh, rush, thump, slam, tick, clack, pop, roll, glass, boing. Characters, morphing and letters with a body: `vf-elastic`.
+Anything else moves with `animate(...)` of `vf-motion-fx`, **and its blow is heard alone** (`drop` a thump, `pop` a pop). `heard(animate(...), Hit(0.4, "slam"))` replaces that sound; `animate(..., sound=False)` is silence. Kinds: whoosh, rush, thump, slam, tick, clack, pop, roll, glass, boing. Characters, morphing and letters with a body: `vf-elastic`.
 
 ## How to build it
 1. **One idea per phrase**: a scene of 1.5 to 4 s for each. Write next to each scene its strikes: the entrance, the word that matters, the turn. If a scene has 1.5 s without one, give it a `punch_in`, a `flip` or something that enters **on a word**.
@@ -61,6 +69,7 @@ Anything else moves with `animate(...)` of `vf-motion-fx` and is heard with `hea
 
 ## Check it, with numbers
 ```
+python -m vectorframes dissect my-video                       # seconds, before any render: where nothing strikes or the picture stops
 python -m vectorframes preview my-video --count 40 --real     # the blur and the filters as the browser paints them
 python -m vectorframes dissect out/video.mp4 --sheet frames.jpg --fps 6
 python -m vectorframes dissect out/video.mp4 --against reference.mp4

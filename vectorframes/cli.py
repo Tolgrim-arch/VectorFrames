@@ -634,9 +634,10 @@ def _main(argv: list[str] | None = None) -> int:
     so = sub.add_parser("song", help="the beats, the strongest attacks and the passages of a song (or of a video) that already exists, to cut and to sing on them")
     so.add_argument("audio")
     so.add_argument("--over", metavar="FILM", help="a film of ours: write the song with the sound of everything that strikes in it (-o)")
+    so.add_argument("--film", metavar="FILM", help="write a film that already moves on this song, to change scene by scene: cuts on its accents, words that jump on its beats")
     so.add_argument("-o", "--out", default="mix.m4a")
     so.add_argument("--level", type=float, default=0.55, help="of the strikes: 0.85 over a dense song")
-    ds = sub.add_parser("dissect", help="take any MP4 apart (a reference or our own): how alive it is, its strikes and rests, which are heard, loudness, and its frames in order; --against compares two")
+    ds = sub.add_parser("dissect", help="take any MP4 apart (a reference or our own), or read a film of ours before it is rendered (a project or a .py: where nothing strikes): how alive it is, its strikes and rests, which are heard, loudness, and its frames in order; --against compares two")
     ds.add_argument("video")
     ds.add_argument("--against", metavar="MP4", help="another video, to compare the figures side by side")
     ds.add_argument("--sheet", metavar="JPG", help="its frames in order, 48 in each image")
@@ -817,6 +818,11 @@ def _main(argv: list[str] | None = None) -> int:
     if a.cmd == "dissect":
         from vectorframes import dissect
 
+        if Path(a.video).suffix == ".py" or not Path(a.video).suffix:
+            if a.against or a.sheet or a.strikes:
+                raise ValueError("--against, --sheet and --strikes need an MP4: render first (`render <film> --quality draft`)")
+            print(dissect.plan(load(str(resolve_script(a.video)))))
+            return 0
         found = dissect.measure(a.video)
         print(found.report(dissect.measure(a.against) if a.against else None))
         for page in dissect.strikes_sheet(found, a.strikes) if a.strikes else ():
@@ -832,7 +838,12 @@ def _main(argv: list[str] | None = None) -> int:
 
             print(over_song(load(a.over), a.audio, a.out, level=a.level))
             return 0
-        print(rhythm.beats(a.audio).report())
+        found = rhythm.beats(a.audio)
+        print(found.report())
+        if a.film:
+            from vectorframes.lyric import scaffold
+
+            print(f"\n{scaffold(found, a.film)}: it already moves. Change its words and its scenes. Look: python -m vectorframes preview {a.film} --count 32")
         return 0
     if a.cmd == "rhythm":
         from vectorframes import rhythm
@@ -986,6 +997,8 @@ def _main(argv: list[str] | None = None) -> int:
             print("Format: pulse (no voice, everything on the beat: the plan is beats.md, the skill vf-pulse). If they do want a voice: delete the folder and use --format voice")
         if tools := catalog.of(d):
             print(f"Tools: {', '.join(t.name for t in tools)}")
+            if any(t.slug == "letra-viva" for t in tools) and not beats.is_pulse(d):
+                print("If a song leads and nobody narrates, these stages are not needed: python -m vectorframes song <audio> --film <film.py> writes the film to begin from (vf-lyrics)")
         if repo := github.named_in(a.request):
             print(f"Repository: its figures, with source and date: python -m vectorframes repo {repo} --project {d}")
         for hint in catalog.hints(d):

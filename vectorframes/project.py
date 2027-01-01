@@ -189,6 +189,39 @@ if __name__ == "__main__":
 }
 
 
+# What a video with the motion graphics of `vf-kinetic`, `vf-elastic` and `vf-lyrics` always needs: nobody should have to remember it.
+LIVELY = ("edicion-cinetica", "movimiento-elastico", "letra-viva")
+_WIRES = {
+    "look.py": ('CAPTIONS = "clean" ', 'CAPTIONS = "kinetic" '),
+    "video.py": ("composition.audio =", """
+# Motion graphics (vf-kinetic). In storyboard.md the transitions are `cut`. Here, in this order: flip(composition.scenes[i], ...), punch_in(composition.scenes[i], ...), and then join.
+composition.scenes = join(composition.scenes, "whip:left", "zoom", "whip:up", "flood")  # one for each cut, or fewer that take turns; a scene lasts 0.5 s or more
+composition.shutter = 0.8  # the blur of a camera; 0 while you look at positions
+composition.audio ="""),
+    "sound_design.py": ('if __name__ ==', """score(design, video["composition"])  # the blow of every piece and every `animate`, on its frame
+
+if __name__ =="""),
+}
+
+
+def wire(project: str | Path) -> bool:
+    """Give a project that is still as `new` left it the joins, the shutter, the captions and the sound of motion graphics."""
+    d, done = Path(project), False
+    for fn, (old, new) in _WIRES.items():
+        f = d / fn
+        text = f.read_text(encoding="utf-8") if f.is_file() else ""
+        if fn != "look.py" and ("def " in text or "kinetic" in text) or text.count(old) != 1:
+            continue
+        text = text.replace(old, new.lstrip("\n") if fn != "video.py" else new)
+        if fn == "video.py":
+            text = text.replace("from vectorframes.project import", "from vectorframes.kinetic import join\nfrom vectorframes.project import")
+        elif fn == "sound_design.py":
+            text = text.replace("from vectorframes.project import", "from vectorframes.kinetic_sound import score\nfrom vectorframes.project import")
+        f.write_text(text, encoding="utf-8")
+        done = True
+    return done
+
+
 def new_project(root: str | Path, name: str, *, request: str = "", language: str = "es", ask: str = "", mode: str = "", deliver: str = "video", style: str = "", format: str = "") -> Path:
     """style: a name of styles/; without it, the one that the request names, if it names one. format: "pulse" (no voice, on the beat) or "voice"; without it, what the style or the request asks for."""
     from vectorframes import beats, recipes
@@ -217,6 +250,8 @@ def new_project(root: str | Path, name: str, *, request: str = "", language: str
     pixels = any(styles.names()[n].get("format") == "pulse" for n in both)
     if format == "pulse" or (not format and (pixels or beats.asked_in(request))):
         beats.scaffold(d, name, mixed=len(both) > 1, sharp=not pixels, recipe=recipe)
+    elif any(t.slug in LIVELY for t in catalog.of(d)):
+        wire(d)
     return d
 
 

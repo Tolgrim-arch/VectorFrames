@@ -11,10 +11,10 @@ For a video whose time is given by a song or a speech that already exists: lyric
 
 ## 1. Know the song, without hearing it
 ```
-python -m vectorframes song song.mp3                          # beats, accents with their strength, passages
+python -m vectorframes song song.mp3 --film film.py           # beats, accents with their strength, passages; and a film that already moves on them
 python -m vectorframes dissect reference.mp4 --strikes s.jpg  # if there is a reference: six frames of each strike. Open it before imitating anything
 ```
-Write three lists at the top of the file: CUTS (seconds of the scenes, each one on a strong accent, rounded to the frame), BEATS, and the words with the second of each syllable. Times come from the accents or from the user: you cannot hear the words.
+`film.py` has CUTS on the strong accents, BEATS, one word for each scene and `c = Cuts(CUTS, BEATS)`: `c.long(k)` lasts scene k, `c.on(k)` are its beats, `c.at(k, 12.4)` a second of the song. Correct CUTS, write the words with the second of each syllable, and replace the scenes one by one. Times come from the accents or from the user: you cannot hear the words.
 **Rights**: the words of a song and its recording belong to somebody. Write words of your own over its rhythm, unless the user has the licence; keep the audio out of the repository; say at delivery that the film cannot be published with that music without permission.
 
 ## 2. Ready to copy
@@ -60,7 +60,7 @@ Complete film, 15 scenes: `examples/lyrics.py`.
 6. **A story of three lines** holds it together: who, what they want, what goes wrong; the last shot answers the first.
 
 ## 5. Check it
-`python -m vectorframes render film.py --scenes wall,strike` paints two scenes with their sound in a minute; `render film.py --parts` the whole film, and later only what has changed. Then `dissect film.mp4 --against reference.mp4` and `safe film.mp4`.
+`python -m vectorframes render film.py --scenes wall,strike` paints two scenes with their sound in a minute; `render film.py --parts` the whole film, and later only what has changed. `dissect film.py` says before that where nothing strikes. Then `dissect film.mp4 --against reference.mp4` and `safe film.mp4`.
 | Measure | Target |
 |---|---|
 | frames that move | over 95 % |

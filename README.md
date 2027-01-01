@@ -912,6 +912,8 @@ python -m vectorframes boards my-video            # visual storyboard -> review/
 python -m vectorframes safe my-video              # your frames inside TikTok, Reels and Shorts, and which texts they hide (also an MP4 or a picture; --video)
 python -m vectorframes styles                     # named looks; `styles vecinos` prints one, `new --style vecinos` starts with it
 python -m vectorframes tools                      # named tools; `tools mano-gigante` explains one, `--project my-video` adds it to the brief
+python -m vectorframes song song.mp3 --film film.py   # a film that already moves on that song, to change scene by scene
+python -m vectorframes dissect film.py             # before rendering: in which seconds nothing happens
 python -m vectorframes moves                      # every ready movement, shader, deformation, 3D camera, stroke and trick; `moves zipper` tells how to use one
 python -m vectorframes reference a.jfif b.webp     # pictures that you give as a reference: PNGs, one sheet, their colours and what their shadows multiply
 python -m vectorframes gif picture.py               # an animated GIF of an illustration, or of a part of a video (--from, --to); `--cover 1.5` when the first frame is empty

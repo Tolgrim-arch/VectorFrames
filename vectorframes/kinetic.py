@@ -47,15 +47,29 @@ def heard(e: Element, *hits: Hit) -> Element:
     return e
 
 
+def _struck(e: Element) -> list[Hit]:
+    """What an element strikes: its own Hits, or else those of the movements that `animate` gave it."""
+    if own := getattr(e, "sounds", []):
+        return own
+    x = getattr(e, "struck_x", 0.0) + (e.x if isinstance(e.x, int | float) else 0.0)
+    return [Hit(at, kind, x if 60 <= x <= W - 60 else W / 2, gain, dur) for at, kind, gain, dur in getattr(e, "struck", [])]
+
+
 def hits(comp: Composition) -> list[Hit]:
     """All that is heard in a composition, in the seconds of the video."""
     out = []
     for sc, (a, _) in zip(comp.scenes, comp.windows(), strict=True):
         for e in sc.all_elements():
-            out += [Hit(a + h.at, h.kind, h.x, h.gain, h.dur, h.toward) for h in getattr(e, "sounds", []) if h.at < sc.duration + 0.05]
+            out += [Hit(a + h.at, h.kind, h.x, h.gain, h.dur, h.toward) for h in _struck(e) if h.at < sc.duration + 0.05]
     for e in (x for o in comp.overlays for x in o.iter()):
-        out += getattr(e, "sounds", [])
+        out += _struck(e)
     return sorted(out, key=lambda h: h.at)
+
+
+def strikes(comp: Composition) -> list[float]:
+    """The seconds in which something strikes, heard or only seen (the beats of `handheld`, `groove` and `word`)."""
+    seen = [a + b for sc, (a, _) in zip(comp.scenes, comp.windows(), strict=True) for e in sc.all_elements() for b in getattr(e, "beaten", []) if b < sc.duration]
+    return sorted([h.at for h in hits(comp)] + seen)
 
 
 def _shown(at: float) -> Any:
@@ -359,6 +373,7 @@ def handheld(scene: Scene, *, kicks: Sequence[float] = (), push: float = 0.06, s
     drift = lambda t, f, p: sway * (0.6 * math.sin(math.tau * f * t + p) + 0.4 * math.sin(math.tau * 2.3 * f * t + 2 * p))
     at = lambda t, size, p, d: min(0.0, max(size * (1 - zoom(t)), p * (1 - zoom(t)) + d))                            # the edge of the scene is never seen
     _wrap(scene, f"{scene.id}hand", x=Fn(lambda t: at(t, W, x, drift(t, 0.43, phase))), y=Fn(lambda t: at(t, H, y, drift(t, 0.37, phase + 1))), scale_x=Fn(zoom), scale_y=Fn(zoom))
+    scene.elements[0].beaten = list(kicks)                                     # seen and not heard: `dissect film.py` counts them
     return scene
 
 
@@ -372,8 +387,7 @@ def flip(scene: Scene, *to: tuple[float, str]) -> Scene:
 # ----------------------------------------------------------------------------- joins between scenes
 def _quiet(e: Element) -> Element:
     for x in e.iter():
-        if getattr(x, "sounds", None):
-            x.sounds = []
+        x.sounds, x.struck, x.beaten = [], [], []
     return e
 
 
@@ -498,4 +512,4 @@ def _wrap(sc: Scene, id: str, **kw: Any) -> None:
     sc.elements[0].marks = ("frame",)
 
 
-__all__ = ["JOINS", "LETTERS", "TILES", "Halftone", "Hit", "backdrop", "balloon", "flip", "handheld", "heard", "hits", "join", "letters", "mosaic", "odometer", "punch_in", "type_wall"]
+__all__ = ["JOINS", "LETTERS", "TILES", "Halftone", "Hit", "backdrop", "balloon", "flip", "handheld", "heard", "hits", "join", "letters", "mosaic", "odometer", "punch_in", "strikes", "type_wall"]

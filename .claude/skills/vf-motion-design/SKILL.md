@@ -10,7 +10,7 @@ Movement tells what a thing weighs, what pushed it, and what matters now. A thin
 ## For each scene
 1. Read `Happens`. List the events in order, with their causes. That is the choreography; there is nothing to add yet.
 2. For each event decide: **who starts it, how heavy it is, how it stops**. Those three answers give duration, curve and distance (`references/timing.md`).
-3. Decide what stays still. Movement is only seen against stillness.
+3. Decide what stays still. Movement is only seen against stillness. (With Edición Cinética in brief.md nothing stops: the contrast is fast against slow, and `vf-kinetic` rules.)
 4. Place the important instant on its word with `s.T("word")`, and what prepares it *before* that word.
 5. Look at it in consecutive frames:
 ```
