@@ -187,6 +187,8 @@ def verify_video(path: Path, comp: Composition) -> list[str]:
     streams = {s["codec_type"]: s for s in info.get("streams", [])}
     video, dur = streams.get("video", {}), float(info.get("format", {}).get("duration", 0))
     print(f"{path}: {video.get('width')}x{video.get('height')}, {dur:.2f} s, audio: {'yes' if 'audio' in streams else 'no'}")
+    if path.is_file() and (size := path.stat().st_size / 1e6) > 7:
+        print(f"{size:.0f} MB. Google Drive's connector refuses more than about 7: `python -m vectorframes export {path}` makes that copy")
     bad = []
     if (video.get("width"), video.get("height")) != (comp.width, comp.height):
         bad.append(f"size is not {comp.width}x{comp.height}")

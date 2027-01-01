@@ -39,3 +39,16 @@ def test_a_draft_renders_half_the_frames_at_a_quarter_of_the_work(tmp_path):
                            capture_output=True, text=True, check=True).stdout.strip()
     assert probe.split(",")[:3] == ["1080", "1920", "15/1"]
     assert int(probe.split(",")[3]) == 60
+
+
+def test_a_heavy_video_says_how_to_make_its_light_copy(tmp_path, capsys):
+    from vectorframes import Composition
+    from vectorframes.cli import verify_video
+
+    heavy, light = tmp_path / "heavy.mp4", tmp_path / "light.mp4"
+    heavy.write_bytes(bytes(8_000_000))
+    light.write_bytes(bytes(1000))
+    verify_video(light, Composition())
+    assert "export" not in capsys.readouterr().out
+    verify_video(heavy, Composition())
+    assert f"export {heavy}" in capsys.readouterr().out
