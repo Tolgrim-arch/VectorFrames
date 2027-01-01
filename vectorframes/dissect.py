@@ -124,6 +124,34 @@ def measure(path: str | Path) -> Dissection:
     return d
 
 
+def strikes_sheet(d: Dissection, out: str | Path, *, rows: int = 12, width: int = 170) -> list[Path]:
+    """What each strike is made of: a row for each one, with the frame before it, the first four after it and the one in which it rests. The cheapest way to read how a reference arrives, flattens and settles."""
+    from PIL import Image, ImageDraw
+
+    after = (-2, 0, 1, 2, 4, 7)                                                # in frames of a thirtieth
+    raw = _ff("-v", "error", "-i", d.path, "-map", "0:v:0", "-vf", f"fps={FPS},scale={width}:-2,format=rgb24", "-f", "rawvideo", "-").stdout
+    asked = _ff("-v", "error", "-i", d.path, "-map", "0:v:0", "-vf", f"scale={width}:-2", "-frames:v", "1", "-f", "image2pipe", "-c:v", "bmp", "-").stdout
+    w, h = Image.open(io.BytesIO(asked)).size
+    size, n = w * h * 3, len(raw) // (w * h * 3)
+    if not d.strikes:
+        raise RuntimeError(f"{d.path} has no strikes: look at it with --sheet")
+    out, pages, two = Path(out), [], 2                                         # two strikes side by side
+    out.parent.mkdir(parents=True, exist_ok=True)
+    for k in range(0, len(d.strikes), rows * two):
+        part = d.strikes[k:k + rows * two]
+        im = Image.new("RGB", (two * (len(after) * (w + 2) + 14), -(-len(part) // two) * (h + 16)), "#202020")
+        pen = ImageDraw.Draw(im)
+        for j, t in enumerate(part):
+            x0, y = j % two * (len(after) * (w + 2) + 14), j // two * (h + 16)
+            for c, q in enumerate(after):
+                i = max(0, min(n - 1, round(t * FPS) + q))
+                im.paste(Image.frombytes("RGB", (w, h), raw[i * size:(i + 1) * size]), (x0 + c * (w + 2), y + 14))
+                pen.text((x0 + c * (w + 2) + 2, y + 1), f"{t:.2f} s" if q == 0 else f"{q:+d}", fill="#ffe14a" if q == 0 else "white")
+        pages.append(out if len(d.strikes) <= rows * two else out.with_name(f"{out.stem}_{k // (rows * two) + 1}{out.suffix}"))
+        im.save(pages[-1])
+    return pages
+
+
 def sheet(path: str | Path, out: str | Path, *, fps: float = 2.0, start: float = 0.0, end: float | None = None, columns: int = 12, width: int = 150) -> list[Path]:
     """The frames in order, 48 in each image, with their second. At 6 per second one can read how a thing arrives; at 30, how it brakes."""
     from PIL import Image, ImageDraw

@@ -210,6 +210,21 @@ def perform(e: Element, *stops: Stop, feel: str | Feel = "jolly", id: str | None
     return out
 
 
+def groove(e: Element, beats: Sequence[float], *, x: float = 540, y: float = 1500, much: float = 1.0, swing: float = 1.0, feel: str | Feel = "jolly", id: str | None = None) -> Group:
+    """A body that has the song inside: on each of `beats` it sinks over its feet, springs back taller than it is and leans to the other side; between them it breathes. For any figure that is already in its place:
+    groove(ana.element(3), [0.4, 0.8, 1.2], x=540, y=1500), with (x, y) the point of the floor where it stands. much: the squash. swing: the leaning."""
+    f = feeling(feel)
+    beats = sorted(beats)
+
+    def tall(t: float) -> float:
+        before = max((math.exp(-((b - 0.05 - t) / 0.035) ** 2) for b in beats if 0 < b - t < 0.2), default=0.0)                  # it gathers just before
+        return 1 + much * (0.06 * f.gather * before - sum(0.16 * f.soft * math.exp(-f.calm * 0.9 * (t - b)) * math.cos(TAU * f.wobble * 0.8 * (t - b)) for b in beats if 0 <= t - b < 1) + 0.008 * math.sin(TAU * 0.45 * t))
+
+    side = springy(Fn(lambda t: (-1) ** sum(b <= t for b in beats) * 3.2 * swing if beats and t >= beats[0] else 0.0), 2.2, 0.35)
+    name = id or f"{e.id}_gr"
+    return Group(name, x=x, y=y, rotation=side, scale_y=Fn(tall), scale_x=Fn(lambda t: tall(t) ** -0.8), children=[Group(f"{name}i", x=-x, y=-y, children=[e])])
+
+
 def carried(traveller: Element, dx: float = 0.0, dy: float = 0.0) -> tuple[Anim, Anim]:
     """Where something that `perform` moves is, for what goes with it: x, y = carried(hero, 0, -120); label.x, label.y = springy(x), springy(y)."""
     val = lambda v, t: v.value(t) if isinstance(v, Anim) else float(v)
@@ -669,4 +684,4 @@ def bouncy_text(id: str, text: str, at: float, *, by: str = "jump", size: float 
     return g
 
 
-__all__ = ["FEELS", "SHAPES", "TEXTS", "Feel", "Pose", "Shifter", "Stop", "bouncy_text", "carried", "eyes", "glove", "hose", "perform", "springy", "tail", "toon"]
+__all__ = ["FEELS", "SHAPES", "TEXTS", "Feel", "Pose", "Shifter", "Stop", "bouncy_text", "carried", "eyes", "glove", "groove", "hose", "perform", "springy", "tail", "toon"]

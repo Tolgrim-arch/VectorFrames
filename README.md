@@ -406,39 +406,40 @@ Everything that an expert in After Effects or Alight Motion would do, ready to u
 <tr>
 <td align="center"><img src="docs/images/tools/motion/shaders-shine.gif" width="136" alt="brillo que cruza"><br><b>brillo que cruza</b><br><code>Shine</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-extrude.gif" width="136" alt="letras en bloque"><br><b>letras en bloque</b><br><code>extrude</code></td>
+<td align="center"><img src="docs/images/tools/motion/shaders-flat.gif" width="136" alt="silueta"><br><b>silueta</b><br><code>flat</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-outline.gif" width="136" alt="borde de sticker"><br><b>borde de sticker</b><br><code>outline</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-shadow.gif" width="136" alt="sombra"><br><b>sombra</b><br><code>shadow</code></td>
-<td align="center"><img src="docs/images/tools/motion/shaders-chroma.gif" width="136" alt="aberración cromática"><br><b>aberración cromática</b><br><code>chroma</code></td>
 </tr>
 <tr>
+<td align="center"><img src="docs/images/tools/motion/shaders-chroma.gif" width="136" alt="aberración cromática"><br><b>aberración cromática</b><br><code>chroma</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-glitch.gif" width="136" alt="interferencia"><br><b>interferencia</b><br><code>glitch</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-vhs.gif" width="136" alt="cinta VHS"><br><b>cinta VHS</b><br><code>vhs</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-scanlines.gif" width="136" alt="líneas de pantalla"><br><b>líneas de pantalla</b><br><code>scanlines</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-film.gif" width="136" alt="grano de película"><br><b>grano de película</b><br><code>film</code></td>
-<td align="center"><img src="docs/images/tools/motion/shaders-water.gif" width="136" alt="bajo el agua"><br><b>bajo el agua</b><br><code>water</code></td>
 </tr>
 <tr>
+<td align="center"><img src="docs/images/tools/motion/shaders-water.gif" width="136" alt="bajo el agua"><br><b>bajo el agua</b><br><code>water</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-heat.gif" width="136" alt="aire caliente"><br><b>aire caliente</b><br><code>heat</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-goo.gif" width="136" alt="gotas que se unen"><br><b>gotas que se unen</b><br><code>goo</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-dissolve.gif" width="136" alt="disolver"><br><b>disolver</b><br><code>dissolve</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-focus.gif" width="136" alt="enfoque"><br><b>enfoque</b><br><code>focus</code></td>
-<td align="center"><img src="docs/images/tools/motion/shaders-motion-blur.gif" width="136" alt="desenfoque de movimiento"><br><b>desenfoque de movimiento</b><br><code>motion_blur</code></td>
 </tr>
 <tr>
+<td align="center"><img src="docs/images/tools/motion/shaders-motion-blur.gif" width="136" alt="desenfoque de movimiento"><br><b>desenfoque de movimiento</b><br><code>motion_blur</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-retimed.gif" width="136" alt="otro tiempo"><br><b>otro tiempo</b><br><code>retimed</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-stepped.gif" width="136" alt="a saltos"><br><b>a saltos</b><br><code>stepped</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-contour.gif" width="136" alt="solo líneas"><br><b>solo líneas</b><br><code>contour</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-zoom-blur.gif" width="136" alt="zoom veloz"><br><b>zoom veloz</b><br><code>zoom_blur</code></td>
-<td align="center"><img src="docs/images/tools/motion/shaders-echo.gif" width="136" alt="estela"><br><b>estela</b><br><code>echo</code></td>
 </tr>
 <tr>
+<td align="center"><img src="docs/images/tools/motion/shaders-echo.gif" width="136" alt="estela"><br><b>estela</b><br><code>echo</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-delayed.gif" width="136" alt="en cadena"><br><b>en cadena</b><br><code>delayed</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-grade.gif" width="136" alt="cambio de color"><br><b>cambio de color</b><br><code>grade</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-duotone.gif" width="136" alt="dos tintas"><br><b>dos tintas</b><br><code>duotone</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-posterize.gif" width="136" alt="pocos tonos"><br><b>pocos tonos</b><br><code>posterize</code></td>
-<td align="center"><img src="docs/images/tools/motion/shaders-vignette.gif" width="136" alt="viñeta"><br><b>viñeta</b><br><code>vignette</code></td>
 </tr>
 <tr>
+<td align="center"><img src="docs/images/tools/motion/shaders-vignette.gif" width="136" alt="viñeta"><br><b>viñeta</b><br><code>vignette</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-leak.gif" width="136" alt="fuga de luz"><br><b>fuga de luz</b><br><code>leak</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-matte.gif" width="136" alt="relleno en la forma"><br><b>relleno en la forma</b><br><code>Matte</code></td>
 <td align="center"><img src="docs/images/tools/motion/shaders-blend.gif" width="136" alt="mezcla de luz"><br><b>mezcla de luz</b><br><code>Blend</code></td>
@@ -553,6 +554,18 @@ Film of 29 s with all of it: [`examples/kinetic.py`](examples/kinetic.py). How: 
 - **Seven tempers**: jolly, rubber, jelly, heavy, nervous, lazy, crisp; or your own with six numbers.
 
 Film of 35 s with all of it: [`examples/elastic.py`](examples/elastic.py). How: [`vf-elastic`](.claude/skills/vf-elastic/SKILL.md).
+
+### Letra Viva
+*(living lyrics)* For videos that a song leads: each word is bent until it fills the frame, arrives on its accent and jumps on the beat; people become neon shapes that dance in front of it; each phrase has a world of its own.
+
+<img src="docs/images/tools/letra-viva.gif" width="260" alt="The word RITMO fills a red frame behind a dark shape that dances, and VIVA turns over its colours">
+
+> *"Haz un video de letras con esta canción, usando la Letra Viva"*
+
+- **Pieces**: words in eight shapes that arrive in six ways, syllables in the colour of the voice, flat silhouettes, a body that dances on the beat, a drawn flash, a frame split in two worlds, a sky that jumps from day to night, scribbles, a hand-held camera.
+- **Tools**: `song` finds the beats and accents of any audio, `dissect --strikes` shows six frames of each strike of a reference, `render --scenes` repaints one scene, and `render --parts` paints a heavy film scene by scene without running out of memory.
+
+Film of 26 s with all of it: [`examples/lyrics.py`](examples/lyrics.py). How: [`vf-lyrics`](.claude/skills/vf-lyrics/SKILL.md).
 
 ### ShapeGuys
 *(shapes with a personality)* A shape or a thing comes alive with only two eyes, two pupils and two brows; now and then two legs, hardly ever a mouth. For adverts, to present a product, or so that an object tells its own story. They are drawn with the soft colours and the fine chalk of `vector-irasutoya`, and their brows take the colour of each body, a little darker and warmer. The shape of the brows gives each one its character: thick and square, stubborn; thin, refined; hairy, wise.
@@ -936,6 +949,7 @@ defines `composition` (output in `./build`). `-o` changes the output folder, or 
 - `examples/bighand.py` — the Mano Gigante moves a person, swaps a word, brings a card, taps and flicks.
 - `examples/shapeguys.py` — the ShapeGuys in a vertical video of 32 s, with its music and its effects.
 - `examples/elastic.py` — why you cannot tickle yourself: 35 s of Movimiento Elástico on the words of a voice.
+- `examples/lyrics.py` — an office worker, a boss and a message at six: 26 s of Letra Viva on a song that you give it.
 - `examples/kinetic.py` — why Tetris hooks: 29 s of Edición Cinética on the words of a voice, with its sound made from the picture.
 - `examples/world.py` — the Globo Terráqueo and the Mapa Animado: a flight, a country, a journey, a place, data and a voyage.
 - `examples/chronology.py` — the Línea de Tiempo in its five forms.

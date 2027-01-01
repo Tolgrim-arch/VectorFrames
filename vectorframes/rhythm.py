@@ -180,4 +180,60 @@ def sheet(path: str | Path, out: str | Path, r: Rhythm, *, per_beat: int = 1, co
     return pages[0] if len(pages) == 1 else out.with_stem(f"{out.stem}_1")
 
 
-__all__ = ["Rhythm", "measure", "sheet"]
+@dataclass
+class Beats:
+    """What a song gives to who cuts on it."""
+
+    path: str
+    duration: float
+    bpm: float
+    beats: list[float]
+    accents: list[tuple[float, float, str]]                # second, strength from 0 to 1, "low" (a drum, a bass), "high" (a snare, a voice, a consonant) or "both"
+    levels: list[tuple[float, float]]                      # second in which a passage begins, and its loudness in dB under the loudest
+
+    def report(self) -> str:
+        line = lambda name, xs: f"{name:<10} " + " ".join(xs)
+        return "\n".join([f"{self.path}: {self.duration:.2f} s, {self.bpm:.2f} bpm (a beat every {60 / self.bpm:.3f} s)", line("beats", [f"{t:.2f}" for t in self.beats]),
+                          line("accents", [f"{t:.2f}{'_' if k == 'low' else '^' if k == 'high' else '#'}{s * 9:.0f}" for t, s, k in self.accents]) + "   (second, _ low ^ high # both, strength 1-9)",
+                          line("passages", [f"{t:.1f}s {v:+.0f}dB" for t, v in self.levels]), "cut on a # of 6 or more; a syllable on a ^; a jump of the word (beats=) on a _. These are figures: nobody has heard it."])
+
+
+def beats(path: str | Path) -> Beats:
+    """Tempo, beats, strongest attacks and passages of any song or video."""
+    import numpy as np
+
+    path = Path(path)
+    if not path.is_file():
+        raise FileNotFoundError(f"{path} not found")
+    x = _pcm(path)
+    duration = len(x) / SR
+    o, _ = _attacks(x)
+    bpm = _tempo(o, duration)
+    gap, t = 60 / bpm, np.arange(len(o)) * HOP / SR
+    off = max(np.arange(0, gap, 0.004), key=lambda a: np.interp(np.arange(a, duration, gap), t, np.convolve(o, np.ones(5) / 5, "same")).sum())
+    freq = np.fft.rfftfreq(WIN, 1 / SR)
+    spec = np.abs(np.fft.rfft(np.pad(x, (WIN // 2, WIN))[np.arange(0, len(o), 2)[:, None] * HOP + np.arange(WIN)] * np.hanning(WIN), axis=1))
+    rises = {}
+    for name, band in (("low", freq < 150), ("high", freq > 1500)):
+        r = np.maximum(0, np.diff(np.log1p(50 * spec[:, band]), axis=0, prepend=0)).mean(1)
+        wide = np.ones(51) / 51                                                # half a second: an accent stands out from what is around it
+        r = r - np.convolve(r, wide, "same")
+        rises[name] = r / (r.std() + 1e-9)
+    both, step, near = np.maximum(rises["low"], rises["high"]), 2 * HOP / SR, 12
+    most = np.percentile(both, 99.8)
+    found = []
+    for i in range(len(both)):
+        a, b = max(0, i - near), i + near + 1
+        if both[i] == both[a:b].max() and both[i] > 2:
+            low, high = rises["low"][max(0, i - 3):i + 4].max(), rises["high"][max(0, i - 3):i + 4].max()
+            found.append((round(float(i * step), 2), float(min(1.0, both[i] / most)), "both" if min(low, high) > 0.6 * max(low, high) else "low" if low > high else "high"))
+    n = max(1, int(SR * gap * 4))
+    loud = [10 * np.log10(float((x[i:i + n] ** 2).mean()) + 1e-9) for i in range(0, len(x), n)]
+    levels: list[tuple[float, float]] = []
+    for i, v in enumerate(v - max(loud) for v in loud):
+        if not levels or abs(v - levels[-1][1]) > 2.5:
+            levels.append((round(i * n / SR, 2), float(v)))
+    return Beats(str(path), duration, bpm, [round(float(b), 2) for b in np.arange(off, duration, gap)], found, levels)
+
+
+__all__ = ["Beats", "Rhythm", "beats", "measure", "sheet"]

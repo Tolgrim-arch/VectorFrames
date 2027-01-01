@@ -21,6 +21,7 @@ storyboards were found superficial.
 - Done: a library of ready movement (`moves.py`), shaders, soft mattes, blend modes, motion blur, deformation, puppets and bones, a 3D camera with rack focus, strokes and tricks (`vf-motion-fx`).
 - Done: an open shutter for the whole film, living backgrounds, giant type and joins between scenes that are heard (`kinetic.py`, `kinetic_sound.py`, `vf-kinetic`), and `dissect`, which compares a film with a reference.
 - Done: journeys with anticipation and bounce, rubber limbs, a shape that becomes others, letters with a body, characters and a liquid join (`elastic.py`, `vf-elastic`).
+- Done: words bent on the beat of a song that exists, silhouettes that dance, render by scenes (`lyric.py`, `parts.py`, `vf-lyrics`).
 - Paper collage with real pictures, in the language of `vf-kinetic`.
 - Animated clips (video inside the video).
 

@@ -323,6 +323,20 @@ def outline(color: str = "#ffffff", width: float = 14) -> Effect:
     return Effect(make, width * 2)
 
 
+def flat(color: str = "#ff1f6b", rim: str | None = None, width: float = 8) -> Effect:
+    """The whole drawing in one colour: who it is, is told by the outline. rim: a line of another colour along its edge, as a light from behind. Follow it with `glow` for a neon figure."""
+
+    def make(b: _Nodes, src: str, t: float) -> str:
+        solid = b.matrix(src, (1, 0, 0, 0, 0), (0, 1, 0, 0, 0), (0, 0, 1, 0, 0), (0, 0, 0, 3, 0))         # soft shadows and thin hair count as body
+        shape = b.both(b.flood(color), solid, "in")
+        if rim is None:
+            return shape
+        inner = b.add("feMorphology", in_=solid, operator="erode", radius=width)
+        return b.merge(shape, b.both(b.both(b.flood(rim), solid, "in"), inner, "out"))
+
+    return Effect(make, 2)
+
+
 def shadow(dx: Any = 0, dy: Any = 26, blur: float = 20, color: str = "#0c1230", opacity: Any = 0.4) -> Effect:
     """The drawing floats over what is behind; animate dy when it rises."""
 

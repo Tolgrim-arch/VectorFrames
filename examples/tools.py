@@ -36,6 +36,7 @@ from vectorframes import (
     keys,
     kinetic,
     loop,
+    lyric,
     sprite,
 )
 from vectorframes.align import Word
@@ -305,6 +306,11 @@ show("edicion-cinetica", kinetic.backdrop("kb", "burst", y=540, opacity=0.4),
 show("movimiento-elastico", kinetic.backdrop("eb", "burst", y=700, opacity=0.24),
      elastic.bouncy_text("el1", "¡BOING!", 0.75, by="jump", size=230, y=215, fill=INK), elastic.Shifter("es", elastic.Pose(0, "circle", 800, 560, 250, "#1fcf95"), elastic.Pose(0.8, "star", 800, 520, 380, "#fff6e3"), elastic.Pose(1.7, "heart", 800, 540, 330, "#ff5a3c")),
      elastic.toon("et", elastic.Stop(0, 340, -200), elastic.Stop(0.42, 340, 980, dur=0.36), color="#7a5cff", size=360, legs=120, squirm=[(1.15, 2.4)], look=(0.7, -0.4)), background="#ffc928")
+
+# living lyrics: a word that is scenery behind a shape that dances, and another that turns over its colours
+beat = (0.1, 0.5, 0.9, 1.3, 1.7, 2.1)
+show("letra-viva", kinetic.backdrop("lb", "burst", color="#ff5a78", opacity=0.5, y=540), lyric.word("lw", "RITMO", 0.0, y=450, w=980, h=720, shape="waist", fill="#1effc8", beats=beat[2:], sway=1.2),
+     elastic.groove(Ellipse("lh", x=540, y=830, rx=250, ry=330, fill="#08080f"), beat, x=540, y=1100, much=1.2), Blend("lx", [lyric.word("lv", [(0.9, "VI"), (1.3, "VA")], y=760, w=900, h=300, by="slab", rough=0.03, boil=7)], "difference"), background="#f0123c")
 
 # tricks: a zip that opens a scene, where a glass fills
 glass = Glass("glass", 330, 520, "#f2a33c", x=540, y=930, foam="#fff4d8").pour(0.95, 1.2, 0.8)

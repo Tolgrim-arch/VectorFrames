@@ -601,6 +601,8 @@ def _main(argv: list[str] | None = None) -> int:
             p.add_argument("--width", type=int, help="width of each frame in px (default 240; with --at, as large as fits)")
         if name == "render":
             p.add_argument("--quality", default="standard")
+            p.add_argument("--parts", action="store_true", help="scene by scene: for a heavy film (shutter, filters, many people) that runs out of memory; the next time only what has changed is painted again")
+            p.add_argument("--scenes", metavar="ID,ID", help="only these scenes, with their sound: to look at a correction in movement")
             p.add_argument("--skip-story-check", action="store_true", help="render even if checks or reviews are not passed (recorded in production.md)")
             p.add_argument("--allow-placeholders", action="store_true", help="render scenes that have no artwork yet")
             p.add_argument("--verbose", action="store_true", help="show HyperFrames' frame-by-frame progress")
@@ -629,10 +631,16 @@ def _main(argv: list[str] | None = None) -> int:
     rh = sub.add_parser("rhythm", help="how tightly picture and sound are tied in any MP4: tempo, distance to the beat, hits seen and heard together, loop")
     rh.add_argument("video")
     rh.add_argument("--sheet", nargs="?", const="", metavar="PNG", help="also an image with one frame for each beat")
+    so = sub.add_parser("song", help="the beats, the strongest attacks and the passages of a song (or of a video) that already exists, to cut and to sing on them")
+    so.add_argument("audio")
+    so.add_argument("--over", metavar="FILM", help="a film of ours: write the song with the sound of everything that strikes in it (-o)")
+    so.add_argument("-o", "--out", default="mix.m4a")
+    so.add_argument("--level", type=float, default=0.55, help="of the strikes: 0.85 over a dense song")
     ds = sub.add_parser("dissect", help="take any MP4 apart (a reference or our own): how alive it is, its strikes and rests, which are heard, loudness, and its frames in order; --against compares two")
     ds.add_argument("video")
     ds.add_argument("--against", metavar="MP4", help="another video, to compare the figures side by side")
     ds.add_argument("--sheet", metavar="JPG", help="its frames in order, 48 in each image")
+    ds.add_argument("--strikes", metavar="JPG", help="a row of six frames for each strike: how it arrives, flattens and settles (the cheapest way to learn the movement of a reference)")
     ds.add_argument("--fps", type=float, default=2.0, help="frames per second of --sheet: 2 the whole story, 6 how things arrive, 30 how they brake")
     ds.add_argument("--from", dest="t0", type=float, default=0.0)
     ds.add_argument("--to", dest="t1", type=float)
@@ -809,9 +817,22 @@ def _main(argv: list[str] | None = None) -> int:
     if a.cmd == "dissect":
         from vectorframes import dissect
 
-        print(dissect.measure(a.video).report(dissect.measure(a.against) if a.against else None))
+        found = dissect.measure(a.video)
+        print(found.report(dissect.measure(a.against) if a.against else None))
+        for page in dissect.strikes_sheet(found, a.strikes) if a.strikes else ():
+            print(page)
         for page in dissect.sheet(a.video, a.sheet, fps=a.fps, start=a.t0, end=a.t1) if a.sheet else ():
             print(page)
+        return 0
+    if a.cmd == "song":
+        from vectorframes import rhythm
+
+        if a.over:
+            from vectorframes.kinetic_sound import over_song
+
+            print(over_song(load(a.over), a.audio, a.out, level=a.level))
+            return 0
+        print(rhythm.beats(a.audio).report())
         return 0
     if a.cmd == "rhythm":
         from vectorframes import rhythm
@@ -1095,15 +1116,27 @@ def _main(argv: list[str] | None = None) -> int:
         print(contact_sheet(comp, picture, count=a.count, start=a.t0, end=a.t1, at=a.at, real=a.real,
                             width=a.width or (min(800, max(240, 1900 // min(8, len(a.at)))) if a.at else 240)))
         return 0
-    html = compile_hyperframes(comp, out)
-    print(html)
+    paint = lambda folder: _npx(["render", "-o", "video.mp4", "--quality", a.quality, *([] if a.verbose else ["--quiet"])], folder)
+    some = a.cmd == "render" and a.scenes
+    if a.cmd == "render" and (a.parts or some):
+        from vectorframes import parts
+
+        parts.render(comp, out, paint, quality=a.quality, scenes=[s.strip() for s in a.scenes.split(",")] if some else ())
+        if some:
+            print((out / "video.mp4").replace(film) if film else out / "video.mp4")
+            return 0
+    else:
+        html = compile_hyperframes(comp, out)
+        print(html)
     if a.cmd == "lint":
         return _npx(["lint"], out)
     if a.cmd == "render":
-        (out / "video.mp4").unlink(missing_ok=True)  # a failed render must not leave the previous video looking new
-        rc = _npx(["render", "-o", "video.mp4", "--quality", a.quality, *([] if a.verbose else ["--quiet"])], out)
+        rc = 0
+        if not a.parts:
+            (out / "video.mp4").unlink(missing_ok=True)  # a failed render must not leave the previous video looking new
+            rc = paint(out)
         if rc:
-            print(f"render failed (exit code {rc}). HyperFrames' own check: npx -y {HYPERFRAMES} doctor", file=sys.stderr)
+            print(f"render failed (exit code {rc}). If it ran out of memory: render --parts. HyperFrames' own check: npx -y {HYPERFRAMES} doctor", file=sys.stderr)
             return rc
         if bad := verify_video(out / "video.mp4", comp):
             print("the MP4 does not match the composition: " + "; ".join(bad), file=sys.stderr)

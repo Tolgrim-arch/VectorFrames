@@ -192,4 +192,25 @@ def score(design: SoundDesign, what: Composition | list[Hit], *, level: float = 
     return out
 
 
-__all__ = ["KINDS", "boing", "clack", "glass", "pop", "recorded", "roll", "rush", "score", "slam", "thump", "tick", "whoosh"]
+def over_song(comp: Composition, song: str | Path, out: str | Path, *, level: float = 0.55, duck: float = 2.5) -> str:
+    """A song that already exists, from its first second, with the sound of everything that strikes over it. level: of the effects. duck: dB that the song gives way at each large blow, so that it is felt and not only heard.
+    The song needs a licence for the video to be published. Returns what was measured."""
+    from vectorframes.sound import SoundDesign
+
+    np = _np()
+    raw = subprocess.run([require("ffmpeg"), "-v", "error", "-i", str(song), "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, dtype="<f4").astype(float).reshape(-1, 2)[:round(comp.duration * SR)]
+    found = hits(comp)
+    gain, t = np.ones(len(x)), np.arange(len(x)) / SR
+    for h in found:
+        if h.kind in ("slam", "thump", "glass"):
+            v = t - h.at
+            gain = np.minimum(gain, 1 - (1 - 10 ** (-duck / 20)) * np.where(v < 0, np.clip(1 + v / 0.01, 0, 1), np.exp(-v / 0.09)))
+    x = x * gain[:, None] * 0.7 / max(1e-6, float(np.abs(x).max()))
+    design = SoundDesign(comp.duration)
+    design.track(0.0, (x[:, 0], x[:, 1]), duck=False)
+    n = len(score(design, found, level=level))
+    return f"{design.export(out)}: the song and {n} sounds"
+
+
+__all__ = ["KINDS", "boing", "clack", "glass", "over_song", "pop", "recorded", "roll", "rush", "score", "slam", "thump", "tick", "whoosh"]

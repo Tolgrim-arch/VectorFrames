@@ -100,7 +100,8 @@ class Halftone(Element):
 
 def backdrop(id: str, kind: str = "burst", *, color: str = "#ffffff", opacity: float = 0.3, x: float = W / 2, y: float = 820, speed: float = 1.0, seed: int = 1) -> Group:
     """A whole background in movement, over the colour of the scene. `color`: of the drawing.
-    kind: "burst" (sun rays and dots), "dots" (dots alone), "grid" (technical paper that slides), "waves" (lines of a map that breathe), "stripes" (diagonals that run)."""
+    kind: "burst" (sun rays and dots), "dots" (dots alone), "grid" (technical paper that slides), "waves" (lines of a map that breathe), "stripes" (diagonals that run), "squares" (a dark room with squares that float),
+    "torn" (paper cut anew seven times a second, from above and from below), "beam" (a column of light with edges of water)."""
     g = Group(id)                                                              # the opacity goes in each drawing: resvg cuts a turning drawing inside a layer of its own
     if kind in ("burst", "dots"):
         if kind == "burst":
@@ -121,8 +122,30 @@ def backdrop(id: str, kind: str = "burst", *, color: str = "#ffffff", opacity: f
     elif kind == "stripes":
         d = "".join(f"M{k} {H + 100}L{k + 700} -100h110L{k + 110} {H + 100}Z" for k in range(-1320, W + 221, 220))
         g.add(Path(f"{id}_s", d=d, fill=color, opacity=opacity, x=Fn(lambda t: (t * 130 * speed) % 220)))
+    elif kind == "squares":
+        rng = random.Random(seed)
+        for k in range(34):
+            near, px, py, side = rng.uniform(0.3, 1), rng.uniform(0, W), rng.uniform(0, H), rng.uniform(50, 130)
+            g.add(Rect(f"{id}_{k}", x=Fn(lambda t, p=px, n=near, k=k: (p + 90 * speed * n * t + 20 * math.sin(t + k)) % (W + 200) - 100), y=Fn(lambda t, p=py, n=near, k=k: (p - 120 * speed * n * t) % (H + 200) - 100), w=side * near, h=side * near,
+                       rotation=Fn(lambda t, k=k: 14 * math.sin(0.9 * speed * t + k)), fill=color, opacity=opacity * (0.35 + 0.65 * near)))
+    elif kind == "torn":
+        def paper(t: float, up: bool) -> str:
+            k, n = math.floor(t * 7 * speed + 1e-6) % 7, 11
+            ps = []
+            for i in range(n + 1):
+                r = random.Random(f"{seed}{up}{i}{k}")
+                far = (0.30 + 0.20 * math.sin(i * 2.1 + seed + 3 * up)) * H * (0.55 if up else 1) + r.uniform(-46, 46)
+                px = i * W / n
+                ps += [(px - 40 + r.uniform(-20, 20), far), (px + 40 + r.uniform(-20, 20), far * r.uniform(0.66, 0.94))]
+            y0, way = (-40, 1) if up else (H + 40, -1)
+            return f"M-90 {y0}L" + "L".join(f"{a:.0f} {y0 + way * b:.0f}" for a, b in ps) + f"L{W + 90} {y0}Z"
+        g.add(*(Path(f"{id}_{k}", d=Outline(lambda t, u=bool(k): paper(t, u)), fill=color, opacity=opacity) for k in range(2)))
+    elif kind == "beam":
+        for k, (wide, op) in enumerate(((430, 0.35), (270, 0.5), (105, 1.0))):
+            side = lambda t, yy, s, k=k, wide=wide: x + s * (wide + (0 if k == 2 else wide * 0.3 * math.sin(yy / 260 + 1.6 * speed * t + 2 * k + s)))
+            g.add(Path(f"{id}_{k}", d=Outline(lambda t, f=side: "M" + "L".join(f"{f(t, yy, -1):.0f} {yy}" for yy in range(-60, H + 121, 90)) + "L" + "L".join(f"{f(t, yy, 1):.0f} {yy}" for yy in range(H + 120, -61, -90)) + "Z"), fill=color, opacity=opacity * op))
     else:
-        raise ValueError('kind is "burst", "dots", "grid", "waves" or "stripes"')
+        raise ValueError('kind is "burst", "dots", "grid", "waves", "stripes", "squares", "torn" or "beam"')
     return g
 
 
@@ -324,6 +347,21 @@ def punch_in(scene: Scene, *to: Sequence[float], dur: float = 0.3) -> Scene:
     return scene
 
 
+def handheld(scene: Scene, *, kicks: Sequence[float] = (), push: float = 0.06, sway: float = 7, kick: float = 0.05, x: float = W / 2, y: float = H * 0.45, seed: int = 1) -> Scene:
+    """A camera that somebody holds: it goes in slowly all the time (`push`, share of the frame by the end; negative goes out), its hand trembles (`sway`, px) and each of `kicks` (seconds: the beats of the song) shakes it.
+    So no scene is ever still, not even while a word is read. Before `join`; with `punch_in`, this one first."""
+    base, phase = 1.03 + sway / 300 + max(0.0, -push), 1.7 * seed
+
+    def zoom(t: float) -> float:
+        u = min(1.0, max(0.0, t / scene.duration))
+        return base + push * u * (2 - u) + sum(kick * math.exp(-7.5 * (t - k)) * math.cos(math.tau * 2.6 * (t - k)) ** 2 for k in kicks if 0 <= t - k < 1)
+
+    drift = lambda t, f, p: sway * (0.6 * math.sin(math.tau * f * t + p) + 0.4 * math.sin(math.tau * 2.3 * f * t + 2 * p))
+    at = lambda t, size, p, d: min(0.0, max(size * (1 - zoom(t)), p * (1 - zoom(t)) + d))                            # the edge of the scene is never seen
+    _wrap(scene, f"{scene.id}hand", x=Fn(lambda t: at(t, W, x, drift(t, 0.43, phase))), y=Fn(lambda t: at(t, H, y, drift(t, 0.37, phase + 1))), scale_x=Fn(zoom), scale_y=Fn(zoom))
+    return scene
+
+
 def flip(scene: Scene, *to: tuple[float, str]) -> Scene:
     """The colour of the whole place changes at once, on a word: flip(scene, (1.4, "#ff4b3a")). What is drawn over it stays. Before `punch_in` and `join`."""
     scene.elements[:0] = [Rect(f"{scene.id}flip{i}", w=W, h=H, anchor="top_left", fill=c, opacity=_shown(t)) for i, (t, c) in enumerate(sorted(to))]
@@ -460,4 +498,4 @@ def _wrap(sc: Scene, id: str, **kw: Any) -> None:
     sc.elements[0].marks = ("frame",)
 
 
-__all__ = ["JOINS", "LETTERS", "TILES", "Halftone", "Hit", "backdrop", "balloon", "flip", "heard", "hits", "join", "letters", "mosaic", "odometer", "punch_in", "type_wall"]
+__all__ = ["JOINS", "LETTERS", "TILES", "Halftone", "Hit", "backdrop", "balloon", "flip", "handheld", "heard", "hits", "join", "letters", "mosaic", "odometer", "punch_in", "type_wall"]

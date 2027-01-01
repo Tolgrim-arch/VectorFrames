@@ -669,6 +669,27 @@
     ]
    }
   },
+  "vf-lyrics": {
+   "stage": "look",
+   "use_when": "the user gives a song or asks for a lyric video, an edit on music, an AMV or words that move with a song, or names Letra Viva",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "the scenes of video.py, cut on the accents of the song",
+    "its sound with over_song()"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders with --parts",
+     "every cut is on an accent of the song"
+    ],
+    "judged": [
+     "each phrase has its own language",
+     "the word that matters can be read in each shot",
+     "the user knows whether the music can be published"
+    ]
+   }
+  },
   "vf-storyboarding": {
    "stage": "storyboard",
    "use_when": "after script and art direction, to plan and draw every scene",

@@ -111,7 +111,8 @@ def asked_in(request: str) -> bool:
 
 # ----------------------------------------------------------------------------- which projects are of this kind
 def _defines(script: Path) -> bool:
-    return script.is_file() and re.search(r"^pulse\s*=", script.read_text(encoding="utf-8"), flags=re.MULTILINE) is not None
+    text = script.read_text(encoding="utf-8") if script.is_file() else ""
+    return re.search(r"^pulse\s*=", text, flags=re.MULTILINE) is not None and "Pulse" in text           # a light called `pulse` in another film does not make it one
 
 
 def is_pulse(project: str | Path) -> bool:

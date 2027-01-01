@@ -37,4 +37,6 @@ The pieces of `vf-kinetic` answer to a video of @paidbyfacu sent by the user: it
 
 `vf-elastic` applies the twelve principles of classic animation (Thomas and Johnston, *The Illusion of Life*) and the rubber-hose tradition. The user named Emanuele Colombo, Markus Magnusson, Henrique Barone, Ben Marriott and Ordinary Folk as references of taste: nothing of theirs was measured, copied or used, and they have no relation with this project.
 
+`vf-lyrics` answers to a video of @molo2v sent by the user: its cuts, its ways of arriving and its kinds of picture were measured. No picture, word or sound of it is in this repository; the song was used outside it, in a test that is not published. Its author and the musicians have no relation with this project.
+
 Sources on scriptwriting are listed at the end of `vf-scriptwriting/references/masters.md` and in `docs/research/STORYTELLING.md`.
