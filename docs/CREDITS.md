@@ -21,6 +21,8 @@ Ideas studied in other projects (December 2026). They were read, not run, except
 | [CloudAI-X/threejs-skills](https://github.com/CloudAI-X/threejs-skills), [remotion-dev/skills](https://github.com/remotion-dev/skills) | MIT; Remotion licence | read for `docs/research/KINETIC.md`; nothing taken |
 | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) | MIT | `Iso`: the object is the explanation, few tones, drawing order |
 
+`kinetic_sound.lift` takes from [AudioDirection](https://github.com/Tolgrim-arch/AudioDirection), by the author of this project, the measure of whether an effect is heard: 220 to 4200 Hz, in the first 65 ms, against what sounds at the same time, and raising or giving way until it is. Rewritten for a song in the place of a voice.
+
 The style `vector-irasutoya` (`irasuto.py` and its `irasuto_*.py`) follows the visual language of [Irasutoya](https://www.irasutoya.com), by Takashi Mifune, who keeps the copyright of his drawings. They were looked at, not traced: none is in this repository, every figure here is drawn by code. It is not made, approved or sponsored by him.
 The saved character Makima is a fan drawing, made by code, of the character of *Chainsaw Man* by Tatsuki Fujimoto, who keeps the rights on her.
 Its letters are M PLUS Rounded 1c (SIL Open Font License), downloaded by `setup` from [google/fonts](https://github.com/google/fonts); it is not in this repository. The same is true of Bangers and Jersey 10 (both SIL OFL), the letters of the balloons `comic` and `juego`.

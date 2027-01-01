@@ -47,6 +47,34 @@ def _seen(m: Matrix, w: float, h: float) -> tuple[float, float, float, float] | 
     return min(p[0] for p in ps), min(p[1] for p in ps), max(p[0] for p in ps), max(p[1] for p in ps)
 
 
+_G = re.compile(r'<g\b((?:[^<>"]|"[^"]*")*?)(/?)>|</g>')
+_REF = re.compile(r'(?:url\(#|href="#)([^")]+)')
+
+
+def present(svg: str) -> str:
+    """The picture without the groups whose opacity is 0: resvg computes their filters and clips all the same, and the copies that a `join` hides cost more than the scene that is seen."""
+    if ' opacity="0"' not in svg:
+        return svg
+    cuts, depth, since, level = [], 0, 0, -1
+    for m in _G.finditer(svg):
+        if m[0] == "</g>":
+            depth -= 1
+            if depth == level:
+                cuts.append((since, m.end()))
+                level = -1
+        elif not m[2]:
+            if level < 0 and ' opacity="0"' in m[1]:
+                since, level = m.start(), depth
+            depth += 1
+    out, last = [], 0
+    for a, b in cuts:
+        ids = set(re.findall(r' id="([^"]+)"', svg[a:b]))
+        if ids.isdisjoint(_REF.findall(svg[:a])) and ids.isdisjoint(_REF.findall(svg[b:])):       # nothing that is seen uses what it defines
+            out.append(svg[last:a])
+            last = b
+    return "".join(out) + svg[last:]
+
+
 def visible(svg: str) -> str:
     """The same picture, with the region of its filters cut to what the frame can show. What is drawn twice (`<use>`) or is not understood stays as it was."""
     regions = {f[0]: tuple(map(float, f[1:])) for f in _FILTER.findall(svg)}
@@ -95,4 +123,4 @@ def visible(svg: str) -> str:
     return _FILTER.sub(write, svg) if cut else svg
 
 
-__all__ = ["visible"]
+__all__ = ["present", "visible"]

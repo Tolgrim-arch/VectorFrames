@@ -114,6 +114,8 @@ TOOLS = (
          "anything moves with weight and temper: journeys that gather, stretch and bounce, limbs of rubber, a shape that becomes others, letters with a body, whole characters, liquid transitions", ("vf-elastic", "", "")),
     Tool("Letra Viva", ("living lyrics", "lyric video", "video de letras", "video con letra", "letras de cancion", "video musical", "amv", "anime edit", "al ritmo de esta cancion", "al ritmo de mi cancion", "sobre esta cancion", "con la letra de la cancion", "palabras deformadas"), "vectorframes.lyric",
          "a video cut on a song that exists: words bent to fill the frame on each beat, syllables sung in colour, neon silhouettes that dance, flashes of two colours, worlds split in two, skies that jump", ("vf-lyrics", "", "")),
+    Tool("Anuncio de Producto", ("product ad", "product advertisement", "video promocional", "video publicitario", "spot publicitario", "hamburguesa por capas"), "vectorframes.promo",
+         "a whole advertisement without a voice: a product built layer by layer, bites, the old price crossed out and the new one that falls on it, seals, bands of running words, on a song composed for it", ("vf-promo", "", "")),
     Tool("Partículas", ("particles",), "vectorframes.particles", "confetti, sparks, dust, shock waves, rays and snow", (*_DRAW, "`vectorframes.particles`"), True),
     Tool("Hecho a Mano", ("handmade", "hand made", "acabado a mano", "gouache"), "finish=", "a painted, cut-paper, chalk or trembling surface on the element you choose", (*_DRAW, "`finish=`"), True),
     Tool("Filtro Dithering", ("dithering filter", "filtro pixelado", "filtro pixel", "filtro de dithering"), "python -m vectorframes render <slug> --dither", "the finished video in big pixels, few colours and woven tones",
@@ -142,6 +144,7 @@ SEEN: dict[str, str] = {
     "efectos-espectaculares": rf"meteoritos?|asteroides?|tsunami{_AS}|maremoto|volcan(?:es)?|eclipse|(?:flot\w+) (?:\w+ ){{0,2}}sin peso|meteor",
     "efectos-de-destruccion": rf"explosion(?:es)?{_AS}|explot(?:a|e|an|en|ar|ando)|incendi(?:o|a|e|ar|arse|ado|ada)|en llamas|(?:se )?(?:derrumb|desmoron)\w+|terremoto|escombros|grietas|humo|explod(?:e|es|ing)|on fire|earthquake",
     "edicion-cinetica": r"motion graphics?|(?:\w+ )?(?:dinamic|adictiv|energic|cinetic|dopamin|frenetic)\w+|ritmo (?:rapido|frenetico)|mucho (?:movimiento|ritmo)|fast paced|high energy|addictive",
+    "anuncio-de-producto": r"(?:anuncio|spot|comercial) (?:de|para) (?:mi|un|una|el|la|nuestr\w+)|(?:anuncio|spot|video) publicitario|ofertas? (?:de descuento|promocional|especial)|descuento promocional|promocion (?:de mi|de un|de una|especial)|marca (?:\w+ ){0,3}(?:ficticia|inventada)|advert\w*|commercial for|special offer",
     "movimiento-elastico": r"(?:movimientos?|animaci\w+|personajes?|graphics|video|short|formas?|letras) (?:\w+ ){0,2}(?:elastic|expresiv)\w+|como (?:de )?(?:goma|chicle)|(?<!deformacion )(?<!deformaciones )(?<!goma )(?<!cama )(?<!banda )elastic[oa]s?|bouncy|cartoony",
 }
 _TOLD = (r"\b(?:sobre|about|acerca de|explica\w*|explain\w*|cuent\w+|historia de|por que|why|how|como (?:se|funciona|nace|ocurre)|que es|que son|(?:habla|trata)\w* de(?:l)?|(?:video|short|reel|tiktok|clip)s? (?:de|del) (?!terror|miedo|humor|suspenso))\b")
@@ -208,7 +211,7 @@ def named_in(request: str) -> list[str]:
         asked += [re.split(_STOP, x)[0] for x in re.split(_CUE, said[-1])[1:]]
     has = lambda where, call: any(re.search(rf"\b{re.escape(call)}\b", x) for x in where)
     shown = _shown_and_told(request)[0]
-    return [t.name for t in TOOLS if any(has(asked, c) or (not t.common and " " in c and has(said, c)) for c in _calls(t)) or (t.slug in SEEN and _seen(t, shown))]
+    return [t.name for t in TOOLS if any(has(asked, c) or (not t.common and " " in c and has(said, c)) for c in _calls(t)) or (t.slug in SEEN and _seen(t, said if t.slug == "anuncio-de-producto" else shown))]      # to be about an offer is to be an advertisement
 
 
 def _seen(t: Tool, where: list[str], figurative: bool = False) -> str:

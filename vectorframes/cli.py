@@ -632,7 +632,7 @@ def _main(argv: list[str] | None = None) -> int:
     rh.add_argument("video")
     rh.add_argument("--sheet", nargs="?", const="", metavar="PNG", help="also an image with one frame for each beat")
     so = sub.add_parser("song", help="the beats, the strongest attacks and the passages of a song (or of a video) that already exists, to cut and to sing on them")
-    so.add_argument("audio")
+    so.add_argument("audio", nargs="?", help="not needed with --over a film that composes its own (song = Song(...))")
     so.add_argument("--over", metavar="FILM", help="a film of ours: write the song with the sound of everything that strikes in it (-o)")
     so.add_argument("--film", metavar="FILM", help="write a film that already moves on this song, to change scene by scene: cuts on its accents, words that jump on its beats")
     so.add_argument("-o", "--out", default="mix.m4a")
@@ -834,10 +834,17 @@ def _main(argv: list[str] | None = None) -> int:
         from vectorframes import rhythm
 
         if a.over:
+            import runpy
+
             from vectorframes.kinetic_sound import over_song
 
-            print(over_song(load(a.over), a.audio, a.out, level=a.level))
+            own = a.audio or runpy.run_path(a.over).get("song")
+            if own is None:
+                raise ValueError(f"give the song, or compose one in {a.over}: song = Song(clock, style, sections) (vf-promo, vf-composing)")
+            print(over_song(load(a.over), own, a.out, level=a.level))
             return 0
+        if not a.audio:
+            raise ValueError("which song? python -m vectorframes song <audio>; without it only with --over <film.py> that composes its own")
         found = rhythm.beats(a.audio)
         print(found.report())
         if a.film:
@@ -997,6 +1004,8 @@ def _main(argv: list[str] | None = None) -> int:
             print("Format: pulse (no voice, everything on the beat: the plan is beats.md, the skill vf-pulse). If they do want a voice: delete the folder and use --format voice")
         if tools := catalog.of(d):
             print(f"Tools: {', '.join(t.name for t in tools)}")
+            if any(t.slug == "anuncio-de-producto" for t in tools) and not beats.is_pulse(d):
+                print("An advertisement without a voice does not need these stages either: copy examples/promo.py, a whole one with its song, and change brand, offer and product (vf-promo)")
             if any(t.slug == "letra-viva" for t in tools) and not beats.is_pulse(d):
                 print("If a song leads and nobody narrates, these stages are not needed: python -m vectorframes song <audio> --film <film.py> writes the film to begin from (vf-lyrics)")
         if repo := github.named_in(a.request):

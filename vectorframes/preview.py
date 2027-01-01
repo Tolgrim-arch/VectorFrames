@@ -12,7 +12,7 @@ from itertools import pairwise
 from pathlib import Path
 
 from vectorframes.composition import Composition
-from vectorframes.crop import visible
+from vectorframes.crop import present, visible
 from vectorframes.fastfilter import flatten
 from vectorframes.tools import require
 
@@ -62,9 +62,26 @@ def displaced(svg: str) -> str:
 
 def svg_png(svg: str, zoom: float = 1.0) -> bytes:
     """Each clip costs a pass over the whole canvas, so a picture with many `solid` is much faster at a small zoom."""
-    svg = flatten(visible(svg), zoom)                                           # resvg is slow with filters, and also computes what falls outside the picture
+    svg = flatten(visible(present(svg)), zoom)                                           # resvg is slow with filters, and also computes what falls outside the picture
     svg = displaced(svg)
     return bytes(_need("resvg_py").svg_to_bytes(svg_string=svg, zoom=zoom))
+
+
+def _painted(comp: Composition, times: list[float], scale: float) -> list[bytes]:
+    """The frames of these seconds, on every core."""
+    import os
+    from multiprocessing import get_all_start_methods, get_context
+
+    key = id(comp)
+    _JOBS[key] = comp
+    jobs = [(key, t, scale) for t in times]
+    try:
+        if "fork" in get_all_start_methods() and len(jobs) > 3:
+            with get_context("fork").Pool(min(len(jobs), os.cpu_count() or 1)) as pool:
+                return pool.map(_frame, jobs, chunksize=1)
+        return [_frame(j) for j in jobs]
+    finally:
+        del _JOBS[key]
 
 
 def contact_sheet(comp: Composition, out: str | Path, *, count: int = 8, width: int = 240, columns: int = 8, start: float | None = None, end: float | None = None, at: list[float] | None = None, real: bool = False) -> Path:
@@ -86,10 +103,12 @@ def contact_sheet(comp: Composition, out: str | Path, *, count: int = 8, width: 
         from vectorframes.placeview import shots
 
         painted = shots(comp, times)
+    else:
+        painted = _painted(comp, times, width / comp.width)
     sheet = Image.new("RGB", (columns * (width + 8) + 8, -(-count // columns) * (h + 36)), "#111111")
     d = ImageDraw.Draw(sheet)
     for i, t in enumerate(times):
-        im = Image.open(io.BytesIO(painted[i] if real else frame_png(comp, t, scale=width / comp.width))).convert("RGB").resize((width, h))
+        im = Image.open(io.BytesIO(painted[i])).convert("RGB").resize((width, h))
         x, y = 8 + i % columns * (width + 8), i // columns * (h + 36)
         sheet.paste(im, (x, y + 28))
         d.text((x + 2, y + 8), f"t={t:.2f}s", fill="#dddddd")
@@ -117,10 +136,9 @@ def render_mp4(comp: Composition, out: str | Path, *, scale: float = 0.5) -> Pat
 
 
 def _frame(job: tuple[int, float, float]) -> bytes:
-    from vectorframes.svgfile import svg_text
 
     i, t, zoom = job
-    return svg_png(svg_text(_JOBS[i], t), zoom)
+    return frame_png(_JOBS[i], t, scale=zoom)
 
 
 _JOBS: dict[int, Composition] = {}
@@ -130,9 +148,6 @@ def render_gif(comp: Composition, out: str | Path, *, width: int = 540, fps: flo
     """An animated GIF that repeats, and how much it jumps when it begins again: the last step against an ordinary one (about 1 is a perfect loop).
     cover: the second with which the file begins, seen while it loads or where animations are off; the loop is the same.
     What repeats itself is written once: three seconds of a dance of one second are a file of one."""
-    import os
-    from multiprocessing import get_context
-
     _need("PIL")
     from PIL import Image, ImageChops, ImageStat
 
@@ -144,17 +159,7 @@ def render_gif(comp: Composition, out: str | Path, *, width: int = 540, fps: flo
     if cover is not None and not start <= cover < end:
         raise ValueError(f"the cover, {cover:g} s, is not between {start:g} and {end:g} s")
     n, h = max(1, round((end - start) * 100 / delay)), round(width * comp.height / comp.width)
-    key = id(comp)
-    _JOBS[key] = comp
-    jobs = [(key, min(comp.duration - 1e-6, start + i * delay / 100), width / comp.width) for i in range(n)]
-    try:
-        if "fork" in __import__("multiprocessing").get_all_start_methods() and n > 8:
-            with get_context("fork").Pool(os.cpu_count()) as pool:
-                pngs = pool.map(_frame, jobs, chunksize=2)
-        else:
-            pngs = [_frame(j) for j in jobs]
-    finally:
-        del _JOBS[key]
+    pngs = _painted(comp, [min(comp.duration - 1e-6, start + i * delay / 100) for i in range(n)], width / comp.width)
     frames = [Image.open(io.BytesIO(p)).convert("RGB").resize((width, h)) for p in pngs]
     far = lambda a, b: sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3
     repeats = lambda p: n % p == 0 and all(far(frames[i], frames[i + p]) < 0.02 for i in range(n - p))

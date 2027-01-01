@@ -7,7 +7,7 @@ import unicodedata
 from collections.abc import Callable
 from typing import Any
 
-from vectorframes import camera3d, deform, elastic, kinetic, lyric, moves, shaders, strokes, tricks
+from vectorframes import camera3d, deform, elastic, kinetic, lyric, moves, promo, shaders, strokes, tricks
 
 GROUPS: dict[str, tuple[str, dict[str, Callable[..., Any]]]] = {
     "entrances": ("animate(e, pop(at=1)), hidden until `at`", {f.__name__: f for f in moves.ENTRANCES}),
@@ -23,8 +23,9 @@ GROUPS: dict[str, tuple[str, dict[str, Callable[..., Any]]]] = {
     "kinetic": ("elements of a scene, or what is done to whole scenes (vf-kinetic)", {n: getattr(kinetic, n) for n in ("backdrop", "letters", "type_wall", "balloon", "odometer", "mosaic", "punch_in", "flip", "handheld", "join", "heard")}),
     "elastic": ("things and characters of rubber (vf-elastic)", {n: getattr(elastic, n) for n in ("perform", "groove", "carried", "springy", "hose", "tail", "eyes", "glove", "toon", "Shifter", "bouncy_text")}),
     "lyric": ("words that are scenery, on a song (vf-lyrics)", {n: getattr(lyric, n) for n in ("word", "flash", "split", "doodles", "hours")}),
+    "promo": ("an advertisement (vf-promo)", {n: getattr(promo, n) for n in ("burger", "bites", "price", "seal", "marquee")}),
 }
-FILMS = ("kinetic", "elastic", "lyric")                                      # whole kinds of film: each has its skill and its example, not a GIF for every piece
+FILMS = ("kinetic", "elastic", "lyric", "promo")                                      # whole kinds of film: each has its skill and its example, not a GIF for every piece
 MOVING = ("entrances", "exits", "loops", "accents")
 
 # how a person calls each one: "que el gato haga cabeceo y salga con desplome"
@@ -46,6 +47,7 @@ SPANISH: dict[str, dict[str, str]] = {
     "kinetic": {"backdrop": "fondo vivo", "letters": "letras que llegan", "type_wall": "muro de palabras", "balloon": "letras infladas", "odometer": "cuentakilómetros", "mosaic": "mosaico", "punch_in": "salto de cámara", "flip": "cambio de fondo", "handheld": "cámara que respira", "join": "unión de escenas", "heard": "con sonido"},
     "elastic": {"perform": "viaje elástico", "groove": "bailar", "carried": "llevado", "springy": "con resorte", "hose": "brazo de goma", "tail": "cola", "eyes": "ojos", "glove": "guante", "toon": "personaje de goma", "Shifter": "forma que cambia", "bouncy_text": "letras que rebotan"},
     "lyric": {"word": "palabra deformada", "flash": "destello de impacto", "split": "mundo partido", "doodles": "garabatos vivos", "hours": "cielo que salta"},
+    "promo": {"burger": "hamburguesa por capas", "bites": "mordiscos", "price": "precio que cae", "seal": "sello de oferta", "marquee": "cinta de texto"},
 }
 
 

@@ -140,10 +140,10 @@ class Liquid(Group):
 
 
 class Glass(Group):
-    """A glass on a table that fills: origin at the middle of its base. shape: "glass" | "mug" | "bottle" | "jar". `.pour(at, dur, level)` fills it, with the stream that falls from above (`stream=False`: without it).
+    """A glass on a table that fills: origin at the middle of its base. shape: "glass" | "mug" | "bottle" | "jar". full: the level that it already has (0.86). `.pour(at, dur, level)` fills it, with the stream that falls from above (`stream=False`: without it).
     `.drop(ice, at, x)` lets something fall into it, and it floats there."""
 
-    def __init__(self, id: str, w: float = 320, h: float = 520, color: str = "#f2a33c", *, shape: str = "glass", glass: str = "#e8f3ff", foam: str | None = None, bubbles: int = 9, seed: int = 1, **kw: Any) -> None:
+    def __init__(self, id: str, w: float = 320, h: float = 520, color: str = "#f2a33c", *, shape: str = "glass", glass: str = "#e8f3ff", foam: str | None = None, full: float = 0.0, bubbles: int = 9, seed: int = 1, **kw: Any) -> None:
         super().__init__(id, **kw)
         a, b, r = w / 2, h, w * 0.1
         shapes = {
@@ -154,7 +154,7 @@ class Glass(Group):
         if shape not in shapes:
             raise ValueError(f"no shape {shape!r}: use {', '.join(shapes)}")
         d, self.h, self.w, self.color = shapes[shape], h, w, color
-        self.liquid = Liquid(f"{id}_liq", d, color, foam=foam, bubbles=bubbles, seed=seed)
+        self.liquid = Liquid(f"{id}_liq", d, color, level=full, foam=foam, bubbles=bubbles, seed=seed)
         self._streams: list[tuple[float, float]] = []
         rim = a * (0.34 if shape == "bottle" else 0.72 if shape == "jar" else 1)
         gleam = lambda k, x, wide, op: Rect(f"{id}_g{k}", x=x, y=-b * 0.42, w=wide, h=b * 0.5, r=wide / 2, fill="#ffffff", opacity=op, rotation=-3 if shape == "glass" else 0)

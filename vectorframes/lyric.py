@@ -309,6 +309,11 @@ class Cuts:
     def __init__(self, cuts: Sequence[float], beats: Sequence[float]) -> None:
         self.cuts, self.beats = [round(round(t * 30) / 30, 5) for t in cuts], list(beats)
 
+    @classmethod
+    def on_clock(cls, clock: Any, beats: Sequence[float]) -> Cuts:
+        """The same for a song composed here: `beats` are those where each scene begins, and the last. Cuts.on_clock(Clock(1800 / 14, 8), [0, 4, 12, 32])."""
+        return cls([clock.at(b) for b in beats], [clock.at(b) for b in range(clock.beats)])
+
     def __len__(self) -> int:
         return len(self.cuts) - 1
 

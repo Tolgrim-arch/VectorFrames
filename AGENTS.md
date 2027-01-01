@@ -20,7 +20,7 @@ puts its pieces in look.py; `status` then tells you when to read it. For a proje
 `python -m vectorframes styles vecinos`, then draw with its rules. `python -m vectorframes styles` lists them all. Two can be mixed ("mezcla pixelbeat y vector-irasutoya", `--style a,b`). If it is not there, say so and show the list.
 **When the user does not name a style**, run `python -m vectorframes styles` and `python -m vectorframes tools` before writing `art.md`. Prefer a built-in style that fits, or pieces of several with ready-made tools, to drawing from scratch.
 
-**The user gives pictures as a reference** (`.jfif`, `.webp`, a folder): `python -m vectorframes reference <files>` before opening them; it writes PNGs, one sheet and the colours. Never trace or commit them.
+**Pictures as a reference**: `python -m vectorframes reference <files>` before opening them; it writes PNGs, one sheet and the colours. Never trace or commit them.
 
 ## Tools (named or chosen by you)
 "Usa la Mano Gigante para llevarse la palabra" asks for one piece, by the name it has in README.md; several can be combined. `new --request "<their words>"` writes them in brief.md (`- Tools:`) and `status` tells you when to read each one. An effect without its name is recognised too; `Maybe:` is a hint. `[approved by the user]`: do not change its look.
@@ -55,6 +55,7 @@ The review of a stage does not open until its skills have been read.
 | The style is vector-irasutoya and there are people (the boss, a strongman, a baby, a grandmother...), or the user names the Elenco Irasutoya | `vf-characters` | the cast, in look.py |
 | Línea de Tiempo, a history in dates, a wait of years | `vf-timelines` | a scene, or a .gif or .svg |
 | Motion graphics: a dynamic video (Edición Cinética) | `vf-kinetic` first; it leads to `vf-elastic` (rubber) and `vf-lyrics` (a song) | scenes, sound |
+| An ad, an offer, a product or a brand, without a voice | `vf-promo` | the MP4 |
 | The user names Movimientos Vivos, Cámara 3D, Shaders, Deformación Elástica, Trazos a Mano or Trucos Visuales, or anything moves, shines, bends, opens or breaks; **before writing keyframes** look at `python -m vectorframes moves` | `vf-motion-fx` | a scene, or a .gif or .svg |
 | To decide what is seen, **always written and reviewed before drawing** | `vf-storyboarding` | storyboard.md; later boards |
 | Whenever you write look.py or video.py | `vf-video-build` | scenes, MP4 |

@@ -13,6 +13,7 @@ from pathlib import Path
 
 HOME = Path(__file__).parent / "starters"
 _SPOKEN = r"\b(?:con (?:mi |una |tu )?(?:voz|narracion|locucion|narrador)|voz en off|narrad[oa]s?|with (?:a |my )?(?:voice|narration)|voice ?over|narrated)\b"
+_AS_A_TOOL = r"\b(?:us(?:a|ando|e|ing)|utiliz\w+|aprovech\w+|integr\w+|funcionalidades|funciones|features|con|with)(?: (?!sobre\b|about\b|de un\b)\w+){0,8} (?:mi|mis|tu|my|your) repo\w*"   # a repository that helps to make the video is not its subject
 _KIND = r"(?:shorts?|videos?|reels?|clips?|tiktoks?|animacion(?:es)?|animations?)"
 
 
@@ -36,7 +37,7 @@ RECIPES = (
         r"\bscience in 8 ?bits?\b", r"\b(?:como|igual que|estilo|like) (?:\w+ ){0,5}(?:mordedura|snake ?bite)\b", r"\b(?:pasa|ocurre|sucede|hace|happens)(?: \w+){0,3} (?:en|dentro de|in|inside) (?:tu|el|su|nuestro|your|the) (?:cuerpo|body)\b")),
     Recipe("vf-repo-short", "repo", "short about a GitHub repository", "VectorFrames itself, and the video of a dog", ("vector-irasutoya", "pixelbeat"), (
         r"\brepo(?:s|sitor(?:io|ios|y|ies))?\b", r"\bgithub com \w+ \w+", r"\b(?:proyectos?|herramientas?|librerias?|projects?|tools?|tendencias?|trending)(?: \w+){0,3} github\b", r"\bgithub(?: \w+){0,2} (?:tendencias?|trending|projects?)\b"),
-        r"\b(?:polemic\w+|controvers\w+|noticias?|news|demandas?|lawsuits?|en mi repo\w*|in my repo\w*|(?:sube|guarda|push|commit)\w*(?: \w+){0,4} repo\w*)\b"),
+        r"\b(?:polemic\w+|controvers\w+|noticias?|news|demandas?|lawsuits?|en mi repo\w*|in my repo\w*|(?:sube|guarda|push|commit)\w*(?: \w+){0,4} repo\w*)\b|" + _AS_A_TOOL),
     Recipe("vf-news-short", "news", "short about news or a controversy", "a game that was switched off (The Crew)", ("vector-irasutoya", "pixelbeat"), (
         r"\b(?:polemic\w+|controvers\w+|escandalos?|scandals?|noticias?|news)\b", r"\btendencias?(?: \w+){0,3} (?:video ?juegos?|juegos|gaming|consolas?)\b", r"\b(?:trends?|trending)(?: \w+){0,3} (?:games?|gaming|videogames?)\b",
         r"\b(?:demanda|demando|cierre|cerro|despidos?|cancelo|cancelacion|lawsuit|layoffs?|shut ?down|shuts down)\b.*\b(?:video ?juegos?|juegos?|estudio|games?|studio|ubisoft|nintendo|sony|playstation|xbox|microsoft|electronic arts|ea|activision|blizzard|bioware|rockstar|valve|steam|epic|sega|capcom|konami|square enix|bethesda|riot)\b")),

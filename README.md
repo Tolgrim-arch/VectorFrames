@@ -567,6 +567,18 @@ Film of 35 s with all of it: [`examples/elastic.py`](examples/elastic.py). How: 
 
 Film of 26 s with all of it: [`examples/lyrics.py`](examples/lyrics.py). How: [`vf-lyrics`](.claude/skills/vf-lyrics/SKILL.md).
 
+### Anuncio de Producto
+*(product ad)* A whole advertisement without a voice: the product is built before your eyes, the old price is crossed out and the new one throws it down, and the brand closes with its offer and its deadline. Everything falls on a song composed for it.
+
+<img src="docs/images/tools/anuncio-de-producto.gif" width="260" alt="A burger is built layer by layer while a price is crossed out and a lower one falls on it">
+
+> *"Haz un reel dinámico con una oferta de mi marca, con el Anuncio de Producto"*
+
+- **Pieces**: a burger in seven layers that flatten when the next one lands, bites that eat a word, a price that falls, notched seals, bands of running words; and the drinks that VectorFrames already had.
+- **Sound**: the film composes its own song, and each blow is measured against it so that none is covered.
+
+Film of 19 s with all of it: [`examples/promo.py`](examples/promo.py). How: [`vf-promo`](.claude/skills/vf-promo/SKILL.md).
+
 ### ShapeGuys
 *(shapes with a personality)* A shape or a thing comes alive with only two eyes, two pupils and two brows; now and then two legs, hardly ever a mouth. For adverts, to present a product, or so that an object tells its own story. They are drawn with the soft colours and the fine chalk of `vector-irasutoya`, and their brows take the colour of each body, a little darker and warmer. The shape of the brows gives each one its character: thick and square, stubborn; thin, refined; hairy, wise.
 
@@ -952,6 +964,7 @@ defines `composition` (output in `./build`). `-o` changes the output folder, or 
 - `examples/shapeguys.py` — the ShapeGuys in a vertical video of 32 s, with its music and its effects.
 - `examples/elastic.py` — why you cannot tickle yourself: 35 s of Movimiento Elástico on the words of a voice.
 - `examples/lyrics.py` — an office worker, a boss and a message at six: 26 s of Letra Viva on a song that you give it.
+- `examples/promo.py` — ÑAMBURGO, an invented brand: a burger with a drink at half price, 19 s of Anuncio de Producto with its own song.
 - `examples/kinetic.py` — why Tetris hooks: 29 s of Edición Cinética on the words of a voice, with its sound made from the picture.
 - `examples/world.py` — the Globo Terráqueo and the Mapa Animado: a flight, a country, a journey, a place, data and a voyage.
 - `examples/chronology.py` — the Línea de Tiempo in its five forms.

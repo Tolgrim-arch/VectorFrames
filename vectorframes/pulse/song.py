@@ -67,13 +67,15 @@ class Song:
     stops: a breath before a hit: [(beat, beats)]. Drums and melody hold back and only the pad sounds; it is never silence.
     builds: a roll that climbs into a hit: [(beat, beats)]: claps on the quarters, then eighths, then sixteenths, louder and louder.
     sweep: the music heard through a filter that opens or closes: [(beat, hz), ...]; it travels between them. 400 is "behind a wall", 18000 is open.
+    front: melody, chords and pad against drums and bass. 1 leaves room for many small sounds of the picture; 1.8 when the song leads (an advertisement, a celebration).
     """
 
     def __init__(self, clock: Clock, style: str | Style, sections: list[tuple], *, root: float = 110.0, seed: int = 1, stops: list[tuple[float, float]] | None = None,
-                 fills: bool = True, volume: float = 1.0, builds: list[tuple[float, float]] | None = None, sweep: list[tuple[float, float]] | None = None) -> None:
+                 fills: bool = True, volume: float = 1.0, builds: list[tuple[float, float]] | None = None, sweep: list[tuple[float, float]] | None = None, front: float = 1.0) -> None:
         if isinstance(style, str) and style not in STYLES:
             raise ValueError(f"no style of song {style!r}: use {', '.join(STYLES)}")
         self.clock, self.seed, self.stops, self.fills, self.volume = clock, seed, stops or [], fills, volume
+        self.front = front
         self.style = STYLES[style] if isinstance(style, str) else style      # a Style of its own: dataclasses.replace(STYLES["engine"], chords=..., lead=...)
         self.name = style if isinstance(style, str) else "custom"
         while root >= 98:
@@ -223,7 +225,7 @@ class Song:
         keys.echo(ck.beat * 0.75, 0.3)
         keys.room(0.16)
         wide.room(0.3, 1.4)
-        x = self._swept(drums.a + (low.a + keys.a * KEYS + wide.a * WIDE) * push[:, None])
+        x = self._swept(drums.a + (low.a + (keys.a * KEYS + wide.a * WIDE) * self.front) * push[:, None])
         return x * GAIN * self.volume, push
 
     def _sing(self, name: str, note, keys) -> None:

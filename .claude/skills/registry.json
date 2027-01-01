@@ -690,6 +690,29 @@
     ]
    }
   },
+  "vf-promo": {
+   "stage": "look",
+   "use_when": "the user wants an advertisement, a promo, an offer, a discount, a product or a brand (real or invented), with no voice, or names Anuncio de Producto",
+   "depends": [
+    "vf-kinetic"
+   ],
+   "references": {},
+   "deliverables": [
+    "a film .py with its own song, from examples/promo.py"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders with --parts",
+     "the percentage is the true one of its two prices",
+     "`song --over` says that no large strike is covered"
+    ],
+    "judged": [
+     "the product is wanted before the price appears",
+     "brand, offer and deadline are read together in the last three seconds",
+     "the colours of the brand take turns and do not fight"
+    ]
+   }
+  },
   "vf-storyboarding": {
    "stage": "storyboard",
    "use_when": "after script and art direction, to plan and draw every scene",

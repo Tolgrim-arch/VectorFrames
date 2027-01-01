@@ -172,10 +172,10 @@ KINDS: dict[str, tuple[Callable[..., Stereo], float, float]] = {
 LEVEL = 0.5                                                                    # under a voice at -16 LUFS: they are heard, and no word is lost
 
 
-def score(design: SoundDesign, what: Composition | list[Hit], *, level: float = 1.0, files: dict[str, str | Path] | None = None) -> list[Track]:
+def score(design: SoundDesign, what: Composition | list[Hit], *, level: float = 1.0, files: dict[str, str | Path] | None = None, kept: list[tuple[float, str]] | None = None) -> list[Track]:
     """Put in the mix the sound of everything that happens. No two are the same, and what would pile up is heard once. level: of all of them together.
 
-    files: audio of your own by name, {"giggle": "giggle.mp3"}: a `Hit(2.0, "giggle")` plays it, and a name of KINDS is replaced by yours."""
+    files: audio of your own by name, {"giggle": "giggle.mp3"}: a `Hit(2.0, "giggle")` plays it, and a name of KINDS is replaced by yours. kept: a list that receives the second and the kind of each one."""
     own = {k: recorded(v) for k, v in (files or {}).items()}
     last: dict[str, float] = {}
     out = []
@@ -186,20 +186,63 @@ def score(design: SoundDesign, what: Composition | list[Hit], *, level: float = 
         if h.at - last.get(h.kind, -9) < gap:
             continue
         last[h.kind] = h.at
+        if kept is not None:
+            kept.append((h.at, h.kind))
         sound = own[h.kind] if h.kind in own else make(h.dur, toward=h.toward, seed=i + 1) if h.dur else make(toward=h.toward, seed=i + 1)
         l, r = _sides(SoundDesign.pan_from_x(h.x))
         out.append(design.track(h.at - at * len(sound[0]) / SR, (sound[0] * l, sound[1] * r), gain=LEVEL * level * h.gain, duck=False))
     return out
 
 
-def over_song(comp: Composition, song: str | Path, out: str | Path, *, level: float = 0.55, duck: float = 2.5) -> str:
-    """A song that already exists, from its first second, with the sound of everything that strikes over it. level: of the effects. duck: dB that the song gives way at each large blow, so that it is felt and not only heard.
-    The song needs a licence for the video to be published. Returns what was measured."""
+# How much of itself a strike needs over the music, between 220 and 4200 Hz (what a phone plays), to be heard: the idea and its two bands of time come from AudioDirection, of the same author
+CLEAR = {"slam": 1.26, "thump": 1.0, "glass": 0.8, "boing": 0.8, "pop": 0.6, "clack": 0.7, "roll": 0.35, "tick": 0.3, "whoosh": 0.35, "rush": 0.35}
+MOST, DIP = 2.6, 0.5                                                           # no strike is raised more than this; what is still covered makes the song give way there, down to this share
+
+
+def _band(x: Any) -> float:
+    """Strength of a fragment, in the band of a phone."""
+    np = _np()
+    f, y = np.fft.rfftfreq(len(x), 1 / SR), np.fft.rfft(x * np.hanning(len(x)))
+    return float(np.sqrt(np.sum(np.abs(y[(f > 220) & (f < 4200)]) ** 2))) / len(x)
+
+
+def lift(song: Any, tracks: list[Track], found: list[tuple[float, str]]) -> tuple[int, list[tuple[float, str]]]:
+    """Raise the strikes that the song would cover, each one only as much as it needs; if that is not enough, the song gives way for a tenth of a second (`song` is changed). Returns how many were raised, and the large ones that are still covered."""
+    np = _np()
+    raised, buried = 0, []
+    mono = song.mean(axis=1)
+    for tr, (at, kind) in zip(tracks, found, strict=True):
+        a, b = max(0, round((at - 0.01) * SR)), min(len(mono), round((at + 0.065) * SR))
+        own, i = (tr.sound[0] + tr.sound[1]) / 2, a - round(tr.t * SR)
+        mine = own[max(0, i):max(0, i + b - a)]
+        if b - a < 500 or len(mine) < 500:
+            continue
+        need = CLEAR.get(kind, 0.6) * _band(mono[a:b]) / max(1e-9, _band(mine) * tr.gain)
+        if need > 1:
+            tr.gain *= min(need, MOST)
+            raised += 1
+        if need > MOST and kind in ("slam", "thump", "glass", "clack", "boing", "pop"):                                       # air and ticks may melt into the music
+            less = max(DIP, MOST / need)
+            i, j = max(0, a - 480), min(len(song), b + 2400)
+            curve = np.interp(np.arange(i, j), [i, a, b, j], [1, less, less, 1])
+            song[i:j] *= curve[:, None]
+            if need * less > MOST * 1.3:
+                buried.append((round(at, 2), kind))
+    return raised, buried
+
+
+def over_song(comp: Composition, song: str | Path | Any, out: str | Path, *, level: float = 0.55, duck: float = 2.5) -> str:
+    """A song from its first second, with the sound of everything that strikes over it. song: a file, or a `pulse.Song` composed here. level: of the effects. duck: dB that the song gives way at each large blow, so that it is felt and not only heard.
+    The strikes that the song would cover are raised (`lift`). A song of somebody else needs a licence for the video to be published. Returns what was measured."""
     from vectorframes.sound import SoundDesign
 
     np = _np()
-    raw = subprocess.run([require("ffmpeg"), "-v", "error", "-i", str(song), "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
-    x = np.frombuffer(raw, dtype="<f4").astype(float).reshape(-1, 2)[:round(comp.duration * SR)]
+    if hasattr(song, "render"):
+        x = np.asarray(song.render()[0], dtype=float)
+    else:
+        raw = subprocess.run([require("ffmpeg"), "-v", "error", "-i", str(song), "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, dtype="<f4").astype(float).reshape(-1, 2)
+    x = x[:round(comp.duration * SR)]
     found = hits(comp)
     gain, t = np.ones(len(x)), np.arange(len(x)) / SR
     for h in found:
@@ -208,9 +251,12 @@ def over_song(comp: Composition, song: str | Path, out: str | Path, *, level: fl
             gain = np.minimum(gain, 1 - (1 - 10 ** (-duck / 20)) * np.where(v < 0, np.clip(1 + v / 0.01, 0, 1), np.exp(-v / 0.09)))
     x = x * gain[:, None] * 0.7 / max(1e-6, float(np.abs(x).max()))
     design = SoundDesign(comp.duration)
+    kept: list[tuple[float, str]] = []
+    tracks = score(design, found, level=level, kept=kept)
+    raised, buried = lift(x, tracks, kept)
     design.track(0.0, (x[:, 0], x[:, 1]), duck=False)
-    n = len(score(design, found, level=level))
-    return f"{design.export(out)}: the song and {n} sounds"
+    still = f"; still covered, take instruments away there: {', '.join(f'{k} {a}' for a, k in buried)}" if buried else "; none is covered"
+    return f"{design.export(out)}: the song and {len(tracks)} sounds, {raised} raised to be heard{still}"
 
 
-__all__ = ["KINDS", "boing", "clack", "glass", "over_song", "pop", "recorded", "roll", "rush", "score", "slam", "thump", "tick", "whoosh"]
+__all__ = ["KINDS", "boing", "clack", "glass", "lift", "over_song", "pop", "recorded", "roll", "rush", "score", "slam", "thump", "tick", "whoosh"]

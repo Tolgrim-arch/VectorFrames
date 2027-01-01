@@ -5,12 +5,13 @@ description: Fast, addictive shorts where every frame moves and every strike is 
 
 # Edición Cinética: something happens in every frame
 
-**This is the door to motion graphics.** Three skills share one engine, and their pieces mix in one film:
+**This is the door to motion graphics.** Four skills share one engine, and their pieces mix in one film:
 | What leads | Read | Begins with |
 |---|---|---|
 | a voice, a list, figures, news with energy | this one | `new`: video.py and sound_design.py already have `join`, `shutter` and `score` |
 | a character, a logo or a thing with temper | this one, then `vf-elastic` | the same |
 | a song that exists, and nobody narrates | `vf-lyrics` alone | `song song.mp3 --film film.py`: a film that already moves on it |
+| a product, an offer, a brand, without a voice | `vf-promo` alone | a copy of `examples/promo.py`, with its own song |
 Names and arguments of all of it: `python -m vectorframes moves kinetic`, `moves elastic`, `moves lyric`.
 
 For videos that must hook by pure movement: lists, curiosities, games, repositories, news with energy. Not for grief, terror that waits, or a slow explanation: there, `vf-motion-design` rules and stillness is worth more.
