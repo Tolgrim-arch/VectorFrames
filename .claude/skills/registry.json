@@ -649,6 +649,26 @@
     ]
    }
   },
+  "vf-elastic": {
+   "stage": "look",
+   "use_when": "the user names Movimiento Elástico or asks for elastic, expressive, rubbery, cartoon motion or characters with personality, or an animation feels robotic",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "the moving pieces in video.py"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "no element enters by opacity alone"
+    ],
+    "judged": [
+     "each thing has one temper and keeps it",
+     "the eyes lead and the body follows",
+     "the flattest frame is on the word"
+    ]
+   }
+  },
   "vf-storyboarding": {
    "stage": "storyboard",
    "use_when": "after script and art direction, to plan and draw every scene",

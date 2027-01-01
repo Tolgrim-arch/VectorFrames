@@ -40,9 +40,9 @@ The order is always `flip`, `punch_in`, `join`. No length changes: words stay on
 | `mosaic(id, beats=[0.1, 0.8, 1.5])` | a list, a system, an effect with no picture of its own | clack on each beat |
 | `punch_in(scene, (second, size, x, y), ..., (second, 1))` | a second and third strike in a scene without drawing more | soft rush |
 | `flip(scene, (second, colour))` | a turn in what is said: but, no, suddenly | clack |
-| `join(scenes, ...)`: `whip:left/right/up/down`, `push`, `zoom:x,y`, `flood:x,y`, `wipe`, `cut` | every change of scene. `zoom` and `flood` begin in the thing that causes them | whoosh, rush |
+| `join(scenes, ...)`: `whip:left/right/up/down`, `push`, `zoom:x,y`, `flood:x,y`, `wipe`, `goo:left/right/up/down`, `cut` | every change of scene. `zoom` and `flood` begin in the thing that causes them | whoosh, rush |
 
-Anything else moves with `animate(...)` of `vf-motion-fx` and is heard with `heard(card, Hit(0.4, "thump"))`. Kinds: whoosh, rush, thump, slam, tick, clack, pop, roll, glass.
+Anything else moves with `animate(...)` of `vf-motion-fx` and is heard with `heard(card, Hit(0.4, "thump"))`. Kinds: whoosh, rush, thump, slam, tick, clack, pop, roll, glass, boing. Characters, morphing and letters with a body: `vf-elastic`.
 
 ## How to build it
 1. **One idea per phrase**: a scene of 1.5 to 4 s for each. Write next to each scene its strikes: the entrance, the word that matters, the turn. If a scene has 1.5 s without one, give it a `punch_in`, a `flip` or something that enters **on a word**.

@@ -537,10 +537,22 @@ The agent finds them in the skill [`vf-motion-fx`](.claude/skills/vf-motion-fx/S
 
 > *"Haz el video con la Edición Cinética, que pase algo en cada momento"*
 
-- **Pieces**: five living backgrounds, letters that arrive in five ways, a wall of one word, inflated letters, figures that roll, a mosaic that changes on the beat, punch-ins, flips of colour, and six joins between scenes.
+- **Pieces**: five living backgrounds, letters that arrive in five ways, a wall of one word, inflated letters, figures that roll, a mosaic that changes on the beat, punch-ins, flips of colour, and seven joins between scenes.
 - **Measured, not guessed**: `dissect mine.mp4 --against reference.mp4` tells how often each one strikes, its longest rest and whether its strikes are heard.
 
 Film of 29 s with all of it: [`examples/kinetic.py`](examples/kinetic.py). How: [`vf-kinetic`](.claude/skills/vf-kinetic/SKILL.md).
+
+### Movimiento Elástico
+*(elastic motion)* Anything moves as if it had weight and a temper: it gathers strength before it leaves, stretches along its arc, flattens in the blow, goes past its place and trembles; what hangs from it arrives later. You say where and on which second. It works on texts, images, logos and squares, and fixes no style.
+
+<img src="docs/images/tools/movimiento-elastico.gif" width="260" alt="A rubber character lands, laughs and a shape beside it becomes a star while letters jump into place">
+
+> *"Anímalo con el Movimiento Elástico, que el logo tenga personalidad"*
+
+- **Pieces**: journeys with anticipation and bounce, arms and legs without elbows, tails, hands, eyes, a whole character, one shape that becomes others, letters that enter in six ways, and a liquid transition.
+- **Seven tempers**: jolly, rubber, jelly, heavy, nervous, lazy, crisp; or your own with six numbers.
+
+Film of 35 s with all of it: [`examples/elastic.py`](examples/elastic.py). How: [`vf-elastic`](.claude/skills/vf-elastic/SKILL.md).
 
 ### ShapeGuys
 *(shapes with a personality)* A shape or a thing comes alive with only two eyes, two pupils and two brows; now and then two legs, hardly ever a mouth. For adverts, to present a product, or so that an object tells its own story. They are drawn with the soft colours and the fine chalk of `vector-irasutoya`, and their brows take the colour of each body, a little darker and warmer. The shape of the brows gives each one its character: thick and square, stubborn; thin, refined; hairy, wise.
@@ -923,6 +935,7 @@ defines `composition` (output in `./build`). `-o` changes the output folder, or 
 - `examples/tools.py` — every named tool, one scene each.
 - `examples/bighand.py` — the Mano Gigante moves a person, swaps a word, brings a card, taps and flicks.
 - `examples/shapeguys.py` — the ShapeGuys in a vertical video of 32 s, with its music and its effects.
+- `examples/elastic.py` — why you cannot tickle yourself: 35 s of Movimiento Elástico on the words of a voice.
 - `examples/kinetic.py` — why Tetris hooks: 29 s of Edición Cinética on the words of a voice, with its sound made from the picture.
 - `examples/world.py` — the Globo Terráqueo and the Mapa Animado: a flight, a country, a journey, a place, data and a voyage.
 - `examples/chronology.py` — the Línea de Tiempo in its five forms.

@@ -110,6 +110,8 @@ TOOLS = (
          (_FX, "strokes-tricks", "Trucos")),
     Tool("Edición Cinética", ("kinetic editing", "edicion dinamica", "video cinetico", "video dinamico", "estilo cinetico", "muro de palabras", "letras infladas", "letras globo", "cuentakilometros", "word wall"), "vectorframes.kinetic",
          "a whole video in which something happens in every frame: living backgrounds, walls of words, inflated letters, figures that roll, blurred joins, and the sound of each strike", ("vf-kinetic", "", "")),
+    Tool("Movimiento Elástico", ("elastic motion", "rubber hose", "animacion elastica", "movimiento expresivo", "dibujo animado", "letras que rebotan", "personaje de goma", "transicion liquida"), "vectorframes.elastic",
+         "anything moves with weight and temper: journeys that gather, stretch and bounce, limbs of rubber, a shape that becomes others, letters with a body, whole characters, liquid transitions", ("vf-elastic", "", "")),
     Tool("Partículas", ("particles",), "vectorframes.particles", "confetti, sparks, dust, shock waves, rays and snow", (*_DRAW, "`vectorframes.particles`"), True),
     Tool("Hecho a Mano", ("handmade", "hand made", "acabado a mano", "gouache"), "finish=", "a painted, cut-paper, chalk or trembling surface on the element you choose", (*_DRAW, "`finish=`"), True),
     Tool("Filtro Dithering", ("dithering filter", "filtro pixelado", "filtro pixel", "filtro de dithering"), "python -m vectorframes render <slug> --dither", "the finished video in big pixels, few colours and woven tones",

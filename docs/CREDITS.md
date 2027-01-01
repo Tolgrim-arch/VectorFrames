@@ -16,7 +16,7 @@ Ideas studied in other projects (December 2026). They were read, not run, except
 | Schaefer, McPhail and Warren, *Image Deformation Using Moving Least Squares* (SIGGRAPH 2006) | published method | `Puppet` and `Rig` in `deform.py`: the rigid formula, written from the paper |
 | [Natural Earth](https://www.naturalearthdata.com) | public domain | The data itself: `vectorframes/world.dat` holds its countries, lakes and cities (1:10m, version 5.1.1), simplified by `docs/data/world.py` |
 | [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video) | Apache-2.0 | The inventory of a reference video before imitating anything (`docs/research/PULSE.md`). The one project here that was run, outside this repository, because the user asked for it. `rhythm` is our own and measures what it does not |
-| [LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill) | MIT | `vf-kinetic`: arrivals longer than departures, one thing leads |
+| [LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill) | MIT | `vf-kinetic`: arrivals longer than departures, one thing leads. `vf-elastic`: a temper as a few numbers, children later than their parent. Ideas only |
 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Apache-2.0 | its skills, for `join`: cut at the fastest frame, with the direction and the speed of both scenes matched. It is also the renderer |
 | [CloudAI-X/threejs-skills](https://github.com/CloudAI-X/threejs-skills), [remotion-dev/skills](https://github.com/remotion-dev/skills) | MIT; Remotion licence | read for `docs/research/KINETIC.md`; nothing taken |
 | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) | MIT | `Iso`: the object is the explanation, few tones, drawing order |
@@ -34,5 +34,7 @@ The skill `vf-body` takes from two videos of @science_in_8bit, sent by the user,
 The style `pixelbeat` studies the format of the videos of @engineeredwithin1 and @science_in_8bit: length in bars, slow motion tied to the tempo, big pixels. They were measured; no picture, sound, text or subject of theirs is used, and they have no relation with this project.
 
 The pieces of `vf-kinetic` answer to a video of @paidbyfacu sent by the user: its rhythm, its kinds of transition and the balance of its sound were measured. No picture, sound, text or character of it is used, and its author has no relation with this project.
+
+`vf-elastic` applies the twelve principles of classic animation (Thomas and Johnston, *The Illusion of Life*) and the rubber-hose tradition. The user named Emanuele Colombo, Markus Magnusson, Henrique Barone, Ben Marriott and Ordinary Folk as references of taste: nothing of theirs was measured, copied or used, and they have no relation with this project.
 
 Sources on scriptwriting are listed at the end of `vf-scriptwriting/references/masters.md` and in `docs/research/STORYTELLING.md`.

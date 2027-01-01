@@ -9,13 +9,16 @@ What a reference of this kind does (measured: docs/research/KINETIC.md): the voi
 from __future__ import annotations
 
 import math
+import subprocess
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from vectorframes.celebration_sound import _sides, _to
 from vectorframes.composition import Composition
 from vectorframes.kinetic import Hit, hits
 from vectorframes.sound import SoundDesign, Track
+from vectorframes.tools import require
 from vectorframes.weather_sound import SR, Stereo, _edges, _noise, _np
 
 
@@ -138,29 +141,55 @@ def glass(dur: float = 0.0, *, toward: float = 0.0, seed: int = 1) -> Stereo:
     return _edges(_to((out[0], out[1]), 0.24), 0.002, 0.2)
 
 
+def boing(dur: float = 0.0, *, toward: float = 0.0, seed: int = 1) -> Stereo:
+    """Something of rubber springs up: a tone that climbs and trembles."""
+    np = _np()
+    n = int(0.42 * SR)
+    t, f = np.arange(n) / SR, 150 * 2 ** ((0, 4, 7, 2, 9, 5)[seed % 6] / 12)
+    hz = f * (1 + 1.1 * (1 - np.exp(-t * 7))) * (1 + 0.16 * np.exp(-t * 6) * np.sin(2 * np.pi * 21 * t))
+    phase = 2 * np.pi * np.cumsum(hz) / SR
+    return _to(_mono((np.sin(phase) + 0.35 * np.sin(2 * phase) + 0.18 * np.sin(3 * phase)) * np.exp(-t * 9) * np.minimum(1, t * 400), 0.04, seed), 0.34)
+
+
+def recorded(path: str | Path, *, peak: float = 0.5) -> Stereo:
+    """An audio file (WAV, MP3...) as a sound for `score(files=)` or `SoundDesign.track`, without the silence before it."""
+    np = _np()
+    raw = subprocess.run([require("ffmpeg"), "-v", "error", "-i", str(path), "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, dtype="<f4").astype(float)
+    left, right = x[::2], x[1::2]
+    loud = np.maximum(abs(left), abs(right))
+    if not loud.any():
+        raise ValueError(f"{path} is silent")
+    i = int(np.argmax(loud > 0.05 * loud.max()))
+    return _edges(_to((left[i:], right[i:]), peak), 0.002, 0.04)
+
+
 # what sounds, and which instant of it (share of its length) falls on `Hit.at`; seconds before which it does not sound again
 KINDS: dict[str, tuple[Callable[..., Stereo], float, float]] = {
     "whoosh": (whoosh, 0.42, 0.2), "rush": (rush, 0.66, 0.2), "thump": (thump, 0.0, 0.07), "slam": (slam, 0.0, 0.3), "tick": (tick, 0.0, 0.035),
-    "clack": (clack, 0.1, 0.2), "pop": (pop, 0.0, 0.05), "roll": (roll, 0.0, 0.1), "glass": (glass, 0.0, 0.15),
+    "clack": (clack, 0.1, 0.2), "pop": (pop, 0.0, 0.05), "roll": (roll, 0.0, 0.1), "glass": (glass, 0.0, 0.15), "boing": (boing, 0.0, 0.12),
 }
 LEVEL = 0.5                                                                    # under a voice at -16 LUFS: they are heard, and no word is lost
 
 
-def score(design: SoundDesign, what: Composition | list[Hit], *, level: float = 1.0) -> list[Track]:
-    """Put in the mix the sound of everything that happens. No two are the same, and what would pile up is heard once. level: of all of them together."""
+def score(design: SoundDesign, what: Composition | list[Hit], *, level: float = 1.0, files: dict[str, str | Path] | None = None) -> list[Track]:
+    """Put in the mix the sound of everything that happens. No two are the same, and what would pile up is heard once. level: of all of them together.
+
+    files: audio of your own by name, {"giggle": "giggle.mp3"}: a `Hit(2.0, "giggle")` plays it, and a name of KINDS is replaced by yours."""
+    own = {k: recorded(v) for k, v in (files or {}).items()}
     last: dict[str, float] = {}
     out = []
     for i, h in enumerate(hits(what) if isinstance(what, Composition) else sorted(what, key=lambda h: h.at)):
-        if h.kind not in KINDS:
-            raise ValueError(f"{h.kind!r} has no sound: use one of {', '.join(KINDS)}")
-        make, at, gap = KINDS[h.kind]
+        if h.kind not in KINDS and h.kind not in own:
+            raise ValueError(f"{h.kind!r} has no sound: use one of {', '.join([*KINDS, *own])}, or give its file in files=")
+        make, at, gap = KINDS.get(h.kind, (None, 0.0, 0.1))
         if h.at - last.get(h.kind, -9) < gap:
             continue
         last[h.kind] = h.at
-        sound = make(h.dur, toward=h.toward, seed=i + 1) if h.dur else make(toward=h.toward, seed=i + 1)
+        sound = own[h.kind] if h.kind in own else make(h.dur, toward=h.toward, seed=i + 1) if h.dur else make(toward=h.toward, seed=i + 1)
         l, r = _sides(SoundDesign.pan_from_x(h.x))
         out.append(design.track(h.at - at * len(sound[0]) / SR, (sound[0] * l, sound[1] * r), gain=LEVEL * level * h.gain, duck=False))
     return out
 
 
-__all__ = ["KINDS", "clack", "glass", "pop", "roll", "rush", "score", "slam", "thump", "tick", "whoosh"]
+__all__ = ["KINDS", "boing", "clack", "glass", "pop", "recorded", "roll", "rush", "score", "slam", "thump", "tick", "whoosh"]

@@ -51,10 +51,11 @@ The review of a stage does not open until its skills have been read.
 | The user wants a short about a GitHub repository, or that recommends several. For any video about one: `repo owner/name --project <slug>` brings its figures | `vf-repo-short` | the MP4 |
 | News, a trend, a dispute or a controversy (games, companies, technology, culture) | `vf-news-short` | the MP4 |
 | The user names the Cuerpo por Dentro or the Serpientes, or a scene of any video is medical: a haemorrhage, a wound, a bite, an infection, how something heals | `vf-body` | a scene |
-| The user names the ShapeGuys, or wants a shape, an object, a product or a logo to come alive with eyes, brows, legs | `vf-shapeguys` | a scene, or a .gif or .svg |
+| ShapeGuys: a shape, object or logo comes alive with eyes, brows, legs | `vf-shapeguys` | a scene, or a .gif or .svg |
 | The style is vector-irasutoya and there are people (the boss, a strongman, a baby, a grandmother...), or the user names the Elenco Irasutoya | `vf-characters` | the cast, in look.py |
-| The user names the Línea de Tiempo, or there is a history in dates, a wait of years or periods to compare | `vf-timelines` | a scene, or a .gif or .svg |
-| A dynamic video where something always happens (Edición Cinética) | `vf-kinetic` | scenes and sound |
+| Línea de Tiempo, a history in dates, a wait of years or periods to compare | `vf-timelines` | a scene, or a .gif or .svg |
+| A video where something always happens (Edición Cinética) | `vf-kinetic` | scenes and sound |
+| Elastic motion, rubber characters (Movimiento Elástico) | `vf-elastic` | a scene |
 | The user names Movimientos Vivos, Cámara 3D, Shaders, Deformación Elástica, Trazos a Mano or Trucos Visuales, or anything moves, shines, bends, opens or breaks; **before writing keyframes** look at `python -m vectorframes moves` | `vf-motion-fx` | a scene, or a .gif or .svg |
 | To decide what is seen, **always written and reviewed before drawing** | `vf-storyboarding` | storyboard.md; later boards |
 | Whenever you write look.py or video.py | `vf-video-build` | scenes, MP4 |

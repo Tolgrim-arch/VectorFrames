@@ -32,6 +32,7 @@ from vectorframes import (
     Text,
     WorldMap,
     animate,
+    elastic,
     keys,
     kinetic,
     loop,
@@ -299,6 +300,11 @@ show("edicion-cinetica", kinetic.backdrop("kb", "burst", y=540, opacity=0.4),
      Rect("kf", x=540, y=540, w=W, h=W, fill="#2745ff", opacity=keys((0, 0), (1.35, 0, "hold"), (1.36, 1, "hold"))), kinetic.backdrop("kd", "dots", y=540, opacity=0.2),
      kinetic.letters("k1", "CADA", 0.05, by="arc", size=270, y=430, fill=INK, leave=1.1), kinetic.letters("k2", "FRAME", 0.5, by="rush", size=250, y=700, fill="#ffffff", leave=1.1),
      kinetic.odometer("k3", "100%", 1.45, dur=0.8, size=380, y=560, fill="#ffd22e"), background="#ff7a3c")
+
+# elastic: somebody of rubber lands and laughs, a shape becomes others, and the letters have a body
+show("movimiento-elastico", kinetic.backdrop("eb", "burst", y=700, opacity=0.24),
+     elastic.bouncy_text("el1", "¡BOING!", 0.75, by="jump", size=230, y=215, fill=INK), elastic.Shifter("es", elastic.Pose(0, "circle", 800, 560, 250, "#1fcf95"), elastic.Pose(0.8, "star", 800, 520, 380, "#fff6e3"), elastic.Pose(1.7, "heart", 800, 540, 330, "#ff5a3c")),
+     elastic.toon("et", elastic.Stop(0, 340, -200), elastic.Stop(0.42, 340, 980, dur=0.36), color="#7a5cff", size=360, legs=120, squirm=[(1.15, 2.4)], look=(0.7, -0.4)), background="#ffc928")
 
 # tricks: a zip that opens a scene, where a glass fills
 glass = Glass("glass", 330, 520, "#f2a33c", x=540, y=930, foam="#fff4d8").pour(0.95, 1.2, 0.8)

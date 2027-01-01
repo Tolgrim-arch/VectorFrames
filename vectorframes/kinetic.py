@@ -19,7 +19,7 @@ from typing import Any
 from vectorframes.animation import Anim, Fn, Key, keys
 from vectorframes.composition import Composition, Scene
 from vectorframes.easing import resolve
-from vectorframes.elements import Element, Group, Path, Rect, Text, _n
+from vectorframes.elements import Element, Group, Outline, Path, Rect, Text, _n
 from vectorframes.motion import SplitText, spread
 from vectorframes.outline import text_path
 from vectorframes.particles import rays
@@ -350,7 +350,7 @@ def _all(sc: Scene, tag: str, clock: Any, **kw: Any) -> Group:
     return Group(tag, clip=_edge(tag), children=[page, *(_open(_quiet(retimed(e, clock, f"_{tag}"))) for e in sc.elements)], **kw)
 
 
-JOINS = ("whip", "push", "zoom", "flood", "wipe", "cut")
+JOINS = ("whip", "push", "zoom", "flood", "wipe", "goo", "cut")
 
 
 def _turn(u: float, c: float = 0.4) -> float:
@@ -359,11 +359,28 @@ def _turn(u: float, c: float = 0.4) -> float:
     return 0.5 * (u / c) ** 4 if u < c else 1 - 0.5 * ((1 - u) / (1 - c)) ** k
 
 
+def _line(ps: Sequence[tuple[float, float]]) -> str:
+    return "L".join(f"{x:.0f} {y:.0f}" for x, y in ps)
+
+
+def _thick(t: float, toward: str, seed: int, dur: float) -> list[tuple[float, float]]:
+    """The edge of a thick liquid that crosses the frame: some parts go ahead, others hang back, and all arrive by `dur`."""
+    out = []
+    for i in range(73):
+        v = i / 72
+        late = 0.5 + 0.3 * math.sin(math.tau * (0.85 * v + 0.31 * seed)) + 0.2 * math.sin(math.tau * (1.9 * v + 0.17 * seed) + 1)
+        u = max(0.0, min(1.0, (t / dur - 0.28 * late) / 0.72))
+        far = -0.06 + 1.14 * (1 - (1 - u) ** 2.6) * min(1.0, 0.25 + 2.2 * u) if t > -1 else -0.2
+        out.append({"up": (v * W * 1.04 - W * 0.02, H * (1 - far)), "down": (v * W * 1.04 - W * 0.02, H * far), "left": (W * (1 - far), v * H * 1.04 - H * 0.02), "right": (W * far, v * H * 1.04 - H * 0.02)}[toward])
+    return out
+
+
 def join(scenes: Sequence[Scene], *kinds: str, dur: float = 0.5) -> list[Scene]:
     """The same scenes, each one going into the next through a movement that is heard. Neither the lengths nor the seconds of the scenes change: words stay on their words.
 
     kinds: one for each cut, or fewer, which take turns. "whip:left", "whip:right", "whip:up", "whip:down" (the camera jerks and the next place was beside it), "zoom" (it goes in through the
-    centre, or "zoom:540,700"), "flood" (the next scene opens as a circle; "flood:x,y" from the thing that causes it), "wipe" (a diagonal with three bars), "cut" (nothing).
+    centre, or "zoom:540,700"), "flood" (the next scene opens as a circle; "flood:x,y" from the thing that causes it), "wipe" (a diagonal with three bars), "goo:up", "goo:down",
+    "goo:left", "goo:right" (the next scene enters as something thick, each part of its edge at its own time), "cut" (nothing).
     The movement takes the last 40 % of `dur` from the scene that goes and the rest from the one that comes: begin what matters there 0.15 s later."""
     if not kinds:
         kinds = ("whip:left", "zoom", "whip:up", "flood", "whip:right", "wipe")
@@ -409,6 +426,11 @@ def join(scenes: Sequence[Scene], *kinds: str, dur: float = 0.5) -> list[Scene]:
                 hole = Path(f"{tag}m", d="M-100 0A100 100 0 1 1 100 0A100 100 0 1 1 -100 0Z", x=px, y=py)
                 hole.scale(keys((0, 0.02), (after * 1.2, 24, "in_out")))
                 edge = []
+            elif kind == "goo":
+                front = lambda t, d=how or "up", s=k, e=after * 1.3: _thick(t, d, s, e)
+                hole = Path(f"{tag}m", d=Outline(lambda t, f=front: "M" + _line(f(t) + f(-9.0)[::-1]) + "Z"))
+                edge = [Path(f"{tag}e{i}", d=Outline(lambda t, f=front, p=p, q=q: "M" + _line(f(t - p) + f(t - q)[::-1]) + "Z"), fill="#ffffff", opacity=keys((0, o), (after * 1.3 + 0.1, o, "hold"), (after * 1.3 + 0.11, 0, "hold")))
+                        for i, (p, q, o) in enumerate(((0.0, 0.03, 1.0), (0.055, 0.07, 0.6)))]
             else:
                 go = keys((0, -900), (after * 1.3, W + 900, "smooth"))
                 hole = Path(f"{tag}m", d=f"M-4000 -50H400L-400 {H + 50}H-4000Z", x=go)
