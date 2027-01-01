@@ -185,3 +185,14 @@ def test_stale_quotes_and_length_are_reported():
     assert "stale-direction" not in codes(check_script(spoken))
     assert any("cut at least" in f.message for f in check_script(good, max_seconds=10))
     assert "length" in codes(check_storyboard(board(), max_seconds=20)) and "length" not in codes(check_storyboard(board(), max_seconds=60))
+
+
+def test_length_setting_reads_minutes_and_seconds():
+    from vectorframes.story import parse_length
+    assert parse_length("up to 60 s") == 60
+    assert parse_length("45 seconds") == 45
+    assert parse_length("5 min") == 300          # was read as 5 s before
+    assert parse_length("3 min 30 s") == 210
+    assert parse_length("1:30") == 90
+    assert parse_length("1,5 minutos") == 90
+    assert parse_length("") == 60

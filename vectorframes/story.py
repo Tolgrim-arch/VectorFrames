@@ -440,11 +440,27 @@ def check_repeats(project: str | Path) -> list[Finding]:
     return out
 
 
+def parse_length(text: str) -> float:
+    """Seconds of a Length setting: "up to 60 s", "45 seconds", "5 min", "3 min 30 s", "1:30" or "90". Without a number: 60.
+    Before, the last number was taken as seconds, so "5 min" became 5 s and every long video failed the length check."""
+    t = text.lower()
+    total = 0.0
+    for num, unit in re.findall(r"(\d+(?:[.,]\d+)?)\s*(min\w*|m\b|h\w*|s\w*|seg\w*)", t):
+        n = float(num.replace(",", "."))
+        total += n * (3600 if unit.startswith("h") else 60 if unit.startswith("m") else 1)
+    if total:
+        return total
+    clock = re.search(r"(\d+):(\d{2})", t)
+    if clock:
+        return float(clock.group(1)) * 60 + float(clock.group(2))
+    nums = re.findall(r"\d+", t)
+    return float(nums[-1]) if nums else 60.0
+
+
 def max_seconds(project: str | Path) -> float:
     from vectorframes.gates import setting
 
-    nums = re.findall(r"\d+", setting(project, "Length"))
-    return float(nums[-1]) if nums else 60.0
+    return parse_length(setting(project, "Length"))
 
 
 def check_stage(project: str | Path, stage: str, *, wpm: float = 160) -> list[Finding]:

@@ -40,3 +40,11 @@ python -m vectorframes render <slug>     # build/video.mp4, measured with ffprob
 `render` stops when a check has errors, a review has not passed, the voice is not timed or a scene is not drawn. `--quality draft` gives a preview at any point. `--skip-story-check` exists for tests of the tool and is recorded; it is not a way to deliver.
 
 `references/api.md` has the exact signatures, and `references/kit.md` the ready pieces (people with poses, relative timelines, split text, isometric solids, devices, pixel art, textures): look there before drawing one from scratch. If something is not there, look in `vectorframes/`; never guess an argument.
+
+## Horizontal 16:9 (tested 2027-01-01)
+- The engine renders any size: `Composition(1920, 1080, 30, scenes)` with the name `composition` at module level. `examples/horizontal_test.py` is a working 56 s example.
+- The pipeline is vertical by default: `Composition` and `Storyboard.build` default to 1080x1920, `project.py` writes "9:16" and `Length: up to 60 s`, and the safe-area overlays (`platforms.py`) only apply to 9:16. For 16:9 pieces, make coordinates relative to the frame, and do not use the 1080x1920 helpers (`irasuto_props` stage, room, town) without passing `w`/`h`.
+- `Rect`, `Ellipse` and `Text` take their centre as `x`/`y` by default. A bar that starts at `left` is drawn at `left + w/2`.
+- Length: `story.parse_length` reads "5 min", "3 min 30 s", "1:30" and "60 s" (fixed 2027-01-01; before, "5 min" was read as 5 seconds).
+- Measured on the test: `render --quality draft` 56 s video in 1 min 30 s; `--quality standard` in 1 min 29 s, 1920x1080, 30 fps, H.264, 390 KB, no audio. Times are from a container with no GPU; expect them to grow with more elements and with voice.
+- Not yet done: `new --format landscape`, landscape layouts for places and characters, long-form chapters and music longer than 32 s.
