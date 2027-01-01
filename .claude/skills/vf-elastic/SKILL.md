@@ -45,6 +45,13 @@ Complete film, ten scenes and no fade in any of them: `examples/elastic.py`.
 
 Already in `vf-motion-fx`, not repeated here: entrances and accents for one thing (`moves`), `jelly`, `bend`, `Puppet`, `Rig`. In `vf-kinetic`: backgrounds, `punch_in`, `flip`.
 
+## A laugh
+```python
+guy = heard(toon("guy", Stop(0, 540, 1280), squirm=[(0.1, 1.8)], happy=[(0.1, 1.8)], mouth=1), Hit(0.1, "giggle", gain=1.5))      # heard, Hit: vectorframes.kinetic
+```
+`squirm` does the picture: the body twists from side to side and shakes faster than it twists, the feet stamp in turns, the arms are thrown about, the mouth opens. `happy` closes the eyes in an arc. Add `bouncy_text("j", "JAJAJA", 0.3, by="jump", feel="jelly")` and, if somebody tickles, a `hose` with `glove(wiggle=1)` at the side.
+The voice of the laugh is **not** made by VectorFrames: it is a recording (a sound-effects generator such as ElevenLabs, or your own), given with `score(..., files={"giggle": "giggle.mp3"})`. Keep it outside the repository and check its licence. Without one, use `Hit(0.1, "boing")`.
+
 ## Which principle, which function
 | Principle | Where it is |
 |---|---|
