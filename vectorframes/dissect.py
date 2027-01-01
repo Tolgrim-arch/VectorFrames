@@ -130,7 +130,7 @@ def sheet(path: str | Path, out: str | Path, *, fps: float = 2.0, start: float =
 
     out, end = Path(out), min(end or 1e9, _length(Path(path)))
     out.parent.mkdir(parents=True, exist_ok=True)
-    raw = _ff("-v", "error", "-ss", f"{start:.3f}", "-t", f"{max(0.01, end - start):.3f}", "-i", str(path), "-map", "0:v:0", "-vf", f"fps={fps},scale={width}:-2", "-f", "image2pipe", "-c:v", "bmp", "-").stdout
+    raw = _ff("-v", "error", "-ss", f"{start:.3f}", "-t", f"{max(0.01, end - start):.3f}", "-i", str(path), "-map", "0:v:0", "-vf", f"fps={fps}:round=up,scale={width}:-2", "-f", "image2pipe", "-c:v", "bmp", "-").stdout
     frames, at = [], 0
     while at + 6 <= len(raw):
         size = int.from_bytes(raw[at + 2:at + 6], "little")

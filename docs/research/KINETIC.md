@@ -9,13 +9,13 @@ The user sent a vertical video of @paidbyfacu (January 2027: 79.0 s, 720x1280, 3
 | | Reference | `examples/kinetic.py` |
 |---|---|---|
 | Frames that move | 98 % | 98 % |
-| Frames with a lot of movement | 53 % | 43 % |
+| Frames with a lot of movement | 53 % | 41 % |
 | Longest rest | 0.27 s | 0.13 s |
-| A strike every | 0.86 s (92) | 0.83 s (35) |
-| Of them, clean cuts | 13 | 5 |
-| Strikes that are heard (by chance) | 65 % (53) | 74 % (36) |
+| A strike every | 0.86 s (92) | 0.78 s (37) |
+| Of them, clean cuts | 13 | 6 |
+| Strikes that are heard (by chance) | 65 % (53) | 76 % (36) |
 | Loudness, range | -14.1 LUFS, 1.1 LU | -14.0 LUFS, 1.6 LU |
-| True peak | -0.9 dBTP | -1.8 dBTP |
+| True peak | -0.9 dBTP | -1.7 dBTP |
 | Width of the sound | -14.0 dB | -19.0 dB |
 
 Heard by chance is the share of any instants in which an effect swells: the larger the difference with it, the tighter the sound. Its effects are wide (side 14 dB under the centre), its voice is mono and alone in the centre.

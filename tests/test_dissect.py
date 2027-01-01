@@ -54,3 +54,11 @@ def test_the_command_compares_two(clip, tmp_path, capsys):
     assert "a strike every" in out and out.count(clip.name) >= 2
     with pytest.raises(FileNotFoundError):
         dissect.measure(tmp_path / "no.mp4")
+
+
+def test_a_sheet_shows_what_is_seen_in_the_second_that_it_says(clip, tmp_path):
+    from PIL import Image
+
+    (one,) = dissect.sheet(clip, tmp_path / "late.jpg", fps=0.625, width=60)        # 0, 1.6 and 3.2 s: black, black, white
+    im = Image.open(one).convert("L")
+    assert [im.getpixel((30 + 64 * k, 60)) > 128 for k in range(3)] == [False, False, True]
