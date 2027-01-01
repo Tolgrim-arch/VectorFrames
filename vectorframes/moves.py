@@ -128,7 +128,7 @@ def beats(bpm: float, start: float, end: float) -> list[float]:
     return out
 
 
-SIDE = {"left": (-1, 0), "right": (1, 0), "top": (0, -1), "bottom": (0, 1)}
+SIDE = {"left": (-1, 0), "right": (1, 0), "top": (0, -1), "bottom": (0, 1), "up": (0, -1), "down": (0, 1)}
 
 
 def _side(side: str) -> tuple[int, int]:

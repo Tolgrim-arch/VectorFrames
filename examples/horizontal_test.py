@@ -1,5 +1,5 @@
 """Prueba 16:9 de 60 s: por qué tu PC usa RAM antes que el disco. Sin voz, todo en pantalla."""
-from vectorframes import Composition, Ellipse, Group, Rect, Scene, Text, keys
+from vectorframes import Composition, Ellipse, Rect, Scene, Text
 
 INK, PAPER, RED, BLUE, GREEN = "#1c1b19", "#f3efe6", "#c8553d", "#33586b", "#4f8a5b"
 W, H = 1920, 1080

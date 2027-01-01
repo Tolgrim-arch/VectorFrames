@@ -33,6 +33,7 @@ from vectorframes import (
     WorldMap,
     animate,
     keys,
+    kinetic,
     loop,
     sprite,
 )
@@ -292,6 +293,12 @@ boot = Path("boot", d="M-60 -330V-70C-60 -40 -70 0 -66 0H150C150 -44 110 -72 66 
 sole = Path("sole", d="M-74 -14H156V16H-74Z", fill="#4b3226", x=250, y=900)
 bite = Snake("viper", 790, 920, 1.5, facing=-1).feel("angry", at=0.4).strike(1.3, to=(330, 800)).feel("calm", at=2.0).element(D)
 show("serpientes", Rect("grass", x=540, y=1000, w=W, h=240, fill="#bcd99a"), boot, sole, sparks("hurt", 1.3, color=RED, reach=190, x=330, y=800), bite, background="#e4f0d4")
+
+# kinetic: three strikes in under three seconds, over a background that never stops
+show("edicion-cinetica", kinetic.backdrop("kb", "burst", y=540, opacity=0.4),
+     Rect("kf", x=540, y=540, w=W, h=W, fill="#2745ff", opacity=keys((0, 0), (1.35, 0, "hold"), (1.36, 1, "hold"))), kinetic.backdrop("kd", "dots", y=540, opacity=0.2),
+     kinetic.letters("k1", "CADA", 0.05, by="arc", size=270, y=430, fill=INK, leave=1.1), kinetic.letters("k2", "FRAME", 0.5, by="rush", size=250, y=700, fill="#ffffff", leave=1.1),
+     kinetic.odometer("k3", "100%", 1.45, dur=0.8, size=380, y=560, fill="#ffd22e"), background="#ff7a3c")
 
 # tricks: a zip that opens a scene, where a glass fills
 glass = Glass("glass", 330, 520, "#f2a33c", x=540, y=930, foam="#fff4d8").pour(0.95, 1.2, 0.8)

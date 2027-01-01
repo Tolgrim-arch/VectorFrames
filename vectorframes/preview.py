@@ -6,6 +6,7 @@ import io
 import math
 import re
 import subprocess
+from dataclasses import replace
 from functools import cache
 from itertools import pairwise
 from pathlib import Path
@@ -24,7 +25,23 @@ def _need(mod: str):
 
 
 def frame_png(comp: Composition, t: float, *, scale: float = 1.0) -> bytes:
-    return svg_png(comp.frame_svg(t), scale)
+    seen = comp.exposures(t)
+    if len(seen) == 1:
+        return svg_png(comp.frame_svg(t), scale)
+    from PIL import Image
+
+    whole, comp = comp, replace(comp, overlays=[])                              # the trail of the camera; the captions are written over it, sharp
+    out = Image.open(io.BytesIO(svg_png(comp.frame_svg(seen[0]), scale))).convert("RGB")
+    for k, at in enumerate(seen[1:], 2):
+        out = Image.blend(out, Image.open(io.BytesIO(svg_png(comp.frame_svg(at), scale))).convert("RGB"), 1 / k)
+    if whole.overlays:
+        body = "".join(e.to_svg(t) for e in whole.overlays)
+        top = f'<svg xmlns="http://www.w3.org/2000/svg" width="{comp.width}" height="{comp.height}" viewBox="0 0 {comp.width} {comp.height}">{body}</svg>'
+        over = Image.open(io.BytesIO(svg_png(top, scale))).convert("RGBA")
+        out.paste(over, (0, 0), over)
+    page = io.BytesIO()
+    out.save(page, "PNG")
+    return page.getvalue()
 
 
 @cache

@@ -627,6 +627,13 @@ def _main(argv: list[str] | None = None) -> int:
     rh = sub.add_parser("rhythm", help="how tightly picture and sound are tied in any MP4: tempo, distance to the beat, hits seen and heard together, loop")
     rh.add_argument("video")
     rh.add_argument("--sheet", nargs="?", const="", metavar="PNG", help="also an image with one frame for each beat")
+    ds = sub.add_parser("dissect", help="take any MP4 apart (a reference or our own): how alive it is, its strikes and rests, which are heard, loudness, and its frames in order; --against compares two")
+    ds.add_argument("video")
+    ds.add_argument("--against", metavar="MP4", help="another video, to compare the figures side by side")
+    ds.add_argument("--sheet", metavar="JPG", help="its frames in order, 48 in each image")
+    ds.add_argument("--fps", type=float, default=2.0, help="frames per second of --sheet: 2 the whole story, 6 how things arrive, 30 how they brake")
+    ds.add_argument("--from", dest="t0", type=float, default=0.0)
+    ds.add_argument("--to", dest="t1", type=float)
     gi = sub.add_parser("gif", help="an animated GIF that repeats, of an illustration file or of a part of a video", epilog=SNIPPET, formatter_class=argparse.RawDescriptionHelpFormatter)
     gi.add_argument("script")
     gi.add_argument("-o", "--out")
@@ -796,6 +803,13 @@ def _main(argv: list[str] | None = None) -> int:
             print(listed())
             return 0
         print("\n".join(map(str, placeview.look(a.what, a.moment, a.out, vector=a.vector, camera=placeview.Camera(x=a.slide, turn=a.turn), at=a.at, weather=a.weather, destruction=a.destruction, fault=a.fault, celebration=a.celebration))))
+        return 0
+    if a.cmd == "dissect":
+        from vectorframes import dissect
+
+        print(dissect.measure(a.video).report(dissect.measure(a.against) if a.against else None))
+        for page in dissect.sheet(a.video, a.sheet, fps=a.fps, start=a.t0, end=a.t1) if a.sheet else ():
+            print(page)
         return 0
     if a.cmd == "rhythm":
         from vectorframes import rhythm

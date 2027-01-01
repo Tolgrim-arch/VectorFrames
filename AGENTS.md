@@ -39,7 +39,7 @@ The review of a stage does not open until its skills have been read.
 | Before drawing anything | `vf-art-direction` | art.md (written); later look.py, styleframes |
 | To draw anything: an illustration on its own (`python -m vectorframes draw`), or the figures, places and diagrams of a video | `vf-illustration` | .svg and .png, or pieces for look.py |
 | The user names the Mano, Lápiz, Goma, Imán or Lupa Gigante, or something is grabbed, written by hand, underlined, rubbed out, attracted or enlarged | `vf-giant-props` | a scene, or a .gif or .svg |
-| The user names the Globo Terráqueo, the Mapa Animado or one of their animations (Vuelo por el Globo, Zoom al País, Travesía en Barco...), or a country, a city, a journey or data by country is shown | `vf-maps` | a scene, or a .gif or .svg |
+| The user names the Globo Terráqueo, the Mapa Animado, or a country, a city, a journey or data by country is shown | `vf-maps` | a scene, or a .gif or .svg |
 | A place, a street, a shop or a room is seen, a character stands in a world with light and shadow, or the user names the Escenarios 3D or a moment of the day (amanecer, tarde, noche...) | `vf-places` | a scene, or a file with `place(light)` and the sheet of its five moments |
 | The user names the Efectos Espectaculares, a meteorite, tsunami, volcano, eclipse or zero gravity, or a hook needs something enormous | `vf-spectacle` | a scene, and its sound |
 | The user names the Efectos Climáticos, or there is any weather in a scene, or a story of terror | `vf-weather` | a scene, and its sound |
@@ -54,7 +54,8 @@ The review of a stage does not open until its skills have been read.
 | The user names the ShapeGuys, or wants a shape, an object, a product or a logo to come alive with eyes, brows, legs | `vf-shapeguys` | a scene, or a .gif or .svg |
 | The style is vector-irasutoya and there are people (the boss, a strongman, a baby, a grandmother...), or the user names the Elenco Irasutoya | `vf-characters` | the cast, in look.py |
 | The user names the Línea de Tiempo, or there is a history in dates, a wait of years or periods to compare | `vf-timelines` | a scene, or a .gif or .svg |
-| The user names Movimientos Vivos, Cámara 3D, Shaders, Deformación Elástica, Trazos a Mano or Trucos Visuales, or anything has to move, shine, bend, be marked by hand, open or break; **before writing keyframes** look at `python -m vectorframes moves` | `vf-motion-fx` | a scene, or a .gif or .svg |
+| A dynamic video where something always happens (Edición Cinética) | `vf-kinetic` | scenes and sound |
+| The user names Movimientos Vivos, Cámara 3D, Shaders, Deformación Elástica, Trazos a Mano or Trucos Visuales, or anything moves, shines, bends, opens or breaks; **before writing keyframes** look at `python -m vectorframes moves` | `vf-motion-fx` | a scene, or a .gif or .svg |
 | To decide what is seen, **always written and reviewed before drawing** | `vf-storyboarding` | storyboard.md; later boards |
 | Whenever you write look.py or video.py | `vf-video-build` | scenes, MP4 |
 | To animate | `vf-motion-design` | video.py |

@@ -31,6 +31,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 |---|---|
 | A big gesture | [Mano Gigante](#mano-gigante) · [Lápiz Gigante · Goma Gigante · Imán Gigante · Lupa Gigante](#giant-things) |
 | Movement, 3D and light | [Movimientos Vivos · Cámara 3D · Shaders · Deformación Elástica · Trazos a Mano · Trucos Visuales](#movement) |
+| A video that never stops | [Edición Cinética](#edición-cinética): walls of words, inflated letters, rolling figures, blurred joins, each strike with its sound |
 | Maps and globe | [Globo Terráqueo](#maps-and-globe): Vuelo por el Globo · Giro al Lugar<br>[Mapa Animado](#maps-and-globe): Zoom al País · Ruta con Paradas · Travesía en Barco · Mapa de Datos |
 | Things with a personality | [ShapeGuys](#shapeguys): 40 shapes and objects that feel, fly and walk |
 | Characters | [Personajes Geométricos · Siluetas Articuladas · Mascota Expresiva](#characters)<br>Ready, by their role: [Elenco Irasutoya](#elenco-irasutoya)<br>Saved, by their name: [Makima](#saved-characters) |
@@ -529,6 +530,18 @@ Everything that an expert in After Effects or Alight Motion would do, ready to u
 
 The agent finds them in the skill [`vf-motion-fx`](.claude/skills/vf-motion-fx/SKILL.md). Source of the pictures: [`examples/motion.py`](examples/motion.py) and [`examples/tools.py`](examples/tools.py).
 
+### Edición Cinética
+*(kinetic editing)* For videos in which something happens in every frame: the background lives, words arrive with weight, the camera jumps to what is said, one scene whips into the next with the blur of a real camera, and every strike is heard because the sound is made from the movement.
+
+<img src="docs/images/tools/edicion-cinetica.gif" width="260" alt="Letters fly in on an arc over sun rays, the whole colour flips and a figure rolls">
+
+> *"Haz el video con la Edición Cinética, que pase algo en cada momento"*
+
+- **Pieces**: five living backgrounds, letters that arrive in five ways, a wall of one word, inflated letters, figures that roll, a mosaic that changes on the beat, punch-ins, flips of colour, and six joins between scenes.
+- **Measured, not guessed**: `dissect mine.mp4 --against reference.mp4` tells how often each one strikes, its longest rest and whether its strikes are heard.
+
+Film of 29 s with all of it: [`examples/kinetic.py`](examples/kinetic.py). How: [`vf-kinetic`](.claude/skills/vf-kinetic/SKILL.md).
+
 ### ShapeGuys
 *(shapes with a personality)* A shape or a thing comes alive with only two eyes, two pupils and two brows; now and then two legs, hardly ever a mouth. For adverts, to present a product, or so that an object tells its own story. They are drawn with the soft colours and the fine chalk of `vector-irasutoya`, and their brows take the colour of each body, a little darker and warmer. The shape of the brows gives each one its character: thick and square, stubborn; thin, refined; hairy, wise.
 
@@ -613,7 +626,7 @@ They keep their hair, clothes and colours in every video. Ask for them by their 
 | Texto en Piezas | Subtítulos Vivos | Metamorfosis |
 |---|---|---|
 | <img src="docs/images/tools/texto-en-piezas.gif" width="260" alt="A title falls into place and a figure rolls"> | <img src="docs/images/tools/subtitulos-vivos.gif" width="260" alt="Captions appear word by word"> | <img src="docs/images/tools/metamorfosis.gif" width="260" alt="A star turns into a heart"> |
-| Letters, words or lines that move on their own, typing, and figures that roll. | Captions word by word on the voice, with emphasis. Three presets: `bold_pop`, `clean` and `neon`. | One shape turns into another without a cut. |
+| Letters, words or lines that move on their own, typing, and figures that roll. | Captions word by word on the voice, with emphasis. Four presets: `bold_pop`, `clean`, `neon` and `kinetic` (small, with the next words dimmed). | One shape turns into another without a cut. |
 | *"Anima el título con Texto en Piezas"* | *"Ponle Subtítulos Vivos con las cifras en amarillo"* | *"Usa la Metamorfosis para pasar de la estrella al corazón"* |
 
 ### Surface and energy
@@ -890,6 +903,8 @@ python -m vectorframes render my-video --quality draft   # a quick test: 15 fps 
 python -m vectorframes render my-video --dither   # and a second MP4 in big pixels; `dither file.mp4` does it to any video or image
 python -m vectorframes preview my-video --beats 8 12   # style pixelbeat: the frames of some beats
 python -m vectorframes rhythm video.mp4           # tempo, share of the sounds on the beat, and the seam of the loop, in any video
+python -m vectorframes dissect video.mp4 --sheet frames.jpg --fps 6   # how alive any video is: strikes, rests, cuts, loudness, whether each strike is heard, and its frames in order
+python -m vectorframes dissect mine.mp4 --against reference.mp4   # the same of both, side by side
 python -m vectorframes convert voice.wav voice.m4a --normalize [--start S --duration D]
 python -m vectorframes transcribe voice.m4a --script script.txt -o words.json --srt words.srt
 python -m vectorframes music list                  # original music composed by the tool: seven moods
@@ -908,6 +923,7 @@ defines `composition` (output in `./build`). `-o` changes the output folder, or 
 - `examples/tools.py` — every named tool, one scene each.
 - `examples/bighand.py` — the Mano Gigante moves a person, swaps a word, brings a card, taps and flicks.
 - `examples/shapeguys.py` — the ShapeGuys in a vertical video of 32 s, with its music and its effects.
+- `examples/kinetic.py` — why Tetris hooks: 29 s of Edición Cinética on the words of a voice, with its sound made from the picture.
 - `examples/world.py` — the Globo Terráqueo and the Mapa Animado: a flight, a country, a journey, a place, data and a voyage.
 - `examples/chronology.py` — the Línea de Tiempo in its five forms.
 - `examples/illustrations/` — a landscape, a night interior and a painted market, animated, saved as SVG with `draw`.

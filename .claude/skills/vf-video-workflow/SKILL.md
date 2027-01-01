@@ -47,6 +47,13 @@ For any video about a repository, whatever its format: `python -m vectorframes r
 at once. The command prints it and records it; gates do not open for a production that has not consulted what they judge.
 It ends with a list of references: read those whose condition is true for this video.
 
+## A reference video
+When the user sends a video to copy or learn from (its style, rhythm, sound), take it apart before planning, and write what you measured in research.md, not what you imagine it is:
+- `python -m vectorframes dissect <mp4> --sheet build/reference/frames.jpg --fps 3`: how much of it moves, its longest rest, the second of every strike, clean cuts, loudness, whether its strikes are heard, and its frames in order. Open the images; for one transition, `--from 12 --to 13 --fps 30`.
+- When yours is rendered, `dissect mine.mp4 --against reference.mp4` puts both side by side. If the reference never rests, build with `vf-kinetic`.
+- `python -m vectorframes rhythm <mp4> --sheet beats.png`: tempo and how tightly its sounds sit on the picture's changes.
+Copy what the video does (density, pacing, sound placement, layout), never its characters, brands or music. Referenced repositories are read and credited in `docs/CREDITS.md`, never run.
+
 ## Decide, don't ask
 In `autonomous` mode (the default) nobody approves anything. Do not ask "do you like it?", "shall I continue?" or "which do you
 prefer?". When you hesitate between two options, compare them against this topic and this viewer, pick one, and write why

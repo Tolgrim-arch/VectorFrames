@@ -628,6 +628,27 @@
     ]
    }
   },
+  "vf-kinetic": {
+   "stage": "look",
+   "use_when": "the user names Edición Cinética or wants a dynamic, addictive, energetic video in which something happens all the time, or a video feels slow or empty",
+   "depends": [],
+   "references": {},
+   "deliverables": [
+    "the scenes of video.py, joined",
+    "its sound with score() in sound_design.py"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders",
+     "dissect finds a strike every 1.2 s or less and no rest over 0.3 s"
+    ],
+    "judged": [
+     "one thing leads in each moment",
+     "titles can be read",
+     "every sound has something that is seen"
+    ]
+   }
+  },
   "vf-storyboarding": {
    "stage": "storyboard",
    "use_when": "after script and art direction, to plan and draw every scene",

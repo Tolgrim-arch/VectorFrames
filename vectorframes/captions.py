@@ -130,6 +130,7 @@ class CaptionStyle:
     pop: str = "punch"
     tilt: float = 3.0                 # hero rotation (deg)
     karaoke: bool = True
+    ahead: float = 0.0                # how much is seen of the words of the page that nobody has said yet: 0 nothing, 0.4 a shadow of them
     enter: float = 0.4                # scale each word starts from (1 = no pop)
 
 
@@ -137,6 +138,7 @@ PRESETS: dict[str, CaptionStyle] = {
     "bold_pop": CaptionStyle(),
     "clean": CaptionStyle(weight=700, size=76, hero_size=76, plate=None, active="#ffffff", hero_colors=(), uppercase=False, tilt=0.0, pop="snappy",
                           karaoke=False, enter=1.0),
+    "kinetic": CaptionStyle(size=74, hero_size=74, hero_colors=(), plate="#14131a", plate_opacity=0.92, uppercase=False, y=1190, tilt=0.0, lead=0.05, ahead=0.4),
     "neon": CaptionStyle(family="'JetBrains Mono', monospace", weight=800, size=84, hero_size=120, active="#39ff88",
                          hero_colors=("#00e5ff", "#39ff88", "#ff2bd6"), hero_text="#0b0f14", plate="#0b0f14", plate_opacity=0.8,
                          tilt=0.0, pop="snappy"),
@@ -215,7 +217,10 @@ class Captions:
             if st.enter < 1:
                 word.scale(keys((ts, st.enter), (ts + 0.22, 1, st.pop)))
                 word.y = keys((ts, size * 0.25), (ts + 0.2, 0, "snappy"))
-            word.opacity = Anim([Key(0, 0), Key(ts, 0, "hold"), Key(ts + 0.001, 1, "hold")])
+            word.opacity = Anim([Key(0, 0), *([Key(t_in, 0, "hold"), Key(t_in + 0.001, st.ahead, "hold")] if ts > t_in + 0.01 else []), Key(ts, st.ahead if ts > t_in + 0.01 else 0, "hold"), Key(ts + 0.001, 1, "hold")])
+            if st.ahead:                                                       # it was already there: it does not grow from nothing, it answers
+                word.scale(keys((ts, 1), (ts + 0.07, 1.08, "out"), (ts + 0.24, 1, "out")))
+                word.y = 0.0
             if st.karaoke or emph[i]:
                 end = w.end if st.karaoke and not emph[i] else 1e6
                 word.add(Text(f"{wid}a", text=t, size=size, weight=st.weight, family=st.family, fill=st.active,

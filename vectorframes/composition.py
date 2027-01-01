@@ -10,9 +10,11 @@
 from __future__ import annotations
 
 import json
+import math
 import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from vectorframes.animation import Anim
 from vectorframes.colour import Colours
@@ -80,6 +82,7 @@ class Composition:
     audio: Audio | None = None
     title: str = "VectorFrames composition"
     overlays: list[Element] = field(default_factory=list)  # global-time layer above every scene (captions, logos)
+    shutter: float = 0.0  # motion blur of a real camera on everything that moves fast: 0 none, 0.5 natural, 0.9 marked. Captions (overlays) stay sharp
     placeholders: list[str] = field(default_factory=list)  # scenes nobody has drawn yet (set by Storyboard.build)
 
     def overlay(self, *els: Element) -> Composition:
@@ -115,8 +118,46 @@ class Composition:
             svg = svg[: -len("</svg>")] + "".join(e.to_svg(t) for e in self.overlays) + "</svg>"
         return svg
 
+    def exposures(self, t: float) -> list[float]:
+        """The instants that the open shutter sees around t: [t] when nothing moves fast."""
+        if not self.shutter:
+            return [t]
+        i, lt = self.scene_at(t)
+        a, sc = t - lt, self.scenes[i]
+        n = exposures(px_per_frame(sc, lt, self.fps) * self.shutter)
+        return [a + max(0.0, min(sc.duration - 1e-4, lt + (k / (n - 1) - 0.5) * self.shutter / self.fps)) for k in range(n)] if n > 1 else [t]
+
     def overlay_scene(self) -> Scene:
         return Scene("overlay", self.duration, background="none", elements=list(self.overlays))
+
+
+def exposures(px: float) -> int:
+    """How many pictures are summed for a trail of so many pixels. Few on purpose: the steps of the trail are seen, as in After Effects, and each one costs a whole painting."""
+    return 1 if px < 5 else min(12, 3 + int(px / 16))
+
+
+def _speed(rows: list[list[Any]], f: int, reach: float) -> float:
+    a, b = rows[max(0, f - 1)], rows[min(len(rows) - 1, f + 1)]
+    if max(a[5], b[5], rows[f][5]) < 0.05:
+        return 0.0
+    turn = math.radians(abs(b[2] - a[2])) * reach * max(abs(rows[f][3]), abs(rows[f][4]))
+    return (math.hypot(b[0] - a[0], b[1] - a[1]) + turn + max(abs(b[3] - a[3]), abs(b[4] - a[4])) * reach) / 2
+
+
+def px_per_frame(scene: Scene, t: float, fps: int = 30) -> float:
+    """Speed of the fastest element at t, in px per frame, in the coordinates of its own group."""
+    return max((_speed([[e.prop(p, max(0.0, t + k / fps)) for p in ANIMATABLE] for k in (-1, 0, 1)], 1, _reach(e)) for e in scene.all_elements() if e.animated_props()), default=0.0)
+
+
+def _reach(e: Element) -> float:
+    """Distance from its pivot to its furthest corner: what a turn or a growth moves."""
+    if (r := getattr(e, "_far", None)) is None:
+        try:
+            b = e._local_box()
+        except (ValueError, TypeError, RuntimeError):
+            b = None
+        r = e._far = min(1100.0, max(math.hypot(b[0], b[1]), math.hypot(b[2], b[3]))) if b else 0.0
+    return r
 
 
 def _runs(turns: list[int]) -> list[int] | int:
@@ -206,30 +247,84 @@ _RUNTIME = r"""
       return (p[0] + (q[0] - p[0]) * u).toFixed(2) + " " + (p[1] + (q[1] - p[1]) * u).toFixed(2);
     }).join("L") + (m.z ? "Z" : "")).join("");
   }
-  function apply(sc, prefix, g) {
-    const f = Math.max(0, Math.min(sc.frames, Math.round(g * C.fps) - sc.f0));
+  // Between two frames, for the open shutter: what moves is mixed; what jumps (a cut, something that appears, a loop that begins again) is not.
+  function between(b, x) {
+    const n = b.v.length - 1, i = Math.max(0, Math.min(n, Math.floor(x))), u = Math.max(0, Math.min(1, x - i));
+    const p = b.v[i], q = b.v[Math.min(n, i + 1)];
+    if (u < 1e-6 || p === q) return p;
+    const near = u < 0.5 ? p : q, far = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (Math.abs(q[5] - p[5]) > 0.9) return near;
+    if (far > 420) {
+      const o = b.v[Math.max(0, i - 1)], r = b.v[Math.min(n, i + 2)];
+      if (Math.hypot(p[0] - o[0], p[1] - o[1]) + Math.hypot(r[0] - q[0], r[1] - q[1]) < far * 0.2) return near;
+    }
+    return p.map((a, k) => (typeof a === "number" && !(b.d && k === 6) && k !== b.s ? a + (q[k] - a) * u : near[k]));
+  }
+  const NUM = /-?\d+(?:\.\d+)?(?:e-?\d+)?/g;
+  function midway(a, b, u) {
+    if (a === b || a === undefined || b === undefined || a.replace(NUM, "#") !== b.replace(NUM, "#")) return u < 0.5 ? a : b;
+    const y = b.match(NUM); let k = 0;
+    return a.replace(NUM, (x) => String(+(+x + (+y[k++] - +x) * u).toFixed(3)));
+  }
+  const BLENDS = new Set(["transform", "d", "points", "x", "y", "width", "height", "rx", "ry", "r", "cx", "cy", "x1", "y1", "x2", "y2", "opacity"]);
+  function which(r, now) {
+    if (!r) return now;
+    let lo = 0, hi = r.length / 2 - 1;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (r[2 * m] <= now) lo = m; else hi = m - 1; }
+    return r[2 * lo + 1];
+  }
+  function apply(sc, prefix, g, at) {
+    const f = at === undefined ? Math.max(0, Math.min(sc.frames, Math.round(g * C.fps) - sc.f0)) : at;
     for (const id in sc.bake) {
       const el = document.getElementById(prefix + id);
       if (!el) continue;
       const b = sc.bake[id];
-      const v = b.v[Math.max(0, Math.min(b.v.length - 1, f - b.o))];
+      const v = between(b, f - b.o);
       el.setAttribute("transform", "translate(" + P(v[0]) + " " + P(v[1]) + ") rotate(" + P(v[2]) + ") scale(" + P(v[3]) + " " + P(v[4]) + ")");
       const op = Math.max(0, Math.min(1, v[5]));
       if (op >= 0.999999) el.removeAttribute("opacity"); else el.setAttribute("opacity", String(op));
       if (b.c) for (const k in b.c) (b.h ? el.lastElementChild : el).lastElementChild.setAttribute(k, v[b.c[k]]);
       if (b.s) el.querySelectorAll(":scope > defs feTurbulence").forEach((n, i) => n.setAttribute("seed", v[b.s] + 50 * i));
       if (b.q) {
-        const now = Math.max(0, Math.min(sc.frames, f));
+        const now = Math.max(0, Math.min(sc.frames, f)), lower = Math.floor(now + 1e-6), part = now - lower;
         b.q.k.forEach((k, i) => {
-          const r = b.q.v[i]; let w = now;
-          if (r) { let lo = 0, hi = r.length / 2 - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (r[2 * m] <= now) lo = m; else hi = m - 1; } w = r[2 * lo + 1]; }
-          const at = b.q.at || (b.q.at = []); if (at[i] === w) return; at[i] = w;
-          const n = document.getElementById(prefix + id + k[0]); if (n) n.setAttribute(k[1], b.q.s[i][w]);
+          const w = which(b.q.v[i], lower), z = part > 1e-3 ? which(b.q.v[i], Math.min(sc.frames, lower + 1)) : w;
+          const seen = (b.q.at || (b.q.at = {})), key = prefix + i, mark = w === z ? w : w + "/" + part; if (seen[key] === mark) return; seen[key] = mark;
+          const n = document.getElementById(prefix + id + k[0]); if (n) n.setAttribute(k[1], w === z ? b.q.s[i][w] : BLENDS.has(k[1]) ? midway(b.q.s[i][w], b.q.s[i][z], part) : b.q.s[i][part < 0.5 ? w : z]);
         });
       }
       if (b.m) el.querySelector("path").setAttribute("d", outline(b.m, v[6]));
-      if (b.d) el.querySelector("path").setAttribute("d", b.d[v[6]]);
+      if (b.d) { const x = f - b.o, i = Math.max(0, Math.min(b.v.length - 1, Math.floor(x + 1e-6))), j = Math.min(b.v.length - 1, i + 1), u = Math.max(0, Math.min(1, x - i));
+        el.querySelector("path").setAttribute("d", u < 1e-3 ? b.d[b.v[i][6]] : midway(b.d[b.v[i][6]], b.d[b.v[j][6]], u)); }
       if (b.l !== undefined) el.querySelector("path").setAttribute("stroke-dashoffset", String(b.l * (1 - v[6]) + (v[6] <= 0 ? 50 : 0)));
+    }
+  }
+  // Motion blur: a frame in which something runs is the average of several instants of the same scene, one over another (the k-th with opacity 1/k).
+  const open = { of: -1, page: "" };
+  function expose(idx, g) {
+    const sc = C.scenes[idx], p = "s" + idx + "_", f = Math.max(0, Math.min(sc.frames, Math.round(g * C.fps) - sc.f0));
+    const n = sc.e ? which(sc.e, f) : 1, root = document.getElementById("scene_" + idx);
+    if (open.of !== idx) {
+      document.querySelectorAll(".vf-open").forEach((x) => x.remove());
+      open.of = idx; open.page = "";
+    }
+    const extra = root ? root.querySelectorAll(":scope > .vf-open") : [];
+    const at = (k) => Math.max(0, Math.min(sc.frames, f + (k / (n - 1) - 0.5) * C.shutter));
+    apply(sc, p, g, n > 1 ? at(0) : f);
+    for (let k = 1; k < Math.max(n, extra.length + 1); k++) {
+      let layer = extra[k - 1];
+      if (k >= n) { layer.style.display = "none"; continue; }
+      if (!layer) {
+        if (!open.page) open.page = root.firstElementChild.outerHTML;
+        layer = document.createElement("div");
+        layer.className = "vf-open";
+        layer.innerHTML = open.page.replace(new RegExp('(id="|url\\(#|url\\(&quot;#|href="#)' + p, "g"), "$1x" + k + p);
+        root.appendChild(layer);
+        for (const id in sc.bake) if (sc.bake[id].q && sc.bake[id].q.at) for (const key in sc.bake[id].q.at) if (key.startsWith("x" + k + p)) delete sc.bake[id].q.at[key];
+      }
+      layer.style.display = "block";
+      layer.style.opacity = String(1 / (k + 1));
+      apply(sc, "x" + k + p, g, at(k));
     }
   }
   function seekTo(t) {
@@ -240,7 +335,7 @@ _RUNTIME = r"""
       const w = document.getElementById("scene_" + i);
       if (w) w.style.display = i === idx ? "block" : "none";
     }
-    apply(C.scenes[idx], "s" + idx + "_", g);
+    expose(idx, g);
     if (C.overlay) apply(C.overlay, "ov_", g);
     if (window.VFPlaces) window.VFPlaces.paint();
   }
@@ -269,6 +364,22 @@ _RUNTIME = r"""
   seekTo(0);
 })();
 """
+
+
+def _trails(scene: Scene, bake: dict[str, dict], frames: int, shutter: float) -> list[int] | int:
+    """Exposures of each frame of a scene, in the form of `_runs`, from the values that are already baked."""
+    if any(hasattr(e, "clock") for e in scene.all_elements()):                 # a lit place is painted on a canvas, which cannot be copied
+        return 0
+    fast = [0.0] * (frames + 1)
+    for e in scene.all_elements():
+        if (b := bake.get(e.id)) is None or len(b["v"]) < 2:
+            continue
+        reach = _reach(e)
+        for k in range(len(b["v"])):
+            if b["o"] + k <= frames:
+                fast[b["o"] + k] = max(fast[b["o"] + k], _speed(b["v"], k, reach))
+    n = [exposures(px * shutter) for px in fast]
+    return _runs(n) if max(n) > 1 else 0
 
 
 def compile_hyperframes(comp: Composition, out_dir: str | Path, *, composition_id: str = "main") -> Path:
@@ -301,10 +412,14 @@ def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: 
     w, h = comp.width, comp.height
     data = {"id": composition_id, "fps": comp.fps, "duration": comp.duration, "scenes": []}
     divs = []
+    if comp.shutter:
+        data["shutter"] = comp.shutter
     for i, (sc, (a, b)) in enumerate(zip(comp.scenes, comp.windows(), strict=True)):
         sc.check_ids()
         f0 = round(a * comp.fps)
         data["scenes"].append({"start": a, "end": b, "f0": f0, "frames": max(1, round(b * comp.fps) - f0), "bake": _bake(sc, comp.fps, a)})
+        if comp.shutter and (trails := _trails(sc, data["scenes"][-1]["bake"], data["scenes"][-1]["frames"], comp.shutter)):
+            data["scenes"][-1]["e"] = trails
         divs.append(f'    <div class="vf-scene" id="scene_{i}" style="display:{"block" if i == 0 else "none"}">{sc.svg(0.0, w, h, prefix=f"s{i}_")}</div>')
     if comp.overlays:
         ov = comp.overlay_scene()
@@ -342,6 +457,7 @@ def _compile(comp: Composition, out_dir: str | Path, composition_id: str, page: 
     #root {{ position: relative; width: {w}px; height: {h}px; overflow: hidden; }}
     .vf-scene {{ position: absolute; inset: 0; }}
     .vf-scene svg, .vf-overlay svg {{ display: block; }}
+    .vf-open {{ position: absolute; inset: 0; }}
     .vf-overlay {{ position: absolute; inset: 0; pointer-events: none; }}
   </style>
 </head>

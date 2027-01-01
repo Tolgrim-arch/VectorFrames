@@ -16,6 +16,9 @@ Ideas studied in other projects (December 2026). They were read, not run, except
 | Schaefer, McPhail and Warren, *Image Deformation Using Moving Least Squares* (SIGGRAPH 2006) | published method | `Puppet` and `Rig` in `deform.py`: the rigid formula, written from the paper |
 | [Natural Earth](https://www.naturalearthdata.com) | public domain | The data itself: `vectorframes/world.dat` holds its countries, lakes and cities (1:10m, version 5.1.1), simplified by `docs/data/world.py` |
 | [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video) | Apache-2.0 | The inventory of a reference video before imitating anything (`docs/research/PULSE.md`). The one project here that was run, outside this repository, because the user asked for it. `rhythm` is our own and measures what it does not |
+| [LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill) | MIT | `vf-kinetic`: arrivals longer than departures, one thing leads |
+| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Apache-2.0 | its skills, for `join`: cut at the fastest frame, with the direction and the speed of both scenes matched. It is also the renderer |
+| [CloudAI-X/threejs-skills](https://github.com/CloudAI-X/threejs-skills), [remotion-dev/skills](https://github.com/remotion-dev/skills) | MIT; Remotion licence | read for `docs/research/KINETIC.md`; nothing taken |
 | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) | MIT | `Iso`: the object is the explanation, few tones, drawing order |
 
 The style `vector-irasutoya` (`irasuto.py` and its `irasuto_*.py`) follows the visual language of [Irasutoya](https://www.irasutoya.com), by Takashi Mifune, who keeps the copyright of his drawings. They were looked at, not traced: none is in this repository, every figure here is drawn by code. It is not made, approved or sponsored by him.
@@ -29,5 +32,7 @@ The `ShapeGuys` follow a common language of flat mascots (shapes with eyes, brow
 The skill `vf-body` takes from two videos of @science_in_8bit, sent by the user, their length, tempo and order of parts, measured with rea-video and `rhythm`. Its cells, venoms, vessels and snakes are drawn here by code.
 
 The style `pixelbeat` studies the format of the videos of @engineeredwithin1 and @science_in_8bit: length in bars, slow motion tied to the tempo, big pixels. They were measured; no picture, sound, text or subject of theirs is used, and they have no relation with this project.
+
+The pieces of `vf-kinetic` answer to a video of @paidbyfacu sent by the user: its rhythm, its kinds of transition and the balance of its sound were measured. No picture, sound, text or character of it is used, and its author has no relation with this project.
 
 Sources on scriptwriting are listed at the end of `vf-scriptwriting/references/masters.md` and in `docs/research/STORYTELLING.md`.

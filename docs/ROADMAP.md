@@ -19,6 +19,8 @@ storyboards were found superficial.
 ## 3. Motion
 - Done: movement along a path, strokes that draw themselves, still clips, relative timelines, text by letters, words or lines, morphing, held poses.
 - Done: a library of ready movement (`moves.py`), shaders, soft mattes, blend modes, motion blur, deformation, puppets and bones, a 3D camera with rack focus, strokes and tricks (`vf-motion-fx`).
+- Done: an open shutter for the whole film, living backgrounds, giant type and joins between scenes that are heard (`kinetic.py`, `kinetic_sound.py`, `vf-kinetic`), and `dissect`, which compares a film with a reference.
+- Paper collage with real pictures, in the language of `vf-kinetic`.
 - Animated clips (video inside the video).
 
 ## 3b. Illustration

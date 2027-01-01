@@ -1,0 +1,166 @@
+"""The sound of movement, made here from the movement itself: as long as it, as wide as the screen, from the side where it happens. It needs numpy, like the music.
+
+    score(design, composition)                         # every Hit of the kinetic pieces, on its frame
+    design.track(1.2, whoosh(0.5, toward=-1), gain=0.6)  # one alone
+
+What a reference of this kind does (measured: docs/research/KINETIC.md): the voice is in the centre and alone there; whooshes are wide and low, clicks are short and dry, and nothing sounds without something that moves.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable
+from typing import Any
+
+from vectorframes.celebration_sound import _sides, _to
+from vectorframes.composition import Composition
+from vectorframes.kinetic import Hit, hits
+from vectorframes.sound import SoundDesign, Track
+from vectorframes.weather_sound import SR, Stereo, _edges, _noise, _np
+
+
+def _air(dur: float, peak: float, lo: float, hi: float, toward: float, seed: int, body: float) -> Stereo:
+    """Air that something displaces: its tone rises to the instant `peak` (0-1 of dur), where it is fastest, and falls. Each ear hears its own."""
+    np = _np()
+    n = int(dur * SR)
+    u = np.arange(n) / n
+    speed = np.where(u < peak, (u / peak) ** 2.2, ((1 - u) / (1 - peak)) ** 1.9)
+    out = []
+    for side in range(2):
+        x = np.zeros(n)
+        for j in range(7):                                                     # seven bands that take turns: a filter that opens and closes
+            hz = lo * (hi / lo) ** (j / 6)
+            x += _noise(n, [(hz / 3, -46), (hz / 1.5, -8), (hz, 0), (hz * 1.5, -8), (hz * 3, -46)], seed * 100 + j * 2 + side) * np.exp(-((speed * 6 - j) / 1.25) ** 2) * (1 - 0.07 * j)
+        low = _noise(n, [(40, -14), (90, 0), (190, -6), (420, -40)], seed * 100 + 50 + side) * speed ** 1.4
+        place = 0.5 + 0.5 * np.clip((u - peak) * 4, -1, 1) * toward * (1 if side else -1)      # it passes from one ear to the other
+        out.append((x * speed + body * low) * (0.35 + 0.65 * place if toward else 0.75))
+    return _edges((out[0], out[1]), 0.01, 0.03)
+
+
+def whoosh(dur: float = 0.6, *, toward: float = 0.0, seed: int = 1) -> Stereo:
+    """Something as large as the screen passes. Its strongest instant is at 42 %."""
+    return _to(_air(max(0.35, dur), 0.42, 160, 5200, toward, seed, 0.9), 0.5)
+
+
+def rush(dur: float = 0.6, *, toward: float = 0.0, seed: int = 1) -> Stereo:
+    """The camera goes in: it grows, and cuts itself short."""
+    return _to(_air(max(0.4, dur), 0.66, 120, 7500, toward, seed, 1.1), 0.52)
+
+
+def _struck(n: int, f0: float, f1: float, fall: float, ring: float) -> Any:
+    np = _np()
+    t = np.arange(n) / SR
+    hz = f1 + (f0 - f1) * np.exp(-t * fall)
+    x = np.sin(2 * np.pi * np.cumsum(hz) / SR) * np.exp(-t * ring)
+    return np.tanh(2.4 * x) / math.tanh(2.4)                                   # with harmonics: a phone has no lows
+
+
+def _mono(x: Any, width: float, seed: int, fade: float = 0.03) -> Stereo:
+    """The same in both ears, and a little air that is not."""
+    np = _np()
+    n = len(x)
+    out = [x + width * _noise(n, [(300, -30), (1800, 0), (6000, -3), (14000, -18)], seed * 10 + s) * np.exp(-np.arange(n) / SR * 38) for s in range(2)]
+    return _edges((out[0], out[1]), 0.0006, fade)
+
+
+def thump(dur: float = 0.0, *, toward: float = 0.0, seed: int = 1) -> Stereo:
+    """Something with weight touches the ground."""
+    return _to(_mono(_struck(int(0.3 * SR), 210 + 14 * (seed % 4), 62, 42, 15), 0.16, seed), 0.55)
+
+
+def slam(dur: float = 0.0, *, toward: float = 0.0, seed: int = 1) -> Stereo:
+    """The blow of the most important word: depth, a crack and the room that answers."""
+    np = _np()
+    n = int(1.1 * SR)
+    t = np.arange(n) / SR
+    low, out = _struck(n, 240, 44, 26, 4.6), []
+    for s in range(2):
+        crack = _noise(n, [(200, -14), (1200, 0), (5000, -3), (13000, -14)], seed * 10 + s) * np.exp(-t * 55)
+        room = _noise(n, [(90, -6), (350, 0), (1600, -10), (6000, -30)], seed * 10 + 5 + s) * np.exp(-t * 5.5) * np.minimum(1, t * 60)
+        out.append(low + 0.5 * crack + 0.13 * room)
+    return _edges(_to((out[0], out[1]), 0.62), 0.0006, 0.3)
+
+
+def tick(dur: float = 0.0, *, toward: float = 0.0, seed: int = 1) -> Stereo:
+    """A small piece clicks into its place."""
+    np = _np()
+    n = int(0.045 * SR)
+    t, f = np.arange(n) / SR, 1900 * 2 ** ((seed * 5 % 7 - 3) / 24)
+    return _to(_mono(0.55 * np.sin(2 * np.pi * f * t) * np.exp(-t * 190) + 0.5 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 330), 0.35, seed, 0.01), 0.3)
+
+
+def clack(dur: float = 0.0, *, toward: float = 0.0, seed: int = 1) -> Stereo:
+    """Many tiles that turn together: a hand of dominoes."""
+    np = _np()
+    n = int(0.34 * SR)
+    out, rng = [np.zeros(n), np.zeros(n)], np.random.default_rng(seed)
+    for k in range(16):
+        a, b = tick(seed=seed * 20 + k)
+        i, g, (l, r) = int((0.17 * (k / 16) ** 0.8 + rng.uniform(0, 0.01)) * SR), rng.uniform(0.45, 1), _sides(rng.uniform(-1, 1))
+        out[0][i:i + len(a)] += a * g * l
+        out[1][i:i + len(b)] += b * g * r
+    wood = _struck(n, 420, 190, 50, 30) * 0.22
+    return _to((out[0] + wood, out[1] + wood), 0.42)
+
+
+def pop(dur: float = 0.0, *, toward: float = 0.0, seed: int = 1) -> Stereo:
+    """Something round fills with air. Each one a step above the last, in a scale that always agrees."""
+    np = _np()
+    n = int(0.13 * SR)
+    t, f = np.arange(n) / SR, 330 * 2 ** ((0, 2, 4, 7, 9, 12, 14, 16)[seed % 8] / 12)
+    hz = f * (1 + 0.9 * (1 - np.exp(-t * 45)))
+    return _to(_mono(np.sin(2 * np.pi * np.cumsum(hz) / SR) * np.exp(-t * 30) * np.minimum(1, t * 900), 0.05, seed), 0.36)
+
+
+def roll(dur: float = 1.0, *, toward: float = 0.0, seed: int = 1) -> Stereo:
+    """The wheel of a counter: as many clicks as digits pass, each time further apart."""
+    np = _np()
+    n = int((dur + 0.1) * SR)
+    out, k = [np.zeros(n), np.zeros(n)], 0
+    total = max(8, int(dur * 24))
+    for k in range(total):
+        at = dur * (k / total) ** 1.9
+        a, b = tick(seed=seed * 50 + k)
+        i, g = int(at * SR), 0.45 + 0.55 * k / total
+        m = min(len(a), n - i)
+        out[0][i:i + m] += a[:m] * g
+        out[1][i:i + m] += b[:m] * g
+    return _to((out[0], out[1]), 0.34)
+
+
+def glass(dur: float = 0.0, *, toward: float = 0.0, seed: int = 1) -> Stereo:
+    """A point of light: a discovery, something that is right."""
+    np = _np()
+    n = int(0.9 * SR)
+    t, out = np.arange(n) / SR, []
+    for s in range(2):
+        out.append(sum(np.sin(2 * np.pi * f * (1 + 0.0012 * s) * t + s) * np.exp(-t * d) * g for f, d, g in ((1318.5, 6, 1), (1976, 8, 0.6), (2637, 11, 0.45), (5274, 20, 0.16))))
+    return _edges(_to((out[0], out[1]), 0.24), 0.002, 0.2)
+
+
+# what sounds, and which instant of it (share of its length) falls on `Hit.at`; seconds before which it does not sound again
+KINDS: dict[str, tuple[Callable[..., Stereo], float, float]] = {
+    "whoosh": (whoosh, 0.42, 0.2), "rush": (rush, 0.66, 0.2), "thump": (thump, 0.0, 0.07), "slam": (slam, 0.0, 0.3), "tick": (tick, 0.0, 0.035),
+    "clack": (clack, 0.1, 0.2), "pop": (pop, 0.0, 0.05), "roll": (roll, 0.0, 0.1), "glass": (glass, 0.0, 0.15),
+}
+LEVEL = 0.5                                                                    # under a voice at -16 LUFS: they are heard, and no word is lost
+
+
+def score(design: SoundDesign, what: Composition | list[Hit], *, level: float = 1.0) -> list[Track]:
+    """Put in the mix the sound of everything that happens. No two are the same, and what would pile up is heard once. level: of all of them together."""
+    last: dict[str, float] = {}
+    out = []
+    for i, h in enumerate(hits(what) if isinstance(what, Composition) else sorted(what, key=lambda h: h.at)):
+        if h.kind not in KINDS:
+            raise ValueError(f"{h.kind!r} has no sound: use one of {', '.join(KINDS)}")
+        make, at, gap = KINDS[h.kind]
+        if h.at - last.get(h.kind, -9) < gap:
+            continue
+        last[h.kind] = h.at
+        sound = make(h.dur, toward=h.toward, seed=i + 1) if h.dur else make(toward=h.toward, seed=i + 1)
+        l, r = _sides(SoundDesign.pan_from_x(h.x))
+        out.append(design.track(h.at - at * len(sound[0]) / SR, (sound[0] * l, sound[1] * r), gain=LEVEL * level * h.gain, duck=False))
+    return out
+
+
+__all__ = ["KINDS", "clack", "glass", "pop", "roll", "rush", "score", "slam", "thump", "tick", "whoosh"]
