@@ -672,7 +672,7 @@ They keep their hair, clothes and colours in every video. Ask for them by their 
 | *"Usa los Gráficos Animados para comparar los lenguajes"* | *"Muestra el comando en Pantallas y Terminal"* | *"Desarma la consola en Vista Isométrica"* |
 
 ### Texto Dinámico
-*(dynamic text)* What the voice says is the layout of the Short. Each word comes into focus when it is said, the line makes room for it, one word goes in colour and the figures are large. Every new project with a voice already has it: nobody writes, times or places anything.
+*(dynamic text)* What the voice says is the layout of the Short. Each word comes squeezed, lands when it is said, overshoots and pushes its neighbours; one word goes in colour and the figures are large, letter by letter. Every new project with a voice already has it: nobody writes, times or places anything.
 
 <img src="docs/images/tools/texto-dinamico.gif" width="260" alt="Steam se queda con el 30% appears word by word, the figure twice as large">
 

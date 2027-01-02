@@ -14,7 +14,7 @@ or fixed widths.
 
 **In the frame.** Align it to something in the picture: a horizon, an edge, a gaze. Text can be *in* the world: printed on the receipt, painted on the wall, on the button. That beats a label floating above.
 
-**Dynamic text** (`CAPTIONS = "dynamic"`, the default, chosen by the user for the Shorts): the words of the voice are the layout at the top. Each one comes into focus when it is said, and phrases, rows, the word in colour and the large figure are made by the tool. Nothing is written by hand. Draw the picture from y 680 down, and do not repeat in `Text:` what the voice says. Choose only `accent` and `family` in `CAPTION_OPTIONS`.
+**Dynamic text** (`CAPTIONS = "dynamic"`, the default, chosen by the user for the Shorts): the words of the voice are the layout at the top. Each one is a body of rubber that lands when it is said (crushed, past its shape and back) and pushes its neighbours, and phrases, rows, the word in colour and the large figure are made by the tool. Nothing is written by hand. Draw the picture from y 680 down, and do not repeat in `Text:` what the voice says. Choose only `accent` and `family` in `CAPTION_OPTIONS`, and `feel="crisp"` if the subject is serious ("rubber" for more, None for words that only come into focus).
 
 **Small captions**, for a film whose picture fills the top, are a separate system: discreet, always in the same place, same family as the rest. `clean` is the neutral preset; `bold_pop` and `neon` are loud, with coloured blocks. Set `CAPTIONS` and `CAPTION_OPTIONS` in look.py (`y`, `size`, `family`, `weight`, `color`, `active`, `plate`).
 If the captions are what one sees first, they are too big. If they cannot be read at arm's length on a phone, too small: 64 px or more, with a plate or a

@@ -36,7 +36,7 @@ box = lambda i="b": Rect(i, w=200, h=200, fill="#ff0000")
 
 
 def test_each_word_comes_on_its_second_and_the_line_makes_room():
-    g = spoken("s", "ya tenía / *veinte=20* minutos", WORDS, 0.9, start=1.0, early=0)
+    g = spoken("s", "ya tenía / *veinte=20* minutos", WORDS, 0.9, start=1.0, early=0, feel=None)
     assert [c.children[1].text for c in g.children] == ["ya", "tenía", "20", "minutos"]
     assert [round(h.at, 2) for h in g.sounds] == [0, 0.2, 0.5, 0.9]
     first = g.children[0]

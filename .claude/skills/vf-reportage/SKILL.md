@@ -58,7 +58,7 @@ New sounds of `Hit`: `key`, `data`, `shutter`, and `riser` (ends on its second: 
 1. **One proof for each phrase.** Ask "what would I put on the table to show this?": the question to the chat is a face and a chat; 20 minutes is a figure; "no answer" is a letter that falls and a 0. Not a picture of the noun.
 2. **Dark, then full.** Two scenes on `night` and then one that fills the frame with a colour (the name, the turn, the reply). All dark is a slide show; all full is noise.
 3. **The word that turns the story is scenery** (`word` of `vf-lyrics`, 300 px or more), and the rest goes in `spoken` at 70 to 110. One or two accents in a phrase.
-4. **People act, things prove.** A character (`vf-characters`) changes feeling on the word that affects them, large and cut by the frame. Real persons: their name and what they did in public, and a role for the drawing, never a likeness.
+4. **People act, things prove.** A character (`vf-characters`) changes feeling on the word that affects them, large and cut by the frame. A public figure: a flat caricature that is recognised by hair, clothes and what they always carry, doing only what they did in public; who has no known face, the unknown character (`vf-characters` says how to make both).
 5. **Both sides with the same size and the same care**: what one says in cards with "X dice:", what the other says with its source.
 6. **The end compares or asks**: `recap`, the question, and one picture with both sides.
 7. Of the twelve principles: gather before a launch (the rocket sinks 0.2 s), overshoot in what lands, the tag later than the frame, the gaze before the hand. `perform` and `groove` do it (`vf-elastic`).
