@@ -402,7 +402,7 @@ def _all(sc: Scene, tag: str, clock: Any, **kw: Any) -> Group:
     return Group(tag, clip=_edge(tag), children=[page, *(_open(_quiet(retimed(e, clock, f"_{tag}"))) for e in sc.elements)], **kw)
 
 
-JOINS = ("whip", "push", "zoom", "flood", "wipe", "goo", "cut")
+JOINS = ("whip", "push", "zoom", "flood", "wipe", "goo", "pixels", "cut")
 
 
 def _turn(u: float, c: float = 0.4) -> float:
@@ -432,7 +432,7 @@ def join(scenes: Sequence[Scene], *kinds: str, dur: float = 0.5) -> list[Scene]:
 
     kinds: one for each cut, or fewer, which take turns. "whip:left", "whip:right", "whip:up", "whip:down" (the camera jerks and the next place was beside it), "zoom" (it goes in through the
     centre, or "zoom:540,700"), "flood" (the next scene opens as a circle; "flood:x,y" from the thing that causes it), "wipe" (a diagonal with three bars), "goo:up", "goo:down",
-    "goo:left", "goo:right" (the next scene enters as something thick, each part of its edge at its own time), "cut" (nothing).
+    "goo:left", "goo:right" (the next scene enters as something thick, each part of its edge at its own time), "pixels" (the scene that goes comes apart in squares; "pixels:x,y" from the thing that causes it), "cut" (nothing).
     The movement takes the last 40 % of `dur` from the scene that goes and the rest from the one that comes: begin what matters there 0.15 s later."""
     if not kinds:
         kinds = ("whip:left", "zoom", "whip:up", "flood", "whip:right", "wipe")
@@ -483,6 +483,14 @@ def join(scenes: Sequence[Scene], *kinds: str, dur: float = 0.5) -> list[Scene]:
                 hole = Path(f"{tag}m", d=Outline(lambda t, f=front: "M" + _line(f(t) + f(-9.0)[::-1]) + "Z"))
                 edge = [Path(f"{tag}e{i}", d=Outline(lambda t, f=front, p=p, q=q: "M" + _line(f(t - p) + f(t - q)[::-1]) + "Z"), fill="#ffffff", opacity=keys((0, o), (after * 1.3 + 0.1, o, "hold"), (after * 1.3 + 0.11, 0, "hold")))
                         for i, (p, q, o) in enumerate(((0.0, 0.03, 1.0), (0.055, 0.07, 0.6)))]
+            elif kind == "pixels":
+                from vectorframes.reportage import _grid, _tiles
+
+                px, py = (float(v) for v in how.split(",")) if how else (W / 2, H * 0.42)
+                room, last_ = (0, 0, W, H), after * 1.3
+                cells = _grid(room, 60, k + 1, (px, py), 0.55)
+                hole = Path(f"{tag}m", d=Outline(lambda t, c=cells, e=last_, room=room: _tiles(c, 60, max(0.06, min(1.0, t / e)), room)))
+                edge = []
             else:
                 go = keys((0, -900), (after * 1.3, W + 900, "smooth"))
                 hole = Path(f"{tag}m", d=f"M-4000 -50H400L-400 {H + 50}H-4000Z", x=go)
@@ -493,7 +501,7 @@ def join(scenes: Sequence[Scene], *kinds: str, dur: float = 0.5) -> list[Scene]:
             for e in hole.iter():
                 e.fill = "#000000"
             b.elements = [page, *own, was, *edge]
-            heard(b.elements[0], Hit(after * 0.6, "whoosh", W / 2, 0.8, dur * 1.2, 1.0 if kind == "wipe" else 0.0))
+            heard(b.elements[0], Hit(0.0, "data", W / 2, 1.0, after) if kind == "pixels" else Hit(after * 0.6, "whoosh", W / 2, 0.8, dur * 1.2, 1.0 if kind == "wipe" else 0.0))
     for s in out:
         s.check_ids()
     return out

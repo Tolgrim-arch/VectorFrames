@@ -690,6 +690,30 @@
     ]
    }
   },
+  "vf-reportage": {
+   "stage": "look",
+   "use_when": "the user names Edición Reportaje, or wants narrated news, a case, a controversy or a list with figures told with evidence on screen, or a narrated film cut on a given song",
+   "depends": [
+    "vf-kinetic"
+   ],
+   "references": {},
+   "deliverables": [
+    "the scenes of video.py, on the seconds of the voice",
+    "its sound with score() or over_song(voice=)"
+   ],
+   "accepted_when": {
+    "verified": [
+     "it renders with --parts",
+     "each word appears on its second (`spoken`)",
+     "sources and dates on screen are in research.md or in the header of the film"
+    ],
+    "judged": [
+     "each phrase has its own proof",
+     "both sides have the same care",
+     "nothing covers a word or a face"
+    ]
+   }
+  },
   "vf-promo": {
    "stage": "look",
    "use_when": "the user wants an advertisement, a promo, an offer, a discount, a product or a brand (real or invented), with no voice, or names Anuncio de Producto",

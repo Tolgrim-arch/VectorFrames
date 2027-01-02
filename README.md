@@ -567,6 +567,18 @@ Film of 35 s with all of it: [`examples/elastic.py`](examples/elastic.py). How: 
 
 Film of 26 s with all of it: [`examples/lyrics.py`](examples/lyrics.py). How: [`vf-lyrics`](.claude/skills/vf-lyrics/SKILL.md).
 
+### Edición Reportaje
+*(reportage editing)* For a voice that tells something that happened: the words appear as they are said and are the layout, things are assembled from pixels, a figure runs up in lights, a search types itself, a frame finds a face, and before the end a wall shows everything that has been seen.
+
+<img src="docs/images/tools/edicion-reportaje.gif" width="260" alt="A search box writes what was asked, goes up, and 20 minutes appears in small lights over a red curve">
+
+> *"Cuenta la polémica de este juego con la Edición Reportaje"*
+
+- **Pieces**: text that the voice writes, pixels, figures in lights, a search, marks with a name, data at the edges, wallpapers that jump, pages that pass, a hand of cards, taut wires, a wall of scenes, and a transition of pixels.
+- **Tools**: `voice lines.txt --test` puts each phrase on its second of a song, `song --over film.py --voice voice.wav` mixes the three, `dissect --screen` reads a reference that is a filmed monitor.
+
+Film of 51 s with all of it: [`examples/reportage.py`](examples/reportage.py). How: [`vf-reportage`](.claude/skills/vf-reportage/SKILL.md).
+
 ### Anuncio de Producto
 *(product ad)* A whole advertisement without a voice: the product is built before your eyes, the old price is crossed out and the new one throws it down, and the brand closes with its offer and its deadline. Everything falls on a song composed for it.
 
@@ -964,6 +976,7 @@ defines `composition` (output in `./build`). `-o` changes the output folder, or 
 - `examples/shapeguys.py` — the ShapeGuys in a vertical video of 32 s, with its music and its effects.
 - `examples/elastic.py` — why you cannot tickle yourself: 35 s of Movimiento Elástico on the words of a voice.
 - `examples/lyrics.py` — an office worker, a boss and a message at six: 26 s of Letra Viva on a song that you give it.
+- `examples/reportage.py` — a streamer, an AI and a game that was not out yet: 51 s of Edición Reportaje, a voice over a song that you give it.
 - `examples/promo.py` — ÑAMBURGO, an invented brand: a burger with a drink at half price, 19 s of Anuncio de Producto with its own song.
 - `examples/kinetic.py` — why Tetris hooks: 29 s of Edición Cinética on the words of a voice, with its sound made from the picture.
 - `examples/world.py` — the Globo Terráqueo and the Mapa Animado: a flight, a country, a journey, a place, data and a voyage.

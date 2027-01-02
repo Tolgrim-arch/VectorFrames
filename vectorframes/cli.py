@@ -702,10 +702,12 @@ def _main(argv: list[str] | None = None) -> int:
     so.add_argument("--over", metavar="FILM", help="a film of ours: write the song with the sound of everything that strikes in it (-o)")
     so.add_argument("--film", metavar="FILM", help="write a film that already moves on this song, to change scene by scene: cuts on its accents, words that jump on its beats")
     so.add_argument("-o", "--out", default="mix.m4a")
-    so.add_argument("--level", type=float, default=0.55, help="of the strikes: 0.85 over a dense song")
+    so.add_argument("--voice", metavar="WAV", help="with --over: a narration, which leads; the song goes under it")
+    so.add_argument("--level", type=float, help="of the strikes (default 0.55, and 1 under a voice): 0.85 over a dense song")
     ds = sub.add_parser("dissect", help="take any MP4 apart (a reference or our own), or read a film of ours before it is rendered (a project or a .py: where nothing strikes): how alive it is, its strikes and rests, which are heard, loudness, and its frames in order; --against compares two")
     ds.add_argument("video")
     ds.add_argument("--against", metavar="MP4", help="another video, to compare the figures side by side")
+    ds.add_argument("--screen", metavar="X,Y,...", help="the reference is a screen filmed with a phone: its four corners in px of the video, x,y from the top left one, clockwise. The screen is straightened into <video>_screen.mp4, and that is what is measured")
     ds.add_argument("--sheet", metavar="JPG", help="its frames in order, 48 in each image")
     ds.add_argument("--strikes", metavar="JPG", help="a row of six frames for each strike: how it arrives, flattens and settles (the cheapest way to learn the movement of a reference)")
     ds.add_argument("--fps", type=float, default=2.0, help="frames per second of --sheet: 2 the whole story, 6 how things arrive, 30 how they brake")
@@ -831,7 +833,8 @@ def _main(argv: list[str] | None = None) -> int:
     ap_.add_argument("gate")
     ap_.add_argument("words", help="what the user wrote")
     vo = sub.add_parser("voice", help="make the voice with the configured local engine, or print the request for the user")
-    vo.add_argument("project")
+    vo.add_argument("project", help="or, with --test, a .txt with a line `4.7 | what is said` for each phrase: each one falls on its second, for a film cut on a song")
+    vo.add_argument("-o", "--out", help="audio of a .txt (default: beside it)")
     vo.add_argument("--test", action="store_true", help="test voice with edge-tts (online), to try timing and drafts; it can never be the final voice")
     vo.add_argument("--voice", help="with --test: for example es-ES-AlvaroNeural (all: `edge-tts --list-voices`); default: by project language")
     vo.add_argument("--rate", default="+0%", help="with --test: speed; write negative values with =, as in --rate=-10%%")
@@ -897,6 +900,9 @@ def _main(argv: list[str] | None = None) -> int:
                 raise ValueError("--against, --sheet and --strikes need an MP4: render first (`render <film> --quality draft`)")
             print(dissect.plan(load(str(resolve_script(a.video)))))
             return 0
+        if a.screen:
+            a.video = str(dissect.straighten(a.video, a.screen))
+            print(a.video)
         found = dissect.measure(a.video)
         print(found.report(dissect.measure(a.against) if a.against else None))
         for page in dissect.strikes_sheet(found, a.strikes) if a.strikes else ():
@@ -915,7 +921,7 @@ def _main(argv: list[str] | None = None) -> int:
             own = a.audio or runpy.run_path(a.over).get("song")
             if own is None:
                 raise ValueError(f"give the song, or compose one in {a.over}: song = Song(clock, style, sections) (vf-promo, vf-composing)")
-            print(over_song(load(a.over), own, a.out, level=a.level))
+            print(over_song(load(a.over), own, a.out, level=a.level if a.level is not None else 1.0 if a.voice else 0.55, voice=a.voice))
             return 0
         if not a.audio:
             raise ValueError("which song? python -m vectorframes song <audio>; without it only with --over <film.py> that composes its own")
@@ -1048,6 +1054,16 @@ def _main(argv: list[str] | None = None) -> int:
         from vectorframes import project as pj
         from vectorframes.skills import record_event
 
+        if a.project.endswith(".txt"):
+            from vectorframes.tts import VOICES, guide
+
+            if not a.test:
+                raise ValueError("phrases at their seconds are made with the test voice: add --test")
+            out = Path(a.out or Path(a.project).with_suffix(".wav"))
+            words, late = guide(a.project, out, voice=a.voice or VOICES["es"], rate=a.rate)
+            print(f"{out}: {len(words)} words, the last one ends at {words[-1]['end']:.2f} s\n{out.with_suffix('.json')}: each word with its second, for `spoken`")
+            print("\n".join(["Late:", *(f"  - {x}" for x in late)]) if late else "Every phrase on its second.")
+            return 0
         proj = resolve_project(a.project)
         if a.test:
             from vectorframes.tts import synthesize

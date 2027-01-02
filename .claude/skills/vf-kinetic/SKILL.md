@@ -5,12 +5,13 @@ description: Fast, addictive shorts where every frame moves and every strike is 
 
 # Edición Cinética: something happens in every frame
 
-**This is the door to motion graphics.** Four skills share one engine, and their pieces mix in one film:
+**This is the door to motion graphics.** Five skills share one engine, and their pieces mix in one film:
 | What leads | Read | Begins with |
 |---|---|---|
 | a voice, a list, figures, news with energy | this one | `new`: video.py and sound_design.py already have `join`, `shutter` and `score` |
 | a character, a logo or a thing with temper | this one, then `vf-elastic` | the same |
 | a song that exists, and nobody narrates | `vf-lyrics` alone | `song song.mp3 --film film.py`: a film that already moves on it |
+| a voice that tells a case, a controversy or news with proofs | this one, then `vf-reportage` | `voice lines.txt --test`, and `examples/reportage.py` |
 | a product, an offer, a brand, without a voice | `vf-promo` alone | a copy of `examples/promo.py`, with its own song |
 Names and arguments of all of it: `python -m vectorframes moves kinetic`, `moves elastic`, `moves lyric`.
 
@@ -49,9 +50,9 @@ The order is always `flip`, `punch_in`, `join`. No length changes: words stay on
 | `mosaic(id, beats=[0.1, 0.8, 1.5])` | a list, a system, an effect with no picture of its own | clack on each beat |
 | `punch_in(scene, (second, size, x, y), ..., (second, 1))` | a second and third strike in a scene without drawing more | soft rush |
 | `flip(scene, (second, colour))` | a turn in what is said: but, no, suddenly | clack |
-| `join(scenes, ...)`: `whip:left/right/up/down`, `push`, `zoom:x,y`, `flood:x,y`, `wipe`, `goo:left/right/up/down`, `cut` | every change of scene. `zoom` and `flood` begin in the thing that causes them | whoosh, rush |
+| `join(scenes, ...)`: `whip:left/right/up/down`, `push`, `zoom:x,y`, `flood:x,y`, `wipe`, `goo:left/right/up/down`, `pixels:x,y`, `cut` | every change of scene. `zoom` and `flood` begin in the thing that causes them | whoosh, rush |
 
-Anything else moves with `animate(...)` of `vf-motion-fx`, **and its blow is heard alone** (`drop` a thump, `pop` a pop). `heard(animate(...), Hit(0.4, "slam"))` replaces that sound; `animate(..., sound=False)` is silence. Kinds: whoosh, rush, thump, slam, tick, clack, pop, roll, glass, boing. Characters, morphing and letters with a body: `vf-elastic`.
+Anything else moves with `animate(...)` of `vf-motion-fx`, **and its blow is heard alone** (`drop` a thump, `pop` a pop). `heard(animate(...), Hit(0.4, "slam"))` replaces that sound; `animate(..., sound=False)` is silence. Kinds: whoosh, rush, thump, slam, tick, clack, pop, roll, glass, boing, key, data, shutter, riser. Characters, morphing and letters with a body: `vf-elastic`.
 
 ## How to build it
 1. **One idea per phrase**: a scene of 1.5 to 4 s for each. Write next to each scene its strikes: the entrance, the word that matters, the turn. If a scene has 1.5 s without one, give it a `punch_in`, a `flip` or something that enters **on a word**.

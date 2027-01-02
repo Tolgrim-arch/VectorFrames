@@ -319,6 +319,8 @@ _RUNTIME = r"""
         layer = document.createElement("div");
         layer.className = "vf-open";
         layer.innerHTML = open.page.replace(new RegExp('(id="|url\\(#|url\\(&quot;#|href="#)' + p, "g"), "$1x" + k + p);
+        // The grain and the ragged edge (finish) are noise, two thirds of the time of a painted frame: the first instant keeps them, the blurred ones over it do not need them.
+        layer.querySelectorAll('[filter$="_finish)"]').forEach((x) => x.removeAttribute("filter"));
         root.appendChild(layer);
         for (const id in sc.bake) if (sc.bake[id].q && sc.bake[id].q.at) for (const key in sc.bake[id].q.at) if (key.startsWith("x" + k + p)) delete sc.bake[id].q.at[key];
       }

@@ -56,7 +56,56 @@ def _join(parts: list[tuple[Path, float]], out: Path) -> None:
         raise RuntimeError(f"ffmpeg could not join the parts of the test voice: {r.stderr.strip()[-300:]}")
 
 
-def _save(text: str, voice: str, rate: str, out: Path) -> None:
+def guide(lines: str | Path, out: str | Path, *, voice: str = VOICES["es"], rate: str = "+0%") -> tuple[list[dict], list[str]]:
+    """A test voice whose phrases fall on the seconds that you choose, for a film that is cut on a song: a text file with a line `4.7 | what is said` for each phrase.
+    Writes the audio and, beside it, the same name in .json with every word and its exact second (the service gives them: nothing is aligned afterwards).
+    Returns those words and what does not fit: a phrase that goes on when the next one begins is moved later, and said."""
+    import json
+
+    from vectorframes.tools import require
+
+    rows = []
+    for n, line in enumerate(Path(lines).read_text(encoding="utf-8").splitlines(), 1):
+        if line.strip() and not line.startswith("#"):
+            at, bar, text = line.partition("|")
+            try:
+                rows.append((float(at), text.strip()))
+            except ValueError:
+                bar = ""
+            if not bar or not text.strip():
+                raise ValueError(f"{lines}:{n}: write `second | what is said`, for example `4.7 | Y acá viene lo loco`")
+    if not rows:
+        raise ValueError(f"{lines} has no phrases")
+    out, words, late, free = Path(out), [], [], 0.0
+    out.parent.mkdir(parents=True, exist_ok=True)
+    pieces: list[tuple[Path, float]] = []
+    try:
+        for k, (want, text) in enumerate(rows):
+            piece = out.with_name(f".{k}-{out.stem}.mp3")
+            said = _save(text, voice, rate, piece)
+            if not said:
+                raise RuntimeError(f"the service gave no words for {text!r}")
+            at = max(want, free)
+            if at - want > 0.02:
+                late.append(f"{text!r} begins at {at:.2f} and not at {want:g}: shorten the phrase before it, or raise --rate")
+            lead = said[0][1]                                                  # the service leaves a silence before the first word
+            words += [{"text": w, "start": round(at + a - lead, 3), "end": round(at + b - lead, 3), "sentence": k} for w, a, b in said]
+            pieces.append((piece, at - lead))
+            free = at + said[-1][2] - lead + 0.06
+        graph = "".join(f"[{i}:a]atrim=start={max(0.0, -at):.3f},asetpts=PTS-STARTPTS,adelay={max(0, round(at * 1000))}:all=1[p{i}];" for i, (_, at) in enumerate(pieces))
+        graph += "".join(f"[p{i}]" for i in range(len(pieces))) + f"amix=inputs={len(pieces)}:normalize=0:duration=longest[o]"
+        r = subprocess.run([require("ffmpeg"), "-v", "error", "-y", *(a for f, _ in pieces for a in ("-i", str(f))), "-filter_complex", graph, "-map", "[o]", str(out)], capture_output=True, text=True, check=False)
+        if r.returncode:
+            raise RuntimeError(f"ffmpeg could not place the phrases: {r.stderr.strip()[-300:]}")
+    finally:
+        for f in out.parent.glob(f".*-{out.stem}.mp3"):
+            f.unlink(missing_ok=True)
+    out.with_suffix(".json").write_text(json.dumps(words, ensure_ascii=False, indent=0), encoding="utf-8")
+    return words, late
+
+
+def _save(text: str, voice: str, rate: str, out: Path) -> list[tuple[str, float, float]]:
+    """Write the audio of a text. Returns its words with the seconds in which each one begins and ends."""
     try:
         import edge_tts
         from aiohttp import ClientError
@@ -70,9 +119,16 @@ def _save(text: str, voice: str, rate: str, out: Path) -> None:
     # its connection is wss://, for which the libraries ignore HTTPS_PROXY
     proxy = None if proxy_bypass(HOST) else getproxies().get("https")
     try:
-        edge_tts.Communicate(text, voice, rate=rate, proxy=proxy).save_sync(str(out))
+        words = []
+        with out.open("wb") as f:
+            for m in edge_tts.Communicate(text, voice, rate=rate, proxy=proxy, boundary="WordBoundary").stream_sync():
+                if m["type"] == "audio":
+                    f.write(m["data"])
+                elif m["type"] == "WordBoundary":
+                    words.append((m["text"], m["offset"] / 1e7, (m["offset"] + m["duration"]) / 1e7))
     except (EdgeTTSException, ClientError, OSError) as exc:
         raise RuntimeError(f"edge-tts failed (it needs internet access to {HOST}): {exc}") from exc
+    return words
 
 
 def synthesize(project: str | Path, *, voice: str | None = None, rate: str = "+0%") -> Path:

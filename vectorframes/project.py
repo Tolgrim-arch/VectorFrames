@@ -190,7 +190,7 @@ if __name__ == "__main__":
 
 
 # What a video with the motion graphics of `vf-kinetic`, `vf-elastic` and `vf-lyrics` always needs: nobody should have to remember it.
-LIVELY = ("edicion-cinetica", "movimiento-elastico", "letra-viva")
+LIVELY = ("edicion-cinetica", "movimiento-elastico", "letra-viva", "edicion-reportaje")
 _WIRES = {
     "look.py": ('CAPTIONS = "clean" ', 'CAPTIONS = "kinetic" '),
     "video.py": ("composition.audio =", """

@@ -7,7 +7,7 @@ import unicodedata
 from collections.abc import Callable
 from typing import Any
 
-from vectorframes import camera3d, deform, elastic, kinetic, lyric, moves, promo, shaders, strokes, tricks
+from vectorframes import camera3d, deform, elastic, kinetic, lyric, moves, promo, reportage, shaders, strokes, tricks
 
 GROUPS: dict[str, tuple[str, dict[str, Callable[..., Any]]]] = {
     "entrances": ("animate(e, pop(at=1)), hidden until `at`", {f.__name__: f for f in moves.ENTRANCES}),
@@ -24,8 +24,9 @@ GROUPS: dict[str, tuple[str, dict[str, Callable[..., Any]]]] = {
     "elastic": ("things and characters of rubber (vf-elastic)", {n: getattr(elastic, n) for n in ("perform", "groove", "carried", "springy", "hose", "tail", "eyes", "glove", "toon", "Shifter", "bouncy_text")}),
     "lyric": ("words that are scenery, on a song (vf-lyrics)", {n: getattr(lyric, n) for n in ("word", "flash", "split", "doodles", "hours")}),
     "promo": ("an advertisement (vf-promo)", {n: getattr(promo, n) for n in ("burger", "bites", "price", "seal", "marquee")}),
+    "reportage": ("a story told with evidence, on the words of a voice (vf-reportage)", {n: getattr(reportage, n) for n in ("spoken", "pixels", "dotted", "peaks", "search", "target", "hud", "icons", "riffle", "fan", "wires", "recap", "night")}),
 }
-FILMS = ("kinetic", "elastic", "lyric", "promo")                                      # whole kinds of film: each has its skill and its example, not a GIF for every piece
+FILMS = ("kinetic", "elastic", "lyric", "promo", "reportage")                                      # whole kinds of film: each has its skill and its example, not a GIF for every piece
 MOVING = ("entrances", "exits", "loops", "accents")
 
 # how a person calls each one: "que el gato haga cabeceo y salga con desplome"
@@ -48,6 +49,8 @@ SPANISH: dict[str, dict[str, str]] = {
     "elastic": {"perform": "viaje elástico", "groove": "bailar", "carried": "llevado", "springy": "con resorte", "hose": "brazo de goma", "tail": "cola", "eyes": "ojos", "glove": "guante", "toon": "personaje de goma", "Shifter": "forma que cambia", "bouncy_text": "letras que rebotan"},
     "lyric": {"word": "palabra deformada", "flash": "destello de impacto", "split": "mundo partido", "doodles": "garabatos vivos", "hours": "cielo que salta"},
     "promo": {"burger": "hamburguesa por capas", "bites": "mordiscos", "price": "precio que cae", "seal": "sello de oferta", "marquee": "cinta de texto"},
+    "reportage": {"spoken": "texto que escribe la voz", "pixels": "armarse con píxeles", "dotted": "cifra de luces", "peaks": "curva que sube", "search": "buscador que escribe", "target": "marco que encuentra", "hud": "datos en los bordes", "icons": "papel de iconos", "riffle": "hojear páginas", "fan": "abanico de cartas",
+                  "wires": "cuerdas tensas", "recap": "muro de escenas", "night": "cuarto oscuro"},
 }
 
 

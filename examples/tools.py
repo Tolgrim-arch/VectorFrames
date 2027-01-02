@@ -38,6 +38,7 @@ from vectorframes import (
     loop,
     lyric,
     promo,
+    reportage,
     sprite,
 )
 from vectorframes.align import Word
@@ -312,6 +313,10 @@ show("movimiento-elastico", kinetic.backdrop("eb", "burst", y=700, opacity=0.24)
 beat = (0.1, 0.5, 0.9, 1.3, 1.7, 2.1)
 show("letra-viva", kinetic.backdrop("lb", "burst", color="#ff5a78", opacity=0.5, y=540), lyric.word("lw", "RITMO", 0.0, y=450, w=980, h=720, shape="waist", fill="#1effc8", beats=beat[2:], sway=1.2),
      elastic.groove(Ellipse("lh", x=540, y=830, rx=250, ry=330, fill="#08080f"), beat, x=540, y=1100, much=1.2), Blend("lx", [lyric.word("lv", [(0.9, "VI"), (1.3, "VA")], y=760, w=900, h=300, by="slab", rough=0.03, boil=7)], "difference"), background="#f0123c")
+
+# reportage: what was asked goes up, and a figure in lights takes its place
+show("edicion-reportaje", reportage.night("rn"), reportage.peaks("rp", 1.1, h=420, y=1080), reportage.search("rs", "un juego", 0.15, y=520, w=860, up=(1.0, 200)),
+     reportage.dotted("rd", 20, 1.15, dur=0.6, size=420, w=620, y=520, unit=""), reportage.target("rt", 540, 520, 660, 400, 1.9, "MINUTOS"), background="#0c0820")
 
 # promo: a burger that is built, and the price that falls
 show("anuncio-de-producto", kinetic.backdrop("pb", "burst", y=540, opacity=0.35), promo.price("pp", "$9.980", "$4.990", at=0.15, cut=0.8, now=1.5, size=300, y=230, ink="#e1251b", hot="#e1251b", width=800),

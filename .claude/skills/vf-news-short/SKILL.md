@@ -12,7 +12,7 @@ A piece of news is watched for what it does to whoever watches, and is believed 
 python -m vectorframes new the-crew --language es --request "un short sobre la polémica de Ubisoft con The Crew"
 python -m vectorframes status the-crew          # after every step: it says what is next
 ```
-`new` prints `Recipe: short about news or a controversy`. If it does not, because the words were others: `--style vector-irasutoya,pixelbeat --format pulse --request "short de la noticia: <their words>"`. If they ask for a voice or for another style, this is not the recipe (`vf-video-workflow`): the pieces of section 5 serve all the same.
+`new` prints `Recipe: short about news or a controversy`. If it does not, because the words were others: `--style vector-irasutoya,pixelbeat --format pulse --request "short de la noticia: <their words>"`. If they ask for a voice, the look is `vf-reportage`; for another style, this is not the recipe (`vf-video-workflow`): the pieces of section 5 serve all the same.
 
 **video.py is already a whole film**: a game that was switched off. Look at it first (`preview <slug> --beats 3.3 5.6 8.6 13 18.5 25.5 30 36 40 50 57.5`). Then tell YOUR story with it, part by part, and delete its line `# STARTER:` when nothing of that one is left. It shows how the parts are joined; **none of its facts goes into your film**.
 

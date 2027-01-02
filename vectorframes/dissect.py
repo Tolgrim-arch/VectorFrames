@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import io
 import itertools
+import math
 import re
 import subprocess
 from collections import Counter
@@ -116,6 +117,28 @@ def _sound(d: Dissection) -> None:
     loud = np.convolve(level > floor + 6, np.ones(7), "same") > 0              # it swells within 30 ms
     at = [min(n - 1, int(t * SR / HOP)) for t in d.strikes]
     d.heard, d.chance = float(loud[at].mean()), float(loud.mean())
+
+
+def straighten(path: str | Path, corners: str, *, tall: int = 540) -> Path:
+    """The picture of a screen that somebody filmed, seen from the front: without this, the room that does not move counts as rest and the film inside seems slow.
+    corners: eight numbers, "x,y" of the top left corner and then clockwise, in px of the video. The phone must not move much."""
+    path = Path(path)
+    try:
+        p = [float(v) for v in corners.replace(" ", ",").split(",") if v]
+    except ValueError:
+        p = []
+    if len(p) != 8:
+        raise ValueError("--screen needs eight numbers: x,y of the four corners of the screen, from the top left one and clockwise (look at a frame first: --sheet)")
+    if not path.is_file():
+        raise FileNotFoundError(f"no video at {path}")
+    wide, high = (math.dist(p[0:2], p[2:4]) + math.dist(p[6:8], p[4:6])) / 2, (math.dist(p[0:2], p[6:8]) + math.dist(p[2:4], p[4:6])) / 2
+    shape = min((16 / 9, 9 / 16, 4 / 3, 1.0, 21 / 9), key=lambda r: abs(math.log(r * high / max(1, wide))))     # seen from the side a screen is narrower: the nearest usual one
+    out = path.with_name(f"{path.stem}_screen.mp4")
+    lens = f"perspective=x0={p[0]}:y0={p[1]}:x1={p[2]}:y1={p[3]}:x2={p[6]}:y2={p[7]}:x3={p[4]}:y3={p[5]}:sense=source,scale={round(tall * shape / 2) * 2}:{tall},setsar=1"
+    r = _ff("-v", "error", "-y", "-i", str(path), "-map", "0:v:0", "-map", "0:a:0?", "-vf", lens, "-c:v", "libx264", "-crf", "19", "-preset", "veryfast", "-c:a", "aac", str(out))
+    if r.returncode:
+        raise RuntimeError(f"ffmpeg could not straighten the screen: {r.stderr.decode(errors='replace').strip()[-300:]}")
+    return out
 
 
 def measure(path: str | Path) -> Dissection:

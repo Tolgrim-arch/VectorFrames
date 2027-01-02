@@ -151,6 +151,58 @@ def boing(dur: float = 0.0, *, toward: float = 0.0, seed: int = 1) -> Stereo:
     return _to(_mono((np.sin(phase) + 0.35 * np.sin(2 * phase) + 0.18 * np.sin(3 * phase)) * np.exp(-t * 9) * np.minimum(1, t * 400), 0.04, seed), 0.34)
 
 
+def key(dur: float = 0.0, *, toward: float = 0.0, seed: int = 1) -> Stereo:
+    """One key of a keyboard: the finger, and the bottom a moment later."""
+    np = _np()
+    n, rng = int(0.07 * SR), np.random.default_rng(seed)
+    t = np.arange(n) / SR
+    down = lambda at, f, g: np.where(t >= at, np.exp(-np.maximum(0, t - at) * 330) * (0.6 * rng.standard_normal(n) + np.sin(2 * np.pi * f * t)) * g, 0)
+    return _to(_mono(down(0.0, 2300 + 160 * (seed % 5), 0.5) + down(0.016, 520 + 40 * (seed % 7), 1.0), 0.3, seed, 0.01), 0.3)
+
+
+def data(dur: float = 0.5, *, toward: float = 0.0, seed: int = 1) -> Stereo:
+    """Small squares that find their place: many very short tones, denser at the start, each one in its side."""
+    np = _np()
+    dur = dur or 0.5
+    n, rng = int((dur + 0.1) * SR), np.random.default_rng(seed)
+    out = [np.zeros(n), np.zeros(n)]
+    for _ in range(int(20 + 70 * dur)):
+        m = int(rng.uniform(0.006, 0.02) * SR)
+        i, t = int(dur * rng.random() ** 1.5 * SR), np.arange(m) / SR
+        f, (l, r) = 620 * 2 ** (rng.choice((0, 3, 5, 7, 10, 12, 15, 19, 22)) / 12), _sides(rng.uniform(-1, 1))
+        grain = np.sign(np.sin(2 * np.pi * f * t)) * np.sin(np.pi * np.arange(m) / m) * rng.uniform(0.3, 1)
+        out[0][i:i + m] += grain * l
+        out[1][i:i + m] += grain * r
+    soft = lambda x: np.convolve(x, np.ones(7) / 7, "same")                    # squares without their sharpest edge
+    return _edges(_to((soft(out[0]), soft(out[1])), 0.24), 0.001, 0.05)
+
+
+def riser(dur: float = 1.0, *, toward: float = 0.0, seed: int = 1) -> Stereo:
+    """Something is about to happen: air and a tone that climb, and stop dead at `Hit.at`. Once or twice in a film, before its largest blow."""
+    np = _np()
+    dur = dur or 1.0
+    n = int(dur * SR)
+    t = np.arange(n) / SR / dur
+    tone = np.sin(2 * np.pi * np.cumsum(110 * 2 ** (2.6 * t ** 1.6)) / SR) * (0.55 + 0.45 * np.sin(2 * np.pi * np.cumsum(4 + 22 * t ** 2) / SR))
+    l, r = _air(dur, 0.98, 500, 6500, toward, seed, 0.0)
+    m = min(n, len(l))
+    swell = t[:m] ** 2.2
+    return _edges(_to(((l[:m] / max(1e-9, abs(l).max()) + 0.5 * tone[:m]) * swell, (r[:m] / max(1e-9, abs(r).max()) + 0.5 * tone[:m]) * swell), 0.36), 0.01, 0.006)
+
+
+def shutter(dur: float = 0.0, *, toward: float = 0.0, seed: int = 1) -> Stereo:
+    """A camera, or a card thrown on the table: two dry blades, 45 ms apart."""
+    np = _np()
+    n, rng = int(0.16 * SR), np.random.default_rng(seed)
+    t, out = np.arange(n) / SR, []
+    for s in range(2):
+        x = np.zeros(n)
+        for at, d, g in ((0.0, 210, 1.0), (0.045 + 0.003 * s, 130, 0.7)):
+            x += np.where(t >= at, np.exp(-np.maximum(0, t - at) * d) * (rng.standard_normal(n) * 0.7 + np.sin(2 * np.pi * 1150 * t) * 0.5) * g, 0)
+        out.append(np.convolve(x, np.ones(3) / 3, "same"))
+    return _edges(_to((out[0], out[1]), 0.34), 0.0006, 0.03)
+
+
 def recorded(path: str | Path, *, peak: float = 0.5) -> Stereo:
     """An audio file (WAV, MP3...) as a sound for `score(files=)` or `SoundDesign.track`, without the silence before it."""
     np = _np()
@@ -168,6 +220,7 @@ def recorded(path: str | Path, *, peak: float = 0.5) -> Stereo:
 KINDS: dict[str, tuple[Callable[..., Stereo], float, float]] = {
     "whoosh": (whoosh, 0.42, 0.2), "rush": (rush, 0.66, 0.2), "thump": (thump, 0.0, 0.07), "slam": (slam, 0.0, 0.3), "tick": (tick, 0.0, 0.035),
     "clack": (clack, 0.1, 0.2), "pop": (pop, 0.0, 0.05), "roll": (roll, 0.0, 0.1), "glass": (glass, 0.0, 0.15), "boing": (boing, 0.0, 0.12),
+    "key": (key, 0.0, 0.035), "data": (data, 0.0, 0.2), "riser": (riser, 1.0, 0.8), "shutter": (shutter, 0.0, 0.06),
 }
 LEVEL = 0.5                                                                    # under a voice at -16 LUFS: they are heard, and no word is lost
 
@@ -195,7 +248,8 @@ def score(design: SoundDesign, what: Composition | list[Hit], *, level: float = 
 
 
 # How much of itself a strike needs over the music, between 220 and 4200 Hz (what a phone plays), to be heard: the idea and its two bands of time come from AudioDirection, of the same author
-CLEAR = {"slam": 1.26, "thump": 1.0, "glass": 0.8, "boing": 0.8, "pop": 0.6, "clack": 0.7, "roll": 0.35, "tick": 0.3, "whoosh": 0.35, "rush": 0.35}
+CLEAR = {"slam": 1.26, "thump": 1.0, "glass": 0.8, "boing": 0.8, "pop": 0.6, "clack": 0.7, "roll": 0.35, "tick": 0.3, "key": 0.35, "data": 0.35, "riser": 0.35, "shutter": 0.55, "whoosh": 0.35, "rush": 0.35}
+UNDER = -24.0                                                                  # dB of a song under a voice, which `SoundDesign` leaves at about -16 LUFS
 MOST, DIP = 2.6, 0.5                                                           # no strike is raised more than this; what is still covered makes the song give way there, down to this share
 
 
@@ -231,9 +285,9 @@ def lift(song: Any, tracks: list[Track], found: list[tuple[float, str]]) -> tupl
     return raised, buried
 
 
-def over_song(comp: Composition, song: str | Path | Any, out: str | Path, *, level: float = 0.55, duck: float = 2.5) -> str:
+def over_song(comp: Composition, song: str | Path | Any, out: str | Path, *, level: float = 0.55, duck: float = 2.5, voice: str | Path | None = None) -> str:
     """A song from its first second, with the sound of everything that strikes over it. song: a file, or a `pulse.Song` composed here. level: of the effects. duck: dB that the song gives way at each large blow, so that it is felt and not only heard.
-    The strikes that the song would cover are raised (`lift`). A song of somebody else needs a licence for the video to be published. Returns what was measured."""
+    The strikes that the song would cover are raised (`lift`). A song of somebody else needs a licence for the video to be published. voice: a narration, which then leads: the song goes about 9 dB under it, and the strikes as in any narrated film (level=1). Returns what was measured."""
     from vectorframes.sound import SoundDesign
 
     np = _np()
@@ -249,9 +303,15 @@ def over_song(comp: Composition, song: str | Path | Any, out: str | Path, *, lev
         if h.kind in ("slam", "thump", "glass"):
             v = t - h.at
             gain = np.minimum(gain, 1 - (1 - 10 ** (-duck / 20)) * np.where(v < 0, np.clip(1 + v / 0.01, 0, 1), np.exp(-v / 0.09)))
+    kept: list[tuple[float, str]] = []
+    if voice is not None:
+        x = x * gain[:, None] * 10 ** (UNDER / 20) / max(1e-6, float(np.sqrt(np.mean(x ** 2))))
+        design = SoundDesign(comp.duration, narration=voice)
+        tracks = score(design, found, level=level, kept=kept)
+        design.track(0.0, (x[:, 0], x[:, 1]), duck=False)
+        return f"{design.export(out)}: the voice, the song under it and {len(tracks)} sounds"
     x = x * gain[:, None] * 0.7 / max(1e-6, float(np.abs(x).max()))
     design = SoundDesign(comp.duration)
-    kept: list[tuple[float, str]] = []
     tracks = score(design, found, level=level, kept=kept)
     raised, buried = lift(x, tracks, kept)
     design.track(0.0, (x[:, 0], x[:, 1]), duck=False)
@@ -259,4 +319,4 @@ def over_song(comp: Composition, song: str | Path | Any, out: str | Path, *, lev
     return f"{design.export(out)}: the song and {len(tracks)} sounds, {raised} raised to be heard{still}"
 
 
-__all__ = ["KINDS", "boing", "clack", "glass", "lift", "over_song", "pop", "recorded", "roll", "rush", "score", "slam", "thump", "tick", "whoosh"]
+__all__ = ["KINDS", "boing", "clack", "data", "glass", "key", "lift", "over_song", "pop", "recorded", "riser", "roll", "rush", "score", "shutter", "slam", "thump", "tick", "whoosh"]
