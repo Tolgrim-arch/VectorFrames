@@ -346,24 +346,26 @@ def music_undecided(project: str | Path) -> str:
 
 
 def set_music(project: str | Path, mood: str, *, seed: int = 0, transpose: int = 0, bpm: float = 0,
-              volume: float | None = None, ending: str = "") -> None:
+              volume: float | None = None, ending: str = "", theme: str = "") -> None:
     """Write (or replace) `## Music` in storyboard.md. Volume and ending stay as they were unless given: they belong to the video, not to the mood."""
-    from vectorframes.music import MOODS
+    from vectorframes.music import FEELS, MOODS
     from vectorframes.storyboard import parse_music
 
     f = Path(project) / "storyboard.md"
     if not f.is_file():
         raise FileNotFoundError(f"{f} does not exist yet")
-    if mood not in (*MOODS, "song") and not re.match(r"none\W+\w+", mood):
-        raise ValueError(f"unknown mood {mood!r}: use one of {', '.join(MOODS)}, or \"none: why\"")
+    if mood not in (*MOODS, *FEELS, "song") and not re.match(r"none\W+\w+", mood):
+        raise ValueError(f"unknown mood {mood!r}: use one of {', '.join((*MOODS, *FEELS))}, or \"none: why\"")
     md = f.read_text(encoding="utf-8")
     old = parse_music(md)
     level, end = old.get("volume", "") if volume is None else f"{volume:g}" if volume else "", ending or old.get("ending", "")
     silence = old.get("silence", "")
     rows = [f"- Mood: {mood}"]
-    if mood in (*MOODS, "song"):
+    if theme and mood not in FEELS:
+        raise ValueError(f"a theme of yours goes with {', '.join(FEELS)}; for the other moods write the melody in song.md (`music new`)")
+    if mood in (*MOODS, *FEELS, "song"):
         rows += [f"- {k}: {v:g}" for k, v in (("Seed", seed), ("Transpose", transpose), ("Bpm", bpm)) if v]
-        rows += [f"- {k}: {v}" for k, v in (("Volume", level), ("Ending", end), ("Silence", silence)) if v]
+        rows += [f"- {k}: {v}" for k, v in (("Theme", (theme or old.get("theme", "")) if mood in FEELS else ""), ("Volume", level), ("Ending", end), ("Silence", silence)) if v]
     block = "## Music\n" + "\n".join(rows) + "\n\n"
     new, n = re.subn(r"^##[ \t]*Music[ \t]*$.*?(?=^##[ \t]|\Z)", lambda _: block, md, count=1, flags=re.MULTILINE | re.DOTALL | re.IGNORECASE)
     if not n:  # before the scenes, or at the end

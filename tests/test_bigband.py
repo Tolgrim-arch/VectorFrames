@@ -6,11 +6,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from vectorframes import studio
-from vectorframes.bigband import FEELS, RANGE, Band, _chords, _voicing, compose, harmonize
+from vectorframes import music, story, studio
+from vectorframes.bigband import FEELS, RANGE, Band, BandScore, _chords, _voicing, compose, harmonize
 from vectorframes.cli import main
-from vectorframes.pulse import synth
+from vectorframes.pulse import Pulse, synth
 from vectorframes.pulse.clock import Clock
+from vectorframes.storyboard import parse_music
 
 CHORDS = "Dm6 | Gm6 | Em7b5 A7 | Dm6"
 TUNE = {"A": "D5:2 F5:2 A5:4 -:8"}
@@ -154,3 +155,41 @@ def test_a_file_with_several_tunes(tmp_path, capsys):
     capsys.readouterr()
     assert main(["music", "band", str(tmp_path / "t.py")]) == 2
     runpy.run_path(str(Path(__file__).parents[1] / "examples" / "battle.py"))
+
+
+# ----------------------------------------------------------------------------- as an agent that knows nothing finds it
+@pytest.mark.parametrize("feel", FEELS)
+def test_a_feel_goes_under_a_voice_as_a_mood_does(feel):
+    score = BandScore(feel, [(0, 1), (4.1, 2), (9.0, 3)], seed=2)
+    parts = score.parts(20.3)
+    assert [p.intensity for p in parts] == [1, 2, 3] and parts[0].start == 0 and abs(parts[-1].end - 20.3) < 1e-6
+    assert abs(parts[1].start - 4.1) < 1.3 and abs(parts[2].start - 9.0) < 1.3
+    left, right = score.render(20.3)
+    assert len(left) == len(right) == round(20.3 * 48000) and abs(music.loudness(left, right) + 20) < 1
+    x = np.array(left)
+    assert min(np.sqrt(np.square(x[i : i + 24000]).mean()) for i in range(0, 18 * 48000, 24000)) > 1e-3
+    notes = score.notes(20.3)
+    assert notes and min(n.t for n in notes) >= parts[2].start - 0.1
+
+
+def test_the_storyboard_takes_a_feel_with_a_tune(tmp_path, capsys, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert main(["new", "jefe", "--request", "la historia de Cuphead, con música tipo Undertale de combate"]) == 0
+    assert "music set projects/jefe battle" in capsys.readouterr().out
+    story.set_music("projects/jefe", "battle", theme=MOTIF)
+    story.set_music("projects/jefe", "noir", seed=3)                          # the tune stays when only the feel changes
+    fields = parse_music((tmp_path / "projects" / "jefe" / "storyboard.md").read_text(encoding="utf-8"))
+    assert fields["mood"] == "noir" and fields["theme"] == MOTIF
+    with pytest.raises(ValueError, match="goes with"):
+        story.set_music("projects/jefe", "drive", theme=MOTIF)
+    assert main(["music", "list"]) == 0 and "battle" in capsys.readouterr().out
+
+
+def test_a_request_names_its_music_and_not_its_topic():
+    assert [music.asked(x) for x in ("con música de 8 bits", "banda sonora estilo Cuphead", "music like a boss fight", "un video sobre el combate final de Undertale", "música tranquila")] == ["chip", "swing", "battle", "", ""]
+
+
+def test_the_band_is_the_song_of_a_video_on_the_beat():
+    b = compose("chip", bars=12, loop=True)
+    x, _ = b.render()
+    assert len(x) == round(b.clock.duration * synth.SR) and Pulse(b.clock, b).song is b

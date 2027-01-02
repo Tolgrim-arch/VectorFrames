@@ -20,17 +20,11 @@ import numpy as np
 
 from vectorframes import studio
 from vectorframes.keyboard import read
+from vectorframes.music import FEELS, Note, Part, Score, loudness
 from vectorframes.pulse import synth
 from vectorframes.pulse.clock import Clock
 from vectorframes.songfile import NAMES, chord, pitch
 
-FEELS = {
-    "swing": "a fight, a chase, a show: walking bass, ride cymbal, sections that answer each other (170 to 260 bpm)",
-    "ragtime": "running, a fair, mischief: tuba and piano take turns, straight eighths, woodblocks (170 to 230 bpm)",
-    "chip": "a first meeting, a comic enemy: a console of 8 bits, bouncing bass and quick arpeggios (130 to 180 bpm)",
-    "battle": "a boss, the last fight: distorted guitars, strings, piano and an 8-bit hero over rock drums (150 to 220 bpm)",
-    "noir": "night, a villain, a casino: the same swing, slow, with brushes and a trumpet that talks (80 to 130 bpm)",
-}
 # players of each section from the top voice down, with the pan of each
 SECTIONS = {
     "trumpets": (("trumpet", 0.25), ("trumpet", 0.35), ("trumpet", 0.45)),
@@ -614,18 +608,13 @@ def _write(feel: str, chords: str, rng, centre: int = 74) -> str:
     return " ".join([*text, f"-:{round((32 - now) * 4)}"] if now < 32 else text)
 
 
-def compose(feel: str = "swing", *, key: str = "", bpm: float = 0.0, seed: int = 1, bars: int = 0, loop: bool = False, old: float | None = None, theme: str = "") -> Band:
-    """A whole original tune: introduction, theme, bridge, solo, and the theme with everybody. bars: 12 or more; 45 has room for everything.
-    theme: a tune of yours, as in `tunes`, of 2, 4 or 8 bars. Give the same one to several feels and a story has its leitmotif: the meeting, the fight and the farewell of one character."""
-    if feel not in FEELS:
-        raise ValueError(f"no feel {feel!r}: use {', '.join(FEELS)}")
+BPM = {"swing": 225, "ragtime": 200, "noir": 100, "chip": 150, "battle": 180}
+
+
+def _ideas(feel: str, key: str, seed: int, theme: str) -> tuple[str, str, dict[str, str]]:
+    """(chords of the theme, chords of the bridge, the two tunes)."""
     rng = np.random.default_rng(seed * 977 + len(feel))
     tonic = pitch(key or {"swing": "D", "ragtime": "C", "noir": "C", "chip": "A", "battle": "D"}[feel], "key")[0]
-    bpm, bars = bpm or {"swing": 225, "ragtime": 200, "noir": 100, "chip": 150, "battle": 180}[feel], bars or {"swing": 45, "ragtime": 45, "noir": 29, "chip": 29, "battle": 45}[feel]
-    if bars < 12:
-        raise ValueError("a tune of the band needs 12 bars or more")
-    frames = max(1, round(bars * 4 * 60 / bpm * 30))
-    clock = Clock(60 * 30 * bars * 4 / frames, bars)                           # the nearest tempo that ends on a frame
     a = _named(FORMS[feel][0][int(rng.integers(len(FORMS[feel][0])))], tonic)
     b = _named(FORMS[feel][1][0], tonic)
     if theme:
@@ -640,8 +629,22 @@ def compose(feel: str = "swing", *, key: str = "", bpm: float = 0.0, seed: int =
         tonic = tonic if key else own
         b = _named(FORMS[feel][1][0] if minor == (feel != "ragtime") else ("bVI | bVII | v | i | bVI | iv | V | V" if minor else "IV | V | iii | vi | IV | ii | V | V"), tonic)
     tunes = {"A": theme or _write(feel, a, rng), "B": _write(feel, b, rng, 70)}
+    return a, b, tunes
+
+
+def compose(feel: str = "swing", *, key: str = "", bpm: float = 0.0, seed: int = 1, bars: int = 0, loop: bool = False, old: float | None = None, theme: str = "", volume: float = 1.0) -> Band:
+    """A whole original tune: introduction, theme, bridge, solo, and the theme with everybody. bars: 12 or more; 45 has room for everything.
+    theme: a tune of yours, as in `tunes`, of 2, 4 or 8 bars. Give the same one to several feels and a story has its leitmotif: the meeting, the fight and the farewell of one character."""
+    if feel not in FEELS:
+        raise ValueError(f"no feel {feel!r}: use {', '.join(FEELS)}")
+    bpm, bars = bpm or BPM[feel], bars or {"swing": 45, "ragtime": 45, "noir": 29, "chip": 29, "battle": 45}[feel]
+    if bars < 12:
+        raise ValueError("a tune of the band needs 12 bars or more")
+    frames = max(1, round(bars * 4 * 60 / bpm * 30))
+    clock = Clock(60 * 30 * bars * 4 / frames, bars)                           # the nearest tempo that ends on a frame
+    a, b, tunes = _ideas(feel, key, seed, theme)
     if feel in GAMES:
-        return _fight(feel, clock, a, b, tunes, seed, loop, old or 0.0)
+        return _fight(feel, clock, a, b, tunes, seed, loop, old or 0.0, volume)
     old = 0.3 if old is None else old
     first, second, solo, beat, back = {
         "swing": ("trumpets", "saxes", "clarinet", "drums bass piano", "hits:trombones"),
@@ -661,7 +664,7 @@ def compose(feel: str = "swing", *, key: str = "", bpm: float = 0.0, seed: int =
         parts.append((bar, intro, a))
         bar = left
     parts.append((bar, finale[1], finale[2]))
-    return Band(clock, a, parts, tunes=tunes, feel=feel, breaks=(bar - 1,) if feel != "noir" and "solo" in parts[-2][1] else (), seed=seed, loop=loop, old=old)
+    return Band(clock, a, parts, tunes=tunes, feel=feel, breaks=(bar - 1,) if feel != "noir" and "solo" in parts[-2][1] else (), seed=seed, loop=loop, old=old, volume=volume)
 
 
 def _moved(token: str, by: int) -> str:
@@ -676,7 +679,7 @@ def _up(chords: str, by: int) -> str:
     return " | ".join(" ".join(NAMES[(pitch(c, "chord")[0] + by) % 12] + pitch(c, "chord")[1] for c in bar.split()) for bar in chords.split("|"))
 
 
-def _fight(feel: str, clock: Clock, a: str, b: str, tunes: dict[str, str], seed: int, loop: bool, old: float) -> Band:
+def _fight(feel: str, clock: Clock, a: str, b: str, tunes: dict[str, str], seed: int, loop: bool, old: float, volume: float) -> Band:
     """Riff, theme, theme thicker, bridge at half speed, and the theme two semitones higher."""
     if feel == "chip":
         plan = [(4, "drums bass arp", a), (8, "drums bass piano A:chip_lead", a), (8, "half bass arp B:bell pad:strings", b)]
@@ -694,7 +697,84 @@ def _fight(feel: str, clock: Clock, a: str, b: str, tunes: dict[str, str], seed:
     if left > bar:
         parts.append((bar, *plan[0][1:]))
     parts.append((left, *last))
-    return Band(clock, a, parts, tunes=tunes, feel=feel, seed=seed, loop=loop, old=old)
+    return Band(clock, a, parts, tunes=tunes, feel=feel, seed=seed, loop=loop, old=old, volume=volume)
 
 
-__all__ = ["FEELS", "Band", "Blow", "compose", "harmonize"]
+LEVELS = {                                     # what plays at each intensity of a storyboard: harmony, pulse, the tune, its bridge
+    "swing": ("bass piano pad:saxes", "drums bass piano hits:trombones", "drums bass piano A:trumpets answer:saxes", "drums bass piano B:saxes hits:trombones"),
+    "ragtime": ("bass piano", "drums bass piano hits:trombones", "drums bass piano A:clarinet answer:trumpets", "drums bass piano B:xylophone hits:trombones"),
+    "noir": ("bass pad:saxes", "brushes bass piano pad:saxes", "brushes bass piano pad:saxes A:plunger", "brushes bass piano B:sax answer:trombones"),
+    "chip": ("bass arp", "drums bass arp", "drums bass piano A:chip_lead", "half bass arp B:bell pad:strings"),
+    "battle": ("bass arp pad:strings", "drums bass guitar arp", "drums bass guitar arp A:strings A:chip_lead", "drums bass guitar B:guitar hits:strings"),
+}
+
+
+class BandScore(Score):
+    """The band under a voice: a `music.Score` whose mood is a feel. The storyboard says when it grows, in seconds, and the band changes on the nearest bar."""
+
+    def __init__(self, feel: str, parts: list[tuple[float, int]] | None = None, *, bpm: float = 0, transpose: int = 0, seed: int = 1, ending: str = "resolve", theme: str = "") -> None:
+        super().__init__("curious", parts, bpm=bpm or BPM[feel], transpose=transpose, seed=seed, ending=ending, name=feel)
+        self.feel, self.theme = feel, theme
+        self.ideas = _ideas(feel, "", seed, theme)
+
+    def again(self, seed: int) -> BandScore:
+        return BandScore(self.feel, self.cues, bpm=self.bpm, transpose=self.transpose, seed=seed, ending=self.ending, theme=self.theme)
+
+    def _plan(self, duration: float) -> tuple[int, list[tuple[int, int, int]]]:
+        """(bars, [(from, to, intensity)]): the tempo, at most 8 % away, in which the changes of the story fall nearest to a bar."""
+        cues = [(t, k) for t, k in self.cues if t < duration]
+        exact = duration * self.bpm / 240
+        options = range(max(1, math.floor(exact * 0.92)), math.ceil(exact * 1.08) + 1)
+        miss = lambda n: sum(abs(t * n / duration - round(t * n / duration)) * duration / n for t, _ in cues) + abs(n / exact - 1) * 2
+        bars = min(options, key=miss)
+        rows: list[list[int]] = []
+        for t, k in cues:
+            at = min(round(t * bars / duration), bars - 1)
+            if rows and rows[-1][0] == at:
+                rows[-1][1] = k
+            else:
+                rows.append([at, k])
+        if rows[0][0]:
+            rows[0][0] = 0
+        return bars, [(a, rows[i + 1][0] if i + 1 < len(rows) else bars, k) for i, (a, k) in enumerate(rows)]
+
+    def parts(self, duration: float) -> list[Part]:
+        bars, rows = self._plan(duration)
+        return [Part(a * duration / bars, b * duration / bars, k, (b - a) * 4, 240 * bars / duration) for a, b, k in rows]
+
+    def band(self, duration: float) -> Band:
+        bars, rows = self._plan(duration)
+        a, b, tunes = self.ideas
+        levels, parts, sung = LEVELS[self.feel], [], 0
+        for start, end, k in rows:
+            for bar in range(start, end, 8) if k == 3 else (start,):                # the tune and its bridge take turns
+                who = levels[3 if k == 3 and sung % 2 else max(0, k - 1)]
+                harmony = b if k == 3 and sung % 2 else a
+                sung += k == 3
+                parts.append((bar, who, _up(harmony, self.transpose) if self.transpose else harmony))
+        if self.transpose:
+            tunes = {n: " ".join(_moved(x, self.transpose) for x in t.replace("|", " ").split()) for n, t in tunes.items()}
+        frames = max(1, round(duration * 30))
+        return Band(Clock(60 * 30 * bars * 4 / frames, bars), parts[0][2], parts, tunes=tunes, feel=self.feel, seed=self.seed, loop=self.ending == "cut" or bars < 3, old=0.0 if self.feel in GAMES else 0.3)
+
+    def notes(self, duration: float) -> list[Note]:
+        band = self.band(duration)
+        return sorted((Note(band.sec(n.beat), name.partition(":")[2], n.midi, n.length * band.clock.beat, n.vel, 0.0)
+                       for a, b, names, _ in band.parts for name, ns in band._written(a, b, names).items() for n in ns), key=lambda n: n.t)
+
+    def render(self, duration: float) -> tuple[list[float], list[float]]:
+        """Stereo at 48 kHz, about -20 LUFS, as long as the video."""
+        x, size = self.band(duration).render()[0], math.ceil(duration * synth.SR)
+        x = np.pad(x[:size], ((0, max(0, size - len(x))), (0, 0)))
+        for a, b, k in self._plan(duration)[1]:
+            if not k:                                                        # only when the storyboard asks for its silences
+                bars = self._plan(duration)[0]
+                x[int(a * size / bars):int(b * size / bars)] = 0
+        fade = min(2400, size)
+        x[-fade:] *= np.linspace(1, 0, fade)[:, None]
+        if np.abs(x).max() > 1e-6:
+            x = np.clip(x * 10 ** ((studio.TARGET_LUFS - loudness(x[:, 0].tolist(), x[:, 1].tolist())) / 20), -0.98, 0.98)
+        return x[:, 0].tolist(), x[:, 1].tolist()
+
+
+__all__ = ["FEELS", "Band", "BandScore", "Blow", "compose", "harmonize"]

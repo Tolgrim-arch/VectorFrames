@@ -31,7 +31,9 @@ a mistake says what to write instead. The curve of intensities works as with any
 Write a song when the video has its own world (a game, a country, a decade), when a series needs one theme, or when the user asks for something that the seven do not give. Keep the chords simple and repeat the tune: a viewer remembers
 four bars, not sixteen.
 
-For a tune of real quality, and for a better sound than the last one, read `vf-composing`. Pianos and electronic keyboards are there too: `music play "C4:4 E4:4 G4:8" --instrument grand -o keys.mp3`. So is a big band of the thirties (Cuphead, old cartoons): `music band swing --seed 3 -o tune.mp3`, and the battle of a game (Undertale, 8 bits): `music band battle`.
+**A band instead of a mood**, chosen in the same way: `music set <slug> swing|ragtime|noir|chip|battle` (the thirties of Cuphead; 8 bits and the battles of Undertale). `--theme "A4:2 D5:2 E5:4 ..."` makes it play your tune: the same one in every video of a series is its signature. `music battle -o sample.mp3` to hear one.
+
+For a tune of real quality, a better sound than the last one, pianos and the band in detail, read `vf-composing`.
 
 ## The music never stops
 The user's rule: no silences, in any video. Lower it to 1 where something has to be heard alone; never cut it. A 0 in the storyboard plays as 1 (only `Silence: yes` under `## Music`, when the user asks for one, brings it back).

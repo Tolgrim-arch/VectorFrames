@@ -336,11 +336,16 @@ def _music(a: argparse.Namespace) -> int:
     from vectorframes import music, story
 
     action, name = a.action, a.name
-    if action not in ("list", "set", "check", "preview", "render", "new", "analyze", "audition", "play", "band"):  # `music tension`, `music my-video`, `music my-video tension`
+    if action not in ("list", "set", "check", "preview", "render", "new", "analyze", "audition", "play", "band") and a.action in music.FEELS and not a.name:
+        action, name = "band", a.action                     # `music battle`
+    elif action not in ("list", "set", "check", "preview", "render", "new", "analyze", "audition", "play", "band"):  # `music tension`, `music my-video`, `music my-video tension`
         action, name, a.mood = ("render", a.action, a.mood) if a.action in music.MOODS else ("set" if a.name else "check", a.action, a.name)
     if action == "list":
         for k, m in music.MOODS.items():
             print(f"{k:12s} {m.bpm:4.0f} bpm  {m.use}")
+        print("\nA band, which is chosen in the same way:")
+        for k, what in music.FEELS.items():
+            print(f"{k:12s} {what}")
         print("\nUse one: python -m vectorframes music set <project> <mood>\nHear one: python -m vectorframes music render <mood> -o sample.mp3\n"
               "Write your own: python -m vectorframes music new <project> --like <mood>   (chords, melody and drums in song.md)\n"
               'Play a keyboard: python -m vectorframes music play "C4:4 E4:4 G4:8 ; C2:16" --instrument grand -o keys.mp3   (notes or chords; `music play` lists the pianos)\n'
@@ -403,8 +408,8 @@ def _music(a: argparse.Namespace) -> int:
     proj = resolve_project(name)
     if action == "set":
         if not a.mood:
-            raise ValueError(f"say which mood: python -m vectorframes music set {proj} <{'|'.join(music.MOODS)}>, or \"none: why\"")
-        story.set_music(proj, a.mood, seed=a.seed, transpose=a.transpose, bpm=a.bpm, volume=a.volume, ending=a.ending)
+            raise ValueError(f"say which mood: python -m vectorframes music set {proj} <{'|'.join((*music.MOODS, *music.FEELS))}>, or \"none: why\"")
+        story.set_music(proj, a.mood, seed=a.seed, transpose=a.transpose, bpm=a.bpm, volume=a.volume, ending=a.ending, theme=a.theme)
         print(f"{proj / 'storyboard.md'}: ## Music written\n")
     text, score, board = story.music_report(proj)
     print(text)
@@ -479,7 +484,7 @@ def _music_lab(a: argparse.Namespace, action: str, name: str | None) -> int:
     out_dir = Path(a.out) if a.out else out_dir / "audition"
     out_dir.mkdir(parents=True, exist_ok=True)
     for seed in range(1, a.seeds + 1):
-        take = music.Score(score.mood, score.cues, bpm=score.bpm, transpose=score.transpose, seed=seed, ending=score.ending, name=score.name)
+        take = score.again(seed)
         report, audio = musiclab.of_score(take, duration)
         file = out_dir / f"{Path(score.name).stem}_seed{seed}.wav"
         sfx.write_wav(file, *audio)
@@ -769,7 +774,7 @@ def _main(argv: list[str] | None = None) -> int:
     mu.add_argument("--bars", type=int, default=0, help="band: length in bars")
     mu.add_argument("--loop", action="store_true", help="band: it closes on itself, without a final chord")
     mu.add_argument("--old", type=float, help="band: 0 a clean studio, 1 a worn record")
-    mu.add_argument("--theme", default="", help='band: a tune of yours of 2, 4 or 8 bars, "A4:2 D5:2 E5:4 ...", to have the same one in several feels')
+    mu.add_argument("--theme", default="", help='band, and set with a band: a tune of yours of 2, 4 or 8 bars, "A4:2 D5:2 E5:4 ...", to have the same one in several feels')
     mu.add_argument("--pedal", action="store_true", help="play: the notes ring on")
     mu.add_argument("--strength", type=float, default=0.7, help="play: how hard the keys are struck, 0.1 to 1")
     mx = sub.add_parser("mix", help="voice, music and effects of a project into mix.m4a")
@@ -1060,7 +1065,7 @@ def _main(argv: list[str] | None = None) -> int:
             print(pj.voice_request(proj))
         return 0
     if a.cmd == "new":
-        from vectorframes import beats, catalog, github, recipes, styles
+        from vectorframes import beats, catalog, github, music, recipes, styles
         from vectorframes.project import new_project
 
         d = new_project(a.root, a.name, request=a.request, language=a.language, mode=a.mode, ask=a.ask, deliver=a.deliver, style=a.style, format=a.format)
@@ -1077,6 +1082,9 @@ def _main(argv: list[str] | None = None) -> int:
                 print("An advertisement without a voice does not need these stages either: copy examples/promo.py, a whole one with its song, and change brand, offer and product (vf-promo)")
             if any(t.slug == "letra-viva" for t in tools) and not beats.is_pulse(d):
                 print("If a song leads and nobody narrates, these stages are not needed: python -m vectorframes song <audio> --film <film.py> writes the film to begin from (vf-lyrics)")
+        if feel := music.asked(a.request):
+            print(f"Music: {feel}, a band ({music.FEELS[feel]}). " + (f'In video.py: from vectorframes.bigband import compose; song = compose("{feel}", bars=16, loop=True); ck = song.clock' if beats.is_pulse(d)
+                  else f"Once the storyboard is written: python -m vectorframes music set {d} {feel}"))
         if repo := github.named_in(a.request):
             print(f"Repository: its figures, with source and date: python -m vectorframes repo {repo} --project {d}")
         for hint in catalog.hints(d):

@@ -37,7 +37,7 @@ Options: `--bpm`, `--bars` (12 or more), `--loop`, `--old 0..1` (from a clean st
 - It walks the bass, swings by its tempo, harmonizes the sections, plays falls, shakes and growls, and improvises by itself. You write chords and tune, in straight eighths (`:2`).
 - What makes it sound of then: an idea of two bars that comes back; a section asks and another answers; minor sixths (`Dm6`) for a fight, chains of sevenths (`C A7 D7 G7`) for a rag; a solo after the bridge; everybody at the end; `breaks=` where the band stops and one goes on.
 - One thing in front at a time: a tune, or a solo, with `hits` or `pad` behind. Two tunes together blur.
-- In a film it is its `song`: `song = Band(...)`, then `song --over film.py`. In a video on the beat, the `song` of its Clock. Under a voice: `L, R = band.render()[0].T` and `design.track(0, (L * 0.1, R * 0.1))`.
+- **Where it goes.** With a voice: `music set <slug> swing` (or any feel, `--theme "..."` for your tune), and the intensities of the storyboard do the rest: 1 harmony, 2 rhythm, 3 the tune. On the beat: `song = compose("chip", bars=16, loop=True); ck = song.clock`, then `Pulse(ck, song)` (`volume=0.6` if the hits are buried). In a film: `song = Band(...)`, then `song --over film.py`.
 - **Write original tunes.** The style of an era is free; the melodies of a game are not: never transcribe them, and do not name a tune as if it were of the game.
 
 ## The battles of a game: 8 bits, guitars and a tune that comes back (the sound of Undertale)

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import itertools
 import math
+import re
 from dataclasses import dataclass, field
 
 from vectorframes import sfx
@@ -73,6 +74,24 @@ MOODS: dict[str, Mood] = {
                     {"kick": "8.......7.......", "snap": "....8.......8...", "shaker": "4.3.5.3.4.3.5.3."}, {"snap": "....5.......5..."}, swing=0.18),
 }
 
+# a band instead of a mood: `bigband.py`. They can be written wherever a mood can
+FEELS = {
+    "swing": "a fight, a chase, a show: walking bass, ride cymbal, sections that answer each other (170 to 260 bpm)",
+    "ragtime": "running, a fair, mischief: tuba and piano take turns, straight eighths, woodblocks (170 to 230 bpm)",
+    "chip": "a first meeting, a comic enemy: a console of 8 bits, bouncing bass and quick arpeggios (130 to 180 bpm)",
+    "battle": "a boss, the last fight: distorted guitars, strings, piano and an 8-bit hero over rock drums (150 to 220 bpm)",
+    "noir": "night, a villain, a casino: the same swing, slow, with brushes and a trumpet that talks (80 to 130 bpm)",
+}
+_ASKED = (("ragtime", r"ragtime"), ("chip", r"8.?bits?|chip.?tune|consola"), ("noir", r"noir|casino|detective"), ("swing", r"cuphead|big.?band|swing|jazz"),
+          ("battle", r"undertale|batallas?|combates?|peleas?|jefes?|boss|battle|fight"))
+
+
+def asked(request: str) -> str:
+    """The feel that a request names for its music ("con música de combate"), or "". Only beside the word music: a video about a boss fight is not a request for one."""
+    found = re.search(r"(?:m[uú]sica|music|soundtrack|banda sonora|canci[oó]n|song)\b(.{0,60})", request, flags=re.IGNORECASE | re.DOTALL)
+    return next((feel for feel, words in _ASKED if re.search(rf"\b(?:{words})\b", found[1], flags=re.IGNORECASE)), "") if found else ""
+
+
 INSTRUMENTS = ("pad", "strings", "epiano", "marimba", "bell", "pluck", "bass", "bass_pluck", "chip", "chip_soft", "whistle",
                "piano", "grand", "felt", "synth_keys", "organ", "clav")
 _HELD = ("pad", "strings", "chip_soft", "organ")          # in a chord they play twice, one on each side
@@ -120,6 +139,10 @@ class Score:
         self.cues = sorted(parts or [(0.0, 2)])
         if any(not 0 <= k <= 3 for _, k in self.cues):
             raise ValueError("intensity goes from 0 (silence) to 3 (full)")
+
+    def again(self, seed: int) -> Score:
+        """The same song with another melody."""
+        return Score(self.mood, self.cues, bpm=self.bpm, transpose=self.transpose, seed=seed, ending=self.ending, name=self.name)
 
     def parts(self, duration: float) -> list[Part]:
         """Every part with a whole number of beats, at the tempo closest to the one asked."""
@@ -337,4 +360,4 @@ def loudness(L: list[float], R: list[float], window: float = 0.4) -> float:
     return -0.691 + 10 * math.log10(sum(loud) / len(loud))
 
 
-__all__ = ["INSTRUMENTS", "MOODS", "Mood", "Note", "Part", "Score", "loudness"]
+__all__ = ["FEELS", "INSTRUMENTS", "MOODS", "Mood", "Note", "Part", "Score", "asked", "loudness"]

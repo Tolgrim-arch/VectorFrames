@@ -479,7 +479,7 @@ class Storyboard:
 
     def score(self):
         """The `Score` that `## Music` and the scenes' `Music:` describe, or None."""
-        from vectorframes.music import Score
+        from vectorframes.music import FEELS, Score
 
         f = self.music
         mood = re.split(r"[\s,;:.(]", f.get("mood", "none").strip().lower(), maxsplit=1)[0]
@@ -504,6 +504,10 @@ class Storyboard:
         curve = [(t, k) for i, (t, k) in enumerate(rows) if not i or rows[i - 1][1] != k]
         ending = re.split(r"\W", f.get("ending", "resolve").lower(), maxsplit=1)[0]
         name = ""
+        if mood in FEELS:                                     # a band: big band of the thirties, 8 bits, a battle
+            from vectorframes.bigband import BandScore
+
+            return BandScore(mood, curve, bpm=number("bpm"), transpose=int(number("transpose")), seed=int(number("seed")) or 1, ending=ending, theme=f.get("theme", ""))
         if mood == "song":                                    # written by hand: song.md beside the storyboard
             from vectorframes import songfile
 

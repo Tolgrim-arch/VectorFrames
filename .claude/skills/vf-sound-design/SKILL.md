@@ -40,4 +40,4 @@ listened to it.
 - Every cue is within one or two frames of its event (compare with `preview --from --to`).
 - Names repeat? Three `whoosh` in thirty seconds is already a habit.
 - Is there a stretch of at least one second with only voice, and another with nothing?
-- With music: do its changes fall on changes of the story, and does it stop at least once?
+- With music: do its changes fall on changes of the story, and does it thin out at least once, without ever stopping?
