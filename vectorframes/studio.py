@@ -233,6 +233,108 @@ def _clav(hz, sec, vel, side):
     return np.tanh(1.5 * x) * _adsr(len(t), 0.001, 1.1, 0.12, 0.04)
 
 
+# the winds and strings of a dance band of the thirties. `vectorframes/bigband.py` writes and plays for them
+def _blown(hz, sec, vel, side, how, *, formants, tilt, odd=1.0, attack=0.03, release=0.07, vibrato=0.006, breath=0.03, top=9500):
+    """Air: the louder the note, the brighter; that is what the ear takes for brass. how: words of `HOW`."""
+    t = _t(sec + release)
+    n = len(t)
+    e = _adsr(n, attack * (1.25 - 0.5 * vel), 0.22, 0.72 if sec > 0.25 else 0.9, release)
+    if "swell" in how:
+        e = e * (0.35 + 0.65 * np.clip(t / max(sec, 0.1), 0, 1) ** 1.5)
+    if "fp" in how:                                                      # strikes, hides and grows
+        e = e * (0.3 + 0.7 * np.maximum(np.exp(-t * 14), np.clip(t / max(sec, 0.1), 0, 1) ** 2))
+    cents = -45 * np.exp(-t * 55) + 4 * side
+    if "scoop" in how:
+        cents = cents - 170 * np.exp(-t * 20)
+    if "fall" in how:                                                    # the lips let go at the end
+        late = np.clip((t - sec * 0.55) / max(sec * 0.45 + release, 0.05), 0, 1)
+        cents, e = cents - 900 * late**1.7, e * (1 - 0.6 * late)
+    if "shake" in how:
+        cents = cents + 110 * np.sin(math.tau * 6.6 * t) * np.clip((t - 0.12) * 5, 0, 1)
+    depth = vibrato * np.clip((t - 0.22) * 4, 0, 1)
+    phase = np.cumsum(hz * 2 ** (cents / 1200) * (1 + depth * np.sin(math.tau * (5.3 + 0.35 * side) * t + 1.7 * side))) / SR + 0.31 * (side + 2)
+    x = np.zeros(n)
+    push = np.clip(e * (0.5 + 0.6 * vel), 1e-4, 1)
+    for h in range(1, max(2, min(26, int(top / hz))) + 1):
+        f = h * hz
+        if f > 15000:
+            break
+        colour = 0.12 + sum(g * math.exp(-((math.log2(f / c) / w) ** 2)) for c, w, g in formants)
+        x += colour * (odd if h % 2 == 0 else 1.0) * push ** (1 + tilt * (h - 1)) * np.sin(math.tau * h * phase + 0.5 * h)
+    x += breath * synth.band(np.random.default_rng(19 + side).uniform(-1, 1, n), 900, 6000) * (0.25 * e + np.exp(-t * 45))
+    if "growl" in how:
+        rasp = synth.band(np.random.default_rng(23 + side).uniform(-1, 1, n), 15, 60, 0.4)
+        x = np.tanh(1.7 * x * (1 + 0.5 * np.sin(math.tau * 27 * t) + 1.3 * rasp))
+    return x
+
+
+def _trumpet(hz, sec, vel, side, how=""):
+    return _blown(hz, sec, vel, side, how, formants=((1250, 1.1, 1.0), (2700, 0.7, 0.45), (600, 0.8, 0.4)), tilt=0.17, attack=0.022, vibrato=0.007)
+
+
+def _plunger(hz, sec, vel, side, how=""):
+    """A trumpet that talks: the rubber cup opens and closes over the bell (wa-wa)."""
+    x = _blown(hz, sec, vel, side, how, formants=((1100, 1.2, 1.0), (2300, 0.8, 0.5)), tilt=0.12, attack=0.022, vibrato=0.008)
+    t = np.arange(len(x)) / SR
+    if sec < 0.3:
+        open_ = np.clip(1 - t / max(sec, 0.05), 0, 1) ** 0.8              # short: "wat"
+    else:
+        open_ = 0.5 - 0.5 * np.cos(math.tau * np.clip(t / 0.34, 0, 1)) if sec < 0.6 else 0.5 - 0.5 * np.cos(math.tau * 2.6 * t)
+    shut, wide = synth.band(x, 420, 950, 0.35), synth.band(x, 300, 5000, 0.5)
+    return 1.5 * shut * (1 - open_) + 1.15 * wide * open_
+
+
+def _trombone(hz, sec, vel, side, how=""):
+    return _blown(hz, sec, vel, side, how, formants=((520, 1.1, 1.0), (1300, 0.9, 0.55), (2400, 0.6, 0.15)), tilt=0.2, attack=0.03, vibrato=0.005, top=7000)
+
+
+def _sax(hz, sec, vel, side, how=""):
+    """Alto above, tenor and baritone below: reed, a hollow throat and a wide vibrato, as they played it then."""
+    return _blown(hz, sec, vel, side, how, formants=((700, 1.0, 1.0), (1500, 0.5, 0.5), (3200, 0.9, 0.3)), tilt=0.1, attack=0.02, vibrato=0.011, breath=0.06, odd=0.85)
+
+
+def _clarinet(hz, sec, vel, side, how=""):
+    return _blown(hz, sec, vel, side, how, formants=((800, 1.5, 1.0), (2200, 0.9, 0.25)), tilt=0.14, odd=0.16 if hz < 500 else 0.4, attack=0.018, vibrato=0.005, breath=0.035)
+
+
+def _tuba(hz, sec, vel, side, how=""):
+    return _blown(hz, sec, vel, side, how, formants=((230, 1.2, 1.0), (620, 0.9, 0.6)), tilt=0.22, attack=0.03, vibrato=0.0, top=2400)
+
+
+def _upright(hz, sec, vel, side):
+    """A double bass plucked with the finger: wood first, then the string. Its middle is what a phone plays."""
+    t = _t(min(sec + 0.12, 1.6))
+    x = np.zeros_like(t)
+    for h in range(1, 19):
+        x += math.sin(math.pi * h * 0.21) / h**0.62 * np.sin(math.tau * h * hz * (1 + 0.012 * np.exp(-t * 28)) * (1 + 0.00012 * h * h) * t) * np.exp(-t * (1.7 + 0.95 * h * (1.25 - 0.5 * vel)))
+    k = min(len(t), int(0.05 * SR))
+    x[:k] += 0.8 * vel * synth.band(np.random.default_rng(29).uniform(-1, 1, k), 180, 1500, 0.5) * np.exp(-t[:k] * 90)
+    return np.tanh(1.2 * x) * _adsr(len(t), 0.003, 9, 1, 0.09)
+
+
+def _ragtime(hz, sec, vel, side):
+    """The piano of the saloon: tacks on the hammers and strings out of tune."""
+    t = _t(min(sec + 0.14, 2.5))
+    one = _strings_of(hz * 2 ** (-8 / 1200), t, vel, tilt=0.93, damp=1.5, stiff=0.0005, knock=0.5, hammer=0.11)
+    two = _strings_of(hz * 2 ** (9 / 1200), t, vel, tilt=0.93, damp=1.6, stiff=0.0005, knock=0.3, hammer=0.17)
+    return (one + 0.8 * two) * _adsr(len(t), 0.001, 9, 1, 0.1)
+
+
+def _xylophone(hz, sec, vel, side):
+    """Bones and skeletons."""
+    t = _t(0.45)
+    x = np.sin(math.tau * hz * t) * np.exp(-t * 15)
+    for ratio, level, fall in ((3.0, 0.55, 26), (6.1, 0.22, 55), (9.8, 0.1, 90)):
+        if hz * ratio < 16000:
+            x += level * (0.4 + vel) * np.sin(math.tau * hz * ratio * t) * np.exp(-t * fall)
+    k = int(0.006 * SR)
+    x[:k] += 0.4 * vel * synth.band(np.random.default_rng(31).uniform(-1, 1, k), 1500, 9000) * np.linspace(1, 0, k)
+    return x
+
+
+HOW = ("scoop", "fall", "shake", "growl", "swell", "fp")                    # words for the last argument of a wind
+
+
 # name -> (voice, level, room send, echo send, width of the two sides in a held chord)
 VOICES = {
     "pad": (_pad, 0.30, 0.35, 0.0, True), "strings": (_strings, 0.28, 0.28, 0.0, True), "epiano": (_epiano, 0.42, 0.2, 0.06, False),
@@ -242,6 +344,9 @@ VOICES = {
     "piano": (_piano, 0.34, 0.16, 0.06, False), "brass": (_brass, 0.34, 0.14, 0.04, False), "steel": (_steel, 0.40, 0.24, 0.16, False), "super": (_super, 0.34, 0.2, 0.14, True),
     "grand": (_grand, 0.40, 0.2, 0.0, False), "felt": (_felt, 0.52, 0.24, 0.0, False), "synth_keys": (_synth_keys, 0.42, 0.22, 0.1, False),
     "organ": (_organ, 0.34, 0.14, 0.0, True), "clav": (_clav, 0.44, 0.06, 0.05, False),
+    "trumpet": (_trumpet, 0.20, 0.2, 0.0, False), "plunger": (_plunger, 0.20, 0.2, 0.0, False), "trombone": (_trombone, 0.20, 0.2, 0.0, False), "sax": (_sax, 0.20, 0.2, 0.0, False),
+    "clarinet": (_clarinet, 0.20, 0.22, 0.0, False), "tuba": (_tuba, 0.20, 0.08, 0.0, False), "upright": (_upright, 0.34, 0.04, 0.0, False),
+    "ragtime": (_ragtime, 0.30, 0.14, 0.0, False), "xylophone": (_xylophone, 0.34, 0.2, 0.0, False),
 }
 KEYBOARDS = {
     "grand": "concert grand piano", "felt": "soft piano, near and intimate", "piano": "bright upright, of house and pop", "epiano": "electric piano, warm",
@@ -276,12 +381,45 @@ def _crash(rng):
     return (x + 0.5 * synth.kick(0, 0, rng)[np.clip(np.arange(len(t)), 0, int(0.34 * SR) - 1)] * (t < 0.34)) * np.clip(t * 800, 0, 1)
 
 
+def _metal(rng, sec, fall, low, ping):
+    """A cymbal: many tones that agree on nothing, and the tip of the stick."""
+    t = _t(sec)
+    x = sum(np.sin(math.tau * f * t + rng.uniform(0, 6.28)) for f in rng.uniform(low, 11500, 26)) / 9
+    x = x * np.exp(-t * fall) + 0.7 * synth.band(rng.uniform(-1, 1, len(t)), low * 1.6, 14000) * np.exp(-t * fall * 1.3)
+    x += ping * sum(np.sin(math.tau * f * t) for f in (3170, 4730, 5960)) / 3 * np.exp(-t * 45)
+    return x * np.clip(t * 3000, 0, 1) * np.clip((sec - t) * 40, 0, 1)
+
+
+def _tom(rng, hz=95.0):
+    t = _t(0.5)
+    x = np.sin(math.tau * np.cumsum(hz * (1 + 0.55 * np.exp(-t * 26))) / SR) * np.exp(-t * 7.5) + 0.45 * np.sin(math.tau * hz * 2.3 * t) * np.exp(-t * 15)
+    return np.tanh(1.5 * (x + 0.5 * synth.band(rng.uniform(-1, 1, len(t)), 250, 2600) * np.exp(-t * 55)))
+
+
+def _brush(rng):
+    t = _t(0.2)
+    return synth.band(rng.uniform(-1, 1, len(t)), 1400, 8000, 0.5) * np.clip(t / 0.012, 0, 1) * np.exp(-t * 20) * 1.4
+
+
+def _block(rng, hz=820.0):
+    t = _t(0.12)
+    return (np.sin(math.tau * hz * t) + 0.5 * np.sin(math.tau * hz * 1.52 * t)) * np.exp(-t * 48) * np.clip(t * 2500, 0, 1)
+
+
+def _cowbell(rng):
+    t = _t(0.35)
+    return synth.band(synth.wave("square", 562 * t, 14) + synth.wave("square", 845 * t, 10), 500, 6000) * np.exp(-t * 15) * np.clip(t * 2500, 0, 1)
+
+
 # name -> (maker(rng), level, room, pan)
 DRUMS = {
     "kick": (lambda r: synth.kick(0, 0, r), 0.46, 0.0, 0.0), "snare": (lambda r: synth.snare(0, 0, r), 0.36, 0.16, 0.03),
     "clap": (lambda r: synth.clap(0, 0, r), 0.34, 0.22, -0.05), "snap": (_snap, 0.38, 0.24, -0.12), "hat": (lambda r: synth.hat(0, 0, r), 0.34, 0.03, 0.28),
     "open_hat": (lambda r: synth.open_hat(0, 0, r), 0.27, 0.08, 0.28), "shaker": (lambda r: synth.shaker(0, 0, r), 0.34, 0.06, -0.3),
     "tick": (_tick, 0.30, 0.1, 0.3), "crash": (_crash, 0.20, 0.25, 0.0),
+    "ride": (lambda r: _metal(r, 0.9, 5.5, 2600, 0.9), 0.16, 0.08, 0.32), "foot_hat": (lambda r: _metal(r, 0.07, 42, 3000, 0.0), 0.34, 0.05, -0.3), "brush": (_brush, 0.34, 0.1, 0.05),
+    "tom": (lambda r: _tom(r, 92), 0.40, 0.16, -0.25), "high_tom": (lambda r: _tom(r, 150), 0.36, 0.16, 0.15), "block": (_block, 0.34, 0.14, 0.3), "low_block": (lambda r: _block(r, 610), 0.34, 0.14, 0.2),
+    "cowbell": (_cowbell, 0.26, 0.1, -0.25),
 }
 
 

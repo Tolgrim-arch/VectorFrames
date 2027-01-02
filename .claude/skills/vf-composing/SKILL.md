@@ -1,6 +1,6 @@
 ---
 name: vf-composing
-description: Use when a video's music must be excellent, a song is written or changed, or the music engine grows. How to compose, measure and prove that a new song is better than the last.
+description: Use when a video's music must be excellent, a song is written or changed, it must sound like a big band, swing, ragtime or Cuphead, or the music engine grows. Compose, measure, improve.
 ---
 
 # Composing music that is worth hearing
@@ -25,6 +25,20 @@ python -m vectorframes music play "Do4:2 Mi4:2 Sol4+Do5:4 Am:8 ; C2:16" --instru
 ```
 In Python, `keyboard.play(text, "felt", bpm=, pedal=, strength=)` returns the samples. In a film, the file goes in `kinetic_sound.score(files={"keys": "keys.wav"})` with `Hit(2.0, "keys")`.
 Do not use the pedal through a change of chord: two chords would sound at once. Under 200 Hz a phone plays little, so the tune goes from C4 up.
+
+## A big band of the thirties: swing, ragtime, noir (the sound of Cuphead and of old cartoons)
+```bash
+python -m vectorframes music band                                     # the three feels and what each is for
+python -m vectorframes music band swing --seed 3 --key D -o tune.mp3  # a whole original tune, and tune.py with every chord, player and note
+python -m vectorframes music band tune.py -o tune.mp3                 # again, after your changes
+```
+Options: `--bpm`, `--bars` (12 or more), `--loop`, `--old 0..1` (from a clean studio to a worn record). Try three or four seeds, then **write the tune by hand** in tune.py: the written ones are better. `examples/bigband.py` has a fight and a rag written so.
+- `Band(clock, chords, parts, tunes=, feel=)` in `vectorframes/bigband.py`. Each part says who plays: `drums brushes toms bass piano`, and the winds as `role:who`: a tune (`A:trumpets`), `answer:saxes`, `hits:brass`, `pad:saxes`, `solo:clarinet`. Who: trumpets, trombones, saxes, brass, tutti, or one: trumpet, plunger (wa-wa), trombone, sax, clarinet, xylophone, ragtime.
+- It walks the bass, swings by its tempo, harmonizes the sections, plays falls, shakes and growls, and improvises by itself. You write chords and tune, in straight eighths (`:2`).
+- What makes it sound of then: an idea of two bars that comes back; a section asks and another answers; minor sixths (`Dm6`) for a fight, chains of sevenths (`C A7 D7 G7`) for a rag; a solo after the bridge; everybody at the end; `breaks=` where the band stops and one goes on.
+- One thing in front at a time: a tune, or a solo, with `hits` or `pad` behind. Two tunes together blur.
+- In a film it is its `song`: `song = Band(...)`, then `song --over film.py`. In a video on the beat, the `song` of its Clock. Under a voice: `L, R = band.render()[0].T` and `design.track(0, (L * 0.1, R * 0.1))`.
+- **Write original tunes.** The style of an era is free; the melodies of a game are not: never transcribe them, and do not name a tune as if it were of the game.
 
 ## What makes it good
 1. **Harmony that moves little and never stops.** Four bars, one chord each, voices going to the nearest note; sevenths for warmth. The pad is the floor: the sound never goes silent (the user's rule).

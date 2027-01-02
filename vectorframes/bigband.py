@@ -1,0 +1,528 @@
+"""A dance band of the thirties that plays original music: swing, ragtime and noir, as in the cartoons of then. Needs numpy. Skill: vf-composing.
+
+`compose("swing", key="D", seed=3)` writes a whole tune. `Band(clock, chords, parts, tunes=...)` plays what you write:
+
+    band = Band(Clock(225, 16), "Dm6 | Dm6 | Gm6 | Dm6 | Em7b5 | A7 | Dm6 | A7",
+                [(0, "toms bass"), (4, "drums bass piano A:trumpets answer:saxes"), (12, "drums bass piano solo:clarinet hits:brass")],
+                tunes={"A": "D5:2 F5:2 A5:4 -:4 G#5:2 A5:2 | F5:6 D5:2 -:8"}, feel="swing")
+
+It has `render()` and `hz()` as a `pulse.Song`, so a film can use it as its `song`. Everything is written in straight eighths and the band swings it.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import math
+import re
+from functools import lru_cache
+
+import numpy as np
+
+from vectorframes import studio
+from vectorframes.keyboard import read
+from vectorframes.pulse import synth
+from vectorframes.pulse.clock import Clock
+from vectorframes.songfile import NAMES, chord, pitch
+
+FEELS = {
+    "swing": "a fight, a chase, a show: walking bass, ride cymbal, sections that answer each other (170 to 260 bpm)",
+    "ragtime": "running, a fair, mischief: tuba and piano take turns, straight eighths, woodblocks (170 to 230 bpm)",
+    "noir": "night, a villain, a casino: the same swing, slow, with brushes and a trumpet that talks (80 to 130 bpm)",
+}
+# players of each section from the top voice down, with the pan of each
+SECTIONS = {
+    "trumpets": (("trumpet", 0.25), ("trumpet", 0.35), ("trumpet", 0.45)),
+    "trombones": (("trombone", 0.05), ("trombone", 0.12), ("trombone", 0.2)),
+    "saxes": (("sax", -0.45), ("sax", -0.35), ("sax", -0.25), ("sax", -0.55)),
+    "brass": (("trumpet", 0.25), ("trumpet", 0.4), ("trumpet", 0.5), ("trombone", 0.05), ("trombone", 0.15)),
+}
+SECTIONS["tutti"] = (*SECTIONS["brass"], *SECTIONS["saxes"])
+RANGE = {"trumpet": (55, 84), "plunger": (57, 79), "trombone": (43, 69), "sax": (46, 79), "clarinet": (55, 91), "xylophone": (67, 100), "ragtime": (52, 96),
+         "piano": (52, 96), "epiano": (52, 90), "grand": (48, 96)}
+LOUD = {"trumpet": 0.62, "plunger": 0.95, "trombone": 0.6, "sax": 0.55, "clarinet": 0.95, "xylophone": 1.1, "ragtime": 0.85, "piano": 0.8, "epiano": 0.8, "grand": 0.9}
+RHYTHM = ("drums", "brushes", "toms", "bass", "piano")
+ROLES = ("answer", "hits", "pad", "solo")
+RIFFS = {                                         # (beat in two bars, beats): a riff is a riff because it comes back
+    "swing": (((0, 0.5), (1.5, 0.5), (4, 0.5), (5.5, 1)), ((1.5, 0.5), (2.5, 0.5), (5.5, 0.5), (6.5, 0.5)), ((0.5, 0.5), (2, 0.5), (3.5, 0.5), (7, 0.5), (7.5, 0.5)), ((3.5, 2), (7.5, 0.5))),
+    "ragtime": (((0, 0.5), (1.5, 0.5), (3, 0.5), (4, 0.5), (6, 0.5)), ((2, 0.5), (2.5, 0.5), (3, 0.5), (6, 1)), ((3, 0.5), (3.5, 0.5), (7, 0.5))),
+    "noir": (((1.5, 0.5), (5.5, 0.5)), ((3.5, 1.5),), ((0, 3), (4, 3))),
+}
+
+
+@dataclasses.dataclass(frozen=True)
+class Blow:
+    """One note of the written music: beats (straight), and how it is played."""
+    beat: float
+    length: float
+    midi: int
+    vel: float = 0.75
+    how: str = ""
+
+
+def _chords(text: str) -> list[list[tuple[int, tuple[int, ...]]]]:
+    bars = [b.split() for b in text.split("|") if b.strip()] if "|" in text else [[c] for c in text.split()]
+    if not bars:
+        raise ValueError('a band needs chords, one bar between bars: "Dm6 | Gm6 | Em7b5 A7 | Dm6"')
+    if bad := [" ".join(b) for b in bars if len(b) not in (1, 2, 4)]:
+        raise ValueError(f"a bar has 1, 2 or 4 chords: {bad[0]!r}")
+    return [[chord(c) for c in b] for b in bars]
+
+
+def _voicing(midi: int, pcs: tuple[int, ...], players: int) -> list[int]:
+    """The section under its melody, in close position. A melody note outside the chord moves the whole section with it, as arrangers do."""
+    pcs = pcs if len(pcs) > 3 else (*pcs, (pcs[0] + 9) % 12)
+    top = min((midi + d for d in (0, -1, 1, -2, 2)), key=lambda m: (m % 12 not in pcs, abs(m - midi)))
+    down = [m for m in range(top - 1, top - 30, -1) if m % 12 in pcs]
+    if len(down) > 1 and top - down[0] == 1:                                # a semitone under the tune blurs it
+        down = down[1:]
+    return [n + midi - top for n in (top, *down)][:players]
+
+
+def _octave(notes: list[Blow], inst: str) -> list[Blow]:
+    """The whole tune in the octave that the player reaches, so that its shape stays; only what is still outside moves alone."""
+    low, high = RANGE.get(inst, (36, 96))
+    out = lambda k: sum(not low <= n.midi + k <= high for n in notes)
+    k = min((0, -12, 12, -24, 24), key=lambda k: (out(k), abs(k)))
+    return [dataclasses.replace(n, midi=_fit(n.midi + k, inst)) for n in notes]
+
+
+def _fit(midi: int, inst: str) -> int:
+    low, high = RANGE.get(inst, (36, 96))
+    while midi > high:
+        midi -= 12
+    while midi < low:
+        midi += 12
+    return midi
+
+
+@lru_cache(maxsize=4096)
+def _wind(name: str, midi: int, ms: int, vel10: int, side: int, how: str) -> np.ndarray:
+    f = studio.VOICES[name][0]
+    args = (440 * 2 ** ((midi - 69) / 12), ms / 1000, vel10 / 10, side)
+    x = f(*args, how) if name in ("trumpet", "plunger", "trombone", "sax", "clarinet", "tuba") else f(*args)
+    k = min(len(x), 190)
+    x[-k:] *= np.linspace(1, 0, k)
+    return x
+
+
+class Band:
+    """chords: a bar between bars, 1, 2 or 4 in each; they repeat. parts: [(bar, "who plays"), ...]; a third item gives that part chords of its own.
+
+    Who plays: drums, brushes, toms, bass, piano, and what the winds do as `role:who`.
+      `A:trumpets` plays the tune A of `tunes` (notes as in `music play`) from the start of its part, again and again; a section harmonizes it.
+      `answer:` speaks in the rests of the tune. `hits:` strikes the chords. `pad:` holds them. `solo:` improvises (another `seed`, another solo).
+      who: trumpets, trombones, saxes, brass, tutti; or one: trumpet, plunger (wa-wa), trombone, sax, clarinet, xylophone, ragtime, piano.
+    breaks: bars where everybody stops after the first beat and only the tunes and the solo go on. loop: False ends with a chord that rings.
+    old: 0 a clean studio of today, 0.3 a good microphone of then, 1 a worn record with its crackle.
+    """
+
+    def __init__(self, clock: Clock, chords: str, parts: list[tuple], *, tunes: dict[str, str] | None = None, feel: str = "swing", breaks: tuple[int, ...] | list[int] = (),
+                 seed: int = 1, loop: bool = True, old: float = 0.3, volume: float = 1.0) -> None:
+        if feel not in FEELS:
+            raise ValueError(f"no feel {feel!r}: use {', '.join(FEELS)}")
+        if clock.per_bar != 4:
+            raise ValueError("the band plays in bars of 4 beats")
+        self.clock, self.feel, self.breaks, self.seed, self.loop, self.old, self.volume, self.name = clock, feel, set(breaks), seed, loop, old, volume, f"{feel} band"
+        self.written = (chords, parts, dict(tunes or {}))
+        main = _chords(chords)
+        self.tunes = {k: self._tune(k, v) for k, v in (tunes or {}).items()}
+        self.parts: list[tuple[int, int, list[str], list]] = []
+        rows = sorted(parts, key=lambda p: p[0])
+        if not rows or rows[0][0] != 0:
+            raise ValueError("the first part of a band starts in bar 0")
+        for i, (bar, who, *own) in enumerate(rows):
+            end = rows[i + 1][0] if i + 1 < len(rows) else clock.bars
+            harmony = _chords(own[0]) if own else None
+            names = who.split()
+            for n in names:
+                role, colon, player = n.partition(":")
+                if not colon and n not in RHYTHM:
+                    raise ValueError(f"nobody called {n!r}: use {', '.join(RHYTHM)}, or role:who, as in A:trumpets, hits:brass or solo:clarinet")
+                if colon and role not in ROLES and role not in self.tunes:
+                    raise ValueError(f"no role or tune {role!r}: use {', '.join((*ROLES, *self.tunes))}")
+                if colon and player not in SECTIONS and player not in RANGE:
+                    raise ValueError(f"no player {player!r}: use {', '.join((*SECTIONS, *RANGE))}")
+            bars = [(harmony[(b - bar) % len(harmony)] if harmony else main[b % len(main)]) for b in range(bar, min(end, clock.bars))]
+            self.parts.append((bar, min(end, clock.bars), names, bars))
+        beat = clock.beat                                                      # measured in jazz drummers: the short note stays near a tenth of a second, so fast music is straighter
+        self.long = 0.5 if feel == "ragtime" else min(0.72, max(0.52, 1 - max(0.1, beat * 0.3) / beat))
+
+    @staticmethod
+    def _tune(name: str, text: str) -> tuple[list[Blow], float]:
+        if name in (*ROLES, *RHYTHM):
+            raise ValueError(f"a tune cannot be called {name!r}: it is a role of the band")
+        keys = read(text)
+        total = sum(float(x.partition(":")[2] or 4) for x in text.split(";")[0].replace("|", " ").split()) / 4
+        if total % 4:
+            raise ValueError(f"tune {name} lasts {total:g} beats: make it whole bars of 4 (16 sixteenths each)")
+        return [Blow(k.at / 4, k.length / 4, k.midi, 0.78) for k in keys], total
+
+    def code(self) -> str:
+        """This tune as Python, to change a chord, a player or a note by hand."""
+        chords, parts, tunes = self.written
+        rows = "".join(f"              {p!r},\n" for p in parts)
+        notes = "".join(f"              {k!r}: {v!r},\n" for k, v in tunes.items())
+        return (f'"""A tune of the band. Hear it: python -m vectorframes music band THIS_FILE.py -o tune.mp3"""\n'
+                "from vectorframes.bigband import Band\nfrom vectorframes.pulse.clock import Clock\n\n"
+                f"song = Band(Clock({self.clock.bpm!r}, {self.clock.bars}), {chords!r},\n             [\n{rows}             ],\n             tunes={{\n{notes}             }},\n"
+                f"             feel={self.feel!r}, breaks={tuple(sorted(self.breaks))!r}, seed={self.seed}, loop={self.loop}, old={self.old})\n")
+
+    # -- harmony
+    def at(self, beat: float) -> tuple[int, tuple[int, ...]]:
+        """(bass, pitch classes) of the chord that sounds."""
+        beat %= self.clock.beats
+        bar = int(beat // 4)
+        _, row = next((e, bars[bar - b]) for b, e, _, bars in self.parts if b <= bar < e)
+        return row[min(len(row) - 1, int((beat % 4) * len(row) / 4))]
+
+    def hz(self, beat: float, step: int = 0, octave: int = 2) -> float:
+        """A note of the chord of this beat, for the sounds of the picture: step 0, 2, 4, 7 as in `Song.hz`."""
+        bass, pcs = self.at(beat)
+        up, k = divmod(step, 7)
+        pc = pcs[min(len(pcs) - 1, round(k / 2))]
+        return 440 * 2 ** ((24 + bass % 12 + (pc - bass) % 12 + 12 * (octave + up) - 69) / 12)
+
+    def sec(self, beat: float) -> float:
+        """The second of a written beat, once the band has swung it."""
+        whole, u = divmod(beat + 1e-9, 1)
+        u = u * 2 * self.long if u < 0.5 else self.long + (u - 0.5) * 2 * (1 - self.long)
+        return self.clock.at(whole + u)
+
+    # -- who writes what
+    def _solo(self, a: int, b: int, inst: str, rng) -> list[Blow]:
+        """Eighths that aim at a note of the chord on each beat and slide into it, in phrases that breathe."""
+        low, high = (RANGE[inst][0] + 7, RANGE[inst][1] - 2)
+        out, beat, now, way = [], a * 4.0, (low + high) // 2, 1
+        while beat < b * 4 - 1:
+            size = int(rng.choice((5, 7, 9, 11, 13)))                           # notes of this phrase
+            alone = bool({int(beat // 4), int((beat + 1) // 4)} & self.breaks)     # in a break everything hangs from the solo: it does not breathe
+            beat += 0 if alone else float(rng.choice((0, 0.5, 0.5, 1)))
+            for i in range(size):
+                if beat >= b * 4 - 0.5:
+                    break
+                _, pcs = self.at(beat)
+                strong, last = beat % 1 < 0.01, i == size - 1
+                if now > high - 4 or now < low + 3 or rng.random() < 0.16:
+                    way = -1 if now > (low + high) / 2 else 1
+                near = [m for m in range(now - 9, now + 10) if m % 12 in pcs and m != now and low <= m <= high]
+                ahead = [m for m in near if (m - now) * way > 0] or near
+                target = min(ahead, key=lambda m: abs(m - now) + rng.uniform(0, 2.5))
+                if not strong and not last and abs(target - now) > 2 and rng.random() < 0.6:        # a step that leads to the next beat
+                    target = now + way * int(rng.choice((1, 2)))
+                n = 1.5 if last else 0.5
+                if strong and not last and rng.random() < 0.1:
+                    n = 1.0
+                how = "fall" if last and rng.random() < 0.35 else "shake" if last and inst in ("trumpet", "plunger") else "scoop" if i == 0 or (strong and rng.random() < 0.12) else ""
+                if inst in ("trumpet", "plunger", "sax") and last and rng.random() < 0.3:
+                    how = "growl"
+                out.append(Blow(beat, n, target, 0.85 if strong else 0.68, how))
+                now, beat = target, beat + n
+            alone = bool({int(beat // 4), int((beat + 1) // 4)} & self.breaks)
+            beat = math.ceil(beat * 2) / 2 + (0 if alone else float(rng.choice((0.5, 1, 1.5))))
+        return out
+
+    def _walk(self, a: int, b: int, rng) -> list[Blow]:
+        out, now = [], 38
+        for beat in range(a * 4, b * 4):
+            bass, pcs = self.at(beat)
+            new = beat == a * 4 or beat % 4 == 0 or self.at(beat - 1)[0] != bass
+            after = self.at(beat + 1)[0]
+            goal = min((after % 12 + 12 * k for k in range(2, 6) if 28 <= after % 12 + 12 * k <= 52), key=lambda m: abs(m - now))
+            if new:
+                near = [m for m in range(28, 51) if m % 12 == bass % 12]
+                note = min(near, key=lambda m: abs(m - now))
+            elif beat % 4 == 3 or after != bass:                              # the last beat leads into the next chord from a semitone or a fifth
+                note = goal + int(rng.choice((-1, 1, -1, 7 if goal < 44 else -5)))
+            else:
+                near = [m for m in range(max(28, now - 7), min(52, now + 8)) if m % 12 in pcs and m != now]
+                note = int(rng.choice(near)) if near else now
+            now = note
+            out.append(Blow(beat, 0.92, now, 0.85 if beat % 2 else 0.75))
+        return out
+
+    # -- sound
+    def render(self) -> tuple[np.ndarray, np.ndarray]:
+        """(the music, a flat curve: here nobody ducks for the kick)."""
+        ck, rng = self.clock, np.random.default_rng(self.seed * 101 + 7)
+        tail = 0.0 if self.loop else 1.6
+        drums, low, keys, reeds, brass = (synth.Track(ck.duration + tail) for _ in range(5))
+
+        def drum(name, beat, vel, take=0):
+            _, level, _, pan = studio.DRUMS[name]
+            drums.put(studio.drum(name, take), max(0.0, self.sec(beat) + rng.uniform(-0.003, 0.004)), level * vel, pan)
+
+        def play(inst, b: Blow, pan, gain, side=0, track=None):
+            start = self.sec(b.beat)
+            length = self.sec(b.beat + b.length) - start
+            length *= 0.62 if b.length <= 0.5 and b.beat % 1 < 0.01 and self.feel == "ragtime" else 0.93 if b.length > 0.5 else 0.88
+            late = rng.uniform(0, 0.012) if side else rng.uniform(0, 0.005)
+            x = _wind(inst, b.midi, max(40, round(length * 1000 / 10) * 10), max(1, min(10, round(b.vel * 10))), side, b.how)
+            (track or (reeds if inst in ("sax", "clarinet") else brass if inst in ("trumpet", "trombone", "plunger") else keys)).put(
+                x, start + late, studio.VOICES[inst][1] * gain * (0.4 + 0.6 * b.vel), pan)
+
+        def sing(who, notes, gain=1.0):
+            if who not in SECTIONS:
+                pan = {"clarinet": -0.15, "sax": -0.2, "trombone": 0.15, "xylophone": 0.3}.get(who, 0.12)
+                for n in _octave(notes, who):
+                    play(who, n, pan, LOUD[who] * 1.5 * gain)
+                return
+            groups = [SECTIONS["brass"], SECTIONS["saxes"]] if who == "tutti" else [SECTIONS[who]]
+            for group in groups:
+                for n in _octave(notes, group[0][0]):
+                    voices = _voicing(n.midi, self.at(n.beat)[1], len(group))
+                    for i, ((inst, pan), midi) in enumerate(zip(group, voices, strict=False)):
+                        play(inst, dataclasses.replace(n, midi=max(40, midi), vel=n.vel * (1 if i == 0 else 0.86)), pan, LOUD[inst] * gain * 1.9 / len(group) ** 0.62, side=(0, 1, -1, 2, -2)[i % 5])
+
+        for p, (a, b, names, _) in enumerate(self.parts):
+            last = p == len(self.parts) - 1
+            stop = b - (1 if last and not self.loop else 0)
+            tunes = self._written(a, stop, names)
+            open_ = lambda beat, tunes=tunes: not any(n.beat - 0.3 <= beat < n.beat + n.length - 0.05 for ns in tunes.values() for n in ns)
+            rest = lambda beat: int(beat // 4) in self.breaks and beat % 4 >= 1
+            for name in names:
+                role, colon, who = name.partition(":")
+                if not colon:
+                    self._rhythm(name, a, stop, rng, drum, lambda inst, n, pan, gain, side=0: play(inst, n, pan, gain, side, low if inst in ("upright", "tuba") else keys), rest, fill=not last or self.loop)
+                elif role in self.tunes:
+                    sing(who, tunes[name], 1.1)
+                elif role == "solo":
+                    sing(who, self._solo(a, stop, {"trumpets": "trumpet", "saxes": "sax", "trombones": "trombone", "brass": "trumpet", "tutti": "trumpet"}.get(who, who), rng), 1.15)
+                else:
+                    sing(who, [n for n in self._backing(role, a, stop, who, rng, open_) if not rest(n.beat)], {"answer": 1.15, "hits": 0.9, "pad": 0.5}[role])
+            if "drums" in names and a and a * 4 not in self.breaks:
+                drum("crash", a * 4, 0.8)
+        if not self.loop:                                                    # the button: everybody, short, and then long
+            end = (ck.bars - 1) * 4
+            top = min((m for m in range(74, 86) if m % 12 == self.at(end)[0] % 12), default=79)
+            for beat, n, how in ((end, 0.5, ""), (end + 1, 2.6, "fp")):
+                sing("tutti", [Blow(beat, n, top, 1.0, how)], 1.0)
+                root = 28 + (self.at(end)[0] - 28) % 12
+                play("tuba" if self.feel == "ragtime" else "upright", Blow(beat, n, root, 1.0), 0, 1.6, track=low)
+                drum("kick", beat, 1.3)
+                drum("snare", beat, 1.0)
+            drum("crash", end + 1, 1.5)
+        x = self._desk(drums, low, keys, reeds, brass, rng)
+        return x * self.volume, np.ones(len(x))
+
+    def _written(self, a: int, b: int, names: list[str]) -> dict[str, list[Blow]]:
+        out = {}
+        for name in names:
+            role, _, _ = name.partition(":")
+            if role in self.tunes:
+                notes, size = self.tunes[role]
+                rows = [dataclasses.replace(n, beat=a * 4 + k * size + n.beat) for k in range(math.ceil((b - a) * 4 / size)) for n in notes if a * 4 + k * size + n.beat < b * 4]
+                for i, n in enumerate(rows):                                   # a hand-written line is played by a person: accents, and what ends a phrase
+                    after = rows[i + 1].beat - n.beat - n.length if i + 1 < len(rows) else 4
+                    before = n.beat - rows[i - 1].beat - rows[i - 1].length if i else 4
+                    how = "" if n.length < 1 else "shake" if n.length >= 2.5 and self.feel == "swing" else "scoop" if before >= 1 else "fall" if after >= 1 and self.feel != "ragtime" and n.length <= 2 else ""
+                    rows[i] = dataclasses.replace(n, vel=min(1, 0.72 + 0.14 * (n.beat % 1 > 0.01 and n.length >= 1) + 0.1 * (n.length >= 1) + 0.06 * (n.beat % 2 < 0.01)), how=how)
+                out[name] = rows
+        return out
+
+    def _backing(self, role: str, a: int, b: int, who: str, rng, open_) -> list[Blow]:
+        centre = {"saxes": 67, "trombones": 62, "trumpets": 72, "brass": 72, "tutti": 74}.get(who, 72)
+        near = lambda beat, c: min((m for m in range(c - 7, c + 8) if m % 12 in self.at(beat)[1]), key=lambda m: abs(m - c))
+        out = []
+        if role == "pad":
+            step = 4
+            for beat in range(a * 4, b * 4, step):
+                row = [beat] + [beat + 2] * (self.at(beat)[0] != self.at(beat + 2)[0])
+                for i, at in enumerate(row):
+                    centre = near(at, centre)
+                    out.append(Blow(at, 4 / len(row) - 0.1, centre, 0.5, "swell" if i == 0 else ""))
+            return out
+        riff = RIFFS[self.feel][int(rng.integers(len(RIFFS[self.feel])))]
+        for start in range(a * 4, b * 4, 8):
+            for i, (at, n) in enumerate(riff):
+                if start + at < b * 4 and (role != "answer" or open_(start + at)):
+                    out.append(Blow(start + at, n, near(start + at, centre + (3 if i % 2 else 0)), 0.88, "fall" if n >= 1 and self.feel != "ragtime" else ""))
+            if role == "answer":                                               # and a run of its own where there is a hole of a beat
+                for at in np.arange(0, 7.5, 1.0):
+                    beat = start + at
+                    if beat + 1 < b * 4 and open_(beat) and open_(beat + 0.5) and not any(abs(n.beat - beat) < 1 for n in out) and rng.random() < 0.7:
+                        m = near(beat, centre + 2)
+                        out += [Blow(beat, 0.5, m, 0.8), Blow(beat + 0.5, 0.5, near(beat, m + 4), 0.75)]
+        return sorted(out, key=lambda n: n.beat)
+
+    def _rhythm(self, name: str, a: int, b: int, rng, drum, play, rest, fill: bool) -> None:
+        rag, noir = self.feel == "ragtime", self.feel == "noir"
+        if name == "bass":
+            if rag:
+                for beat in range(a * 4, b * 4, 2):
+                    if not rest(beat):
+                        bass, pcs = self.at(beat)
+                        fifth = next((p for p in pcs if (p - bass) % 12 in (6, 7, 8)), bass % 12)
+                        root = 29 + (bass - 29) % 12
+                        play("tuba", Blow(beat, 0.9, root if beat % 4 == 0 or self.at(beat - 2)[0] != bass else 29 + (fifth - 29) % 12, 0.85), 0.0, 0.72)
+            else:
+                for n in self._walk(a, b, rng):
+                    if not rest(n.beat):
+                        play("upright", n, -0.05, 1.7)
+        elif name == "piano":
+            for bar in range(a, b):
+                beats = [1, 3] if rag else [[0, 1.5], [1.5, 3], [0.5, 2.5], [1.5]][int(rng.integers(4))]
+                for at in beats:
+                    beat = bar * 4 + at
+                    if rest(beat):
+                        continue
+                    _, pcs = self.at(beat)
+                    for i, m in enumerate(sorted(58 + (p - 58) % 12 for p in pcs)):
+                        play("ragtime" if not noir else "piano", Blow(beat, 0.5, m, 0.62), -0.3 + 0.12 * i, 0.62)
+                if rag and bar % 4 == 3 and not rest(bar * 4 + 2):             # the right hand fills in the last bar of each phrase
+                    _, pcs = self.at(bar * 4 + 2)
+                    row = sorted(72 + (p - 72) % 12 for p in pcs)
+                    for i in range(4):
+                        play("ragtime", Blow(bar * 4 + 2 + i * 0.5, 0.5, row[i % len(row)] + 12 * (i // len(row)), 0.75), 0.15, 0.8)
+        elif name == "toms":                                                   # the jungle drums of 1936
+            for bar in range(a, b):
+                for i, c in enumerate("LllHLlHl" if bar % 2 == 0 else "LlHlLHHl"):
+                    if not rest(bar * 4 + i / 2):
+                        drum("tom" if c in "Ll" else "high_tom", bar * 4 + i / 2, 0.8 if c.isupper() else 0.4, take=i % 3)
+                for i in (1, 3):
+                    drum("foot_hat", bar * 4 + i, 0.8)
+        else:
+            soft = name == "brushes" or noir
+            for bar in range(a, b):
+                turn = fill and bar == b - 1 and not soft
+                for s in range(8):
+                    beat, on = bar * 4 + s / 2, s % 2 == 0
+                    if rest(beat):                                            # a break is not a silence: the foot keeps the time
+                        if on:
+                            drum("foot_hat", beat, 1.1)
+                        continue
+                    if turn and s >= 4:                                       # two beats that announce the next part
+                        drum(("snare", "snare", "high_tom", "tom")[s - 4], beat, 1.0 + 0.1 * (s - 4), take=s % 3)
+                        if s % 2 == 0:
+                            drum("kick", beat, 0.9)
+                        continue
+                    if rag:
+                        if s in (0, 4):
+                            drum("kick", beat, 1.0)
+                        if s in (2, 6):
+                            drum("snare", beat, 0.95, take=bar % 3)
+                        elif s in (3, 7) and rng.random() < 0.45:
+                            drum("snare", beat, 0.35, take=1)
+                        drum("block" if s % 3 else "low_block", beat, 0.5 if s in (0, 3, 6) else 0.16)
+                        if s == 4 and bar % 4 == 3:
+                            drum("cowbell", beat, 0.7)
+                        continue
+                    if on:
+                        drum("kick", beat, 0.55 if s % 4 == 0 else 0.38)      # felt more than heard
+                    if s in (0, 2, 3, 4, 6, 7):
+                        drum("brush" if soft else "ride", beat, (1.1 if s in (2, 6) else 0.8) if on else 0.55, take=s % 4)
+                    if s in (2, 6):
+                        drum("foot_hat", beat, 0.9)
+                        if not soft:
+                            drum("snare", beat, 0.42, take=2)
+                    elif not soft and rng.random() < 0.16:                    # the left hand talks
+                        drum("snare", beat, float(rng.choice((0.3, 0.45, 0.9))), take=s % 3)
+
+    def _desk(self, drums, low, keys, reeds, brass, rng) -> np.ndarray:
+        for track, amount in ((drums, 0.14), (keys, 0.16), (reeds, 0.24), (brass, 0.28)):
+            track.room(amount, 0.95)
+        x = drums.a * 1.7 + low.a + keys.a + reeds.a + brass.a
+        if (old := max(0.0, min(1.0, self.old))) > 0:
+            mid, side = x.mean(1), (x[:, 0] - x[:, 1]) / 2
+            x = np.stack([mid + side * (1 - 0.85 * old), mid - side * (1 - 0.85 * old)], 1)
+            x = np.stack([synth.band(x[:, c], 35 + 150 * old**2, 16000 - 11200 * old**0.7, 0.45) for c in (0, 1)], 1)
+        x = x / max(1e-6, float(np.sqrt((x**2).mean()))) * 0.25
+        x = np.tanh(x * (1 + 0.7 * old)) / (1 + 0.45 * old)                     # the tape
+        if old > 0.5:
+            n, t = len(x), np.arange(len(x)) / synth.SR
+            dust = np.zeros(n)
+            at = rng.integers(0, n, int(len(x) / synth.SR * 22 * (old - 0.4)))
+            dust[at] = rng.uniform(-1, 1, len(at)) ** 3
+            hiss = synth.band(rng.uniform(-1, 1, n), 1200, 7000) * (1 + 0.5 * np.sin(math.tau * 1.3 * t))
+            x = x + (synth.band(dust, 700, 7000) * 1.3 + hiss * 0.012)[:, None] * (old - 0.3)
+        return x * 1.45
+
+
+# ----------------------------------------------------------------------------- tunes that the tool writes
+FORMS = {                                      # A and bridge, as steps over the tonic: (semitones, kind)
+    "swing": (("i6 | i6 | i6 | i6 | iv6 | iv6 | i6 | V7", "i6 | bVI7 | i6 | bVI7 | iim7b5 | V7 | i6 | V7"), ("iv6 | iv6 | i6 | i6 | II7 | II7 | V7 | V7",)),
+    "ragtime": (("I | VI7 | II7 | V7 | I | VI7 | II7 V7 | I", "I | #idim7 | iim7 | V7 | I I7 | IV #ivdim7 | I V7 | I"), ("III7 | III7 | VI7 | VI7 | II7 | II7 | V7 | V7",)),
+    "noir": (("i6 | bVI7 | V7 | i6 | iv6 | i6 | bVI7 V7 | i6",), ("iv6 | bVII7 | i6 | i6 | bVI7 | bVI7 | V7 | V7",)),
+}
+_ROMAN = re.compile(r"^([#b]?)(VII|III|VI|IV|II|V|I|vii|iii|vi|iv|ii|v|i)(.*)$")
+_DEGREE = {"i": 0, "ii": 2, "iii": 4, "iv": 5, "v": 7, "vi": 9, "vii": 11}
+CELLS = {                                      # the rhythm of two bars: (beat, beats)
+    "swing": (((0, 0.5), (0.5, 0.5), (1, 0.5), (1.5, 1), (3, 0.5), (3.5, 2)), ((0.5, 0.5), (1, 0.5), (1.5, 0.5), (2, 1), (3.5, 1.5)), ((0, 1), (1.5, 0.5), (2, 0.5), (2.5, 1.5), (4.5, 0.5), (5, 1))),
+    "ragtime": (((0, 0.5), (0.5, 1), (1.5, 0.5), (2, 0.5), (2.5, 1), (3.5, 1), (4.5, 0.5), (5, 0.5), (5.5, 0.5), (6, 1)), ((0, 0.5), (0.5, 0.5), (1, 0.5), (1.5, 1), (2.5, 0.5), (3, 0.5), (3.5, 1), (5, 0.5), (5.5, 0.5), (6, 1.5))),
+    "noir": (((0, 1.5), (1.5, 0.5), (2, 2), (4.5, 0.5), (5, 2)), ((0.5, 0.5), (1, 0.5), (1.5, 2), (4, 1), (5, 0.5), (5.5, 1.5))),
+}
+
+
+def _named(text: str, tonic: int) -> str:
+    def one(c: str) -> str:
+        m = _ROMAN.match(c)
+        step = _DEGREE[m[2].lower()] + {"#": 1, "b": -1, "": 0}[m[1]]
+        kind = m[3] if m[3].startswith(("m", "dim")) else ("m" if m[2].islower() else "") + m[3]
+        return NAMES[(tonic + step) % 12] + kind
+    return " | ".join(" ".join(one(c) for c in bar.split()) for bar in text.split("|"))
+
+
+def _write(feel: str, chords: str, rng, centre: int = 74) -> str:
+    """Eight bars: an idea, the idea over the next chords, the idea again, and an end. It is a tune because it repeats."""
+    rows, cell = _chords(chords), CELLS[feel][int(rng.integers(len(CELLS[feel])))]
+    last = CELLS[feel][int(rng.integers(len(CELLS[feel])))][:3]
+    shape = np.cumsum(rng.choice((-2, -1, 1, 1, 2, 3, -3), len(cell)))
+    shape = np.clip(shape - shape[0], -5, 6)
+    out: list[tuple[float, float, int]] = []
+    for k in range(4):
+        part = [*last, (4, 3)] if k == 3 else cell
+        for i, (at, n) in enumerate(part):
+            row = rows[(k * 2 + int(at // 4)) % len(rows)]
+            bass, pcs = row[min(len(row) - 1, int(at % 4 * len(row) / 4))]
+            tones = [m for m in range(centre - 14, centre + 15) if m % 12 in pcs]
+            if k == 3 and i == len(part) - 1:
+                tones = [m for m in tones if m % 12 == bass % 12]
+            want = centre + 1.9 * shape[i % len(shape)] + (2 if k == 2 else 0)
+            midi = min(tones, key=lambda m: abs(m - want))
+            if n <= 0.5 and at % 1 > 0.01 and i + 1 < len(part) and k < 3 and i % 2:     # a small step from below into the next note
+                midi += int(rng.choice((-1, 0)))
+            out.append((k * 8 + at, n, midi))
+    text, now = [], 0.0
+    for at, n, midi in out:
+        if at > now + 1e-6:
+            text.append(f"-:{round((at - now) * 4)}")
+        text.append(f"{NAMES[midi % 12]}{midi // 12 - 1}:{round(n * 4)}")
+        now = at + n
+    return " ".join([*text, f"-:{round((32 - now) * 4)}"] if now < 32 else text)
+
+
+def compose(feel: str = "swing", *, key: str = "", bpm: float = 0.0, seed: int = 1, bars: int = 0, loop: bool = False, old: float = 0.3) -> Band:
+    """A whole original tune: introduction, theme, bridge, solo, and the theme with everybody. bars: 12 or more; 45 has room for everything."""
+    if feel not in FEELS:
+        raise ValueError(f"no feel {feel!r}: use {', '.join(FEELS)}")
+    rng = np.random.default_rng(seed * 977 + len(feel))
+    tonic = pitch(key or {"swing": "D", "ragtime": "C", "noir": "C"}[feel], "key")[0]
+    bpm, bars = bpm or {"swing": 225, "ragtime": 200, "noir": 100}[feel], bars or {"swing": 45, "ragtime": 45, "noir": 29}[feel]
+    if bars < 12:
+        raise ValueError("a tune of the band needs 12 bars or more")
+    frames = max(1, round(bars * 4 * 60 / bpm * 30))
+    clock = Clock(60 * 30 * bars * 4 / frames, bars)                           # the nearest tempo that ends on a frame
+    a = _named(FORMS[feel][0][int(rng.integers(len(FORMS[feel][0])))], tonic)
+    b = _named(FORMS[feel][1][0], tonic)
+    tunes = {"A": _write(feel, a, rng), "B": _write(feel, b, rng, 70)}
+    first, second, solo, beat, back = {
+        "swing": ("trumpets", "saxes", "clarinet", "drums bass piano", "hits:trombones"),
+        "ragtime": ("clarinet", "xylophone", "ragtime", "drums bass piano", "hits:trombones"),
+        "noir": ("plunger", "sax", "plunger", "brushes bass piano", "pad:saxes")}[feel]
+    intro = {"swing": "toms bass hits:saxes", "ragtime": "drums bass hits:brass", "noir": "bass pad:saxes"}[feel]
+    answer = {"swing": "answer:saxes", "ragtime": "answer:trumpets", "noir": "answer:trombones"}[feel]
+    plan = [(4, intro, a), (8, f"{beat} A:{first} {answer}", a), (8, f"{beat} B:{second} {back}", b), (8, f"{beat} solo:{solo} {back}", a), (8, f"{beat} solo:{'trumpet' if feel != 'noir' else 'clarinet'} answer:saxes", a)]
+    finale = (8, f"{beat} A:tutti" if feel != "noir" else f"{beat} A:{first} answer:brass pad:saxes", a)
+    left, parts, bar = bars - 8 - (0 if loop else 1), [], 0
+    for size, who, harmony in plan:
+        if left - bar < size:
+            break
+        parts.append((bar, who, harmony))
+        bar += size
+    if left > bar:                                                          # what is left over announces the last theme
+        parts.append((bar, intro, a))
+        bar = left
+    parts.append((bar, finale[1], finale[2]))
+    return Band(clock, a, parts, tunes=tunes, feel=feel, breaks=(bar - 1,) if feel != "noir" and "solo" in parts[-2][1] else (), seed=seed, loop=loop, old=old)
+
+
+__all__ = ["FEELS", "Band", "Blow", "compose"]

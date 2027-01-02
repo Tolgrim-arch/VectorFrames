@@ -322,18 +322,29 @@ def _write_audio(name: str, left: list[float], right: list[float]) -> None:
     print(out)
 
 
+def _ready(song) -> tuple[list[float], list[float]]:
+    """A song of its own at the loudness of a short video."""
+    from vectorframes.music import loudness
+
+    x = song.render()[0]
+    x = x * 10 ** ((-14 - loudness(x[:, 0].tolist(), x[:, 1].tolist())) / 20)
+    x = x * min(1.0, 0.89 / float(abs(x).max()))
+    return x[:, 0].tolist(), x[:, 1].tolist()
+
+
 def _music(a: argparse.Namespace) -> int:
     from vectorframes import music, story
 
     action, name = a.action, a.name
-    if action not in ("list", "set", "check", "preview", "render", "new", "analyze", "audition", "play"):  # `music tension`, `music my-video`, `music my-video tension`
+    if action not in ("list", "set", "check", "preview", "render", "new", "analyze", "audition", "play", "band"):  # `music tension`, `music my-video`, `music my-video tension`
         action, name, a.mood = ("render", a.action, a.mood) if a.action in music.MOODS else ("set" if a.name else "check", a.action, a.name)
     if action == "list":
         for k, m in music.MOODS.items():
             print(f"{k:12s} {m.bpm:4.0f} bpm  {m.use}")
         print("\nUse one: python -m vectorframes music set <project> <mood>\nHear one: python -m vectorframes music render <mood> -o sample.mp3\n"
               "Write your own: python -m vectorframes music new <project> --like <mood>   (chords, melody and drums in song.md)\n"
-              'Play a keyboard: python -m vectorframes music play "C4:4 E4:4 G4:8 ; C2:16" --instrument grand -o keys.mp3   (notes or chords; `music play` lists the pianos)')
+              'Play a keyboard: python -m vectorframes music play "C4:4 E4:4 G4:8 ; C2:16" --instrument grand -o keys.mp3   (notes or chords; `music play` lists the pianos)\n'
+              "A big band of the thirties: python -m vectorframes music band swing --seed 3 -o tune.mp3   (`music band` lists its feels)")
         return 0
     if action == "play":
         from vectorframes import studio
@@ -348,6 +359,31 @@ def _music(a: argparse.Namespace) -> int:
 
         y = keyboard.play(name, a.instrument, bpm=a.bpm or 100.0, pedal=a.pedal, strength=a.strength)
         _write_audio(a.out or f"{a.instrument}.wav", y[:, 0].tolist(), y[:, 1].tolist())
+        return 0
+    if action == "band":
+        from vectorframes import bigband
+
+        if not name:
+            for k, what in bigband.FEELS.items():
+                print(f"{k:12s} {what}")
+            print("\npython -m vectorframes music band swing --seed 3 --key D --bpm 225 -o tune.mp3      an original tune, and tune.py with every chord and note, to edit\n"
+                  "python -m vectorframes music band tune.py -o tune.mp3                             the same after your changes")
+            return 0
+        if name.endswith(".py"):
+            import runpy
+
+            band = runpy.run_path(name).get("song")
+            if not hasattr(band, "code"):
+                raise ValueError(f"{name} has no `song = Band(...)`: write one with `music band swing -o tune.mp3`, which leaves tune.py")
+            return _write_audio(a.out or f"{Path(name).stem}.wav", *_ready(band)) or 0
+        band = bigband.compose(name, key=a.key, bpm=a.bpm, seed=a.seed or 1, bars=a.bars, loop=a.loop, old=a.old)
+        out = Path(a.out or f"{name}.wav")
+        _write_audio(str(out), *_ready(band))
+        if out.with_suffix(".py").exists():
+            print(f"{out.with_suffix('.py')} exists already and was not touched")
+        else:
+            out.with_suffix(".py").write_text(band.code(), encoding="utf-8")
+            print(f"{out.with_suffix('.py')} (the tune, to edit: {band.clock.bars} bars, {band.clock.duration:.1f} s at {band.clock.bpm:.1f} bpm)")
         return 0
     if action in ("new", "analyze", "audition"):
         return _music_lab(a, action, name)
@@ -711,7 +747,7 @@ def _main(argv: list[str] | None = None) -> int:
     sx.add_argument("--seed", type=int)
     sx.add_argument("--pitch", type=float, default=0.0)
     sx.add_argument("--length", type=float, default=1.0)
-    mu = sub.add_parser("music", help="original music: list | set <project> <mood> | check | preview | render <mood|song.md> | new | analyze | audition | play \"C4 E4 G4\" (a piano or keyboard)")
+    mu = sub.add_parser("music", help="original music: list | set <project> <mood> | check | preview | render <mood|song.md> | new | analyze | audition | play \"C4 E4 G4\" (a piano or keyboard) | band swing, ragtime or noir (a big band of the thirties)")
     mu.add_argument("action", nargs="?", default="list", help="list, set, check, preview or render; a project alone means check, a mood alone means render")
     mu.add_argument("name", nargs="?", help="project, or mood for render")
     mu.add_argument("mood", nargs="?", help="for set: the mood, or \"none: why\"")
@@ -726,6 +762,10 @@ def _main(argv: list[str] | None = None) -> int:
     mu.add_argument("--like", default="", help="new: the mood the song starts from")
     mu.add_argument("--seeds", type=int, default=4, help="audition: how many melodies")
     mu.add_argument("--instrument", default="grand", help="play: grand, felt, piano, epiano, synth_keys, organ or clav")
+    mu.add_argument("--key", default="", help="band: the tonic, as in D or Bb")
+    mu.add_argument("--bars", type=int, default=0, help="band: length in bars")
+    mu.add_argument("--loop", action="store_true", help="band: it closes on itself, without a final chord")
+    mu.add_argument("--old", type=float, default=0.3, help="band: 0 a clean studio, 1 a worn record")
     mu.add_argument("--pedal", action="store_true", help="play: the notes ring on")
     mu.add_argument("--strength", type=float, default=0.7, help="play: how hard the keys are struck, 0.1 to 1")
     mx = sub.add_parser("mix", help="voice, music and effects of a project into mix.m4a")
