@@ -1,0 +1,43 @@
+{
+ "name": "xQc",
+ "said": "hombre delgado de piel clara, pelo largo rubio despeinado, barba de tres días, sudadera negra, audífonos",
+ "who": {
+  "woman": false,
+  "figure": "slim",
+  "skin": "#ffdcbc",
+  "hair": "mullet",
+  "hair_color": "#c9964a",
+  "dome": "messy",
+  "top": "hoodie",
+  "top_color": "#2f2c33",
+  "marks": [
+   "stubble",
+   "bags"
+  ],
+  "extras": [
+   "headset"
+  ],
+  "face": "slim",
+  "eyes": "sleepy",
+  "brows": "flat",
+  "nose": "long",
+  "fringe": "curtain",
+  "locks": "short",
+  "emblem": "xQc",
+  "colors": {
+   "headset": "#e0283c",
+   "emblem": "#ffffff"
+  },
+  "exaggerate": {
+   "long": 1.1,
+   "nose": 1.25
+  },
+  "drawn": [
+   {
+    "d": "M-20 -128Q-2 -92 -34 -58Q-50 -86 -62 -112ZM26 -126Q66 -98 72 -52Q40 -78 6 -116Z",
+    "fill": "#c9964a",
+    "where": "head"
+   }
+  ]
+ }
+}

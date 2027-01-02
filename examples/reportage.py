@@ -7,7 +7,7 @@
 
 Facts (checked 2027-01-02). Insert Future, 25 Dec 2026: the broadcast of 21 Dec, the question to the chat, about 20 minutes to a partly playable prototype made with Claude, a game by one person for over a year, the e-mail that asked for credit, unanswered
 as of 22 Dec, the U.S. Copyright Office on ideas. GamesRadar+, 23 Dec: "disappointed and stressed out", "ended up being better". Game*Spark, 24 Dec: he will not release it, and says that the original resembles Kerbal Space Program. The Nerd Stash, 22 Dec: 14.8 million followers.
-The two people are drawn as roles (somebody who streams, somebody who makes games), not as portraits.
+xQc is a caricature that does only what those sources say; whoever makes the game has not shown a face, and is drawn without one.
 """
 
 import math
@@ -44,13 +44,13 @@ def say(id: str, k: int, text: str, **kw) -> Group:
 
 
 def host(k: int, x: float, y: float, size: float, **kw):
-    """Who streams."""
-    return saved("gamer", f"host{k}", x=x, y=y, size=size, **{"top_color": "#e0283c", **kw})
+    """xQc, a flat caricature (characters/xqc.json)."""
+    return saved("xQc", f"host{k}", x=x, y=y, size=size, **kw)
 
 
 def maker(k: int, x: float, y: float, size: float, **kw):
-    """Who makes the game, alone."""
-    return saved("empleado", f"maker{k}", x=x, y=y, size=size, **{"top": "sweater", "top_color": "#3f8fc4", "extras": ("glasses",), "hair": "messy", **kw})
+    """Who makes the game, alone. Nobody has shown their face, so neither does the film."""
+    return saved("desconocido", f"maker{k}", x=x, y=y, size=size, **kw)
 
 
 def rocket(id: str, h: float = 420, fire=None, **kw) -> Group:
@@ -83,12 +83,12 @@ def page(k: int, color: str, ink: str, size: float, x: float, y: float, mood: st
 
 
 s0 = Scene("fuego", long[0], RED, [
-    riffle("rf", [page(0, RED, INK, 4.2, 540, 3000, "sly", "rest"), page(1, "#ff8a1f", "#7a0f1a", 2.6, 640, 2050, "cackling", "point"), page(2, YELLOW, RED, 5.4, 420, 3900, "arrogant", "rest"), page(3, "#ff5a1f", INK, 1.9, 540, 1650, "laugh", "cheer")], 0.0, step=0.17),
+    riffle("rf", [page(0, RED, INK, 4.2, 540, 3000, "curious", "rest"), page(1, "#ff8a1f", "#7a0f1a", 2.6, 640, 2050, "excited", "point"), page(2, YELLOW, RED, 5.4, 420, 3900, "proud", "rest"), page(3, "#ff5a1f", INK, 1.9, 540, 1650, "excited", "cheer")], 0.0, step=0.17),
     Group("land", opacity=keys((0.68, 0), (0.69, 1, "hold")), children=[
         Rect("lb", w=W, h=H, anchor="top_left", fill=RED), backdrop("lr", "burst", color="#ff7a5c", opacity=0.6, speed=2.4),
         flames("f1", 1520, "#b3101f", 620, 9), flames("f2", 1640, "#ff8a1f", 520, 12, 1.3), flames("f3", 1760, YELLOW, 360, 15, 1.6)]),
     word("xqc", "xQc", 0.69, y=610, w=900, h=430, by="over", fill=LIGHT, sound="slam", beats=[T("fuego", 0)]),
-    Group("sm", x=540, y=1940, children=[groove(host(0, 0, 0, 1.15).feel("cackling").pose("cheer", at=T("fuego", 0) - 0.1).element(long[0]), [0.98, 1.67, 2.35], x=0, y=0)], scale_x=keys((0.9, 0), (1.3, 1, "punch")), scale_y=keys((0.9, 0), (1.3, 1, "punch"))),
+    Group("sm", x=540, y=1940, children=[groove(host(0, 0, 0, 1.15).feel("excited").pose("cheer", at=T("fuego", 0) - 0.1).element(long[0]), [0.98, 1.67, 2.35], x=0, y=0)], scale_x=keys((0.9, 0), (1.3, 1, "punch")), scale_y=keys((0.9, 0), (1.3, 1, "punch"))),
     say("t0", 0, "xQc= acaba de / prender ^fuego / a internet", y=1010, w=800, size=84, accent=YELLOW),
     *(heard(Group(f"sp{i}", x=x, y=1180, children=[sparks(f"sq{i}", T("fuego", 0) + 0.05 * i, n=18, reach=560, color=YELLOW, dur=0.7)]), Hit(T("fuego", 0), "glass")) for i, x in enumerate((240, 840)))])
 
@@ -108,7 +108,7 @@ chat = ["JAJAJA", "hazlo", "no lo hagas", "hazlooo", "???", "dale", "qué", "noo
 bubbles = Group("chat", children=[Group(f"ch{i}", x=(190, 850, 400, 720)[i % 4] + 30 * math.sin(i), y=Fn(lambda t, i=i: 1900 - ((620 * max(0.0, t - 0.06 * i)) % 1900) + 60 * (i % 3)), opacity=0.5, children=[
     Rect(f"cb{i}", w=70 + 27 * len(s), h=84, r=42, fill=("#3a2a78", "#54329e", "#2b2160")[i % 3]), Text(f"ct{i}", text=s, size=40, weight=700, fill="#d9ccff")]) for i, s in enumerate(chat)])
 rob = T("robo", 2)
-a = host(2, 540, 2400, 2.7).feel("sly").feel("arrogant", at=rob).pose("chin").pose("point", at=rob - 0.05)
+a = host(2, 540, 2400, 2.7).feel("curious").feel("excited", at=rob).pose("chin").pose("point", at=rob - 0.05)
 body = a.element(long[2])
 s2 = Scene("pregunta", long[2], NIGHT, [
     night("n2", glow=("#4a2bd6", "#ff6a1f")), bubbles, groove(body, on(2), x=540, y=2400, much=0.5),
@@ -170,7 +170,7 @@ def claim(k: int, title: str, note: str, color: str) -> Group:
 
 
 put = lambda c, t, x, y, turn: heard(perform(c, Stop(0, x + 900, y + 500), Stop(t + 0.1, x, y, arc=160, turn=turn, dur=0.3), feel="jolly"), Hit(t + 0.1, "shutter"), Hit(t + 0.13, "thump", W / 2, 0.7))
-a = host(7, 540, 2220, 1.75).feel("sceptic").pose("shrug").feel("smug", at=c1).pose("hips", at=c1).feel("serious", at=c2).pose("no", at=c2).feel("arrogant", at=c3).pose("point_up", at=c3)
+a = host(7, 540, 2220, 1.75).feel("sceptic").pose("shrug").feel("proud", at=c1).pose("hips", at=c1).feel("serious", at=c2).pose("no", at=c2).feel("proud", at=c3).pose("point_up", at=c3)
 s7 = Scene("respuesta", long[7], "#0f7a4a", [
     backdrop("b7", "burst", color="#7dffbd", opacity=0.5, speed=3, y=1400), groove(a.element(long[7]), on(7), x=540, y=2220, much=0.8),
     word("w7", "¿Y xQc?", 0.0, y=560, w=860, h=330, by="over", fill=LIGHT, leave=c1 - 0.12, sound="thump"),
@@ -211,7 +211,7 @@ s11 = Scene("derechos", long[11], "#3a10a8", [
 alone = T("contra", 12)
 head = lambda id: Path(id, d="M0 -42A24 24 0 1 1 -0.1 -42M-44 46Q-44 10 0 10Q44 10 44 46Z", fill=RED)
 crowd = Group("cw", opacity=keys((alone + 0.1, 1), (alone + 0.25, 0.0)), children=[icons("ic12", head, gap=124, size=0.95, opacity=0.5, waves=[0.1, T("millones", 12), alone - 0.1], speed=2)])
-giant = Shader("gs", [host(12, 540, 2560, 3.2).feel("sinister").pose("hips").element(long[12])], flat("#5c0614"))
+giant = Shader("gs", [host(12, 540, 2560, 3.2).feel("serious").pose("hips").element(long[12])], flat("#5c0614"))
 small = maker(12, 0, 0, 0.62).feel("scared").pose("cheeks").feel("determined", at=alone + 1.1).pose("hips", at=alone + 1.1)
 s12 = Scene("contra", long[12], NIGHT, [
     night("n12", glow=("#c4122f", "#4a2bd6")), crowd, Group("giant", y=keys((alone - 0.05, 1500), (alone + 0.3, 0, "back_out")), children=[giant]),
@@ -235,14 +235,14 @@ s14 = Scene("relojes", long[14], PAPER, [
     backdrop("b14", "grid", color="#b9a98a", opacity=0.5, speed=3), track("tr1", 740, RED), track("tr2", 1440, "#1a5fd0"),
     say("t14", 14, "El parecido", y=370, x=130, align="start", size=84, fill=INK), say("t14b", 14, "tomó= ^veinte=20 ^minutos=min", y=540, x=130, align="start", size=84, fill=RED),
     Rect("b20", x=Fn(lambda t: 110 + fast.value(t) / 2), y=740, w=100, h=120, r=18, fill=RED, scale_x=Fn(lambda t: max(0.001, fast.value(t) / 100))),
-    groove(animate(Group("hs", x=850, y=680, children=[host(14, 0, 0, 0.56).feel("smug").pose("hips").element(long[14])]), pop(at=0.1)), on(14), x=850, y=680),
+    groove(animate(Group("hs", x=850, y=680, children=[host(14, 0, 0, 0.56).feel("proud").pose("hips").element(long[14])]), pop(at=0.1)), on(14), x=850, y=680),
     say("t14c", 14, "El original", y=920, x=130, align="start", size=84, fill=INK), say("t14d", 14, "^más de un ^año", y=1060, x=130, w=640, align="start", size=100, fill="#1a5fd0", after=2.0),
     Rect("b365", x=Fn(lambda t: 110 + slow.value(t) / 2), y=1440, w=100, h=120, r=18, fill="#1a5fd0", scale_x=Fn(lambda t: max(0.001, slow.value(t) / 100))),
     heard(Group("run", x=Fn(lambda t: 190 + slow.value(t)), y=1380, children=[Group("rn", y=Fn(lambda t: -abs(26 * math.sin(11 * t)) * (t > year)), children=[maker("14", 0, 0, 0.38).feel("determined").pose("guts").element(long[14])])]), Hit(year + 0.5, "roll", W / 2, 0.8, 1.1), Hit(long[14] - 0.25, "thump")),
     *(Rect(f"tk{i}", x=130 + 68 * i, y=1550, w=7, h=44, fill=INK, scale_y=keys((year + 0.1 * i, 0.3), (year + 0.1 * i + 0.2, 1, "punch"))) for i in range(13))])
 
 # 15 - and you
-left, right = host(15, 250, 1840, 1.3).feel("smug").pose("hips"), maker(15, 830, 1840, 1.3).feel("determined").pose("guts")
+left, right = host(15, 250, 1840, 1.3).feel("proud").pose("hips"), maker(15, 830, 1840, 1.3).feel("determined").pose("guts")
 s15 = Scene("lado", long[15], "#1a5fd0", [
     Group("lf", clip=Rect("lfc", x=270, y=960, w=540, h=1960), children=[Rect("lfb", x=540, y=960, w=1100, h=1960, fill=RED), backdrop("lfr", "burst", color="#ff8a7a", opacity=0.6, speed=4)]), Group("rg", clip=Rect("rgc", x=810, y=960, w=540, h=1960), children=[backdrop("rgr", "burst", color="#8ac0ff", opacity=0.6, speed=-4)]),
     Path("zig", d="M30 -60L-40 480L40 440L-30 1000L44 960L-20 1500L30 1460L0 2000", x=Fn(lambda t: 540 + 9 * math.sin(38 * t)), fill=None, stroke=LIGHT, stroke_width=20), groove(left.element(long[15]), on(15), x=250, y=1840, much=1.3), groove(right.element(long[15]), on(15), x=830, y=1840, much=1.3),
