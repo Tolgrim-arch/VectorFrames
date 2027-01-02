@@ -112,3 +112,9 @@ def test_the_people_of_a_video_are_of_irasutoya_unless_another_style_is_named(tm
     assert main(["new", "uno", "--request", "un video sobre un repositorio"]) == 0
     assert "- Characters: vector-irasutoya" in (tmp_path / "projects" / "uno" / "brief.md").read_text(encoding="utf-8")
     assert main(["styles"]) == 0 and capsys.readouterr().out.rindex("\nvecinos") > 0
+
+
+def test_a_trade_does_not_lend_its_beard_to_a_head_that_is_told():
+    told = creator.describe("programador de pelo azul largo y sudadera negra con rayo")
+    assert "beard" not in told.spec["extras"] and told.spec["emblem"] == "bolt" and not told.unknown
+    assert "beard" in creator.describe("programador").spec["extras"] and "beard" in creator.describe("programador de pelo azul con barba").spec["extras"]

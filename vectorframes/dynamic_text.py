@@ -3,7 +3,7 @@
     CAPTIONS = "dynamic"                                   # in look.py of a project: that is all. `new` already leaves it so
     dynamic_text(composition, words)                       # in a film of one file, after `join`
 
-From the words of the voice come the phrases, their rows, the words in colour, the figure twice as large, the ink that is read over each scene and the second in which each word comes into focus.
+From the words of the voice come the phrases, their rows, the words in colour, the figure twice as large, the ink that is read over each scene and the second in which each word lands, as a body of rubber (squash, overshoot, and its neighbours give way).
 The user chose it for the Shorts of the channel (docs/research/REPORTAGE.md says where it comes from). What may be changed, all of it optional, is in `dynamic`.
 """
 
@@ -14,9 +14,10 @@ from typing import Any
 
 from vectorframes.align import Word
 from vectorframes.composition import Composition
+from vectorframes.elastic import Feel
 from vectorframes.elements import Element
 from vectorframes.platforms import SAFE, row
-from vectorframes.reportage import written
+from vectorframes.reportage import ENTRANCES, written
 
 LIGHT, DARK = "#f6f2ff", "#17121f"
 HIGH, LOW = 470, 640                                                           # the middle of the block: over the picture, or under what a scene writes at the top
@@ -122,9 +123,10 @@ def _ink(background: str) -> str:
 
 
 def dynamic(words: Sequence[Word], *, scenes: Sequence[tuple[str, float, float, str, bool]] = (), until: float | None = None, keywords: Sequence[str] | None = None, at: dict[str, Any] | None = None, y: float | None = None, x: float | None = None,
-            size: float = 96, weight: int = 700, family: str = "Inter", color: str | None = None, accent: str | None = None, max_width: float | None = None, big: bool = True, sound: str | None = "tick", id_prefix: str = "cap") -> list[Element]:
+            size: float = 96, weight: int = 700, family: str = "Inter", color: str | None = None, accent: str | None = None, max_width: float | None = None, big: bool = True, feel: str | Feel | None = "jolly", enter: str | None = None, sound: str | None = "tick", id_prefix: str = "cap") -> list[Element]:
     """The elements, in the seconds of the film. scenes: (id, start, end, background, whether it writes at the top by itself) for each one.
     keywords: words that go in colour besides figures, names and the ends of sentences. color, accent: by default, what is read over the background of each scene.
+    feel: the words are of rubber (squash, overshoot, one pushes the others): "jolly", "rubber" (more), "crisp" (a serious subject), None (they only come into focus). enter: one of ENTRANCES; by default each phrase brings another.
     at: what changes in one scene: {"hook": {"y": 1060, "color": "#17121f"}, "title": None}. None: nothing is written there, because the scene writes what is said (`lyric.word`, `dotted`)."""
     from vectorframes.captions import emphasis, measure
 
@@ -141,7 +143,7 @@ def dynamic(words: Sequence[Word], *, scenes: Sequence[tuple[str, float, float, 
         mine = at.get(sc[0], {}) if sc else {}
         if mine is None:
             continue
-        o = {"y": (LOW if sc and sc[4] else HIGH) if y is None else y, "x": x, "size": size, "color": color or _ink(sc[3] if sc else ""), "accent": accent, "max_width": max_width, "big": big, **mine}
+        o = {"y": (LOW if sc and sc[4] else HIGH) if y is None else y, "x": x, "size": size, "color": color or _ink(sc[3] if sc else ""), "accent": accent, "max_width": max_width, "big": big, "feel": feel, "enter": enter, **mine}
         ink = o["color"]
         light = ink.startswith("#") and len(ink) == 7 and _ink(ink) == DARK
         shown = [text[i] for i in idx]
@@ -170,7 +172,7 @@ def dynamic(words: Sequence[Word], *, scenes: Sequence[tuple[str, float, float, 
         if sc and sc[2] < (until or 1e9) - 0.01:
             end = min(end, sc[2] - 0.1)
         out.append(written(f"{id_prefix}{n}", [(s, a, j == large) for j, (s, a) in enumerate(zip(shown, accents, strict=True))], lines, [max(0.0, words[i].start - 0.04) for i in idx], x=centre if o["x"] is None else o["x"], y=top, w=wide, size=o["size"],
-                           fill=ink, accent=o["accent"] or ACCENTS[LIGHT if light else DARK], weight=weight, family=family, leave=max(end, words[idx[-1]].start + 0.1), sound=sound, shade=DARK if light else LIGHT))
+                           fill=ink, accent=o["accent"] or ACCENTS[LIGHT if light else DARK], weight=weight, family=family, leave=max(end, words[idx[-1]].start + 0.1), sound=sound, feel=o["feel"], enter=o["enter"] or ENTRANCES[n % len(ENTRANCES)], shade=DARK if light else LIGHT))
     return out
 
 

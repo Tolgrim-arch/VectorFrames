@@ -68,7 +68,7 @@ TOPS = _table({
 BOTTOMS = _table({"pantalon, pantalones, jeans, trousers, pants": {"bottom": "trousers"}, "pantalon corto, pantalones cortos, shorts": {"bottom": "shorts"}, "falda, pollera, skirt": {"bottom": "skirt"}})
 SHOES = _table({"zapatillas, tenis, deportivas, sneakers, trainers": {"shoes": "sneakers"}, "botas, boots": {"shoes": "boots"}, "zapatos, shoes": {"shoes": "plain"}})
 PATTERNS = _table({"a rayas, de rayas, rayas, rayada, rayado, striped, stripes": {"pattern": "stripes"}, "raya diplomatica, pinstripe, pinstripes": {"pattern": "pinstripes"}, "de lunares, a lunares, lunares, puntos, polka dots, dots": {"pattern": "dots"}, "a cuadros, de cuadros, cuadros, escocesa, plaid, checked, checks": {"pattern": "checks"}, "de estrellas, con estrellas, stars": {"pattern": "stars"}})
-EMBLEMS = _table({"con una estrella, logo de estrella, star logo": {"emblem": "star"}, "con un corazon, logo de corazon, heart logo": {"emblem": "heart"}, "con un rayo, logo de rayo, bolt logo": {"emblem": "bolt"}, "con codigo, logo de codigo, code logo": {"emblem": "code"}})
+EMBLEMS = _table({"con una estrella, con estrella, logo de estrella, star logo": {"emblem": "star"}, "con un corazon, con corazon, logo de corazon, heart logo": {"emblem": "heart"}, "con un rayo, con rayo, logo de rayo, bolt logo": {"emblem": "bolt"}, "con codigo, logo de codigo, code logo": {"emblem": "code"}})
 EXTRAS = {words(n): e for names, e in {
     "gafas, anteojos, lentes, glasses": "glasses", "gafas de sol, lentes de sol, sunglasses": "sunglasses", "bigote, mostacho, moustache, mustache": "moustache", "barba, barbudo, beard, bearded": "beard", "perilla, chiva, goatee": "goatee", "gorra, cap": "cap", "gorro, gorro de lana, beanie": "beanie",
     "audifonos, auriculares, cascos, headphones": "headphones", "microfono de diadema, auriculares con microfono, headset": "headset", "lazo, cinta, bow": "bow", "aretes, pendientes, aros, earrings": "earrings", "bufanda, scarf": "scarf", "mochila, backpack": "backpack", "corona, crown": "crown", "corbata, tie": "tie",
@@ -156,6 +156,8 @@ def _person(base: str, found: Sequence[tuple[str, Put]], seed: str, take: int) -
     marks = [m for part, put in found if part == "person" for m in put.get("marks", ())]
     dropped = {put.get("extra") for part, put in found if part == "no extra"}
     extras = [e for e in extras if e not in dropped]
+    if base and role(base) in ROLES and any(part in ("hair", "hairdo") for part, _ in found):          # a head that is told is somebody else's: the trade does not lend its beard
+        extras = [e for e in extras if e not in ("beard", "moustache", "goatee")]
     last, waiting = "", ""                                                     # whose a colour is: of what was said just before ("pelo rosa"), or after it in English ("pink hair")
     paint = {"hair": "hair_color", "hairdo": "hair_color", "top": "top_color", "bottom": "bottom_color", "shoe": "shoe_color", "pattern": "pattern_color", "emblem": "", "eye": "eye_color"}
 

@@ -23,6 +23,7 @@ from vectorframes.align import Word
 from vectorframes.animation import Anim, Fn, Key, keys
 from vectorframes.composition import Composition, Scene
 from vectorframes.easing import resolve
+from vectorframes.elastic import Feel, feeling
 from vectorframes.elements import Element, Ellipse, Gradient, Group, Outline, Path, Rect, Text
 from vectorframes.kinetic import H, Hit, W, _shown, heard
 from vectorframes.motion import fit_size
@@ -68,13 +69,13 @@ def cue(words: Sequence[Word], phrase: str, since: float = 0.0) -> list[float]:
 
 
 def spoken(id: str, text: str, words: Sequence[Word] | None = None, since: float = 0.0, *, start: float = 0.0, x: float = W / 2, y: float = 760, w: float = 880, size: float = 92, align: str = "middle", fill: str = "#f6f2ff", accent: str = "#ff3b4e",
-           weight: int = 700, family: str = "Inter", lead: float = 1.12, leave: float | None = None, early: float = 0.04, sound: str | None = "tick", shade: str | None = None) -> Group:
+           weight: int = 700, family: str = "Inter", lead: float = 1.12, leave: float | None = None, early: float = 0.04, sound: str | None = "tick", shade: str | None = None, feel: str | Feel | None = "jolly", enter: str = "jump") -> Group:
     """What the voice says, written by the voice: each word comes into focus on its second and the line makes room for it. It takes the place of captions.
     For a whole video nothing of this is written by hand: `CAPTIONS = "dynamic"` (dynamic_text.py). Without `words` nobody has to say it: it writes itself from `since`, at the pace of a voice.
 
     text: as it is said, with marks. "/" begins a row; *word* goes in the colour `accent`; ^word is twice as large; "veinte=20" says one thing and writes another ("~" in what is written is a space; "de=" says it and writes nothing).
     since: second of the film from which the phrase is looked for. start: second of the film where the scene begins; `leave`, in seconds of the scene.
-    A row that is wider than `w` gets smaller, so it is always inside. shade: colour of a soft shadow, for a picture that is light and dark. (x, y) is the middle of the block; with align="start", x is its left edge."""
+    A row that is wider than `w` gets smaller, so it is always inside. feel: of what rubber the words are (`elastic.FEELS`; "crisp" for a serious subject, None only to focus). enter: how they come in (ENTRANCES). shade: colour of a soft shadow, for a picture that is light and dark. (x, y) is the middle of the block; with align="start", x is its left edge."""
     rows = [r.split() for r in text.split("/") if r.split()]
     said, shown, rows_n = [], [], []
     for k, row in enumerate(rows):
@@ -90,7 +91,7 @@ def spoken(id: str, text: str, words: Sequence[Word] | None = None, since: float
     at = []
     for s in said:                                                             # a sign alone arrives with the word before it
         at.append(next(it) - start - early if _bare(s) else at[-1] if at else times[0] - start - early)
-    return written(id, shown, rows_n, at, x=x, y=y, w=w, size=size, align=align, fill=fill, accent=accent, weight=weight, family=family, lead=lead, leave=leave, sound=sound, shade=shade)
+    return written(id, shown, rows_n, at, x=x, y=y, w=w, size=size, align=align, fill=fill, accent=accent, weight=weight, family=family, lead=lead, leave=leave, sound=sound, shade=shade, feel=feel, enter=enter)
 
 
 def paced(said: Sequence[str], since: float = 0.0) -> list[float]:
@@ -102,11 +103,62 @@ def paced(said: Sequence[str], since: float = 0.0) -> list[float]:
     return out
 
 
+ENTRANCES = ("jump", "drop", "slide", "squeeze")                               # what a word does before it lands; a large one always falls on the frame as a blow
+FLIGHT = 0.085                                                                 # seconds of it: the word is read as soon as it is heard
+
+
+def _body(feel: Feel, enter: str, lands: float, px: float, side: int, blows: Sequence[tuple[float, float]], leave: float | None) -> Callable[[float], tuple[float, float, float, float, float]]:
+    """A word as a body of rubber: dx, dy, turn, scale in x and in y at each second. It gathers in flight, is crushed when it lands, goes past its shape and comes back.
+    blows: (second, how much) at which another word lands beside it and it gives way."""
+    def shock(v: float) -> float:
+        return feel.soft * math.exp(-feel.calm * 1.05 * v) * math.cos(math.tau * feel.wobble * v) * min(1.0, v / 0.03) if v > 0 else 0.0
+
+    @cache
+    def at(t: float) -> tuple[float, float, float, float, float]:
+        v = t - lands
+        k = max(0.0, min(1.0, -v / FLIGHT))                                    # 1 when it appears, 0 when it lands
+        dx = dy = turn = 0.0
+        long = feel.soft * 2.2 * k                                             # stretched along its way
+        sx, sy = 1 / (1 + long), 1 + long
+        if enter in ("jump", "drop"):
+            dy, turn = (1 if enter == "jump" else -1) * k * k * px * 1.15, side * 13 * k
+        elif enter == "slide":
+            dx, sx, sy = side * k * k * px * 1.7, 1 + long * 1.3, 1 / (1 + long)
+        elif enter == "squeeze":
+            sx, sy = 1 - 0.86 * k, 1 + 2.4 * feel.soft * k
+        else:                                                                  # slam
+            sx = sy = 1 + 1.1 * k
+        q = 1.25 * shock(v) * (-1 if enter in ("slide", "squeeze") else 1) + sum(m * shock(t - b) for b, m in blows if t > b > lands)
+        sx, sy = sx * (1 + 0.6 * q), sy * (1 - q)
+        if v > 0:
+            turn -= side * 7 * feel.over * math.exp(-feel.calm * v) * math.sin(math.tau * feel.wobble * v)
+            dy -= sum(0.3 * m * px * feel.over * math.exp(-7 * (t - b)) * max(0.0, math.sin(math.tau * 2.6 * (t - b))) for b, m in blows if t > b > lands)
+            turn += 0.55 * feel.soft / 0.35 * math.sin(3.1 * t + lands * 7) * min(1.0, v)           # it never is quite still
+            sy *= 1 + 0.012 * math.sin(4.3 * t + lands * 5) * min(1.0, v)
+        if leave is not None and t > leave:                                    # it takes impulse upwards and is crushed against its line
+            u = min(1.0, (t - leave) / 0.12)
+            sy *= 1 + 0.3 * math.sin(math.pi * min(1.0, u / 0.4)) if u < 0.4 else max(0.04, 1 - ((u - 0.4) / 0.6) ** 1.6)
+            sx *= 1 + 0.35 * u * u
+        return dx, dy + 0.36 * px * (1 - sy), turn, sx, sy                     # its foot stays on the line
+    return at
+
+
+def _ink(id: str, s: str, a: float, px: float, soft: dict[str, Any], shade: str | None, ghost: float) -> list[Element]:
+    """The text, and under it what is out of focus until it is read."""
+    out: list[Element] = [Text(f"{id}b", text=s, blur=px * 0.09, opacity=keys((a, ghost), (a + 0.13, 0, "linear")), **soft), Text(f"{id}t", text=s, opacity=keys((a, 0.12), (a + 0.11, 1, "linear")) if ghost > 0.9 else keys((a, 0.5), (a + 0.06, 1, "linear")), **soft)]
+    if shade:
+        out.insert(0, Text(f"{id}s", text=s, blur=px * 0.07, opacity=keys((a, 0), (a + 0.12, 0.75, "linear")), **{**soft, "fill": shade, "stroke": shade, "stroke_width": px * 0.09}))
+    return out
+
+
 def written(id: str, shown: Sequence[tuple[str, bool, bool]], rows_n: Sequence[int], at: Sequence[float], *, x: float = W / 2, y: float = 760, w: float = 880, size: float = 92, align: str = "middle", fill: str = "#f6f2ff", accent: str = "#ff3b4e",
-            weight: int = 700, family: str = "Inter", lead: float = 1.12, leave: float | None = None, sound: str | None = "tick", shade: str | None = None) -> Group:
+            weight: int = 700, family: str = "Inter", lead: float = 1.12, leave: float | None = None, sound: str | None = "tick", shade: str | None = None, feel: str | Feel | None = "jolly", enter: str = "jump") -> Group:
     """What `spoken` and the captions `dynamic` draw. shown: (word, in the accent colour, twice as large) for each word; rows_n: the row of each one; at: its second."""
     from vectorframes.captions import measure
 
+    if enter not in ENTRANCES:
+        raise ValueError(f"enter={enter!r}: use {', '.join(ENTRANCES)}")
+    rubber = feeling(feel) if feel is not None else None
     rows = range(max(rows_n) + 1)
     g, hit, sizes = Group(id, x=x, y=y), [], []
     for k in range(len(rows)):
@@ -115,7 +167,12 @@ def written(id: str, shown: Sequence[tuple[str, bool, bool]], rows_n: Sequence[i
         tall = 2.0 if any(b for _, b in part) else 1.0
         sizes.append((min(1.0, w / wide), tall if part else 0.0))
     high = [size * s * t * lead for s, t in sizes]
-    top, settle = -sum(high) / 2, resolve("expo_out")
+    top, ease = -sum(high) / 2, resolve("expo_out")
+    lands = [a + FLIGHT for a in at]
+
+    def settle(v: float) -> float:
+        """How much of its room a word has taken, v seconds after it comes: with rubber it pushes the others too far, and they come back."""
+        return 0.0 if v <= 0 else ease(min(1.0, v / 0.26)) if rubber is None else 1 - math.exp(-17 * v) * (math.cos(math.tau * 2.7 * v) + 0.4 * math.sin(math.tau * 2.7 * v)) if v < 1 else 1.0
     for k in range(len(rows)):
         mine = [(i, *shown[i]) for i in range(len(shown)) if rows_n[i] == k and shown[i][0]]
         fits = sizes[k][0]
@@ -127,7 +184,7 @@ def written(id: str, shown: Sequence[tuple[str, bool, bool]], rows_n: Sequence[i
         def place(t: float, i: int, mine: list = mine, wide: dict = wide, space: float = space) -> float:
             left = total = 0.0
             for j, *_ in mine:
-                grown = (wide[j] + space) * (settle(_u(t, at[j] - 0.02, 0.26)) if j != mine[0][0] and align == "middle" else 1.0)
+                grown = (wide[j] + space) * (settle(t - at[j] + 0.02) if j != mine[0][0] and align == "middle" else 1.0)
                 if j < i:
                     left += grown
                 total += grown
@@ -136,17 +193,32 @@ def written(id: str, shown: Sequence[tuple[str, bool, bool]], rows_n: Sequence[i
         for i, s, hot, big in mine:
             a, px, color = at[i], size * fits * (2 if big else 1), accent if hot else fill
             soft = {"size": px, "weight": weight, "family": family, "fill": color}
-            one = Group(f"{id}_{i}", x=Fn(lambda t, i=i, f=place: f(t, i)), y=Anim([Key(a, mid + px * 0.16), Key(a + 0.2, mid, "expo_out")]), opacity=_shown(a), children=[
-                Text(f"{id}_{i}b", text=s, blur=px * 0.09, opacity=keys((a, 0.95), (a + 0.13, 0, "linear")), **soft), Text(f"{id}_{i}t", text=s, opacity=keys((a, 0.12), (a + 0.11, 1, "linear")), **soft)])
-            if shade:
-                one.children.insert(0, Text(f"{id}_{i}s", text=s, blur=px * 0.07, opacity=keys((a, 0), (a + 0.12, 0.75, "linear")), **{**soft, "fill": shade, "stroke": shade, "stroke_width": px * 0.09}))
-            one.scale(keys((a, 1.5 if big else 1.14), (a + (0.3 if big else 0.18), 1, "expo_out")))
+            if rubber is None:
+                one = Group(f"{id}_{i}", x=Fn(lambda t, i=i, f=place: f(t, i)), y=Anim([Key(a, mid + px * 0.16), Key(a + 0.2, mid, "expo_out")]), opacity=_shown(a), children=_ink(f"{id}_{i}", s, a, px, soft, shade, 0.95))
+                one.scale(keys((a, 1.5 if big else 1.14), (a + (0.3 if big else 0.18), 1, "expo_out")))
+            else:
+                side = 1 if (i + k) % 2 else -1
+                blows = [(lands[j], (0.55 if shown[j][2] else 0.3) / (1 + 0.5 * abs(j - i))) for j in range(len(shown)) if j != i and shown[j][0] and (rows_n[j] == k or shown[j][2])]
+                out = None if leave is None else leave + 0.04 * i / len(shown)
+                letters = list(s) if big and 1 < len(s) <= 12 else [s]
+                one = Group(f"{id}_{i}", x=Fn(lambda t, i=i, f=place: f(t, i)), y=mid, opacity=_shown(a))
+                for n, c in enumerate(letters):                                # the letters of a large word land one behind another
+                    if c == " ":
+                        continue
+                    left = measure("".join(letters[:n + 1]), px, weight, family) - measure(c, px, weight, family) / 2 - wide[i] / 2
+                    move = _body(rubber, "slam" if big else enter, lands[i] + 0.024 * n, px, side if len(letters) == 1 else (1 if n % 2 else -1), blows, out)
+                    late = a + 0.024 * n
+                    one.add(Group(f"{id}_{i}_{n}", x=Fn(lambda t, m=move, x0=left: x0 * (1 + 0.6 * (m(t)[3] - 1)) + m(t)[0]), y=Fn(lambda t, m=move: m(t)[1]), rotation=Fn(lambda t, m=move: m(t)[2]), scale_x=Fn(lambda t, m=move: m(t)[3]), scale_y=Fn(lambda t, m=move: m(t)[4]),
+                                  opacity=_shown(late), children=_ink(f"{id}_{i}_{n}", c, late, px, soft, shade, 0.5)))
             g.add(one)
             if sound:
-                hit.append(Hit(max(0.0, a), "thump" if big else sound, W / 2, 0.55 if big else 0.3))
+                hit.append(Hit(max(0.0, a if rubber is None else lands[i]), "thump" if big else sound, W / 2, 0.55 if big else 0.3))
     if leave is not None:
-        g.opacity, g.scale_x = keys((leave, 1), (leave + 0.13, 0, "linear")), keys((leave, 1), (leave + 0.13, 0.94, "in"))
-        g.scale_y = g.scale_x
+        if rubber is None:
+            g.opacity, g.scale_x = keys((leave, 1), (leave + 0.13, 0, "linear")), keys((leave, 1), (leave + 0.13, 0.94, "in"))
+            g.scale_y = g.scale_x
+        else:
+            g.opacity = keys((leave + 0.1, 1), (leave + 0.16, 0, "linear"))
     return heard(g, *hit)
 
 
