@@ -8,16 +8,17 @@ The user sent a vertical video of @santi_siciliano (51.4 s, 720x1280, 30 fps): a
 - Sheets at 2 to 5 frames a second of the straightened film.
 
 ## What it measures
-| | Reference, screen straightened |
-|---|---|
-| Frames that move | 95 % |
-| Fast movement | 31 % |
-| Longest rest | 0.30 s |
-| Strikes | 42, one every 1.23 s |
-| Clean cuts | 13 |
-| Strikes that are heard | 43 % (by chance: 39 %) |
-| Loudness | -14.4 LUFS, range 4.8, peak -0.2 dB |
-| Song | 175.4 bpm |
+| | Reference, screen straightened | `examples/reportage.py` |
+|---|---|---|
+| Frames that move | 95 % | 99 % |
+| Fast movement | 31 % | 39 % |
+| Longest rest | 0.30 s | 0.10 s |
+| Strikes | 42, one every 1.23 s | 42, one every 1.22 s |
+| Clean cuts | 13 | 5 |
+| Strikes that are heard | 43 % (by chance: 39 %) | 43 % (by chance: 29 %) |
+| Loudness | -14.4 LUFS, range 4.8, peak -0.2 dB | -14.1 LUFS, range 1.8, peak -1.8 dB |
+| Width of the sound | -1.0 dB | -10.8 dB: much narrower |
+| Song | 175.4 bpm | the same one |
 
 The reference has nearly no effects of its own: what was separated as effects stays at -53 LUFS, and its strikes are heard no more than by chance. Its energy in the ear is voice and song. Ours gives each strike a sound.
 

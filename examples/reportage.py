@@ -147,8 +147,8 @@ s5 = Scene("sola", long[5], "#2a1f5c", [
     heard(perform(bench, Stop(0, 0, 1000), Stop(0.34, 0, 190), feel="jolly"), Hit(0.34, "thump")),
     animate(rocket("rk5", 170, x=860, y=1280, fire=0.0), pop(at=0.5), breathe()),
     say("t5", 5, "Lo hace / una *sola* *persona*", y=420, size=104, accent=YELLOW, leave=T("desde", 5) - 0.02),
-    say("t5b", 5, "desde hace más de", y=330, size=76, after=1.0),
-    odometer("yr", "365", T("más", 5) - 0.1, dur=0.5, size=330, y=540, fill=YELLOW), say("t5c", 5, "un= año=DÍAS~Y~MÁS", y=745, size=82, after=1.7)])
+    say("t5b", 5, "desde hace más de", y=300, size=76, after=1.0),
+    odometer("yr", "365", T("más", 5) - 0.1, dur=0.5, size=330, y=500, fill=YELLOW), say("t5c", 5, "un= año=DÍAS~Y~MÁS", y=692, size=82, after=1.7)])
 
 # 6 - how they took it
 sad, tired = T("decepcionado", 6), T("estresado", 6)
