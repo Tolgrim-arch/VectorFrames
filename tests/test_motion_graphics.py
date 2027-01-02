@@ -30,7 +30,7 @@ def test_a_person_does_not_say_the_name(request_, tools):
 def test_a_dynamic_project_is_wired_and_a_calm_one_is_not(tmp_path):
     lively, calm = (new_project(tmp_path, n, request=r) for n, r in (("a", "un short dinámico sobre Tetris"), ("b", "un short sobre Tetris")))
     assert "join(composition.scenes" in (lively / "video.py").read_text() and "score(design" in (lively / "sound_design.py").read_text()
-    assert 'CAPTIONS = "kinetic"' in (lively / "look.py").read_text()
+    assert 'CAPTIONS = "dynamic"' in (lively / "look.py").read_text()
     assert "kinetic" not in (calm / "video.py").read_text()
     for f in ("video.py", "sound_design.py"):
         compile((lively / f).read_text(), f, "exec")

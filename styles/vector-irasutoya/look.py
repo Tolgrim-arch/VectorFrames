@@ -73,8 +73,8 @@ W, H, FLOOR = 1080, 1920, 1500            # FLOOR: where people stand, above the
 PALETTE = {"pink": "#e8808a", "sky": "#6fa8d6", "leaf": "#7fb77e", "sun": "#f0b95a", "lilac": "#a78bc4", "navy": "#46525c", "cream": "#fdf3dd", "blush": "#fdeef0", "ice": "#e6f3fb", "ink": "#4a4048"}
 INK = PALETTE["ink"]
 
-CAPTIONS = "clean"
-CAPTION_OPTIONS = {"size": 66, "weight": 800, "family": FONT, "color": INK, "active": "#d9405a", "plate": "#ffffff", "plate_opacity": 0.94}
+CAPTIONS = "dynamic"                      # what the voice says, as the layout, over the people (dynamic_text.py)
+CAPTION_OPTIONS = {"family": FONT, "weight": 800}
 TEXT_STYLE = {"size": 92, "weight": 800, "color": INK, "y": 330, "family": FONT}
 
 

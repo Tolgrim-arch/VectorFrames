@@ -22,7 +22,7 @@ For videos that must hook by pure movement: lists, curiosities, games, repositor
 ## Ready to copy
 ```python
 from vectorframes import Composition, Scene
-from vectorframes.captions import caption_elements
+from vectorframes.dynamic_text import dynamic_text
 from vectorframes.kinetic import backdrop, balloon, flip, join, letters, odometer, punch_in, type_wall
 
 a = Scene("hook", 1.6, background="#ffd22e", elements=[backdrop("b", "burst"), balloon("t", "TETRIS", 0.05, color="#2745ff")])
@@ -31,7 +31,7 @@ c = Scene("word", 1.5, background="#2745ff", elements=[type_wall("w", "¿SEGURO?
 flip(b, (1.4, "#ff4b3a"))                         # 1. the whole colour changes on a word
 punch_in(b, (0.9, 1.35, 540, 700), (1.4, 1))      # 2. the camera jumps to the figure and back
 composition = Composition(scenes=join([a, b, c], "whip:left", "zoom"), shutter=0.8)     # 3. joins, and the blur of a real camera
-composition.overlay(*caption_elements(words, "kinetic"))                                # small captions; the next words are seen dimmed
+dynamic_text(composition, words)                  # 4. the words of the voice, by themselves. at={"hook": None} where a scene writes what is said; small captions: caption_elements(words, "kinetic")
 ```
 Sound, in sound_design.py: `from vectorframes.kinetic_sound import score` and `score(design, composition)`. Every piece knows when it strikes and how that sounds: **do not write those cues by hand**.
 

@@ -474,7 +474,12 @@ class Storyboard:
             sc.add(*self._curtains(k, width, height))
             comp.add(sc)
         if captions and self.words:
-            comp.overlay(*caption_elements(self.words, captions, until=comp.duration, **(caption_options or {})))
+            if captions == "dynamic":
+                from vectorframes.dynamic_text import dynamic, scenes_of
+
+                comp.overlay(*dynamic(self.words, scenes=scenes_of(comp, [b.id for b in self.beats if any(c.note not in ("bottom", "center") for c in b.text)]), until=comp.duration, **(caption_options or {})))
+            else:
+                comp.overlay(*caption_elements(self.words, captions, until=comp.duration, **(caption_options or {})))
         return comp
 
     def score(self):

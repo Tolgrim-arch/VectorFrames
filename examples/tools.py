@@ -51,6 +51,7 @@ from vectorframes.charts import bars
 from vectorframes.deform import squash, wave
 from vectorframes.destruction import Destruction
 from vectorframes.drawing import contact
+from vectorframes.dynamic_text import dynamic
 from vectorframes.faults import fault
 from vectorframes.irasuto_cast import saved
 from vectorframes.irasuto_props import cane
@@ -168,6 +169,9 @@ HEART = "M0 290C-120 190 -330 70 -330 -110C-330 -230 -240 -290 -160 -290C-80 -29
 show("metamorfosis", Path("shape", x=540, y=540, d=STAR, to=HEART, morph=keys((0.5, 0), (1.1, 1, "smooth"), (2.1, 1), (2.7, 0, "smooth")), fill=GOLD), background=INK)
 
 said = [Word("Tu", 0.1, 0.3), Word("disco", 0.3, 0.7), Word("no", 0.7, 0.95), Word("está", 0.95, 1.2), Word("LLENO.", 1.2, 1.7, pause_after=0.2), Word("Está", 1.9, 2.1, 1), Word("sucio.", 2.1, 2.7, 1)]
+told = [Word(w, a, a + 0.2, pause_after=p) for w, a, p in (("Steam", 0.1, 0), ("se", 0.4, 0), ("queda", 0.55, 0), ("con", 0.85, 0), ("el", 1.0, 0), ("30%", 1.1, 1.0))]
+show("texto-dinamico", kinetic.backdrop("tdb", "burst", opacity=0.3), Group("td", children=dynamic(told, y=540)), background="#2745ff")
+
 show("subtitulos-vivos", Group("cap", x=90, y=-580, children=caption_elements(said, "bold_pop")), background="#33465f")
 
 show("imagenes-reales", Rect("frame", x=360, y=480, w=560, h=560, r=24, fill="#ffffff", rotation=-4), Picture("photo", src=ASSETS / "potion.png", w=350, x=360, y=480, rotation=-4), sprite("slime", ASSETS / "slime_30x20.png", px=15, x=770, y=loop((0, 800), (0.35, 700, "out"), (0.7, 800, "in"))), background="#a8c686")

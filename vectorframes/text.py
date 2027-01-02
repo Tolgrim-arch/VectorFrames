@@ -6,7 +6,8 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
-_WORD = re.compile(r"[\wÀ-ÿ'’]+(?:[-/][\wÀ-ÿ]+)*", re.UNICODE)
+# a figure is one word with its sign: 30%, 14,8, $4.99, 1.000.000
+_WORD = re.compile(r"[$€£]?\d+(?:[.,]\d+)*(?:\s?%|[$€£]|(?![\w'’/-]))|[\wÀ-ÿ'’]+(?:[-/][\wÀ-ÿ]+)*", re.UNICODE)
 _DIRECTION = re.compile(r"\[[^\]]*\]")  # stage directions such as [pausa breve]
 _VOWELS = "aeiouáéíóúüy"
 _STRONG = "aeoáéíóú"
@@ -87,6 +88,7 @@ def tokenize_script(script: str) -> list[ScriptWord]:
         elif tok in ",;:—":
             words[-1].pause_after = max(words[-1].pause_after, 0.5)
         else:
+            tok = re.sub(r"\s+", "", tok)
             nw = normalize(tok)
             if nw:
                 words.append(ScriptWord(tok, nw, len(words), sentence, 0.0, q, ex))

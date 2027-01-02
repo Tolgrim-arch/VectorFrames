@@ -49,7 +49,7 @@ def heard_words(src: str | File) -> list[Word]:
     """The words of a voice with their seconds: the .json that `voice lines.txt --test` leaves, or the words.json of a project."""
     rows = json.loads(File(src).read_text(encoding="utf-8"))
     rows = rows["words"] if isinstance(rows, dict) else rows
-    return [Word(r["text"], r["start"], r["end"], r.get("sentence", 0)) for r in rows]
+    return [Word(r["text"], r["start"], r["end"], r.get("sentence", 0), r.get("pause_after", 0.0)) for r in rows]
 
 
 def _bare(s: str) -> str:
@@ -67,15 +67,14 @@ def cue(words: Sequence[Word], phrase: str, since: float = 0.0) -> list[float]:
     raise ValueError(f"nobody says {phrase!r} from {since:g} s on. What is said there: {' '.join(w.text for w in words if w.start >= since - 0.02)[:120]}")
 
 
-def spoken(id: str, text: str, words: Sequence[Word], since: float = 0.0, *, start: float = 0.0, x: float = W / 2, y: float = 760, w: float = 880, size: float = 92, align: str = "middle", fill: str = "#f6f2ff", accent: str = "#ff3b4e",
-           weight: int = 700, family: str = "Inter", lead: float = 1.12, leave: float | None = None, early: float = 0.04, sound: str | None = "tick") -> Group:
+def spoken(id: str, text: str, words: Sequence[Word] | None = None, since: float = 0.0, *, start: float = 0.0, x: float = W / 2, y: float = 760, w: float = 880, size: float = 92, align: str = "middle", fill: str = "#f6f2ff", accent: str = "#ff3b4e",
+           weight: int = 700, family: str = "Inter", lead: float = 1.12, leave: float | None = None, early: float = 0.04, sound: str | None = "tick", shade: str | None = None) -> Group:
     """What the voice says, written by the voice: each word comes into focus on its second and the line makes room for it. It takes the place of captions.
+    For a whole video nothing of this is written by hand: `CAPTIONS = "dynamic"` (dynamic_text.py). Without `words` nobody has to say it: it writes itself from `since`, at the pace of a voice.
 
     text: as it is said, with marks. "/" begins a row; *word* goes in the colour `accent`; ^word is twice as large; "veinte=20" says one thing and writes another ("~" in what is written is a space; "de=" says it and writes nothing).
     since: second of the film from which the phrase is looked for. start: second of the film where the scene begins; `leave`, in seconds of the scene.
-    A row that is wider than `w` gets smaller, so it is always inside. (x, y) is the middle of the block; with align="start", x is its left edge."""
-    from vectorframes.captions import measure
-
+    A row that is wider than `w` gets smaller, so it is always inside. shade: colour of a soft shadow, for a picture that is light and dark. (x, y) is the middle of the block; with align="start", x is its left edge."""
     rows = [r.split() for r in text.split("/") if r.split()]
     said, shown, rows_n = [], [], []
     for k, row in enumerate(rows):
@@ -86,11 +85,29 @@ def spoken(id: str, text: str, words: Sequence[Word], since: float = 0.0, *, sta
             said.append(say)
             shown.append(((show if eq else q).replace("~", " "), hot, big))
             rows_n.append(k)
-    times = cue(words, " ".join(s for s in said if _bare(s)), since)
+    times = paced([s for s in said if _bare(s)], since) if words is None else cue(words, " ".join(s for s in said if _bare(s)), since)
     it = iter(times)
     at = []
     for s in said:                                                             # a sign alone arrives with the word before it
         at.append(next(it) - start - early if _bare(s) else at[-1] if at else times[0] - start - early)
+    return written(id, shown, rows_n, at, x=x, y=y, w=w, size=size, align=align, fill=fill, accent=accent, weight=weight, family=family, lead=lead, leave=leave, sound=sound, shade=shade)
+
+
+def paced(said: Sequence[str], since: float = 0.0) -> list[float]:
+    """Seconds for words that nobody says, at the pace of a voice: a long word takes longer."""
+    out, t = [], since
+    for s in said:
+        out.append(t)
+        t += 0.1 + 0.035 * len(_bare(s)) + (0.18 if s[-1] in ".,;:?!" else 0)
+    return out
+
+
+def written(id: str, shown: Sequence[tuple[str, bool, bool]], rows_n: Sequence[int], at: Sequence[float], *, x: float = W / 2, y: float = 760, w: float = 880, size: float = 92, align: str = "middle", fill: str = "#f6f2ff", accent: str = "#ff3b4e",
+            weight: int = 700, family: str = "Inter", lead: float = 1.12, leave: float | None = None, sound: str | None = "tick", shade: str | None = None) -> Group:
+    """What `spoken` and the captions `dynamic` draw. shown: (word, in the accent colour, twice as large) for each word; rows_n: the row of each one; at: its second."""
+    from vectorframes.captions import measure
+
+    rows = range(max(rows_n) + 1)
     g, hit, sizes = Group(id, x=x, y=y), [], []
     for k in range(len(rows)):
         part = [(s, b) for (s, _, b), r in zip(shown, rows_n, strict=True) if r == k and s]
@@ -121,6 +138,8 @@ def spoken(id: str, text: str, words: Sequence[Word], since: float = 0.0, *, sta
             soft = {"size": px, "weight": weight, "family": family, "fill": color}
             one = Group(f"{id}_{i}", x=Fn(lambda t, i=i, f=place: f(t, i)), y=Anim([Key(a, mid + px * 0.16), Key(a + 0.2, mid, "expo_out")]), opacity=_shown(a), children=[
                 Text(f"{id}_{i}b", text=s, blur=px * 0.09, opacity=keys((a, 0.95), (a + 0.13, 0, "linear")), **soft), Text(f"{id}_{i}t", text=s, opacity=keys((a, 0.12), (a + 0.11, 1, "linear")), **soft)])
+            if shade:
+                one.children.insert(0, Text(f"{id}_{i}s", text=s, blur=px * 0.07, opacity=keys((a, 0), (a + 0.12, 0.75, "linear")), **{**soft, "fill": shade, "stroke": shade, "stroke_width": px * 0.09}))
             one.scale(keys((a, 1.5 if big else 1.14), (a + (0.3 if big else 0.18), 1, "expo_out")))
             g.add(one)
             if sound:

@@ -252,6 +252,12 @@ class Captions:
 
 def caption_elements(words: list[Word], style: str | CaptionStyle = "bold_pop", *, keywords: list[str] | None = None,
                      until: float | None = None, **overrides) -> list[Element]:
+    if style == "dynamic":
+        from vectorframes.dynamic_text import dynamic
+
+        return dynamic(words, keywords=keywords, until=until, **overrides)
+    if isinstance(style, str) and style not in PRESETS:
+        raise ValueError(f"there are no captions {style!r}: use dynamic, {', '.join(PRESETS)}")
     st = PRESETS[style] if isinstance(style, str) else style
     if overrides:
         st = replace(st, **overrides)

@@ -46,7 +46,7 @@ A **tool** is one thing inside the video. A [**style**](#styles-ask-for-a-look-b
 | Places | [Escenario en Perspectiva · Naturaleza Viva · Paisaje Píxel](#places) |
 | To tell what happened | [Línea de Tiempo en Camino · en Cinta · en Sendero · en Horizonte · en Épocas](#línea-de-tiempo) |
 | To explain | [Nombres y Globos · Gráficos Animados · Pantallas y Terminal · Vista Isométrica](#to-explain) |
-| Text and shapes | [Texto en Piezas · Subtítulos Vivos · Metamorfosis](#text-and-shapes) |
+| Text and shapes | [Texto Dinámico](#texto-dinámico) · [Texto en Piezas · Subtítulos Vivos · Metamorfosis](#text-and-shapes) |
 | Surface and energy | [Partículas · Hecho a Mano · Texturas de Imprenta · Filtro Dithering](#surface-and-energy) |
 | Real things | [Imágenes Reales · Logo Vectorial](#real-things) |
 | Sound | [Música Original · Efectos de Sonido](#sound) |
@@ -670,6 +670,15 @@ They keep their hair, clothes and colours in every video. Ask for them by their 
 | <img src="docs/images/tools/graficos-animados.gif" width="260" alt="Bars grow for four programming languages"> | <img src="docs/images/tools/pantallas-y-terminal.gif" width="260" alt="A terminal types git push and a phone rises"> | <img src="docs/images/tools/vista-isometrica.gif" width="260" alt="A chip rises from a board and is named"> |
 | Bars, lines, shares, gauges, networks with traffic and git histories, true to the numbers. | Phones, windows and a terminal that types. | Solids seen from above that come apart, with measures and names. |
 | *"Usa los Gráficos Animados para comparar los lenguajes"* | *"Muestra el comando en Pantallas y Terminal"* | *"Desarma la consola en Vista Isométrica"* |
+
+### Texto Dinámico
+*(dynamic text)* What the voice says is the layout of the Short. Each word comes into focus when it is said, the line makes room for it, one word goes in colour and the figures are large. Every new project with a voice already has it: nobody writes, times or places anything.
+
+<img src="docs/images/tools/texto-dinamico.gif" width="260" alt="Steam se queda con el 30% appears word by word, the figure twice as large">
+
+> *"Hazme un short sobre Steam con Texto Dinámico"*
+
+`CAPTIONS = "dynamic"` in `look.py`, or `dynamic_text(composition, words)` in a film of one file ([`dynamic_text.py`](vectorframes/dynamic_text.py)).
 
 ### Text and shapes
 | Texto en Piezas | Subtítulos Vivos | Metamorfosis |

@@ -126,6 +126,7 @@ TOOLS = (
     Tool("Texto en Piezas", ("text in pieces", "texto animado", "split text", "contador animado"), "vectorframes.motion.SplitText", "letters, words or lines that move on their own, typing, and figures that roll",
          (*_KIT, "`vectorframes.motion`")),
     Tool("Metamorfosis", ("morphing", "morph"), "Path(d=, to=, morph=)", "one shape turns into another", (*_KIT, "Morphing"), True),
+    Tool("Texto Dinámico", ("dynamic text", "texto de la voz", "texto que escribe la voz", "texto como el de xqc"), 'CAPTIONS = "dynamic" in look.py', "what the voice says is the layout: each word comes into focus when it is said, with its rows, colours and large figures made by the tool; a new project already has it. In a film of one file: `dynamic_text(composition, words)`", (*_API, "")),
     Tool("Subtítulos Vivos", ("live captions", "subtitulos animados", "kinetic captions"), "CAPTIONS in look.py", "captions word by word on the voice, with emphasis: `bold_pop`, `clean`, `neon`, `kinetic`", (*_API, "")),
     Tool("Imágenes Reales", ("real pictures", "real images"), "vectorframes.Picture, vectorframes.sprite", "screenshots, photographs and sprites inside the video", (*_API, ""), True),
     Tool("Logo Vectorial", ("vector logo", "logo svg"), "vectorframes.svgfile.load_svg", "a real SVG logo whose parts move, change colour or come apart", (*_DRAW, "`vectorframes.svgfile`")),

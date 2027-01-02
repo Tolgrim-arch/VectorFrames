@@ -9,6 +9,8 @@ For a voice that tells something that happened: a controversy, a launch, a case,
 
 **What it is made of** (measured in a reference: `docs/research/REPORTAGE.md`): a picture idea for each phrase of 1 to 3 s; no captions, because each word is part of the layout and comes in focus when it is said; a dark frame between two full of colour; squares as the matter of everything.
 
+**Only the text?** It needs none of this: `CAPTIONS = "dynamic"` in look.py (a new project has it), or `dynamic_text(composition, words)` in a film of one file, writes the whole voice by itself. `spoken` is for a phrase that you want to direct by hand; without `words` it also works in a film without a voice: `spoken("t", "se *acabó*", since=0.4)`.
+
 ## 1. The seconds first
 With a song that leads and a test voice, write the phrases on the accents of the song and each one falls there:
 ```

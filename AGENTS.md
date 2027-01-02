@@ -76,7 +76,7 @@ rounds, save it: `python -m vectorframes lessons add "<instruction>" --stage <st
 The default mode is `autonomous`: nobody approves scripts, storyboards or scenes. You review them with
 `critique <slug> <gate>`, correct the defects and go on. Do not ask the user for creative decisions. They only provide
 the voice, and work continues while it arrives. brief.md changes to `assisted` or `supervised` only if the user asks.
-Never use a paid or online voice service for a final video; a local engine is used only if the user configured it.
+Never use a paid or online voice service for a final video; a local engine, only if the user configured it.
 `voice <slug> --test` (edge-tts, online) exists for tests and benchmarks: timing a script, trying boards or animation, draft renders.
 
 ## Music in three commands
@@ -91,7 +91,7 @@ python -m vectorframes music new <slug> --like <mood>    # no mood fits: write c
 Then `python -m vectorframes mix <slug>` joins voice, music and effects; without a recording, `music preview <slug>` gives an MP3.
 
 ## What the apps cover
-Free in TikTok, Reels and Shorts: x 120-960, y 288-1248, and under y 840 only up to x 780 (`vectorframes/platforms.py`). Captions and titles go there alone: give them no `y`.
+Free in TikTok, Reels and Shorts: x 120-960, y 288-1248, and under y 840 only up to x 780 (`vectorframes/platforms.py`). Titles and the voice's words (`CAPTIONS = "dynamic"`) go there: no `y`.
 Before delivering, `python -m vectorframes safe <project | mp4 | picture>` and open its image.
 
 ## Engineering rules

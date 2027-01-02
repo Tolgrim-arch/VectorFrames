@@ -129,8 +129,8 @@ Change it only if the user asks. Review rounds and minutes are per gate. -->
     "look.py": '''"""Look of {name}: art.md as code. The styleframes and every scene use these pieces, so nothing is designed twice."""
 
 PALETTE = {{}}          # "name": "#rrggbb", the ones in art.md
-CAPTIONS = "clean"     # a preset of vectorframes.captions, or None for a video without captions
-CAPTION_OPTIONS = {{}}  # y, size, family, weight, color, active, plate...
+CAPTIONS = "dynamic"   # the words of the voice as the layout, at the top: nothing to write. Or small captions ("clean", "kinetic"), or None
+CAPTION_OPTIONS = {{}}  # dynamic: accent, keywords, family, at={{"scene": {{"y": 1060}}, "other scene": None}} (dynamic_text.py)
 TEXT_STYLE = {{}}       # on-screen text from the storyboard: size, weight, family, color, y, x, align, plate, enter
 
 # Reusable pieces: functions that return elements, e.g. def horizon(id, y): ...
@@ -192,7 +192,6 @@ if __name__ == "__main__":
 # What a video with the motion graphics of `vf-kinetic`, `vf-elastic` and `vf-lyrics` always needs: nobody should have to remember it.
 LIVELY = ("edicion-cinetica", "movimiento-elastico", "letra-viva", "edicion-reportaje")
 _WIRES = {
-    "look.py": ('CAPTIONS = "clean" ', 'CAPTIONS = "kinetic" '),
     "video.py": ("composition.audio =", """
 # Motion graphics (vf-kinetic). In storyboard.md the transitions are `cut`. Here, in this order: flip(composition.scenes[i], ...), punch_in(composition.scenes[i], ...), and then join.
 composition.scenes = join(composition.scenes, "whip:left", "zoom", "whip:up", "flood")  # one for each cut, or fewer that take turns; a scene lasts 0.5 s or more
@@ -205,12 +204,12 @@ if __name__ =="""),
 
 
 def wire(project: str | Path) -> bool:
-    """Give a project that is still as `new` left it the joins, the shutter, the captions and the sound of motion graphics."""
+    """Give a project that is still as `new` left it the joins, the shutter and the sound of motion graphics."""
     d, done = Path(project), False
     for fn, (old, new) in _WIRES.items():
         f = d / fn
         text = f.read_text(encoding="utf-8") if f.is_file() else ""
-        if fn != "look.py" and ("def " in text or "kinetic" in text) or text.count(old) != 1:
+        if ("def " in text or "kinetic" in text) or text.count(old) != 1:
             continue
         text = text.replace(old, new.lstrip("\n") if fn != "video.py" else new)
         if fn == "video.py":
