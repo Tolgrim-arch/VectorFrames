@@ -308,18 +308,46 @@ def _measured(proj: Path, gate: str) -> list[str]:
     return out
 
 
-def _music(a: argparse.Namespace) -> int:
-    from vectorframes import music, sfx, story
+def _write_audio(name: str, left: list[float], right: list[float]) -> None:
+    from vectorframes import sfx
     from vectorframes.audio import convert
 
+    out = Path(name)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    wav = out if out.suffix.lower() == ".wav" else out.with_suffix(".tmp.wav")
+    sfx.write_wav(wav, left, right)
+    if wav != out:
+        convert(wav, out)
+        wav.unlink()
+    print(out)
+
+
+def _music(a: argparse.Namespace) -> int:
+    from vectorframes import music, story
+
     action, name = a.action, a.name
-    if action not in ("list", "set", "check", "preview", "render", "new", "analyze", "audition"):  # `music tension`, `music my-video`, `music my-video tension`
+    if action not in ("list", "set", "check", "preview", "render", "new", "analyze", "audition", "play"):  # `music tension`, `music my-video`, `music my-video tension`
         action, name, a.mood = ("render", a.action, a.mood) if a.action in music.MOODS else ("set" if a.name else "check", a.action, a.name)
     if action == "list":
         for k, m in music.MOODS.items():
             print(f"{k:12s} {m.bpm:4.0f} bpm  {m.use}")
         print("\nUse one: python -m vectorframes music set <project> <mood>\nHear one: python -m vectorframes music render <mood> -o sample.mp3\n"
-              "Write your own: python -m vectorframes music new <project> --like <mood>   (chords, melody and drums in song.md)")
+              "Write your own: python -m vectorframes music new <project> --like <mood>   (chords, melody and drums in song.md)\n"
+              'Play a keyboard: python -m vectorframes music play "C4:4 E4:4 G4:8 ; C2:16" --instrument grand -o keys.mp3   (notes or chords; `music play` lists the pianos)')
+        return 0
+    if action == "play":
+        from vectorframes import studio
+
+        if not name:
+            for k, what in studio.KEYBOARDS.items():
+                print(f"{k:12s} {what}")
+            print('\npython -m vectorframes music play "Do4:2 Mi4:2 Sol4+Do5:4 Am:8 ; C2:16" --instrument grand --bpm 90 --pedal -o keys.mp3\n'
+                  "C4 or Do4 is a note, Am a chord, + joins notes, :4 is a beat (sixteenths), - a rest, ; the other hand")
+            return 0
+        from vectorframes import keyboard
+
+        y = keyboard.play(name, a.instrument, bpm=a.bpm or 100.0, pedal=a.pedal, strength=a.strength)
+        _write_audio(a.out or f"{a.instrument}.wav", y[:, 0].tolist(), y[:, 1].tolist())
         return 0
     if action in ("new", "analyze", "audition"):
         return _music_lab(a, action, name)
@@ -331,13 +359,7 @@ def _music(a: argparse.Namespace) -> int:
         except ValueError:
             raise ValueError(f"--parts {a.parts!r}: write start:intensity pairs, as in 0:1,8:0,9.5:3") from None
         score = music.Score(_mood(name), parts, bpm=a.bpm, transpose=a.transpose, seed=a.seed or 1)
-        out = Path(a.out or f"{Path(name).stem}.wav")
-        wav = out if out.suffix.lower() == ".wav" else out.with_suffix(".tmp.wav")
-        sfx.write_wav(wav, *score.render(a.duration))
-        if wav != out:
-            convert(wav, out)
-            wav.unlink()
-        print(out)
+        _write_audio(a.out or f"{Path(name).stem}.wav", *score.render(a.duration))
         return 0
     proj = resolve_project(name)
     if action == "set":
@@ -689,7 +711,7 @@ def _main(argv: list[str] | None = None) -> int:
     sx.add_argument("--seed", type=int)
     sx.add_argument("--pitch", type=float, default=0.0)
     sx.add_argument("--length", type=float, default=1.0)
-    mu = sub.add_parser("music", help="original music: list | set <project> <mood> | check | preview | render <mood|song.md> | new | analyze | audition")
+    mu = sub.add_parser("music", help="original music: list | set <project> <mood> | check | preview | render <mood|song.md> | new | analyze | audition | play \"C4 E4 G4\" (a piano or keyboard)")
     mu.add_argument("action", nargs="?", default="list", help="list, set, check, preview or render; a project alone means check, a mood alone means render")
     mu.add_argument("name", nargs="?", help="project, or mood for render")
     mu.add_argument("mood", nargs="?", help="for set: the mood, or \"none: why\"")
@@ -703,6 +725,9 @@ def _main(argv: list[str] | None = None) -> int:
     mu.add_argument("--ending", default="", choices=["", "resolve", "cut"], help="set: a chord that rings, or a dry stop")
     mu.add_argument("--like", default="", help="new: the mood the song starts from")
     mu.add_argument("--seeds", type=int, default=4, help="audition: how many melodies")
+    mu.add_argument("--instrument", default="grand", help="play: grand, felt, piano, epiano, synth_keys, organ or clav")
+    mu.add_argument("--pedal", action="store_true", help="play: the notes ring on")
+    mu.add_argument("--strength", type=float, default=0.7, help="play: how hard the keys are struck, 0.1 to 1")
     mx = sub.add_parser("mix", help="voice, music and effects of a project into mix.m4a")
     mx.add_argument("project")
     nw = sub.add_parser("new", help="scaffold a video project (brief, script, storyboard, video.py, sound_design.py)")

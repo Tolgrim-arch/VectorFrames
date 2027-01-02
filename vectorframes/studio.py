@@ -167,6 +167,72 @@ def _super(hz, sec, vel, side):
     return synth.band(x, 180, 3800 + 4200 * vel, 0.6) * _adsr(len(t), 0.006, 0.7, 0.75, 0.14)
 
 
+# keyboards: what a hand plays. `vectorframes/keyboard.py` plays written notes on them
+def _strings_of(hz, t, vel, *, tilt, damp, stiff, knock, hammer):
+    """Struck strings: partials a little sharp, three strings almost in tune (so the note falls fast and then sings), and the knock of the hammer."""
+    low = math.log2(hz / 261.63)                                         # octaves from the middle C: high notes are poorer and die sooner
+    count = max(1, min(28, int(11000 / hz)))
+    bright = tilt * (0.72 + 0.28 * vel) ** (1 + 0.5 * max(0, low))
+    x = np.zeros_like(t)
+    for h in range(1, count + 1):
+        f = hz * h * math.sqrt(1 + stiff * 2 ** (1.1 * low) * h * h)
+        if f > 15000:
+            break
+        level = bright ** (h - 1) / h**0.55 * (0.25 + abs(math.sin(math.pi * h * hammer)))
+        fall = damp * 2 ** (0.75 * low) * (1 + 0.32 * (h - 1))
+        for cents, share in ((0, 0.5), (0.9, 0.3), (-1.3, 0.2)):
+            x += level * share * np.sin(math.tau * f * 2 ** (cents / 1200) * t + h * 1.3) * (0.62 * np.exp(-t * fall * 3.2) + 0.38 * np.exp(-t * fall * 0.62))
+    k = min(len(t), int(0.06 * SR))
+    wood = synth.band(np.random.default_rng(13).uniform(-1, 1, k), 120, 1100 + 1900 * vel, 0.5) * np.exp(-t[:k] * 75)
+    x[:k] += knock * (0.35 + vel) * wood
+    return x
+
+
+def _grand(hz, sec, vel, side):
+    """A concert grand: deep, it rings as long as the key is held."""
+    t = _t(min(sec + 0.32, 9.0))
+    return _strings_of(hz, t, vel, tilt=0.88, damp=0.95, stiff=0.00035, knock=0.5, hammer=0.123) * _adsr(len(t), 0.0015, 9, 1, 0.3)
+
+
+def _felt(hz, sec, vel, side):
+    """An upright with felt over the strings: near, soft, with the wood of the keys."""
+    t = _t(min(sec + 0.45, 7.0))
+    return _strings_of(hz, t, vel * 0.6, tilt=0.52, damp=1.3, stiff=0.0005, knock=0.9, hammer=0.16) * _adsr(len(t), 0.007, 9, 1, 0.42)
+
+
+def _synth_keys(hz, sec, vel, side):
+    """The electronic keyboard of the eighties: a glassy attack over two warm saws."""
+    t = _t(min(sec + 0.35, 6.0))
+    glass = np.sin(math.tau * hz * t + (0.5 + 1.5 * vel) * np.exp(-t * 7) * np.sin(math.tau * hz * 2 * t))
+    if hz * 7 < 16000:
+        glass += 0.3 * vel * np.sin(math.tau * hz * 7 * t) * np.exp(-t * 16)
+    warm = _saws(hz, t, (-7, 2 * side, 7), 0.19 * (side + 2), 6000)
+    warm = synth.band(warm, 120, 900 + 500 * vel, 0.5) + 0.5 * synth.band(warm, 120, 4200, 0.5) * np.exp(-t * 5)
+    return (0.75 * glass * np.exp(-t * 1.3) + 0.6 * warm) * _adsr(len(t), 0.003, 1.6, 0.5, 0.3)
+
+
+def _organ(hz, sec, vel, side):
+    """An electric organ through its turning speaker: it never fades while the key is down."""
+    t = _t(sec + 0.09)
+    turn = math.tau * 6.3 * t + 1.6 * side
+    x = np.zeros_like(t)
+    for ratio, level in ((0.5, 0.55), (1, 1.0), (1.5, 0.45), (2, 0.6), (3, 0.32), (4, 0.22), (6, 0.08), (8, 0.12)):        # the drawbars
+        if hz * ratio < 14000:
+            x += level * np.sin(math.tau * hz * ratio * t + 0.0009 * hz * ratio * np.sin(turn))
+    k = min(len(t), int(0.012 * SR))
+    x[:k] += 0.5 * synth.band(np.random.default_rng(15).uniform(-1, 1, k), 800, 5000) * np.linspace(1, 0, k)                # the click of the contact
+    return np.tanh((0.35 + 0.35 * vel) * x) * (1 + 0.13 * np.cos(turn)) * _adsr(len(t), 0.004, 9, 1, 0.07)
+
+
+def _clav(hz, sec, vel, side):
+    """A clavinet: the nasal, dry keyboard of funk."""
+    t = _t(min(sec + 0.05, 3.0))
+    x = synth.wave("pulse", hz * t, 9000 / hz)
+    m = np.exp(-t * (9 - 4 * vel))
+    x = synth.band(x, 250, 5200, 0.4) * m + synth.band(x, 200, 1300, 0.4) * (1 - m) * 0.8
+    return np.tanh(1.5 * x) * _adsr(len(t), 0.001, 1.1, 0.12, 0.04)
+
+
 # name -> (voice, level, room send, echo send, width of the two sides in a held chord)
 VOICES = {
     "pad": (_pad, 0.30, 0.35, 0.0, True), "strings": (_strings, 0.28, 0.28, 0.0, True), "epiano": (_epiano, 0.42, 0.2, 0.06, False),
@@ -174,6 +240,12 @@ VOICES = {
     "bass": (_bass, 0.23, 0.0, 0.0, False), "bass_pluck": (_bass_pluck, 0.30, 0.02, 0.0, False), "chip": (_chip, 0.30, 0.08, 0.14, False),
     "chip_soft": (_chip_soft, 0.28, 0.1, 0.0, True), "whistle": (_whistle, 0.26, 0.3, 0.2, False),
     "piano": (_piano, 0.34, 0.16, 0.06, False), "brass": (_brass, 0.34, 0.14, 0.04, False), "steel": (_steel, 0.40, 0.24, 0.16, False), "super": (_super, 0.34, 0.2, 0.14, True),
+    "grand": (_grand, 0.40, 0.2, 0.0, False), "felt": (_felt, 0.52, 0.24, 0.0, False), "synth_keys": (_synth_keys, 0.42, 0.22, 0.1, False),
+    "organ": (_organ, 0.34, 0.14, 0.0, True), "clav": (_clav, 0.44, 0.06, 0.05, False),
+}
+KEYBOARDS = {
+    "grand": "concert grand piano", "felt": "soft piano, near and intimate", "piano": "bright upright, of house and pop", "epiano": "electric piano, warm",
+    "synth_keys": "electronic keyboard of the eighties", "organ": "electric organ with a turning speaker", "clav": "clavinet, dry and funky",
 }
 
 

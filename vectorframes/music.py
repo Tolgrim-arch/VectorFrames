@@ -73,8 +73,9 @@ MOODS: dict[str, Mood] = {
                     {"kick": "8.......7.......", "snap": "....8.......8...", "shaker": "4.3.5.3.4.3.5.3."}, {"snap": "....5.......5..."}, swing=0.18),
 }
 
-INSTRUMENTS = ("pad", "strings", "epiano", "marimba", "bell", "pluck", "bass", "bass_pluck", "chip", "chip_soft", "whistle")
-_HELD = ("pad", "strings", "chip_soft")          # in a chord they play twice, one on each side
+INSTRUMENTS = ("pad", "strings", "epiano", "marimba", "bell", "pluck", "bass", "bass_pluck", "chip", "chip_soft", "whistle",
+               "piano", "grand", "felt", "synth_keys", "organ", "clav")
+_HELD = ("pad", "strings", "chip_soft", "organ")          # in a chord they play twice, one on each side
 _PAN = {"arp": 0.45, "melody": 0.08}
 
 

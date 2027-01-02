@@ -14,7 +14,17 @@ Which mood a voiced video needs, and where it rises, is `vf-music`. The clock an
 | pixelbeat (no voice) | `Song(ck, style, sections, root=)` in video.py | `python -m vectorframes mix <slug>` |
 | with a voice | `## Music` in storyboard.md, or `<slug>/song.md` (`music new <slug> --like <mood>`) | `python -m vectorframes music analyze <slug>` |
 
-Instruments are synthesized in `vectorframes/studio.py`: pad, strings, epiano, marimba, bell, pluck, bass, bass_pluck, chip, chip_soft, whistle, piano, brass, steel (drums of the Caribbean), super (a wide, bright saw); real drums, riser, crash.
+Instruments are synthesized in `vectorframes/studio.py`: pad, strings, epiano, marimba, bell, pluck, bass, bass_pluck, chip, chip_soft, whistle, piano, brass, steel (drums of the Caribbean), super (a wide, bright saw), and the keyboards below; real drums, riser, crash.
+
+## Keyboards: a piano or an electronic keyboard
+`grand` (concert piano), `felt` (soft and near), `piano` (bright, pop), `epiano` (electric, warm), `synth_keys` (electronic keyboard of the eighties), `organ`, `clav` (funk). All work as any other instrument: `stab_voice=` and `voices=` of a pulse Style, `Melody instrument:` of song.md.
+To play notes alone (a tune at a piano, a chord under a title, a key for each letter):
+```bash
+python -m vectorframes music play                    # the keyboards and how notes are written
+python -m vectorframes music play "Do4:2 Mi4:2 Sol4+Do5:4 Am:8 ; C2:16" --instrument grand --bpm 90 --pedal -o keys.mp3
+```
+In Python, `keyboard.play(text, "felt", bpm=, pedal=, strength=)` returns the samples. In a film, the file goes in `kinetic_sound.score(files={"keys": "keys.wav"})` with `Hit(2.0, "keys")`.
+Do not use the pedal through a change of chord: two chords would sound at once. Under 200 Hz a phone plays little, so the tune goes from C4 up.
 
 ## What makes it good
 1. **Harmony that moves little and never stops.** Four bars, one chord each, voices going to the nearest note; sevenths for warmth. The pad is the floor: the sound never goes silent (the user's rule).
