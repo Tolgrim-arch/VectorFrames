@@ -344,7 +344,7 @@ def _music(a: argparse.Namespace) -> int:
         print("\nUse one: python -m vectorframes music set <project> <mood>\nHear one: python -m vectorframes music render <mood> -o sample.mp3\n"
               "Write your own: python -m vectorframes music new <project> --like <mood>   (chords, melody and drums in song.md)\n"
               'Play a keyboard: python -m vectorframes music play "C4:4 E4:4 G4:8 ; C2:16" --instrument grand -o keys.mp3   (notes or chords; `music play` lists the pianos)\n'
-              "A big band of the thirties: python -m vectorframes music band swing --seed 3 -o tune.mp3   (`music band` lists its feels)")
+              "A big band of the thirties, or the battle of a game: python -m vectorframes music band swing --seed 3 -o tune.mp3   (`music band` lists its feels)")
         return 0
     if action == "play":
         from vectorframes import studio
@@ -367,16 +367,19 @@ def _music(a: argparse.Namespace) -> int:
             for k, what in bigband.FEELS.items():
                 print(f"{k:12s} {what}")
             print("\npython -m vectorframes music band swing --seed 3 --key D --bpm 225 -o tune.mp3      an original tune, and tune.py with every chord and note, to edit\n"
-                  "python -m vectorframes music band tune.py -o tune.mp3                             the same after your changes")
+                  "python -m vectorframes music band tune.py -o tune.mp3                             the same after your changes (tune.py:other for `other = Band(...)`)\n"
+                  'python -m vectorframes music band battle --theme "A4:2 D5:2 E5:2 F5:4 E5:2 C5:4 D5:8 -:8"     a tune of yours; give it to other feels too: a leitmotif')
             return 0
-        if name.endswith(".py"):
+        file, _, which = name.partition(".py:")
+        if name.endswith(".py") or which:
             import runpy
 
-            band = runpy.run_path(name).get("song")
+            name = f"{file}.py" if which else name
+            band = runpy.run_path(name).get(which or "song")
             if not hasattr(band, "code"):
-                raise ValueError(f"{name} has no `song = Band(...)`: write one with `music band swing -o tune.mp3`, which leaves tune.py")
-            return _write_audio(a.out or f"{Path(name).stem}.wav", *_ready(band)) or 0
-        band = bigband.compose(name, key=a.key, bpm=a.bpm, seed=a.seed or 1, bars=a.bars, loop=a.loop, old=a.old)
+                raise ValueError(f"{name} has no `{which or 'song'} = Band(...)`: write one with `music band swing -o tune.mp3`, which leaves tune.py")
+            return _write_audio(a.out or f"{which or Path(name).stem}.wav", *_ready(band)) or 0
+        band = bigband.compose(name, key=a.key, bpm=a.bpm, seed=a.seed or 1, bars=a.bars, loop=a.loop, old=a.old, theme=a.theme)
         out = Path(a.out or f"{name}.wav")
         _write_audio(str(out), *_ready(band))
         if out.with_suffix(".py").exists():
@@ -747,7 +750,7 @@ def _main(argv: list[str] | None = None) -> int:
     sx.add_argument("--seed", type=int)
     sx.add_argument("--pitch", type=float, default=0.0)
     sx.add_argument("--length", type=float, default=1.0)
-    mu = sub.add_parser("music", help="original music: list | set <project> <mood> | check | preview | render <mood|song.md> | new | analyze | audition | play \"C4 E4 G4\" (a piano or keyboard) | band swing, ragtime or noir (a big band of the thirties)")
+    mu = sub.add_parser("music", help="original music: list | set <project> <mood> | check | preview | render <mood|song.md> | new | analyze | audition | play \"C4 E4 G4\" (a piano or keyboard) | band swing, ragtime, noir (a big band of the thirties), chip or battle (a game)")
     mu.add_argument("action", nargs="?", default="list", help="list, set, check, preview or render; a project alone means check, a mood alone means render")
     mu.add_argument("name", nargs="?", help="project, or mood for render")
     mu.add_argument("mood", nargs="?", help="for set: the mood, or \"none: why\"")
@@ -765,7 +768,8 @@ def _main(argv: list[str] | None = None) -> int:
     mu.add_argument("--key", default="", help="band: the tonic, as in D or Bb")
     mu.add_argument("--bars", type=int, default=0, help="band: length in bars")
     mu.add_argument("--loop", action="store_true", help="band: it closes on itself, without a final chord")
-    mu.add_argument("--old", type=float, default=0.3, help="band: 0 a clean studio, 1 a worn record")
+    mu.add_argument("--old", type=float, help="band: 0 a clean studio, 1 a worn record")
+    mu.add_argument("--theme", default="", help='band: a tune of yours of 2, 4 or 8 bars, "A4:2 D5:2 E5:4 ...", to have the same one in several feels')
     mu.add_argument("--pedal", action="store_true", help="play: the notes ring on")
     mu.add_argument("--strength", type=float, default=0.7, help="play: how hard the keys are struck, 0.1 to 1")
     mx = sub.add_parser("mix", help="voice, music and effects of a project into mix.m4a")

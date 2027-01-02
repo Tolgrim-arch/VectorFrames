@@ -1,6 +1,6 @@
 ---
 name: vf-composing
-description: Use when a video's music must be excellent, a song is written or changed, it must sound like a big band, swing, ragtime or Cuphead, or the music engine grows. Compose, measure, improve.
+description: Use when a video's music must be excellent, a song is written or changed, it must sound like a big band (Cuphead), a game battle (Undertale) or 8 bits, or the music engine grows.
 ---
 
 Run `python -m vectorframes read vf-composing --project <slug>` from the repository root and follow it (without a project,

@@ -332,6 +332,54 @@ def _xylophone(hz, sec, vel, side):
     return x
 
 
+# the battles of role-playing games: a console and a garage band
+def _chip_lead(hz, sec, vel, side):
+    """The voice of an 8-bit hero: a square that thins out after the attack, with a vibrato that comes late."""
+    t = _t(sec + 0.05)
+    depth = 0.007 * np.clip((t - 0.16) * 6, 0, 1)
+    phase = np.cumsum(hz * (1 + depth * np.sin(math.tau * 6 * t))) / SR
+    thin = np.clip(t / 0.05, 0, 1)
+    return (synth.wave("square", phase, 9000 / hz) * (1 - 0.6 * thin) + synth.wave("pulse", phase, 9000 / hz) * 0.6 * thin) * _adsr(len(t), 0.002, 0.3, 0.7, 0.05)
+
+
+def _amp(x, drive):
+    """A valve that clips and the paper of the loudspeaker, which plays neither rumble nor fizz."""
+    x = np.tanh(drive * synth.band(x, 90, 0, 0.5) + 0.12)
+    return synth.band(x - x.mean(), 95, 5400, 0.35)
+
+
+def _guitar_strings(hz, t, ratios, cents):
+    return sum(synth.wave("saw", hz * r * 2 ** (c / 1200) * t + 0.37 * i, 5200 / (hz * r)) * g for i, (r, g, c) in enumerate(zip(ratios, (1, 0.9, 0.55), cents, strict=False)))
+
+
+def _crunch(hz, sec, vel, side):
+    """A power chord (root, fifth, octave) on a distorted guitar; a short one is muted with the palm."""
+    t = _t(sec + 0.05)
+    mute = sec < 0.16 and vel < 0.8
+    x = _guitar_strings(hz, t, (1, 1.498, 2), (3 * side, -2 * side, 4))
+    x = (synth.band(x, 0, 750, 0.5) if mute else x) * np.exp(-t * (16 if mute else 0.9))
+    k = min(len(t), int(0.012 * SR))
+    x[:k] += 0.6 * synth.band(np.random.default_rng(37 + side).uniform(-1, 1, k), 700, 4000) * np.linspace(1, 0, k)
+    return _amp(x, 2.2 + 2.5 * vel) * _adsr(len(t), 0.002, 9, 1, 0.04)
+
+
+def _guitar(hz, sec, vel, side):
+    """One string with distortion, which sings and trembles: the solo."""
+    t = _t(sec + 0.08)
+    bend = 2 ** (-0.9 / 12 * np.exp(-t * 32)) if sec > 0.3 else 1
+    phase = np.cumsum(hz * bend * (1 + 0.009 * np.sin(math.tau * 5.6 * t) * np.clip((t - 0.2) * 5, 0, 1))) / SR
+    return _amp(synth.wave("saw", phase, 6000 / hz) * np.exp(-t * 0.5), 4 + 3 * vel) * _adsr(len(t), 0.004, 9, 1, 0.07)
+
+
+def _slap(hz, sec, vel, side):
+    """An electric bass struck with the thumb."""
+    t = _t(min(sec, 1.2) + 0.05)
+    x = synth.wave("saw", hz * t, 4200 / hz)
+    m = np.exp(-t * (20 - 8 * vel))
+    x = 0.22 * np.sin(math.tau * hz * t) + 1.1 * synth.band(x, 60, 1100, 0.5) * np.exp(-t * 2.5) + 0.9 * synth.band(x, 900, 4500, 0.5) * m
+    return np.tanh(1.5 * x) * _adsr(len(t), 0.001, 9, 1, 0.04)
+
+
 HOW = ("scoop", "fall", "shake", "growl", "swell", "fp")                    # words for the last argument of a wind
 
 
@@ -346,6 +394,7 @@ VOICES = {
     "organ": (_organ, 0.34, 0.14, 0.0, True), "clav": (_clav, 0.44, 0.06, 0.05, False),
     "trumpet": (_trumpet, 0.20, 0.2, 0.0, False), "plunger": (_plunger, 0.20, 0.2, 0.0, False), "trombone": (_trombone, 0.20, 0.2, 0.0, False), "sax": (_sax, 0.20, 0.2, 0.0, False),
     "clarinet": (_clarinet, 0.20, 0.22, 0.0, False), "tuba": (_tuba, 0.20, 0.08, 0.0, False), "upright": (_upright, 0.34, 0.04, 0.0, False),
+    "chip_lead": (_chip_lead, 0.22, 0.12, 0.14, False), "crunch": (_crunch, 0.22, 0.08, 0.0, False), "guitar": (_guitar, 0.22, 0.18, 0.12, False), "slap": (_slap, 0.28, 0.02, 0.0, False),
     "ragtime": (_ragtime, 0.30, 0.14, 0.0, False), "xylophone": (_xylophone, 0.34, 0.2, 0.0, False),
 }
 KEYBOARDS = {
@@ -411,6 +460,17 @@ def _cowbell(rng):
     return synth.band(synth.wave("square", 562 * t, 14) + synth.wave("square", 845 * t, 10), 500, 6000) * np.exp(-t * 15) * np.clip(t * 2500, 0, 1)
 
 
+def _console(rng, sec, fall, hold):
+    """The noise channel of a console: one random level held for a few samples, which is why it is rough and not airy."""
+    t = _t(sec)
+    return np.repeat(rng.choice((-1.0, 1.0), len(t) // hold + 1), hold)[: len(t)] * np.exp(-t * fall) * np.clip((sec - t) * 200, 0, 1)
+
+
+def _chip_kick(rng):
+    t = _t(0.16)
+    return np.clip(1.6 * np.sin(math.tau * np.cumsum(55 + 330 * np.exp(-t * 45)) / SR), -1, 1) * np.exp(-t * 14)
+
+
 # name -> (maker(rng), level, room, pan)
 DRUMS = {
     "kick": (lambda r: synth.kick(0, 0, r), 0.46, 0.0, 0.0), "snare": (lambda r: synth.snare(0, 0, r), 0.36, 0.16, 0.03),
@@ -419,7 +479,8 @@ DRUMS = {
     "tick": (_tick, 0.30, 0.1, 0.3), "crash": (_crash, 0.20, 0.25, 0.0),
     "ride": (lambda r: _metal(r, 0.9, 5.5, 2600, 0.9), 0.16, 0.08, 0.32), "foot_hat": (lambda r: _metal(r, 0.07, 42, 3000, 0.0), 0.34, 0.05, -0.3), "brush": (_brush, 0.34, 0.1, 0.05),
     "tom": (lambda r: _tom(r, 92), 0.40, 0.16, -0.25), "high_tom": (lambda r: _tom(r, 150), 0.36, 0.16, 0.15), "block": (_block, 0.34, 0.14, 0.3), "low_block": (lambda r: _block(r, 610), 0.34, 0.14, 0.2),
-    "cowbell": (_cowbell, 0.26, 0.1, -0.25),
+    "cowbell": (_cowbell, 0.26, 0.1, -0.25), "chip_kick": (_chip_kick, 0.40, 0.0, 0.0), "chip_snare": (lambda r: _console(r, 0.16, 24, 9), 0.17, 0.05, 0.0),
+    "chip_hat": (lambda r: _console(r, 0.04, 90, 3), 0.12, 0.0, 0.2),
 }
 
 

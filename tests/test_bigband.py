@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from vectorframes import studio
-from vectorframes.bigband import FEELS, RANGE, Band, _chords, _voicing, compose
+from vectorframes.bigband import FEELS, RANGE, Band, _chords, _voicing, compose, harmonize
 from vectorframes.cli import main
 from vectorframes.pulse import synth
 from vectorframes.pulse.clock import Clock
@@ -103,3 +103,54 @@ def test_from_the_command_line(tmp_path, capsys):
     assert main(["music", "band", str(tmp_path / "t.py"), "-o", str(tmp_path / "u.wav")]) == 0
     assert (tmp_path / "u.wav").read_bytes() == out.read_bytes()
     runpy.run_path(str(Path(__file__).parents[1] / "examples" / "bigband.py"))
+
+
+# ----------------------------------------------------------------------------- the battles
+MOTIF = "A4:2 D5:2 E5:2 F5:4 E5:2 C5:4 | D5:6 A4:2 -:8"
+
+
+@pytest.mark.parametrize("name", ["chip_lead", "guitar", "slap"])
+def test_the_voices_of_a_game_are_in_tune(name):
+    x = studio.VOICES[name][0](220.0, 1.0, 0.7, 0)[4800:48000]
+    f, at = np.abs(np.fft.rfft(x, 192000)), np.fft.rfftfreq(192000, 1 / studio.SR)
+    near = (at > 205) & (at < 235)
+    assert np.isfinite(x).all() and abs(1200 * np.log2(at[near][f[near].argmax()] / 220)) < 20
+
+
+def test_a_power_chord_has_its_fifth_and_a_soft_short_one_is_muted():
+    crunch = studio.VOICES["crunch"][0]
+    x = crunch(110.0, 1.0, 0.9, 0)
+    f = np.abs(np.fft.rfft(x, 192000))
+    assert f[640:680].max() > 5 * np.median(f[560:800])
+    assert np.square(crunch(110.0, 0.15, 0.5, 0)).sum() < 0.6 * np.square(crunch(110.0, 0.15, 0.95, 0)).sum()
+
+
+def test_a_tune_can_be_played_higher_and_twice():
+    b = band([(0, "guitar A:chip_lead A+2:guitar A-12:strings")], feel="battle")
+    first = {k: v[0].midi for k, v in b._written(0, 4, b.parts[0][2]).items()}
+    assert first == {"A:chip_lead": 74, "A+2:guitar": 76, "A-12:strings": 62} and b.long == 0.5
+    assert _voicing(74, (2, 5, 9), 3, jazz=False) == [74, 69, 65]
+
+
+def test_a_tune_of_yours_gets_its_chords_and_goes_to_every_feel():
+    chords, tonic, minor = harmonize(MOTIF)
+    assert (tonic, minor) == (2, True) and chords.split(" | ")[0] == "Dm"
+    assert harmonize("C5:4 E5:4 G5:4 E5:4 | F5:4 A5:4 C6:8 | G5:4 B5:4 D6:4 B5:4 | C6:16", "ragtime")[1:] == (0, False)
+    for feel in FEELS:
+        b = compose(feel, theme=MOTIF, bars=20)
+        assert [n.midi for n in b.tunes["A"][0]] == [69, 74, 76, 77, 76, 72, 74, 69]
+    assert [n.midi for n in compose("battle", theme=MOTIF, key="E").tunes["A"][0]][:3] == [71, 76, 78]
+    with pytest.raises(ValueError, match="2, 4 or 8"):
+        compose("battle", theme="C4:16")
+
+
+def test_the_last_theme_goes_up_unless_it_loops():
+    assert "A+2:guitar" in compose("battle").parts[-1][2] and "A:guitar" in compose("battle", loop=True).parts[-1][2]
+
+
+def test_a_file_with_several_tunes(tmp_path, capsys):
+    (tmp_path / "t.py").write_text(compose("chip", bars=12).code().replace("song =", "other ="), encoding="utf-8")
+    assert main(["music", "band", f"{tmp_path / 't.py'}:other", "-o", str(tmp_path / "o.wav")]) == 0 and (tmp_path / "o.wav").exists()
+    capsys.readouterr()
+    assert main(["music", "band", str(tmp_path / "t.py")]) == 2
+    runpy.run_path(str(Path(__file__).parents[1] / "examples" / "battle.py"))

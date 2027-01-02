@@ -1,6 +1,6 @@
 ---
 name: vf-composing
-description: Use when a video's music must be excellent, a song is written or changed, it must sound like a big band, swing, ragtime or Cuphead, or the music engine grows. Compose, measure, improve.
+description: Use when a video's music must be excellent, a song is written or changed, it must sound like a big band (Cuphead), a game battle (Undertale) or 8 bits, or the music engine grows.
 ---
 
 # Composing music that is worth hearing
@@ -28,7 +28,7 @@ Do not use the pedal through a change of chord: two chords would sound at once. 
 
 ## A big band of the thirties: swing, ragtime, noir (the sound of Cuphead and of old cartoons)
 ```bash
-python -m vectorframes music band                                     # the three feels and what each is for
+python -m vectorframes music band                                     # the feels and what each is for
 python -m vectorframes music band swing --seed 3 --key D -o tune.mp3  # a whole original tune, and tune.py with every chord, player and note
 python -m vectorframes music band tune.py -o tune.mp3                 # again, after your changes
 ```
@@ -39,6 +39,20 @@ Options: `--bpm`, `--bars` (12 or more), `--loop`, `--old 0..1` (from a clean st
 - One thing in front at a time: a tune, or a solo, with `hits` or `pad` behind. Two tunes together blur.
 - In a film it is its `song`: `song = Band(...)`, then `song --over film.py`. In a video on the beat, the `song` of its Clock. Under a voice: `L, R = band.render()[0].T` and `design.track(0, (L * 0.1, R * 0.1))`.
 - **Write original tunes.** The style of an era is free; the melodies of a game are not: never transcribe them, and do not name a tune as if it were of the game.
+
+## The battles of a game: 8 bits, guitars and a tune that comes back (the sound of Undertale)
+The same command and the same `Band`, with two feels more: `chip` (a first meeting, a comic enemy) and `battle` (a boss, the last fight).
+```bash
+python -m vectorframes music band battle --seed 2 -o boss.mp3
+python -m vectorframes music band chip   --theme "A4:2 D5:2 E5:2 F5:4 E5:2 C5:4 | D5:6 A4:2 -:8" -o meeting.mp3    # your tune (2, 4 or 8 bars); the chords are found
+python -m vectorframes music band battle --theme "(the same)" -o boss.mp3                                           # a leitmotif: also in noir, swing or ragtime
+python -m vectorframes music band examples/battle.py:last -o last.mp3                                                # one tune of a file that has several
+```
+- **The leitmotif is the style**, more than the instruments: one tune per character, and in each scene other players, tempo and harmony. `examples/battle.py` tells a story with one tune: `meeting`, `song` (the fight) and `last`.
+- Players more: `guitar` (the chords; as `A:guitar`, the solo), `arp`, `half` (drums at half speed), and `strings`, `chips`, `chip_lead`, `grand`, `synth_keys`, `bell`. `A+2:guitar` plays the tune two semitones higher; give that part its chords two higher too.
+- `A:strings A:chip_lead A:guitar` is one tune, thicker: first alone, then with two, at the end with three.
+- Shape: riff, tune alone, tune thicker, bridge at half speed (the pity, the doubt), the tune higher. A last fight may begin with the piano alone.
+- Write your own theme. Four repeated notes and a leap up are somebody else's very famous one: stay away from it.
 
 ## What makes it good
 1. **Harmony that moves little and never stops.** Four bars, one chord each, voices going to the nearest note; sevenths for warmth. The pad is the floor: the sound never goes silent (the user's rule).
