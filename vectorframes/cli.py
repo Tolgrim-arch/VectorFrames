@@ -127,6 +127,76 @@ def _draw(a: argparse.Namespace) -> int:
     return 0
 
 
+CHARACTER = """examples:
+    python -m vectorframes character "una doctora mayor, seria, con el pelo corto rosa y gafas" --variants 6
+    python -m vectorframes character "una doctora mayor, seria, con el pelo corto rosa y gafas" --take 3 --save Vera
+    python -m vectorframes character "Vera con abrigo azul y sin gafas"           # from somebody who exists
+    python -m vectorframes character jefe Vera "un niño con gorra roja"            # do they look alike? the whole cast of a video
+    python -m vectorframes character "un programador desconocido"                  # nobody knows their face: dull blue, and a question mark
+    python -m vectorframes character "hombre flaco de pelo largo rubio y barba corta" --set exaggerate.nose=1.3 --like foto.jpg --save "Su Nombre"      # skill vf-characters, caricature
+In a scene: vera = cast("Vera", 540)  (look.py of vector-irasutoya), or saved("Vera", x=540, y=1500, size=1.5) from vectorframes.irasuto_cast in any other style."""
+
+
+def _character(a: argparse.Namespace) -> int:
+    from vectorframes import irasuto_cast as cast
+    from vectorframes import irasuto_creator as creator
+    from vectorframes import preview
+    from vectorframes.irasuto import Irasuto
+    from vectorframes.styles import words
+    from vectorframes.svgfile import svg_text
+
+    if not a.who:
+        kept = ", ".join(json.loads(p.read_text(encoding="utf-8"))["name"] for p in cast.files().values())
+        print("Ready, by role: " + ", ".join(f"{k} ({v[0]})" for k, v in cast.ALIASES.items()) + f"\nKept: {', '.join(k.capitalize() for k in cast.SAVED)}{', ' + kept if kept else ''}\nPictures: styles/vector-irasutoya/images/roles.jpg, wardrobe.jpg\n\n{CHARACTER}")
+        return 0
+    if a.save and (len(a.who) > 1 or a.variants):
+        raise ValueError("--save keeps one person: give one description, and --take K for the variant that you chose")
+    if a.variants and len(a.who) > 1:
+        raise ValueError("--variants is for one description")
+    need("resvg_py", "PIL")
+    found = [creator.describe(a.who[0], k) for k in range(1, a.variants + 1)] if a.variants else [creator.describe(w, a.take) for w in a.who]
+    for one in a.set:
+        key, eq, value = one.partition("=")
+        if not eq:
+            raise ValueError(f"--set {one!r}: write it as key=value, e.g. --set hair=long or --set exaggerate.jaw=1.3")
+        try:
+            value = json.loads(value)
+        except ValueError:
+            pass
+        name, _, inner = key.partition(".")
+        for d in found:
+            d.spec[name] = {**d.spec.get(name, {}), inner: value} if inner else tuple(value) if isinstance(value, list) else value
+    try:
+        for d in found:
+            Irasuto("try", **d.spec)
+    except TypeError as e:
+        raise ValueError(f"--set: {str(e).split(') ')[-1]}; the arguments are in `vectorframes.irasuto.Irasuto`") from None
+    names = [f"--take {k}" for k in range(1, a.variants + 1)] if a.variants else list(a.who)
+    for d, name in list(zip(found, a.who, strict=False)):
+        if d.unknown:
+            print(f"warning: not understood in {name!r}: {', '.join(d.unknown)}. Say it in other words, or add the argument by hand (vf-characters)")
+    crowd = list(zip(names, (d.spec for d in found), strict=True))
+    many = len(crowd) > 1
+    out = Path(a.out) if a.out else Path("build/characters") / f"{words(a.save or a.who[0]).replace(' ', '-')[:40].strip('-')}{'_variants' if a.variants else '_lineup' if many else ''}.png"
+    if many:
+        for line in creator.alike(crowd) if not a.variants else ():
+            print(f"warning: {line}")
+    else:
+        d = found[0]
+        print(f"{'from ' + d.base + chr(10) if d.base else ''}person(\"{words(a.save or 'somebody').replace(' ', '_')}\", 540, {d.code})")
+        if a.save:
+            file = creator.keep(a.save, d.spec, a.who[0])
+            print(f"Kept in {file}: cast(\"{a.save}\", 540) in any project. Commit the file, or it is lost with this machine")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    comp = creator.lineup(crowd) if many else creator.sheet(names[0], found[0].spec)
+    out.write_bytes(preview.svg_png(svg_text(comp, 1.5), 1.0 if many else 0.7))
+    print(f"{out}: open it. " + ("Who is who, only from the black outlines?" if many else "Is it who was asked for, from every side? Then --save <name>"))
+    if a.like and not many:
+        seen = creator.beside(preview.svg_png(svg_text(creator.portrait(found[0].spec), 1.5), 1.5), [Path(p) for p in a.like], out.with_name(f"{out.stem}_like.png"))
+        print(f"{seen}: open it. Who knows them, would they say the name? Correct the strongest trait first, with --set")
+    return 0
+
+
 def _gif(a: argparse.Namespace) -> int:
     from vectorframes import preview
     from vectorframes.anchor import cut_heads, people_notes
@@ -794,6 +864,14 @@ def _main(argv: list[str] | None = None) -> int:
     sy = sub.add_parser("styles", help="named looks that the user can ask for: list them, or print one to draw with it")
     sy.add_argument("name", nargs="?")
     sy.add_argument("--project", help="use it in this project: written in brief.md, its look.py put in place, and recorded")
+    ch = sub.add_parser("character", help="create a person of vector-irasutoya from a sentence, see their sheet and keep them for any video", formatter_class=argparse.RawDescriptionHelpFormatter, epilog=CHARACTER)
+    ch.add_argument("who", nargs="*", help="a description, in quotes; several: a line-up with their silhouettes. Without any: who exists already")
+    ch.add_argument("--save", metavar="NAME", help="keep them in characters/<name>.json: cast(\"NAME\", x) in any project")
+    ch.add_argument("--variants", type=int, default=0, metavar="N", help="N different people who fit the same words, in one picture")
+    ch.add_argument("--take", type=int, default=1, metavar="K", help="the number K of those variants")
+    ch.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="an argument of Irasuto by hand: --set exaggerate.jaw=1.3 --set fringe=curtain --set 'marks=[\"mole\"]'")
+    ch.add_argument("--like", nargs="+", default=[], metavar="PHOTO", help="a caricature of somebody known: also a picture of the character beside these photographs (never committed)")
+    ch.add_argument("-o", "--out", help="the picture (default: build/characters/<name>.png)")
     tl = sub.add_parser("tools", help="the pieces that the user can ask for by name (Mano Gigante, Partículas...): list them, or print how to use one")
     tl.add_argument("name", nargs="*")
     tl.add_argument("--project", help="use it in this project: written in brief.md, and recorded")
@@ -1016,7 +1094,7 @@ def _main(argv: list[str] | None = None) -> int:
         if a.name:
             print(styles.read(a.name, resolve_project(a.project) if a.project else None))
         else:
-            print("\n".join(f"{n}: {h.get('description', '')}" for n, h in styles.names().items()))
+            print(styles.listing())
             print("\nRead one before drawing: python -m vectorframes styles <name> [--project <slug>]\nStart a video with it: python -m vectorframes new <slug> --style <name> --request \"...\"")
         return 0
     if a.cmd == "tools":
@@ -1027,6 +1105,8 @@ def _main(argv: list[str] | None = None) -> int:
         else:
             print(f"{catalog.listing()}\n\nHow to use one: python -m vectorframes tools <name> [--project <slug>]. The look of a whole video: python -m vectorframes styles")
         return 0
+    if a.cmd == "character":
+        return _character(a)
     if a.cmd == "moves":
         from vectorframes import library
 
@@ -1086,6 +1166,7 @@ def _main(argv: list[str] | None = None) -> int:
 
         d = new_project(a.root, a.name, request=a.request, language=a.language, mode=a.mode, ask=a.ask, deliver=a.deliver, style=a.style, format=a.format)
         print(d)
+        print(f"Characters: {styles.people_of(styles.all_of(d))} (if somebody is seen; anybody new: python -m vectorframes character \"<description>\")")
         if style := ", ".join(styles.all_of(d)):
             print(f"Style: {style} (its pieces are in look.py)")
         if beats.is_pulse(d):

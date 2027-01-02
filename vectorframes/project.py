@@ -35,6 +35,7 @@ TEMPLATES: dict[str, str] = {
 - Created: {created}
 - Request: {request}
 - Style: {style}
+- Characters: {people}
 - Tools: {tools}
 - Language: {language}
 - Platform: TikTok / Reels / YouTube Shorts (9:16, 1080x1920, 30 fps)
@@ -49,6 +50,8 @@ TEMPLATES: dict[str, str] = {
 - Review minutes: 45
 
 <!-- Style: own (designed for this video) or the name of one in styles/.
+Characters: who draws the people, if there are any: vector-irasutoya (skill vf-characters) unless the user names another style.
+A known person is a caricature that is recognised; a real one without a known face, cast("desconocido").
 Tools: the pieces that the user asked for by name (`python -m vectorframes tools` lists them), or none. You may use others; these have to be seen or heard.
 Deliver: video, or where to stop because the user asked only for that part: script, storyboard (written), boards (drawn).
 Mode: autonomous (nobody approves; the agent reviews and corrects its own work), assisted (the user approves
@@ -132,6 +135,10 @@ PALETTE = {{}}          # "name": "#rrggbb", the ones in art.md
 CAPTIONS = "dynamic"   # the words of the voice as the layout, at the top: nothing to write. Or small captions ("clean", "kinetic"), or None
 CAPTION_OPTIONS = {{}}  # dynamic: accent, keywords, family, at={{"scene": {{"y": 1060}}, "other scene": None}} (dynamic_text.py)
 TEXT_STYLE = {{}}       # on-screen text from the storyboard: size, weight, family, color, y, x, align, plate, enter
+
+# People, if there are any: vector-irasutoya, in any look. ana = cast("doctora", 540); or person("ana", x=540, y=1500, size=1.5, vary=True, woman=True, ...). Skill vf-characters
+# from vectorframes.irasuto import Irasuto as person
+# from vectorframes.irasuto_cast import saved as cast
 
 # Reusable pieces: functions that return elements, e.g. def horizon(id, y): ...
 
@@ -243,7 +250,7 @@ def new_project(root: str | Path, name: str, *, request: str = "", language: str
 
     created = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
     for fn, tpl in TEMPLATES.items():
-        (d / fn).write_text(tpl.format(name=name, request=request or "-", language=language, created=created, mode=mode, ask=ask, deliver=deliver, style=", ".join(both) or "own", tools=", ".join(catalog.named_in(request)) or "none"), encoding="utf-8")
+        (d / fn).write_text(tpl.format(name=name, request=request or "-", language=language, created=created, mode=mode, ask=ask, deliver=deliver, style=", ".join(both) or "own", people=styles.people_of(both), tools=", ".join(catalog.named_in(request)) or "none"), encoding="utf-8")
     if style:
         styles.start(d, style)
     pixels = any(styles.names()[n].get("format") == "pulse" for n in both)

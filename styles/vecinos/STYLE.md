@@ -1,6 +1,7 @@
 ---
 name: vecinos
 aliases: neighbours, neighbors, vecino
+people: only when the user names it
 description: Painted neighbours. People with big heads, expressive eyes and bodies of every kind, brushed in gouache with ragged edges, in a quiet, warm street or room. For stories where somebody lives what is told.
 ---
 

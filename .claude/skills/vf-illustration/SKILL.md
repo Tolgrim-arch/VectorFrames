@@ -7,7 +7,7 @@ description: Use whenever something must be drawn well, SVG, illustration, chara
 
 A drawing is good when its silhouette is recognised, its values separate, its light is one, and its detail is where the story is. Decoration does not repair any of the four.
 
-If the user names a style ("estilo Vecinos", "vector-irasutoya"), read it first: `python -m vectorframes styles <name>`.
+If the user names a style, read it first: `python -m vectorframes styles <name>`. **People are of vector-irasutoya unless they name another** (`vf-characters`).
 
 ## Asked only for a picture or an animated SVG
 No video project is needed. `python -m vectorframes gif --help` prints a complete file to begin from. Write one and draw it:

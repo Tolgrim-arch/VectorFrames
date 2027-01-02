@@ -124,7 +124,7 @@ FIGURES: dict[str, Figure | None] = {
     "baby": Figure(((62, -188), (82, -152), (98, -100), (106, -46)), 104, 1.3, 68, 36, 0.76, thigh=52, ankle=0.7, stand=52, foot=1.1, rest=(46, 24)),
 }
 FOR_KIDS = ("kid", "toddler", "baby")
-HEMS = {"coat": 1.36, "dress": 0.96, "suit": 1.04}                             # how a long garment opens, as a part of the hem
+HEMS = {"coat": 1.36, "robe": 1.5, "dress": 0.96, "suit": 1.04}                             # how a long garment opens, as a part of the hem
 
 
 def body_bend(f: Figure) -> Bend:
@@ -280,7 +280,8 @@ def on_skull(i: str, who: Sequence[str], face: Head, skin: str, line: Any, turn:
     out: list[Element] = []
     at, k = head_bend(face, True), turn * 14
     if "stubble" in who:
-        edge = lambda y, x: curve([(-140, y - 46, Q), (-104, y - 20), (-x, y - 4), (0, y - 12), (x, y - 4), (104, y - 20), (140, y - 46, Q), (140, 140, Q), (-140, 140, Q)])          # two tones: no hard edge
+        back = 14 if turn >= 1 else -84 if turn > 0.45 else -140               # from the side, the hair behind the ear has none
+        edge = lambda y, x: curve([(back, y - 20, Q), (40, y - 8), (104, y - 20), (140, y - 46, Q), (140, 140, Q), (back, 140, Q)]) if back > -140 else curve([(-140, y - 46, Q), (-104, y - 20), (-x, y - 4), (0, y - 12), (x, y - 4), (104, y - 20), (140, y - 46, Q), (140, 140, Q), (-140, 140, Q)])          # two tones: no hard edge
         out.append(Group(f"{i}_stubble", clip=Path(f"{i}_stubblec", d=skull(face)), children=[Path(f"{i}_stub{n}", x=k, d=edge(y + down, x), fill=colour.mix(skin, "#5d6470", grey)) for n, (y, x, grey) in enumerate(((50, 58, 0.08), (63, 50, 0.16)))]))
     if "jowls" in who:                                                         # the fold under the mouth, and what hangs at each side
         c = face.chin

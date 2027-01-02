@@ -1,6 +1,6 @@
 ---
 name: vf-characters
-description: Ready people of vector-irasutoya (21 roles, bodies, heads, ages, 50 poses) who act with the whole body. Use whenever such a video has a person, business, family, school, or a new character.
+description: The people of every video, in vector-irasutoya. 36 roles, anybody new from a sentence, caricatures of known people, a faceless one for unknown people, 50 poses. Use whenever a person is seen.
 ---
 
 Run `python -m vectorframes read vf-characters --project <slug>` from the repository root and follow it (without a project,

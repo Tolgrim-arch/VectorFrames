@@ -21,6 +21,7 @@ from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
 from vectorframes import colour
+from vectorframes import irasuto_wardrobe as wardrobe
 from vectorframes.drawing import curve, place, soft, tube
 from vectorframes.elements import Element, Group, Path
 from vectorframes.faces import scaled, total
@@ -316,10 +317,13 @@ def features(who: Irasuto, g: Group, gap: float) -> None:
             e.x, e.scale_x = 62, 0.5
         elif n.startswith(("cr", "wd")):
             e.x, e.scale_x = 88, 0.5
-        elif n == "mous":
+        elif n in ("mous", "gt"):
             e.x, e.scale_x = LIPS - 6, 0.66
         elif n.startswith(("pc", "pr", "pk")):
             e.x, e.scale_x = 108, 0.6
+        elif n == "msk":
+            e.x, e.scale_x = 84, 0.56
+            e = Group(f"{e.id}_cut", clip=Path(f"{e.id}_cutc", d=place(face(who), 0, -who.head_shape.eyes)), children=[e])
         elif n.startswith("m_"):
             e.x, e.scale_x = LIPS, 0.64
             e = Group(f"{e.id}_cut", clip=Path(f"{e.id}_cutc", d=place(face(who), 0, -who.head_shape.eyes)), children=[e])
@@ -329,7 +333,7 @@ def features(who: Irasuto, g: Group, gap: float) -> None:
 
 def extras(who: Irasuto, els: list[Element]) -> list[Element]:
     """Hats, ribbons and the rest of what is on the head."""
-    view, i, a, out = who._view, f"{who.id}_", who.accent, []
+    view, i, out = who._view, f"{who.id}_", []
     ex, ey = EAR.get(view, (0, 0))
     for e in els:
         n = e.id.removeprefix(i).removeprefix("head_")
@@ -358,7 +362,7 @@ def extras(who: Irasuto, els: list[Element]) -> list[Element]:
             e.x, e.y = (12, -110) if side else (-62, -112)
         out.append(e)
     if view == "back" and "cap" in who.extras:
-        out.append(who._p("capb2", soft([(-54, -92), (54, -92), (50, -70), (-50, -70)], 10), colour.shadow(a, 0.5)))
+        out.append(who._p("capb2", soft([(-54, -92), (54, -92), (50, -70), (-50, -70)], 10), colour.shadow(who.tint("cap"), 0.5)))
     return out
 
 
@@ -401,7 +405,7 @@ def details(who: Irasuto, x: float, y: float) -> tuple[float, float]:
     return x, y
 
 
-_FAR = re.compile(r"_(co|t_l|t_p|su|st|aps|fl_c)2$|_fl_p[23]$|_fl_a2\d$|_nk[5-8]$")
+_FAR = re.compile(r"_(co|t_l|t_p|su|st|aps|fl_c)2$|_fl_p[23]$|_fl_a2\d$|_nk[5-8]$|_t_s2$|_vs1$")
 
 
 def dressed(who: Irasuto, els: list[Element]) -> list[Element]:
@@ -419,15 +423,17 @@ def dressed(who: Irasuto, els: list[Element]) -> list[Element]:
 def behind_clothes(who: Irasuto, low: float, line: str) -> tuple[list[Element], list[Element]]:
     """What the clothes have at the back, inside their outline and over it."""
     s = lambda name, d, w=4.5, c=None: who._line(name, d, c or line, w)
-    top, f, a = who.top, who.fig, who.accent
+    top, f = who.top, who.fig
     n = f.neck if f else 1.0
     inside: list[Element] = []
     over: list[Element] = [s("t_nl", f"M{-36 * n:.0f} -201Q0 -184 {36 * n:.0f} -201", 5)] if top not in ("none", "hoodie", "tank") else []
-    if top in ("suit", "coat"):
+    if top in ("suit", "coat", "robe"):
         inside = [s("t_f", f"M0 {-20 if top == 'suit' else -60}V{low}", 4.5)]
+        if top == "robe":
+            inside = [s(f"t_l{k + 1}", f"M{k * 34 * n:.0f} -150Q{k * 32 * n:.0f} -20 {k * 50 * n:.0f} {low}") for k in (-1, 1)]
         if top == "coat":
             inside.append(s("t_p", f"M{-30 * n:.0f} -62H{30 * n:.0f}", 5))
-    elif top == "shirt":
+    elif top in ("shirt", "uniform"):
         inside = [s("t_f", f"M{-52 * n:.0f} -158Q0 -146 {52 * n:.0f} -158", 4)]
     elif top == "sweater":
         inside = [s("t_hem", f"M-190 {low - 13}H190", 4)]
@@ -438,16 +444,18 @@ def behind_clothes(who: Irasuto, low: float, line: str) -> tuple[list[Element], 
     if f and f.detail == "muscle" and top in ("tee", "tank", "none", "polo"):
         inside += [s("fl_m", "M0 -128V-24", 4.5), *[s(f"fl_c{k + 1}", f"M{k * 62} -152Q{k * 44} -118 {k * 16} -112", 4.5) for k in (-1, 1)]]
     if "suspenders" in who.extras:
-        inside += [who._line("su1", f"M0 -110V60M{-36 * n:.0f} -214L0 -110L{36 * n:.0f} -214", a, 11)]
+        inside += [who._line("su1", f"M0 -110V60M{-36 * n:.0f} -214L0 -110L{36 * n:.0f} -214", who.tint("suspenders"), 11)]
     if "scarf" in who.extras:
-        over.append(who._p("sc1", soft([(-56, -214), (56, -214), (58, -178), (0, -168), (-58, -178)], 18), a))
+        over.append(who._p("sc1", soft([(-56, -214), (56, -214), (58, -178), (0, -168), (-58, -178)], 18), who.tint("scarf")))
     if "apron" in who.extras:
         knot = curve([(0, 0, Q), (26, -20), (48, -8), (44, 16), (22, 12)])
         w = _half(who, -50) + 4
-        ink_ = colour.shadow(a, 0.8)
+        ink_ = colour.shadow(who.tint("apron"), 0.8)
         over += [who._line("apx", f"M{-32 * n:.0f} -204L{30 * n:.0f} -120M{32 * n:.0f} -204L{-30 * n:.0f} -120", ink_, 9), who._line("apw", f"M{-w:.0f} -52Q0 -42 {w:.0f} -52", ink_, 9), who._p("apk", place(knot, 0, -47) + place(knot, 0, -47, sx=-1, sy=1), ink_), who._line("apt", "M-4 -44L-14 6M4 -44L16 2", ink_, 9)]
     if "backpack" in who.extras:
-        over += [who._p("bag", soft([(-70, -186), (70, -186), (80, -26), (-80, -26)], 30), a), who._p("bagp", soft([(-52, -96), (52, -96), (56, -40), (-56, -40)], 16), colour.shadow(a, 0.35)), who._line("bagl", "M-58 -132H58", colour.shadow(a, 0.6), 5)]
+        over += [who._p("bag", soft([(-70, -186), (70, -186), (80, -26), (-80, -26)], 30), who.tint("backpack")), who._p("bagp", soft([(-52, -96), (52, -96), (56, -40), (-56, -40)], 16), colour.shadow(who.tint("backpack"), 0.35)), who._line("bagl", "M-58 -132H58", colour.shadow(who.tint("backpack"), 0.6), 5)]
+    if "vest" in who.extras:
+        inside += wardrobe.vest(who, low, True)
     return inside, over
 
 

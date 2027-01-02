@@ -630,9 +630,15 @@ Source: [`examples/shapeguys.py`](examples/shapeguys.py). The agent finds them i
 | *"Usa los Personajes Geométricos para que Ana descubra el error"* | *"Usa las Siluetas Articuladas para mostrar el despido"* | *"Convierte el logo en una Mascota Expresiva"* |
 
 #### Elenco Irasutoya
-Twenty-one people of `vector-irasutoya` who do not share a head or a body: ask for them by their role, in any video.
+The people of every video, unless you ask for another style: 36 of `vector-irasutoya` who do not share a head or a body. Ask for them by their role, or describe somebody new.
 
 ![The boss, the manager, the executive, the strongman, the mother, the grandparents, the children, the baby...](styles/vector-irasutoya/images/roles.jpg)
+
+**Somebody new, from a sentence**: `python -m vectorframes character "una doctora mayor, seria, con el pelo corto rosa y gafas" --variants 6`, and `--take 3 --save Vera` keeps her for any video. Hats, patterns, emblems, uniforms and shoes: [the wardrobe](styles/vector-irasutoya/images/wardrobe.jpg).
+
+**Known people are caricatures**, built from their strongest traits and compared with photographs (`--like`). **Whose face nobody knows** is drawn in dull blue, with a question mark: *"Crea un personaje de un programador desconocido"*.
+
+![A developer, a streamer and a boss whose faces nobody knows](styles/vector-irasutoya/images/unknown.jpg)
 
 | In motion | A raise | The family |
 |---|---|---|
@@ -712,42 +718,12 @@ They keep their hair, clothes and colours in every video. Ask for them by their 
 ## Styles: ask for a look by its name
 A video has its own art direction by default. When you already know the look you want, say its name and any agent finds it in [`styles/`](styles):
 
-> **Usa el estilo Vecinos para crear un video de** ...
-> *(Use the style Vecinos to make a video about ...)*
+> **Usa el estilo pixelbeat para crear un video de** ...
+> *(Use the style pixelbeat to make a video about ...)*
+
+Whatever the look, people are of `vector-irasutoya` by default; `vecinos` is used only when you name it.
 
 Two of them, and as many tools as you want, can live in one video: "Mezcla pixelbeat, vector-irasutoya y la mano gigante" keeps sharp scenes and windows of dithered pixels on the same beat.
-
-### Vecinos
-Painted neighbours: people with big heads, expressive eyes and bodies of every kind, brushed in gouache with ragged edges, in a quiet, warm world.
-For stories where somebody lives what is told. What it is and what each video decides: [`styles/vecinos/STYLE.md`](styles/vecinos/STYLE.md).
-
-![Eight neighbours with different bodies and faces](styles/vecinos/images/neighbours.jpg)
-
-| In a vertical short | At night |
-|---|---|
-| <img src="styles/vecinos/images/short.jpg" width="360" alt="A furious woman and an embarrassed man in the street: Did you update on a Friday?"> | <img src="styles/vecinos/images/market.jpg" width="430" alt="A painted market stall with lanterns"> |
-
-**30 expressions**, by name: `feel("furious")`.
-
-![The thirty expressions](styles/vecinos/images/expressions.jpg)
-
-**Faces by pieces**: twelve eyes, ten irises, seven kinds of lashes, nine brows, ten noses, seven mouths, six blushes and six skulls.
-
-![Every piece of a face](styles/vecinos/images/pieces.jpg)
-
-**Hair in two pieces**: 22 cuts, with ponytails, pigtails and braids, and 13 fringes that combine with any of them: `hair="braid_shoulder", fringe="curtain"`.
-
-![Ponytails, pigtails, braids and fringes](styles/vecinos/images/hair.jpg)
-
-**Eight bodies**, dressed in any clothes.
-
-![The eight bodies](styles/vecinos/images/bodies.jpg)
-
-**They walk, run, sit, jump and dance**, and their feet do not slide: `walk(800).sit(at=3)`. Sources of these and three more in [`examples/gifs`](examples/gifs).
-
-| A stroll | A Friday deploy | The bus |
-|---|---|---|
-| <img src="styles/vecinos/images/paseo.gif" width="260" alt="Two neighbours stroll and talk"> | <img src="styles/vecinos/images/viernes.gif" width="260" alt="A man publishes on a Friday and gets an error 500"> | <img src="styles/vecinos/images/bus.gif" width="260" alt="A man runs after a bus and misses it"> |
 
 ### vector-irasutoya
 Friendly Japanese stock drawings, in vector and moving: wide heads with dot eyes and coral cheeks, striped hair, no black outlines, clear soft colours. For explaining anything with warmth and a straight face.
@@ -845,6 +821,38 @@ The X-rays are the drill at the [start of this section](#pixelbeat).
 Do you want a voice, or another style in pixels? That is the [Filtro Dithering](#surface-and-energy), over any video.
 
 `python -m vectorframes styles` lists the styles. A new one is a folder in `styles/` with `STYLE.md`, `look.py` and its images.
+
+### Vecinos
+Painted neighbours: people with big heads, expressive eyes and bodies of every kind, brushed in gouache with ragged edges, in a quiet, warm world.
+For stories where somebody lives what is told. What it is and what each video decides: [`styles/vecinos/STYLE.md`](styles/vecinos/STYLE.md).
+
+![Eight neighbours with different bodies and faces](styles/vecinos/images/neighbours.jpg)
+
+| In a vertical short | At night |
+|---|---|
+| <img src="styles/vecinos/images/short.jpg" width="360" alt="A furious woman and an embarrassed man in the street: Did you update on a Friday?"> | <img src="styles/vecinos/images/market.jpg" width="430" alt="A painted market stall with lanterns"> |
+
+**30 expressions**, by name: `feel("furious")`.
+
+![The thirty expressions](styles/vecinos/images/expressions.jpg)
+
+**Faces by pieces**: twelve eyes, ten irises, seven kinds of lashes, nine brows, ten noses, seven mouths, six blushes and six skulls.
+
+![Every piece of a face](styles/vecinos/images/pieces.jpg)
+
+**Hair in two pieces**: 22 cuts, with ponytails, pigtails and braids, and 13 fringes that combine with any of them: `hair="braid_shoulder", fringe="curtain"`.
+
+![Ponytails, pigtails, braids and fringes](styles/vecinos/images/hair.jpg)
+
+**Eight bodies**, dressed in any clothes.
+
+![The eight bodies](styles/vecinos/images/bodies.jpg)
+
+**They walk, run, sit, jump and dance**, and their feet do not slide: `walk(800).sit(at=3)`. Sources of these and three more in [`examples/gifs`](examples/gifs).
+
+| A stroll | A Friday deploy | The bus |
+|---|---|---|
+| <img src="styles/vecinos/images/paseo.gif" width="260" alt="Two neighbours stroll and talk"> | <img src="styles/vecinos/images/viernes.gif" width="260" alt="A man publishes on a Friday and gets an error 500"> | <img src="styles/vecinos/images/bus.gif" width="260" alt="A man runs after a bus and misses it"> |
 
 ## What is VectorFrames?
 VectorFrames is a **video studio that AI agents can run**. You ask for a video in one sentence, for example

@@ -18,8 +18,10 @@ from vectorframes.irasuto import BACKS, EFFECTS3, FEELINGS3, FRINGES, GESTURES3,
 from vectorframes.irasuto_acting import apex
 from vectorframes.irasuto_birds import BIRDS, FRAMES, Bird
 from vectorframes.irasuto_cast import ALIASES, ROLES, saved
+from vectorframes.irasuto_creator import describe
 from vectorframes.irasuto_figures import AGES, BROWS, EYES, FACES, FIGURES, FOR_KIDS, MARKS, NOSES
 from vectorframes.irasuto_pets import BREEDS, HOOFED, Pet
+from vectorframes.irasuto_wardrobe import EMBLEMS, GEAR, HATS, PATTERNS, SHOES
 from vectorframes.project import project_look
 from vectorframes.svgfile import illustration, svg_text
 
@@ -78,6 +80,26 @@ def features():
     return busts([*[(f"face={n}", {**(m if n in ("square", "pear", "gaunt") else w), "hair": "bald" if n == "pear" else "bob" if n not in ("square", "gaunt") else "neat", "face": n}) for n in FACES if n not in ("kid", "baby")], *[(f"eyes={n}", {**w, "eyes": n, **({"eye_color": "#3f7fc4"} if n == "iris" else {})}) for n in EYES],
                   *[(f"brows={n}", {**m, "brows": n}) for n in BROWS], *[(f"nose={n}", {**m, "nose": n}) for n in NOSES], *[(f"marks={n}", {**old, "marks": (n,), "face": "pear" if n == "jowls" else "classic"}) for n in MARKS],
                   *[(f"extras: {n}", {**w, "extras": (n,)}) for n in ("sunglasses", "necklace", "flower", "hairband")]], 9)
+
+
+def wardrobe():
+    """Hats and gear, patterns, emblems, the clothes of a trade and the shoes; and, in the last row, hats from every side."""
+    dressed = {"vest": "tee", "stethoscope": "scrubs", "badge": "shirt"}
+    todo = [*((f"extras: {n}", {"extras": (n,), "top": "hoodie" if n == "hood" else dressed.get(n, "sweater")}) for n in (*HATS, *GEAR)), *((f"pattern={n}", {"pattern": n, "top": ("tee", "shirt", "dress", "shirt", "sweater")[k]}) for k, n in enumerate(PATTERNS[1:])),
+            *((f"emblem={n}", {"emblem": n, "top": "tee"}) for n in EMBLEMS), *((f"top={n}", {"top": n, "top_color": c, "bottom_color": "#46525c"}) for n, c in (("scrubs", "#6cc0b4"), ("uniform", "#5f86b3"), ("chef", "#ffffff"), ("robe", "#3a3640"))), *((f"shoes={n}", {"shoes": n, "shoe_color": "#e0664f"}) for n in SHOES)]
+    els, row = [], 9
+    for n, (name, who) in enumerate(todo):
+        x, y = 240 + n % row * 440, 800 + n // row * 850
+        els += [Irasuto(f"i{n}", x=x, y=y, **{**CAST[n % 4], "bottom": "trousers", "top_color": ("#e8808a", "#6fa8d6", "#7fb77e", "#f0b95a")[n % 4], **who}).element(2), label(f"i{n}_t", name, x, y + 44, 28)]
+    y = 800 + -(-len(todo) // row) * 850
+    for n, (who, side) in enumerate([(w, s) for w in ("police", "hacker", "nurse") for s in ("right", "profile_right", "back")]):
+        els.append(saved(who, f"v{n}", x=240 + n * 440, y=y, facing=side).element(2))
+    return sheet(els, 440 * row + 40, y + 60)
+
+
+def unknown():
+    """Who has no known face, by their trade."""
+    return sheet([Irasuto(f"u{n}", x=230 + n * 420, y=760, **describe(f"{who} desconocido").spec).pose(pose).element(2) for n, (who, pose) in enumerate((("programador", "rest"), ("streamer", "wave"), ("jefe", "hips"), ("periodista", "explain"), ("hacker", "think")))], 2150, 800)
 
 
 def whole(p, x, y):
@@ -292,7 +314,7 @@ def freeze(e, t):
     return e
 
 
-SHEETS = {"pets": (pets, 0.7, 1800), "farm": (farm, 0.5, 1800), "birds": (birds, 0.6, 1800), "bird_moves": (bird_moves, 0.5, 1800), "pet_moves": (pet_moves, 0.5, 1800), "cast": (cast, 0.6, 1800), "roles": (roles, 0.5, 1800), "figures": (figures, 0.5, 1800), "features": (features, 0.5, 1800), "expressions": (expressions, 0.5, 1700), "details": (details, 0.5, 1700),
+SHEETS = {"pets": (pets, 0.7, 1800), "farm": (farm, 0.5, 1800), "birds": (birds, 0.6, 1800), "bird_moves": (bird_moves, 0.5, 1800), "pet_moves": (pet_moves, 0.5, 1800), "cast": (cast, 0.6, 1800), "roles": (roles, 0.5, 1800), "figures": (figures, 0.5, 1800), "features": (features, 0.5, 1800), "wardrobe": (wardrobe, 0.5, 1800), "unknown": (unknown, 1.0, 1500), "expressions": (expressions, 0.5, 1700), "details": (details, 0.5, 1700),
           "hair": (hair, 0.5, 1800), "hair_pieces": (hair_pieces, 0.5, 1800), "holds": (holds, 0.5, 1800), "poses": (poses, 1.5, 1900), "turns": (turns, 1.0, 1500), "things": (things, 0.7, 1800), "drinks": (drinks, 0.7, 1500), "food": (food, 0.9, 1200), "places": (places, 0.7, 1800), "short": (lambda: short(project_look(HERE)), 0.4, 720)}
 
 

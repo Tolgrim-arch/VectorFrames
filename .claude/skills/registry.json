@@ -548,9 +548,16 @@
   },
   "vf-characters": {
    "stage": "look",
-   "use_when": "a video in vector-irasutoya has people, or the user names the Elenco Irasutoya or asks for a boss, a strongman, a baby, a child, a grandparent or anybody who does not look like the others",
+   "use_when": "any video shows a person: a role, somebody new, a caricature of somebody known, or somebody whose face is not known",
    "depends": [],
-   "references": {},
+   "references": {
+    "references/caricature.md": {
+     "when": "the video speaks of a real person, known or not"
+    },
+    "references/pieces.md": {
+     "when": "a trait, a garment or a body is decided by hand"
+    }
+   },
    "deliverables": [
     "the cast of the video in look.py",
     "or a .gif or .svg on its own"

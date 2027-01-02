@@ -23,7 +23,7 @@ Read `vf-research` and, always, its reference: `python -m vectorframes read vf-r
 3. Write a table in research.md: claim, who says it, link, date, and which stamp it deserves (section 5). Without a stamp it does not enter.
 4. **The best reason of each side, in words that it would sign.** If the company did not answer, look for what its trade association says; if there is nothing, "no respondió" is a fact as well.
 5. Look for the thing that everybody gets wrong (what they do not ask for, what never was in the contract). It is worth more than one more outrage.
-- Companies and institutions by their name. **Persons, only if they are public and for what they did in public**; never an employee, a player or a moderator. No photograph, no caricature and no face of a real person: whoever speaks for a company in the film is nobody in particular.
+- Companies and institutions by their name. **Persons, only if they are public and for what they did in public**; never an employee, a player or a moderator. Who the story is about is drawn as a caricature that is recognised, and who has no known face as `unknown` (`vf-characters`, `caricature`); no photograph. Whoever speaks for a company is nobody in particular.
 - Never a motive ("para ganar más"), a crime that no judge has declared, nor a figure without its period. "Según" is not a shield: if it is false, repeating it is too.
 - Deaths, abuse, minors: this format, with its music and its faces, is not for them. Say so to the user and offer another one.
 

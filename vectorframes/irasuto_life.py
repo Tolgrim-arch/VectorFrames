@@ -313,7 +313,7 @@ class Body:
                 hang = Hang(-166, -120, 2.8, 0.16, 0.9)
             elif n in ("ap", "app", "apt"):
                 hang = Hang(-40, 112, 2.2, 0.3, 0.6)
-            elif n in ("torso", "torso_w") and self.who.top == "coat":
+            elif n in ("torso", "torso_w") and self.who.top in ("coat", "robe"):
                 hang = Hang(-20, 118, 2.0, 0.28, 0.75)
             out.append(self.swing(e, hang, "chest") if hang else e)
         return out

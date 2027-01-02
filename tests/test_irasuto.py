@@ -374,7 +374,7 @@ def test_one_thing_after_another_and_each_hand_on_its_own():
 @pytest.mark.parametrize("figure", ("classic", "heavy", "bony", "kid"))
 def test_no_sleeve_nor_cuff_covers_the_hand(top, figure):
     """The user: the sleeve was always over the hands, which seemed cut by it. The clothes end where the hand begins."""
-    if top in ("tee", "polo", "dress", "tank", "none"):                        # the forearm is bare
+    if top in ("tee", "polo", "dress", "scrubs", "tank", "none"):                        # the forearm is bare
         return
     p = Irasuto("p", top=top, figure=figure)
     p.element(1)

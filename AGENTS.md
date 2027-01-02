@@ -15,16 +15,16 @@ Then repeat: `status <slug>`, do what it says. When the user has the video: `del
 **Only a GIF or a picture?** No project: `setup`, begin from the file that `python -m vectorframes gif --help` prints, `gif file.py`, and open its `_moments.png` before you deliver.
 
 ## Styles (named or chosen by you)
-"Usa el estilo Vecinos para crear un video de..." asks for a look already decided, in `styles/`. `new --request "<their words>"` recognises it, writes it in brief.md and
-puts its pieces in look.py; `status` then tells you when to read it. For a project that exists: `python -m vectorframes styles vecinos --project <slug>`. For a picture without a video:
-`python -m vectorframes styles vecinos`, then draw with its rules. `python -m vectorframes styles` lists them all. Two can be mixed ("mezcla pixelbeat y vector-irasutoya", `--style a,b`). If it is not there, say so and show the list.
+**People are always drawn in vector-irasutoya** (`vf-characters`; somebody new: `python -m vectorframes character "<description>"`), in any look; `vecinos` only if the user names it. **A known person is their caricature**, never a generic role; a real one without a known face is `cast("desconocido")`.
+"Usa el estilo pixelbeat para..." asks for a look already decided, in `styles/`. `new --request "<their words>"` recognises it, writes it in brief.md and
+puts its pieces in look.py. For a project that exists: `python -m vectorframes styles <name> --project <slug>`. For a picture, without `--project`. `python -m vectorframes styles` lists them all. Two can be mixed ("mezcla pixelbeat y vector-irasutoya", `--style a,b`). If it is not there, say so and show the list.
 **When the user does not name a style**, run `python -m vectorframes styles` and `python -m vectorframes tools` before writing `art.md`. Prefer a built-in style that fits, or pieces of several with ready-made tools, to drawing from scratch.
 
-**Pictures as a reference**: `python -m vectorframes reference <files>` before opening them; it writes PNGs, one sheet and the colours. Never trace or commit them.
+**Pictures as a reference**: `python -m vectorframes reference <files>` before opening them. Never trace or commit them.
 
 ## Tools (named or chosen by you)
 "Usa la Mano Gigante para llevarse la palabra" asks for one piece, by the name it has in README.md; several can be combined. `new --request "<their words>"` writes them in brief.md (`- Tools:`) and `status` tells you when to read each one. An effect without its name is recognised too; `Maybe:` is a hint. `[approved by the user]`: do not change its look.
-For a project that exists, or a picture without a video: `python -m vectorframes tools mano-gigante [--project <slug>]`. `python -m vectorframes tools` lists them all. What the user named has to be seen or heard in the video; without a name too, use them and `vf-motion-fx` (`python -m vectorframes moves`) whenever they make the video stronger.
+By hand: `python -m vectorframes tools mano-gigante [--project <slug>]`; without a name, it lists them all. What the user named has to be seen or heard in the video; without a name too, use them and `vf-motion-fx` (`python -m vectorframes moves`) whenever they make the video stronger.
 
 ## Skills: read before each stage (mandatory)
 At its start run `python -m vectorframes read <skill> --project <slug>`, read it whole, and then the references it lists whose condition is true.
@@ -52,7 +52,7 @@ The review of a stage does not open until its skills have been read.
 | News, a trend, a dispute or a controversy (games, companies, technology, culture) | `vf-news-short` | the MP4 |
 | The user names the Cuerpo por Dentro or the Serpientes, or a scene of any video is medical: a haemorrhage, a wound, a bite, an infection, how something heals | `vf-body` | a scene |
 | ShapeGuys: a shape, object or logo comes alive with eyes, brows, legs | `vf-shapeguys` | a scene, or a .gif or .svg |
-| The style is vector-irasutoya and there are people (the boss, a strongman, a baby, a grandmother...), or the user names the Elenco Irasutoya | `vf-characters` | the cast, in look.py |
+| Any person is seen, or a character is asked for | `vf-characters` | the cast, in look.py |
 | Línea de Tiempo, a history in dates, a wait of years | `vf-timelines` | a scene, or a .gif or .svg |
 | Motion graphics: a dynamic video (Edición Cinética) | `vf-kinetic` first; it leads to `vf-elastic`, `vf-lyrics` (a song) and `vf-reportage` (a voice) | scenes, sound |
 | An ad, an offer, a product or a brand, without a voice | `vf-promo` | the MP4 |

@@ -15,8 +15,8 @@ python -m vectorframes new <slug> --request "<their words>" --language es
 python -m vectorframes status <slug>        # after every step: the stage, what to read, what is wrong, the next command
 ```
 If they asked only for a script or a storyboard, add `--deliver script` (or `storyboard`, the written one; `boards`, the drawn one): `status` then ends there.
-If they name a style ("usa el estilo Vecinos"), keep that sentence in `--request`: `new` recognises it and prints `Style:`. If it does not, add `--style <name>` (list: `python -m vectorframes styles`).
-If they do **not** name a style, run `python -m vectorframes styles` and `python -m vectorframes tools` before `art.md`: adopt a built-in style or combine strengths from several styles and ready-made tools rather than drawing everything from scratch.
+If they name a style ("usa el estilo pixelbeat"), keep that sentence in `--request`: `new` recognises it and prints `Style:`. If it does not, add `--style <name>` (list: `python -m vectorframes styles`).
+If they do **not** name a style, run `python -m vectorframes styles` and `python -m vectorframes tools` before `art.md`: people are always of vector-irasutoya (`vf-characters`; `vecinos` only if they name it); adopt a built-in style or combine strengths from several styles and ready-made tools rather than drawing everything from scratch.
 A style may bring a format of its own: `pixelbeat` is without a voice and tied to the music. A request such as "todo sincronizado con la música" or "sin voz" gives that format to any other style (`new` prints `Format: pulse`; by hand, `--format pulse` or `--format voice`). Its project has `beats.md` and one gate instead of the table below; read `vf-pulse` and follow `status`.
 Some whole kinds of video are recognised too, and begin from a film that already works: `new` prints `Recipe:` and its skill (`vf-medical-short`, `vf-repo-short`, `vf-news-short`).
 For any video about a repository, whatever its format: `python -m vectorframes repo owner/name --project <slug>` writes its figures, with source and date, in research.md.

@@ -1,12 +1,13 @@
 ---
 name: vector-irasutoya
 aliases: irasutoya, irasuto, vector irasuto, irasutoya animado
+people: default
 description: Friendly Japanese stock drawings, in vector and moving. Wide heads with dot eyes and big coral cheeks, striped hair, no black outlines, clear soft colours on white or pale pages. For explaining anything with warmth and a straight face.
 ---
 
 # Style: vector-irasutoya
 
-It follows the visual language of Irasutoya, the free drawings by Takashi Mifune that all Japan uses, with our own vector drawings. What follows is decided; the story, the staging and the visual idea are yours.
+The visual language of Irasutoya, the free drawings by Takashi Mifune, with our own vector drawings. What follows is decided; the story, the staging and the visual idea are yours.
 
 ## What never changes
 - **People, and animals who behave like people.** `person()` in look.py: a big head, about a third of the height, a simple body, chubby hands.
@@ -15,7 +16,7 @@ It follows the visual language of Irasutoya, the free drawings by Takashi Mifune
 - **Hair is one colour with soft vertical stripes**, in a few sharp locks. The ears are behind the head: never over the cheeks.
 - **Hands are flat silhouettes**, without lines for the fingers inside. Whole, never under a sleeve or cut by the clothes. The contour stays where a hand crosses the body, the face or a thing.
 - **A fine chalk edge** on every person, pet, bird and their signs (finish `soft_chalk`, already on). Each one has a grain of their own, of the same width on the screen at any `size`, that moves with them. Leave it on; never put a finish on a whole scene. More or less: `finish=Finish("soft_chalk", edge=1)`; `"felt"` has a clean edge. Objects are flat, without texture or shadow.
-- **Clear, friendly colours** of middle saturation on white or on one pale tone. Never dark, neon or gradients. A night is lilac and navy.
+- **Clear colours** of middle saturation on white or on one pale tone. Never dark, neon or gradients. Night: lilac and navy.
 - **Feelings are told with small signs**: a drop of sweat, sparkles, hearts, the red mark of anger, a blue forehead, zzz. `feel("angry")` brings its sign.
 - **Rounded letters** (M PLUS Rounded 1c, from `setup`): `title()` with a white or cream halo, bubbles with a grey contour.
 
@@ -40,16 +41,16 @@ It follows the visual language of Irasutoya, the free drawings by Takashi Mifune
 - Snakes: `look.snake`, skill `vf-body`. A thing that lives: `vf-shapeguys`.
 
 ## The humour of it
-The drawing is sincere. It shows a very specific, even absurd or sad situation with the same calm sweetness as a birthday. That contrast is the joke, like a deploy on a Friday in a school leaflet:
+The drawing is sincere: a very specific, even absurd or sad situation, as calm and sweet as a birthday. That contrast is the joke, like a deploy on a Friday in a school leaflet:
 - Draw the exact situation, not a symbol of it. One situation per drawing, which is understood in a second without text.
-- No irony or winks in the drawing. The voice may be ironic.
+- No winks in the drawing; the voice may be ironic.
 - Expressions stay ordinary and mild. Keep `scared`, `crying`, `enraged` and `sinister` for the one moment that earns them.
 
 ## What each video decides
 - **The visual idea**, from its topic (`vf-art-direction`).
-- **The cast**: two or three whose role is seen in the body, the head and the clothes: `cast("jefe")`, `cast("abuela")`... (`images/roles.jpg`). A company can be a person in a suit or a building with a sign.
+- **The cast**: two or three whose role is seen in body, head and clothes: `cast("jefe")`... (`images/roles.jpg`). A company can be a person in a suit or a building with a sign.
 - **The place**: `stage()` (a pale page with a floor), `room()`, `town()`, both with `night=True`, `field()` (a farm; `farm=False`, only grass), `pond()`, or only `page()`. Often, none.
-- **The accent colours**, two or three per scene, over a pale page.
+- **The accent colours**, two or three per scene.
 - Real logos stay exact, on an object: a screen, a sign, a parcel (`load_svg`, `screen=`).
 
 ## Staging in 1080 x 1920
@@ -66,7 +67,7 @@ The drawing is sincere. It shows a very specific, even absurd or sad situation w
 ## Our own drawings only
 - Never download, trace, embed or copy an original illustration. Do not write "Irasutoya" in the video as if it were official or by its author.
 - If the user adds original images: up to 20 in one work, also monetised; more is paid; never to attack a person or a company. Check https://www.irasutoya.com/p/terms.html.
-- In a controversy, draw the facts and the people affected, never a caricature of a real person.
+- A public person is a good-natured caricature; who has no known face, `unknown`: `vf-characters`. In a controversy, the facts rule.
 
 ## Wrong for this style
 Black contours, big anime eyes, drawn teeth or tongues in every mouth, long thin limbs, shaded skin, dark backgrounds, the same body and head for all, icons floating, a person mixed with one of Vecinos.
@@ -77,10 +78,10 @@ ana = person("ana", 330, hair="bob", top="sweater", top_color="#e8808a", bottom=
 leo = person("leo", 760, hair="short", top="suit", extras=("glasses",)).facing(ana)
 ana.feel("neutral").feel("surprised", at=s.T("bug")).pose("cheeks", at=s.T("bug"))
 ```
-- `kind`: person cat dog rabbit bear fox robot. `cast("Makima", x)` and 21 roles; `figure age face eyes brows nose marks mood`: `vf-characters`. Say `woman=`.
+- `kind`: person cat dog rabbit bear fox robot. 35 roles, `cast("jefe", x)`, and a command that makes others: `vf-characters`. Say `woman=`.
 - `hair`: 40 cuts, in `images/hair.jpg`. Each is a `fringe`, a `back`, `locks` (none short blunt long) and a `dome` that combine freely (`images/hair_pieces.jpg`): `hair="bob", fringe="wispy", back="braids"`.
-- `top`: sweater tee polo shirt suit jacket hoodie coat dress tank onesie none. `bottom`: trousers shorts skirt none. Every garment has its `_color`; `accent` is the tie or the inside.
-- `extras`: glasses moustache beard cap beanie headphones bow earrings scarf backpack crown tie (with `shirt`, an office one) messy (loose hairs) sunglasses apron.
+- `top`: sweater tee polo shirt suit jacket hoodie coat dress tank onesie scrubs uniform chef robe none. `bottom`: trousers shorts skirt none. Every garment has its `_color`; `accent` is the tie or the inside.
+- `extras`: glasses moustache beard cap beanie headphones bow earrings scarf backpack crown tie (with `shirt`, an office one) messy (loose hairs) sunglasses apron; hats, patterns, emblems and shoes: `images/wardrobe.jpg`.
 - `.pose(name)`: 50 with the whole body (`images/poses.jpg`): `cheer` jumps, `shy` shrinks, `point` leans. Behind a desk, `acting=0.2`. `ana.reach(x, y, "fist")` makes a new one.
 - **`.talk(1, 3, to=leo)`** turns both; `.facing(leo)`, `"perfil"`, `"back"`, with `at=` (`images/turns.jpg`). Who talk look at each other.
 - **To hold a thing**: `.hold(cup("c", 90), at=, until=)`. The things in `images/holds.jpg` know how they are taken. `hand="left"`, `to=` chest side mouth up ahead down, or (x, y). For a thing of your own, `grip=`: wrap handle grip card pinch pen hang tray; both hands, edge sheet pad; `by=(u, v)` is where it is taken.

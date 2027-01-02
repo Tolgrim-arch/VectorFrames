@@ -21,6 +21,19 @@ def names() -> dict[str, dict[str, str]]:
     return {p.parent.name: skills.frontmatter(p.read_text(encoding="utf-8")) for p in sorted(HOME.glob("*/STYLE.md"))}
 
 
+def people_of(chosen: list[str] | None = None) -> str:
+    """The style that draws the people of a video: the one that the user named, if it has people of its own, or the default one (`people: default` in its STYLE.md)."""
+    known = names()
+    return next((n for n in chosen or () if known[n].get("people")), next(n for n, h in known.items() if h.get("people") == "default"))
+
+
+def listing() -> str:
+    """Every style in one line, the default people first."""
+    rows = sorted(names().items(), key=lambda r: {"default": 0, None: 1}.get(r[1].get("people"), 2))
+    note = {"default": " [the people of every video, unless the user names another style]"}
+    return "\n".join(f"{n}{note.get(h.get('people', ''), ' [' + h['people'] + ']' if h.get('people') else '')}: {h.get('description', '')}" for n, h in rows)
+
+
 def _calls(name: str, head: dict[str, str]) -> list[str]:
     return [words(n) for n in (name, *head.get("aliases", "").split(",")) if n.strip()]
 
@@ -116,4 +129,4 @@ def missing(project: str | Path, stage_skills: list[str]) -> list[str]:
     return [command(name, project) for name in all_of(project) if f"style/{name}" not in seen]
 
 
-__all__ = ["all_named_in", "all_of", "named_in", "names", "of", "pick", "read", "start", "words"]
+__all__ = ["all_named_in", "all_of", "listing", "named_in", "names", "of", "people_of", "pick", "read", "start", "words"]
